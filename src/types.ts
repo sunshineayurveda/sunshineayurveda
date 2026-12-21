@@ -1,0 +1,125 @@
+export type Lang = 'gu' | 'en' | 'hi';
+
+export type LocalizedText = {
+  gu: string;
+  en: string;
+  hi: string;
+};
+
+export type ConsultationMode = 'clinic' | 'online' | 'call';
+
+export type DoshaKey = 'vata' | 'pitta' | 'kapha';
+
+export interface DoctorProfile {
+  id: string;
+  name: LocalizedText;
+  displayName: string;
+  firstName: string;
+  lastName: string;
+  degree: string;
+  registration: string;
+  specialty: LocalizedText;
+  experience: LocalizedText;
+  languages: LocalizedText;
+  teamPhoto: string;
+  cardPhoto: string;
+  bio: LocalizedText;
+  focusAreas: LocalizedText[];
+}
+
+export interface TreatmentGuide {
+  id: string;
+  title: LocalizedText;
+  shortDesc: LocalizedText;
+  category: 'core' | 'digestive' | 'lifestyle' | 'women' | 'pain';
+  spriteIndex?: number; // 0..5 for the real care.webp 3x2 sprite sheet
+  isCoreCard: boolean;
+  doshaNote: LocalizedText;
+  symptoms: LocalizedText[];
+  careApproach: LocalizedText[];
+  dietTips: {
+    prefer: LocalizedText[];
+    avoid: LocalizedText[];
+  };
+  durationNote: LocalizedText;
+}
+
+export interface GuideVideo {
+  id: string;
+  title: LocalizedText;
+  summary: LocalizedText;
+  duration: string;
+  poster: string;
+  videoUrl: string;
+  relatedTopicId: string;
+}
+
+export interface PatientReview {
+  id: string;
+  author: string;
+  stars: number;
+  body: string;
+  topic?: string;
+  picture?: string;
+  createdAt: number;
+  approved: boolean;
+  verifiedByClinic?: boolean;
+  isSeeded?: boolean;
+}
+
+export interface AppointmentRecord {
+  id: string;
+  refCode: string;
+  name: string;
+  phone: string;
+  doctorId: string;
+  doctorName: string;
+  topic: string;
+  mode: ConsultationMode;
+  date: string;
+  slot: string;
+  whatsappTarget: '9537531791' | '9429621753';
+  hasReports: boolean;
+  doshaResult?: string;
+  notes: string;
+  createdAt: number;
+  status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
+}
+
+export interface GalleryPhoto {
+  id: string;
+  title: string;
+  caption: string;
+  src: string;
+  addedAt: number;
+}
+
+export interface DoshaQuestion {
+  id: string;
+  question: LocalizedText;
+  options: {
+    dosha: DoshaKey;
+    label: LocalizedText;
+  }[];
+}
+
+export interface FaqItem {
+  id: string;
+  question: LocalizedText;
+  answer: LocalizedText;
+}
+
+export interface ClinicConfig {
+  clinicName: string;
+  fee: number;
+  morningStart: string;
+  morningEnd: string;
+  eveningStart: string;
+  eveningEnd: string;
+  primaryPhone: '9537531791';
+  secondaryPhone: '9429621753';
+  addressEn: string;
+  mapsUrl: string;
+  announcement: LocalizedText;
+  announcementEnabled: boolean;
+}

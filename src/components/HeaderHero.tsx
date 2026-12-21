@@ -1,0 +1,368 @@
+import React, { useMemo, useState } from 'react';
+import {
+  Check,
+  Copy,
+  ExternalLink,
+  MapPin,
+  Menu,
+  MessageCircle,
+  Phone,
+  X,
+} from 'lucide-react';
+import { CLINIC_ASSETS, UI_STRINGS, pickText } from '../data/clinicData';
+import type { ClinicConfig, Lang } from '../types';
+import { getClinicLiveStatus } from '../utils/clinicHelpers';
+
+interface HeaderHeroProps {
+  lang: Lang;
+  onLangChange: (lang: Lang) => void;
+  config: ClinicConfig;
+  onOpenDosha: () => void;
+}
+
+export const HeaderHero: React.FC<HeaderHeroProps> = ({
+  lang,
+  onLangChange,
+  config,
+  onOpenDosha,
+}) => {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const liveStatus = useMemo(() => getClinicLiveStatus(config), [config]);
+
+  const handleCopyAddress = async () => {
+    try {
+      await navigator.clipboard.writeText(config.addressEn);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // Fallback ignored gracefully
+    }
+  };
+
+  const whatsappDirectUrl = `https://wa.me/91${config.primaryPhone}?text=${encodeURIComponent(
+    lang === 'en'
+      ? 'Namaste, I would like to know available appointment timings at Sunshine Ayurveda Clinic.'
+      : lang === 'hi'
+        ? 'नमस्ते, मुझे सनशाइन आयुर्वेद क्लिनिक में अपॉइंटमेंट के समय की जानकारी चाहिए।'
+        : 'નમસ્તે, મુલાકાત માટે સમય જાણવો છે'
+  )}`;
+
+  return (
+    <>
+      {config.announcementEnabled && (
+        <div className="bg-[#103e32] px-4 py-2 text-center text-[13px] font-medium text-[#ffedc8]">
+          {pickText(config.announcement, lang)}
+        </div>
+      )}
+
+      {/* Strictly 3-zone Top Bar Contract */}
+      <header className="sticky top-0 z-40 border-b border-[#eadfca] bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-8 px-5 py-3.5 md:px-10">
+          {/* Zone 1: Brand wordmark (clean single-line element) */}
+          <a
+            href="#home"
+            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:rounded-md"
+          >
+            <img
+              src={CLINIC_ASSETS.logoLight}
+              alt="Sunshine Ayurveda"
+              className="h-10 w-12 object-contain"
+              referrerPolicy="no-referrer"
+            />
+            <span className="font-display text-xl font-semibold tracking-tight text-[#143f34] sm:text-2xl">
+              Sunshine Ayurveda
+            </span>
+          </a>
+
+          {/* Zone 2: 5 concise single-line nav links */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden items-center gap-7 text-[15px] font-medium text-[#355348] lg:flex"
+          >
+            <a
+              href="#home"
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-[#a95512] hover:underline hover:underline-offset-8"
+            >
+              {pickText(UI_STRINGS.nav.home, lang)}
+            </a>
+            <a
+              href="#team"
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-[#a95512] hover:underline hover:underline-offset-8"
+            >
+              {pickText(UI_STRINGS.nav.team, lang)}
+            </a>
+            <a
+              href="#care"
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-[#a95512] hover:underline hover:underline-offset-8"
+            >
+              {pickText(UI_STRINGS.nav.care, lang)}
+            </a>
+            <a
+              href="#book"
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-[#a95512] hover:underline hover:underline-offset-8"
+            >
+              {pickText(UI_STRINGS.nav.book, lang)}
+            </a>
+            <a
+              href="#reviews"
+              className="whitespace-nowrap shrink-0 transition-colors hover:text-[#a95512] hover:underline hover:underline-offset-8"
+            >
+              {pickText(UI_STRINGS.nav.reviews, lang)}
+            </a>
+          </nav>
+
+          {/* Zone 3: 1 primary action + mobile drawer button */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <a
+              href={`tel:+91${config.primaryPhone}`}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#155340] px-4 py-2 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32]"
+            >
+              <Phone className="h-4 w-4" aria-hidden="true" />
+              <span>{pickText(UI_STRINGS.nav.call, lang)}</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={mobileMenuOpen}
+              className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-xl border border-[#d6ccb4] bg-[#fffcf6] text-[#143f34] lg:hidden"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
+        </div>
+
+        {mobileMenuOpen && (
+          <div className="border-t border-[#eadfca] bg-[#fffcf6] px-5 py-4 lg:hidden">
+            <nav className="flex flex-col gap-1 text-[15px] font-medium text-[#143f34]">
+              {[
+                { href: '#home', label: UI_STRINGS.nav.home },
+                { href: '#team', label: UI_STRINGS.nav.team },
+                { href: '#care', label: UI_STRINGS.nav.care },
+                { href: '#wellness', label: UI_STRINGS.wellness.doshaTab },
+                { href: '#book', label: UI_STRINGS.nav.book },
+                { href: '#reviews', label: UI_STRINGS.nav.reviews },
+                { href: '#faq', label: UI_STRINGS.faq.heading },
+              ].map((item) => (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="min-h-[44px] flex items-center rounded-lg px-2 hover:bg-[#f2ebda]"
+                >
+                  {pickText(item.label, lang)}
+                </a>
+              ))}
+            </nav>
+          </div>
+        )}
+      </header>
+
+      {/* Hero Section — matching the warm ivory, botanical herbs, circular emblem design */}
+      <main
+        id="home"
+        className="relative isolate overflow-hidden border-b border-[#eadfca]"
+        style={{
+          background:
+            'radial-gradient(ellipse at 78% 58%, rgba(232,226,191,0.85), transparent 56%), linear-gradient(112deg, #fffdf7 0%, #f8f0dc 100%)',
+        }}
+      >
+        <img
+          src={CLINIC_ASSETS.herbsHero}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          className="pointer-events-none absolute right-0 top-0 -z-10 h-full w-full object-cover opacity-[0.13] md:w-[62%]"
+          style={{
+            maskImage: 'linear-gradient(90deg, transparent 0%, black 42%)',
+            WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, black 42%)',
+          }}
+        />
+
+        <div className="mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-10 px-5 py-10 md:px-10 md:py-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 lg:py-16">
+          {/* Left Content Column */}
+          <div className="min-w-0">
+            {/* Utility row: Language Switcher + Real IST Clinic Status (unboxed text, zero dots/pills) */}
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#3f594e]">
+                <span className="font-semibold text-[#143f34]">
+                  {liveStatus.label[lang]}
+                </span>
+                <span aria-hidden="true" className="text-[#9e8a64]">
+                  ·
+                </span>
+                <span className="tabular-nums">{liveStatus.nextInfo[lang]}</span>
+              </div>
+
+              <div
+                role="group"
+                aria-label="Language selector"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#dfd5be] bg-white/80 p-0.5"
+              >
+                {([
+                  { id: 'gu', label: 'ગુજરાતી' },
+                  { id: 'en', label: 'EN' },
+                  { id: 'hi', label: 'हिंदी' },
+                ] as { id: Lang; label: string }[]).map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    onClick={() => onLangChange(option.id)}
+                    className={`min-h-[30px] rounded-md px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                      lang === option.id
+                        ? 'bg-[#103e32] text-white'
+                        : 'text-[#39554a] hover:text-[#103e32]'
+                    }`}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Mobile Logo Emblem (above title on small viewports, mirroring reference site) */}
+            <div className="mx-auto mb-7 flex h-44 w-44 items-center justify-center rounded-full border border-[#e3cd99] bg-white p-5 hero-orb-ring lg:hidden">
+              <img
+                src={CLINIC_ASSETS.logoLight}
+                alt="Sunshine Ayurveda Clinic"
+                className="h-full w-full object-contain"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+
+            <p className="font-display text-xl font-semibold text-[#143f34] sm:text-2xl">
+              {config.clinicName}
+            </p>
+
+            {/* Visit Info & OPD Timings Block */}
+            <div className="mt-3 max-w-xl rounded-2xl border border-[#e5dac2] bg-white/70 p-4 backdrop-blur-xs">
+              <div className="flex items-start gap-2.5 text-[14px] leading-relaxed text-[#2c4a3f]">
+                <MapPin
+                  className="mt-0.5 h-4 w-4 shrink-0 text-[#a95512]"
+                  aria-hidden="true"
+                />
+                <div className="min-w-0 flex-1">
+                  <p lang="en">{config.addressEn}</p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold">
+                    <a
+                      href={config.mapsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[#93511d] underline underline-offset-4 hover:text-[#6f3b12]"
+                    >
+                      {pickText(UI_STRINGS.hero.mapLink, lang)}
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={handleCopyAddress}
+                      className="inline-flex items-center gap-1 text-[#355348] hover:text-[#103e32]"
+                    >
+                      {copied ? (
+                        <Check className="h-3.5 w-3.5 text-[#155340]" />
+                      ) : (
+                        <Copy className="h-3.5 w-3.5" />
+                      )}
+                      {copied
+                        ? pickText(UI_STRINGS.hero.copiedAddress, lang)
+                        : lang === 'en'
+                          ? 'Copy address'
+                          : lang === 'hi'
+                            ? 'पता कॉपी करें'
+                            : 'સરનામું કૉપી કરો'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-3 border-t border-[#e8dec7] pt-3">
+                <p className="text-[13px] font-semibold text-[#143f34]">
+                  {pickText(UI_STRINGS.hero.hoursTitle, lang)}
+                </p>
+                <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-[#355348] tabular-nums">
+                  <span>{pickText(UI_STRINGS.hero.morning, lang)}</span>
+                  <span aria-hidden="true" className="hidden text-[#b39d76] sm:inline">
+                    ·
+                  </span>
+                  <span>{pickText(UI_STRINGS.hero.evening, lang)}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Hero Display Headline */}
+            <h1 className="mt-6 max-w-2xl text-[clamp(2.25rem,4.2vw,3.9rem)] font-bold leading-[1.2] tracking-[-0.015em] text-[#143f34]">
+              {pickText(UI_STRINGS.hero.titleLine1, lang)}
+              <br />
+              <span className="text-[#a95512]">
+                {pickText(UI_STRINGS.hero.titleLine2, lang)}
+              </span>
+            </h1>
+
+            <p className="mt-4 max-w-xl text-[16px] leading-[1.7] text-[#3f594e] sm:text-[17px]">
+              {pickText(UI_STRINGS.hero.subtitle, lang)}
+            </p>
+
+            {/* Primary & Secondary Actions */}
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a
+                href="#book"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-6 py-3 text-[15px] font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32]"
+              >
+                {pickText(UI_STRINGS.hero.bookBtn, lang)}
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              </a>
+
+              <a
+                href={whatsappDirectUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#b7c8bc] bg-white/90 px-5 py-3 text-[15px] font-semibold text-[#155340] whitespace-nowrap shrink-0 transition-colors hover:border-[#155340] hover:bg-white"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                WhatsApp
+              </a>
+
+              <button
+                type="button"
+                onClick={onOpenDosha}
+                className="inline-flex min-h-[48px] items-center px-3 text-[15px] font-semibold text-[#8c440e] underline underline-offset-4 whitespace-nowrap shrink-0 transition-colors hover:text-[#663109]"
+              >
+                {pickText(UI_STRINGS.hero.doshaBtn, lang)} →
+              </button>
+            </div>
+
+            {/* Quiet Unboxed Fee & Nadi Parikshan Metadata Line */}
+            <div className="mt-6 flex flex-wrap items-center gap-2.5 text-[15px] text-[#355348] tabular-nums">
+              <span>
+                {pickText(UI_STRINGS.hero.feeLine, lang)}{' '}
+                <strong className="text-[19px] font-bold text-[#a95512]">
+                  ₹{config.fee}
+                </strong>
+              </span>
+              <span aria-hidden="true" className="text-[#b39d76]">
+                ·
+              </span>
+              <span className="font-medium text-[#143f34]">
+                {pickText(UI_STRINGS.hero.freePulse, lang)}
+              </span>
+            </div>
+          </div>
+
+          {/* Right Signature Circular Logo Emblem (Desktop) */}
+          <div className="hidden items-center justify-center lg:flex">
+            <div className="flex aspect-square w-full max-w-[430px] items-center justify-center rounded-full border border-[#e3cd99] bg-white p-11 hero-orb-ring">
+              <img
+                src={CLINIC_ASSETS.logoLight}
+                alt="Sunshine Ayurveda Clinic emblem"
+                className="h-full w-full object-contain"
+                referrerPolicy="no-referrer"
+              />
+            </div>
+          </div>
+        </div>
+      </main>
+    </>
+  );
+};

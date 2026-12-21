@@ -1,0 +1,900 @@
+// Sunshine Ayurveda Clinic — Standalone Data File (HTML/CSS/JS Edition)
+// Same exact data, assets, doctors, treatments, videos, reviews, Dosha quiz, and FAQs.
+
+const CLINIC_ASSETS = {
+  logoLight: './assets/logo-light.webp',
+  herbsHero: './assets/herbs.webp',
+  pulseImg: './assets/pulse.webp',
+  careSprite: './assets/care.webp',
+  chandrikaTeam: './assets/chandrika-team.webp',
+  feniTeam: './assets/feni-team.webp',
+  chandrikaCard: './assets/chandrika-card.webp',
+  feniCard: './assets/feni-mavani-card.webp',
+  cover0: './assets/cover0.webp',
+  cover1: './assets/cover1.webp',
+  cover2: './assets/cover2.webp',
+  cover3: './assets/cover3.webp',
+  cover4: './assets/cover4.webp',
+};
+
+const FOUNDERS = ['Jayesh B. Dobariya', 'Vijay B. Dobariya'];
+
+const DEFAULT_CLINIC_CONFIG = {
+  clinicName: 'Sunshine Ayurveda Clinic',
+  fee: 100,
+  morningStart: '10:00',
+  morningEnd: '12:30',
+  eveningStart: '15:30',
+  eveningEnd: '19:00',
+  primaryPhone: '9537531791',
+  secondaryPhone: '9429621753',
+  addressEn:
+    '3rd Floor, Prime Shoppers, Near Rajpat Party Plot, Opp. Infinity Baug, Sarthana Jakatnaka, Surat',
+  mapsUrl: 'https://maps.app.goo.gl/qyWXxQaiZx9QJgQg9',
+  announcementEnabled: false,
+  announcement: {
+    gu: 'રવિવાર અને જાહેર રજાના દિવસે ક્લિનિકમાં આવતા પહેલા ફોન કરીને સમય જાણી લેવો.',
+    en: 'Please call before visiting on Sundays or public holidays to confirm OPD timings.',
+    hi: 'रविवार या सार्वजनिक अवकाश पर आने से पहले कृपया फ़ोन करके समय की पुष्टि कर लें।',
+  },
+};
+
+const TIME_SLOTS = {
+  morning: ['10:00', '10:30', '11:00', '11:30', '12:00'],
+  evening: ['15:30', '16:00', '16:30', '17:00', '17:30', '18:00', '18:30'],
+};
+
+const DOCTORS = [
+  {
+    id: 'chandrika',
+    displayName: 'Dr. Chandrika Ladumor',
+    firstName: 'Dr. Chandrika',
+    lastName: 'Ladumor',
+    name: {
+      gu: 'ડૉ. ચંદ્રિકા લાડુમોર',
+      en: 'Dr. Chandrika Ladumor',
+      hi: 'डॉ. चंद्रिका लाडुमोर',
+    },
+    degree: 'BAMS (GAU)',
+    registration: 'Reg. GB I 21835',
+    specialty: {
+      gu: 'નાડી પરીક્ષણ, પાચન રોગ અને જીવનશૈલી માર્ગદર્શન',
+      en: 'Nadi Parikshan, Digestive Disorders & Lifestyle Care',
+      hi: 'नाड़ी परीक्षण, पाचन रोग एवं जीवनशैली मार्गदर्शन',
+    },
+    languages: {
+      gu: 'ગુજરાતી · હિન્દી · અંગ્રેજી',
+      en: 'Gujarati · Hindi · English',
+      hi: 'गुजराती · हिन्दी · अंग्रेज़ी',
+    },
+    teamPhoto: CLINIC_ASSETS.chandrikaTeam,
+    cardPhoto: CLINIC_ASSETS.chandrikaCard,
+    bio: {
+      gu: 'દર્દીની પ્રકૃતિ, ઊંઘ, આહાર અને નાડી પરીક્ષણના આધારે મૂળ કારણ સમજીને વ્યક્તિગત આયુર્વેદિક સારવાર અને દિનચર્યા માર્ગદર્શન આપે છે.',
+      en: 'Provides personalized Ayurvedic consultation and daily-routine guidance by identifying the root cause through Nadi Parikshan, sleep, diet, and constitution analysis.',
+      hi: 'नाड़ी परीक्षण, नींद, आहार और प्रकृति विश्लेषण के माध्यम से रोग के मूल कारण को समझकर व्यक्तिगत आयुर्वेदिक उपचार और दिनचर्या मार्गदर्शन प्रदान करती हैं।',
+    },
+    focusAreas: [
+      { gu: 'હરસ અને મસા', en: 'Piles & Fissure', hi: 'बवासीर एवं फिशर' },
+      { gu: 'કબજિયાત અને એસિડિટી', en: 'Constipation & Acidity', hi: 'कब्ज एवं एसिडिटी' },
+      { gu: 'વજન નિયંત્રણ', en: 'Weight Management', hi: 'वजन नियंत्रण' },
+    ],
+  },
+  {
+    id: 'feni',
+    displayName: 'Dr. Feni Mavani',
+    firstName: 'Dr. Feni',
+    lastName: 'Mavani',
+    name: {
+      gu: 'ડૉ. ફેની માવાણી',
+      en: 'Dr. Feni Mavani',
+      hi: 'डॉ. फेनी मावाणी',
+    },
+    degree: 'BAMS (GAU)',
+    registration: 'Reg. GB I 26026',
+    specialty: {
+      gu: 'સ્ત્રી રોગ (PCOD/PCOS), ત્વચા, વાળ અને સાંધાનો દુખાવો',
+      en: "Women's Health (PCOD/PCOS), Skin, Hair & Joint Care",
+      hi: 'स्त्री रोग (PCOD/PCOS), त्वचा, बाल एवं जोड़ों का दर्द',
+    },
+    languages: {
+      gu: 'ગુજરાતી · હિન્દી · અંગ્રેજી',
+      en: 'Gujarati · Hindi · English',
+      hi: 'गुजराती · हिन्दी · अंग्रेज़ी',
+    },
+    teamPhoto: CLINIC_ASSETS.feniTeam,
+    cardPhoto: CLINIC_ASSETS.feniCard,
+    bio: {
+      gu: 'હોર્મોનલ સંતુલન, ત્વચા અને વાળની લાંબા ગાળાની તકલીફો તેમજ સાંધાના દુખાવા માટે સચોટ આહાર અને કુદરતી ઔષધિય સારવારમાં વિશેષ માર્ગદર્શન આપે છે.',
+      en: 'Focuses on holistic herbal therapies and tailored nutrition for hormonal balance, persistent skin and hair concerns, and natural joint comfort.',
+      hi: 'हार्मोनल संतुलन, त्वचा और बालों की दीर्घकालिक समस्याओं तथा जोड़ों के दर्द के लिए प्राकृतिक औषधियों और आहार द्वारा समग्र उपचार करती हैं।',
+    },
+    focusAreas: [
+      { gu: 'PCOD / PCOS', en: 'PCOD / PCOS', hi: 'PCOD / PCOS' },
+      { gu: 'ત્વચા અને વાળ', en: 'Skin & Hair Care', hi: 'त्वचा एवं बाल' },
+      { gu: 'સાંધાનો દુખાવો', en: 'Joint Pain Care', hi: 'जोड़ों का दर्द' },
+    ],
+  },
+];
+
+const TREATMENTS = [
+  {
+    id: 'piles',
+    title: { gu: 'હરસ અને મસા', en: 'Piles & Fissure', hi: 'बवासीर एवं मस्से' },
+    shortDesc: {
+      gu: 'પાચન સુધારીને મૂળમાંથી રાહત માટે સૌમ્ય આયુર્વેદિક ઉપચાર.',
+      en: 'Gentle, root-cause Ayurvedic care focused on soothing relief and healthy digestion.',
+      hi: 'पाचन को सुधारकर जड़ से राहत के लिए सौम्य आयुर्वेदिक उपचार।',
+    },
+    category: 'digestive',
+    spriteIndex: 0,
+    isCoreCard: true,
+    doshaNote: {
+      gu: 'સામાન્ય રીતે પિત્ત અને વાત દોષની અસંતુલન તેમજ કબજિયાત સાથે જોડાયેલ.',
+      en: 'Often linked with Pitta–Vata imbalance and prolonged constipation.',
+      hi: 'सामान्यतः पित्त एवं वात दोष के असंतुलन तथा कब्ज से संबंधित।',
+    },
+    symptoms: [
+      { gu: 'બળતરા, દુખાવો કે ખંજવાળની ફરિયાદ', en: 'Burning, discomfort, or itching', hi: 'जलन, दर्द या खुजली की शिकायत' },
+      { gu: 'મળત્યાગ સમયે કઠિનતા અથવા રક્તસ્ત્રાવ', en: 'Straining or occasional bleeding', hi: 'मलत्याग के समय कठिनाई या रक्तस्राव' },
+      { gu: 'લાંબા સમયથી રહેતી કબજિયાત', en: 'Chronic constipation and heaviness', hi: 'लंबे समय से रहने वाली कब्ज' },
+    ],
+    careApproach: [
+      { gu: 'પાચન અગ્નિને મજબૂત કરવા યોગ્ય ઔષધિય સલાહ', en: 'Digestive-fire balancing herbal recommendations', hi: 'पाचन अग्नि को संतुलित करने हेतु औषधीय मार्गदर्शन' },
+      { gu: 'ઓપરેશન વગર શક્ય આરામદાયક માર્ગદર્શન (સ્થિતિ મુજબ)', en: 'Non-surgical conservative care plan assessed during visit', hi: 'स्थिति के अनुसार बिना सर्जरी सौम्य देखभाल योजना' },
+      { gu: 'રોજિંદી બેઠક અને પાણી પીવાની આદતોમાં સુધારો', en: 'Daily posture, hydration, and bowel-habit coaching', hi: 'दैनिक बैठक, जल सेवन एवं आदतों में सुधार' },
+    ],
+    dietTips: {
+      prefer: [
+        { gu: 'તાજી છાશ, પપૈયું, દૂધી અને લીલા શાકભાજી', en: 'Fresh buttermilk, papaya, bottle gourd & greens', hi: 'ताज़ा छाछ, पपीता, लौकी एवं हरी सब्ज़ियाँ' },
+        { gu: 'હૂંફાળું પાણી અને રેસાવાળો ખોરાક', en: 'Warm water and fiber-rich home meals', hi: 'गुनगुना पानी एवं फाइबर युक्त घर का भोजन' },
+      ],
+      avoid: [
+        { gu: 'વધારે તીખું, તળેલું અને મેંદાવાળો ખોરાક', en: 'Excess spicy, deep-fried & refined flour foods', hi: 'अधिक तीखा, तला हुआ एवं मैदा युक्त भोजन' },
+        { gu: 'રાત્રે મોડે સુધી જાગવું અને લાંબો સમય બેસવું', en: 'Late nights and prolonged uninterrupted sitting', hi: 'देर रात तक जागना एवं लगातार बैठना' },
+      ],
+    },
+    durationNote: {
+      gu: 'પ્રથમ તપાસ પછી સ્થિતિ મુજબ 3 થી 8 અઠવાડિયાની આહાર-ઔષધ યોજના નક્કી થાય છે.',
+      en: 'Following consultation, a 3 to 8 week care plan is tailored to symptom stage.',
+      hi: 'प्रथम जांच के बाद स्थिति अनुसार 3 से 8 सप्ताह की योजना बनाई जाती है।',
+    },
+  },
+  {
+    id: 'constipation',
+    title: { gu: 'કબજિયાત', en: 'Constipation', hi: 'कब्ज एवं गैस' },
+    shortDesc: {
+      gu: 'ગેસ, એસિડિટી અને અનિયમિત પેટ સાફ થવાની સમસ્યામાં કુદરતી સુધારો.',
+      en: 'Natural digestive correction for bloating, gas, acidity, and irregular bowel habits.',
+      hi: 'गैस, एसिडिटी और अनियमित पेट साफ होने की समस्या में प्राकृतिक सुधार।',
+    },
+    category: 'digestive',
+    spriteIndex: 1,
+    isCoreCard: true,
+    doshaNote: {
+      gu: 'મુખ્યત્વે વાત દોષની વૃદ્ધિ અને અનિયમિત દિનચર્યાને કારણે થાય છે.',
+      en: 'Primarily caused by aggravated Vata dosha and irregular meal timings.',
+      hi: 'मुख्यतः वात दोष की वृद्धि एवं अनियमित दिनचर्या से होती है।',
+    },
+    symptoms: [
+      { gu: 'પેટમાં ભારેપણું, ગેસ અને આફરો', en: 'Abdominal heaviness, gas, and bloating', hi: 'पेट में भारीपन, गैस और अफारा' },
+      { gu: 'સવારે પેટ પૂર્ણપણે સાફ ન થવું', en: 'Incomplete morning bowel movement', hi: 'सुबह पेट पूरी तरह साफ न होना' },
+      { gu: 'થાક, માથાનો દુખાવો અને ભૂખ ન લાગવી', en: 'Fatigue, dull headache, and poor appetite', hi: 'थकान, सिरदर्द एवं भूख कम लगना' },
+    ],
+    careApproach: [
+      { gu: 'આદત ન પડે તેવી કુદરતી આયુર્વેદિક દવાઓ', en: 'Gentle, non-habit-forming Ayurvedic herbal support', hi: 'आदत न डालने वाली सौम्य आयुर्वेदिक औषधियाँ' },
+      { gu: 'અગ્નિ અને કોષ્ઠ પરીક્ષણ મુજબ આહાર સમયપત્રક', en: 'Meal-timing schedule aligned to your digestive type', hi: 'पाचन प्रकार के अनुसार आहार समय-सारणी' },
+      { gu: 'સવારની હળવી કસરત અને ઊંઘનું નિયમન', en: 'Simple morning movement and sleep-cycle guidance', hi: 'सुबह के हल्के व्यायाम एवं नींद का संतुलन' },
+    ],
+    dietTips: {
+      prefer: [
+        { gu: 'પલાળેલી કાળી દ્રાક્ષ, અંજીર અને ગરમ ગાયનું ઘી', en: 'Soaked black raisins, figs & warm A2 ghee', hi: 'भीगी काली किशमिश, अंजीर एवं गुनगुना घी' },
+        { gu: 'નિયમિત સમયે સાદો ગરમ તાજો ખોરાક', en: 'Warm freshly cooked meals at fixed times', hi: 'नियत समय पर गरम, ताज़ा एवं सादा भोजन' },
+      ],
+      avoid: [
+        { gu: 'ઠંડા પીણાં, વાસી ખોરાક અને વધારે ચા-કોફી', en: 'Cold drinks, stale leftovers & excess tea/coffee', hi: 'ठंडे पेय, बासी भोजन एवं अधिक चाय-कॉफ़ी' },
+        { gu: 'સૂકા નાસ્તા અને રાત્રે ભારે ભોજન', en: 'Dry packaged snacks and heavy late dinners', hi: 'सूखे पैकेट स्नैक्स और देर रात भारी भोजन' },
+      ],
+    },
+    durationNote: {
+      gu: 'સામાન્ય રીતે 2 થી 6 અઠવાડિયામાં પાચન લયમાં સ્પષ્ટ સુધારો અનુભવાય છે.',
+      en: 'Most patients notice steadier digestion within 2 to 6 weeks of routine care.',
+      hi: 'सामान्यतः 2 से 6 सप्ताह में पाचन में स्पष्ट सुधार अनुभव होता है।',
+    },
+  },
+  {
+    id: 'pcod',
+    title: { gu: 'PCOD / PCOS', en: 'PCOD / PCOS', hi: 'PCOD / PCOS' },
+    shortDesc: {
+      gu: 'માસિક અનિયમિતતા અને હોર્મોનલ સંતુલન માટે વ્યક્તિગત માર્ગદર્શન.',
+      en: 'Personalized Ayurvedic support for cycle regularity and natural hormonal balance.',
+      hi: 'अनियमित मासिक धर्म और हार्मोनल संतुलन के लिए व्यक्तिगत मार्गदर्शन।',
+    },
+    category: 'women',
+    spriteIndex: 2,
+    isCoreCard: true,
+    doshaNote: {
+      gu: 'કફ અને વાત દોષની અસંતુલન તેમજ મેટાબોલિક ધીમાપણા સાથે સંકળાયેલ.',
+      en: 'Associated with Kapha–Vata imbalance and sluggish metabolic rhythm.',
+      hi: 'कफ एवं वात दोष के असंतुलन तथा धीमे मेटाबोलिज़्म से जुड़ा होता है।',
+    },
+    symptoms: [
+      { gu: 'અનિયમિત માસિક અથવા અતિશય દુખાવો', en: 'Delayed, irregular, or painful cycles', hi: 'अनियमित मासिक धर्म या अत्यधिक दर्द' },
+      { gu: 'વજન વધવું, થાક અને મૂડમાં બદલાવ', en: 'Sudden weight gain, fatigue, and mood shifts', hi: 'वजन बढ़ना, थकान एवं मूड में बदलाव' },
+      { gu: 'ચહેરા પર ખીલ અથવા વાળ ખરવાની તકલીફ', en: 'Acne breakouts or hair thinning', hi: 'चेहरे पर मुंहासे या बालों का झड़ना' },
+    ],
+    careApproach: [
+      { gu: 'પ્રકૃતિ મુજબ હોર્મોન સંતુલન માટે ઔષધિય સારવાર', en: 'Constitution-based herbal care for endocrine balance', hi: 'प्रकृति अनुसार हार्मोनल संतुलन हेतु औषधीय उपचार' },
+      { gu: 'માસિક ચક્રના તબક્કા મુજબ આહાર અને યોગ સલાહ', en: 'Cycle-aware nutrition, stress, and yoga guidance', hi: 'मासिक चक्र के अनुसार आहार, तनाव प्रबंधन एवं योग सलाह' },
+      { gu: 'અગાઉના સોનોગ્રાફી/હોર્મોન રિપોર્ટનું વિગતવાર મૂલ્યાંકન', en: 'Detailed review of prior ultrasound and hormone reports', hi: 'पूर्व रिपोर्ट और सोनोग्राफी का विस्तृत मूल्यांकन' },
+    ],
+    dietTips: {
+      prefer: [
+        { gu: 'મગ, મેથી, તલ, તાજા ફળો અને હૂંફાળું પાણી', en: 'Moong lentils, fenugreek, sesame & seasonal fruits', hi: 'मूंग, मेथी, तिल, मौसमी फल एवं गुनगुना पानी' },
+        { gu: 'રોજ 30–40 મિનિટ ચાલવું અને પ્રાણાયામ', en: 'Daily 30–40 min brisk walk and pranayama', hi: 'रोज़ 30–40 मिनट टहलना और प्राणायाम' },
+      ],
+      avoid: [
+        { gu: 'ખાંડ, બેકરી પ્રોડક્ટ્સ અને વધારે દૂધની મીઠાઈઓ', en: 'Refined sugar, bakery goods & heavy sweets', hi: 'चीनी, बेकरी उत्पाद एवं भारी मिठाइयाँ' },
+        { gu: 'દિવસે ઊંઘવું અને અનિયમિત સૂવાનો સમય', en: 'Daytime napping and erratic sleep hours', hi: 'दिन में सोना एवं अनियमित नींद' },
+      ],
+    },
+    durationNote: {
+      gu: 'સ્થાયી સંતુલન માટે સામાન્ય રીતે 3 થી 6 મહિનાના નિયમિત ફોલો-અપની સલાહ અપાય છે.',
+      en: 'A 3 to 6 month guided follow-up schedule is usually recommended for steady balance.',
+      hi: 'स्थायी संतुलन के लिए सामान्यतः 3 से 6 माह के नियमित फॉलो-अप की सलाह दी जाती है।',
+    },
+  },
+  {
+    id: 'joint-pain',
+    title: { gu: 'સાંધાનો દુખાવો', en: 'Joint Pain', hi: 'जोड़ों का दर्द' },
+    shortDesc: {
+      gu: 'ઘૂંટણ, કમર, ગરદન અને સાયટિકાના દુખાવામાં કુદરતી રાહત.',
+      en: 'Targeted Ayurvedic care for knee, back, neck stiffness, and sciatic discomfort.',
+      hi: 'घुटने, कमर, गर्दन और साइटिका के दर्द में प्राकृतिक राहत।',
+    },
+    category: 'pain',
+    spriteIndex: 3,
+    isCoreCard: true,
+    doshaNote: {
+      gu: 'વાત દોષ અને શરીરમાં જમા થયેલા આમ (ટોક્સિન્સ)ને કારણે જકડાહટ વધે છે.',
+      en: 'Aggravated Vata and accumulated Ama (metabolic waste) contribute to stiffness.',
+      hi: 'वात दोष और शरीर में जमा आम (टॉक्सिन्स) से जकड़न व दर्द बढ़ता है।',
+    },
+    symptoms: [
+      { gu: 'સવારે ઉઠતી વખતે સાંધામાં જકડાહટ', en: 'Morning stiffness in knees, fingers, or back', hi: 'सुबह उठने पर जोड़ों में जकड़न' },
+      { gu: 'દાદર ચડવા કે લાંબુ ચાલવામાં દુખાવો', en: 'Pain while climbing stairs or walking far', hi: 'सीढ़ियाँ चढ़ने या चलने में तकलीफ' },
+      { gu: 'કમરથી પગ સુધી જતી કળતર કે ખાલી ચડવી', en: 'Radiating ache or numbness down the leg', hi: 'कमर से पैर तक जाने वाला दर्द या सुन्नपन' },
+    ],
+    careApproach: [
+      { gu: 'આંતરિક શોથ (સોજો) ઘટાડતી આયુર્વેદિક સલાહ', en: 'Herbal support to calm inflammation and nourish tissues', hi: 'आंतरिक सूजन कम करने एवं पोषण हेतु आयुर्वेदिक सलाह' },
+      { gu: 'હૂંફાળા ઔષધિય તેલથી માલિશ અને શેકનું માર્ગદર્શન', en: 'Home warm-oil abhyanga and gentle fomentation guide', hi: 'गुनगुने औषधीय तेल से मालिश एवं सिकाई मार्गदर्शन' },
+      { gu: 'વજન અને દૈનિક હલનચલનનું સંતુલન', en: 'Joint-friendly mobility and weight-balance plan', hi: 'वजन संतुलन एवं हल्के व्यायाम की योजना' },
+    ],
+    dietTips: {
+      prefer: [
+        { gu: 'હળદર, સૂંઠ, લસણ, મેથી અને તલનું તેલ', en: 'Turmeric, dry ginger, garlic, fenugreek & sesame oil', hi: 'हल्दी, सोंठ, लहसुन, मेथी एवं तिल का तेल' },
+        { gu: 'ગરમ સૂપ અને પચવામાં હળવો આહાર', en: 'Warm soups and easy-to-digest cooked food', hi: 'गर्म सूप एवं सुपाच्य पका हुआ भोजन' },
+      ],
+      avoid: [
+        { gu: 'ઠંડો, વાસી, દહીં (રાત્રે) અને ખાટો ખોરાક', en: 'Cold leftovers, nighttime curd & very sour foods', hi: 'ठंडा, बासी, रात में दही एवं अधिक खट्टा भोजन' },
+        { gu: 'વધુ સમય એસીમાં ઠંડી હવા સામે બેસવું', en: 'Direct cold AC draft on joints', hi: 'सीधी ठंडी हवा या एसी में देर तक बैठना' },
+      ],
+    },
+    durationNote: {
+      gu: 'દુખાવાની અવધિ મુજબ 4 થી 12 અઠવાડિયાની ક્રમશઃ સુધારણા યોજના.',
+      en: 'Progressive 4 to 12 week care plan depending on chronicity.',
+      hi: 'दर्द की अवधि के अनुसार 4 से 12 सप्ताह की क्रमिक सुधार योजना।',
+    },
+  },
+  {
+    id: 'skin-hair',
+    title: { gu: 'ત્વચા અને વાળ', en: 'Skin & Hair', hi: 'त्वचा एवं बाल' },
+    shortDesc: {
+      gu: 'ખીલ, એલર્જી, વાળ ખરવા અને ખોડા માટે આંતરિક શુદ્ધિ આધારિત ઉપચાર.',
+      en: 'Inside-out herbal balance for acne, allergies, hair fall, dandruff, and dull skin.',
+      hi: 'मुंहासे, एलर्जी, बाल झड़ने और रूसी के लिए आंतरिक शुद्धि आधारित उपचार।',
+    },
+    category: 'lifestyle',
+    spriteIndex: 4,
+    isCoreCard: true,
+    doshaNote: {
+      gu: 'રક્ત અને પિત્ત દોષની અશુદ્ધિ, તણાવ અને અનિયમિત ઊંઘથી વધારે અસર થાય છે.',
+      en: 'Influenced by Pitta imbalance, stress, digestion, and disturbed sleep.',
+      hi: 'पित्त दोष, तनाव, पाचन और अनियमित नींद से त्वचा व बालों पर असर पड़ता है।',
+    },
+    symptoms: [
+      { gu: 'વારંવાર થતા ખીલ, ડાઘ કે ત્વચાની ખંજવાળ', en: 'Recurring acne, blemishes, or itchy rashes', hi: 'बार-बार मुंहासे, दाग या त्वचा की खुजली' },
+      { gu: 'વધુ પડતા વાળ ખરવા અને અકાળે સફેદ થવા', en: 'Excess hair fall and premature greying', hi: 'अधिक बाल झड़ना एवं असमय सफेद होना' },
+      { gu: 'સૂકી ત્વચા અથવા ખોડાની સમસ્યા', en: 'Dryness, flaking, or stubborn dandruff', hi: 'रूखी त्वचा या जिद्दी रूसी' },
+    ],
+    careApproach: [
+      { gu: 'રક્તશુદ્ધિ અને પાચન સુધારણા આધારિત દવાઓ', en: 'Internal blood-purifying and digestive-support regimen', hi: 'रक्तशुद्धि एवं पाचन सुधार आधारित औषधीय योजना' },
+      { gu: 'પ્રકૃતિ અનુસાર હેર-ઓઇલ અને ફેસ-કેર રૂટીન', en: 'Prakriti-matched herbal oil and gentle care routine', hi: 'प्रकृति अनुसार हर्बल तेल एवं सौम्य देखभाल रूटीन' },
+      { gu: 'તણાવ અને ઊંઘનું વ્યવસ્થાપન', en: 'Stress relief and restorative sleep rhythm', hi: 'तनाव प्रबंधन एवं गहरी नींद की दिनचर्या' },
+    ],
+    dietTips: {
+      prefer: [
+        { gu: 'આમળા, લીમડો, કાળી દ્રાક્ષ અને મોસમી ફળો', en: 'Amla, soaked raisins, cucumber & seasonal fruits', hi: 'आंवला, भीगी किशमिश, खीरा एवं मौसमी फल' },
+        { gu: 'પૂરતું પાણી અને તાજી ઘરની રસોઈ', en: 'Adequate hydration and fresh home-cooked meals', hi: 'पर्याप्त पानी एवं ताज़ा घर का भोजन' },
+      ],
+      avoid: [
+        { gu: 'દૂધ અને મીઠા વગરના ખારા ખોરાકનું મિશ્રણ', en: 'Incompatible food pairs like milk with salty snacks', hi: 'विरुद्ध आहार जैसे दूध के साथ नमकीन भोजन' },
+        { gu: 'કેમિકલયુક્ત ભારે કોસ્મેટિક્સ અને તીખો ખોરાક', en: 'Harsh chemical products and excessive fried spice', hi: 'केमिकल युक्त उत्पाद एवं अधिक तीखा-तला भोजन' },
+      ],
+    },
+    durationNote: {
+      gu: 'ત્વચા અને વાળના કુદરતી ચક્ર મુજબ 6 થી 12 અઠવાડિયાની ધીરજપૂર્વક સારવાર.',
+      en: 'Follows natural skin and hair renewal cycles over 6 to 12 weeks.',
+      hi: 'त्वचा और बालों के प्राकृतिक चक्र के अनुसार 6 से 12 सप्ताह की देखभाल।',
+    },
+  },
+  {
+    id: 'weight',
+    title: { gu: 'વજન નિયંત્રણ', en: 'Weight Management', hi: 'वजन नियंत्रण' },
+    shortDesc: {
+      gu: 'ક્રેશ ડાયેટ વગર સ્વસ્થ અને ટકાઉ રીતે વજન સંતુલિત કરવાની પદ્ધતિ.',
+      en: 'Sustainable, healthy weight balance without harsh crash dieting or weakness.',
+      hi: 'क्रैश डाइट के बिना स्वस्थ और स्थायी रूप से वजन संतुलित करने की पद्धति।',
+    },
+    category: 'lifestyle',
+    spriteIndex: 5,
+    isCoreCard: true,
+    doshaNote: {
+      gu: 'કફ દોષની વૃદ્ધિ અને ધીમા ચયાપચય (મંદાગ્નિ)ને સુધારવા પર ધ્યાન અપાય છે.',
+      en: 'Focuses on improving sluggish metabolism (Mandagni) and Kapha balance.',
+      hi: 'कफ दोष के संतुलन और धीमे मेटाबोलिज़्म (मंदाग्नि) को सुधारने पर ध्यान दिया जाता है।',
+    },
+    symptoms: [
+      { gu: 'પેટ અને કમરની આસપાસ વધતી ચરબી', en: 'Stubborn abdominal or waist weight gain', hi: 'पेट एवं कमर के आसपास बढ़ती चर्बी' },
+      { gu: 'હંમેશા સુસ્તી, આળસ અને ભારેપણું લાગવું', en: 'Daytime sluggishness, fatigue, and heaviness', hi: 'सुस्ती, आलस्य एवं शरीर में भारीपन' },
+      { gu: 'વજન સાથે થાઇરોઇડ કે PCOD ની તકલીફ', en: 'Weight shifts alongside thyroid or PCOD concerns', hi: 'वजन के साथ थायरॉइड या PCOD की शिकायत' },
+    ],
+    careApproach: [
+      { gu: 'તમારી BMI અને પ્રકૃતિ મુજબ વ્યક્તિગત આહાર ચાર્ટ', en: 'BMI and Prakriti-aligned realistic meal chart', hi: 'BMI एवं प्रकृति अनुसार व्यावहारिक आहार चार्ट' },
+      { gu: 'મેટાબોલિઝમ સુધારતી આયુર્વેદિક સલાહ', en: 'Herbal metabolic support without laxative dependency', hi: 'मेटाबोलिज़्म बढ़ाने हेतु सुरक्षित आयुर्वेदिक सलाह' },
+      { gu: 'દર પખવાડિયે પ્રગતિ અને દિનચર્યાની સમીક્ષા', en: 'Bi-weekly progress check-ins and habit coaching', hi: 'पाक्षिक प्रगति समीक्षा एवं दिनचर्या मार्गदर्शन' },
+    ],
+    dietTips: {
+      prefer: [
+        { gu: 'સવારે હૂંફાળું પાણી, મગ, જવ અને લીલા શાકભાજી', en: 'Warm morning water, moong, barley & steamed greens', hi: 'सुबह गुनगुना पानी, मूंग, जौ एवं हरी सब्ज़ियाँ' },
+        { gu: 'સાંજે સૂર્યાસ્ત આસપાસ હળવું ભોજન', en: 'Light early dinner before late evening', hi: 'शाम को हल्का और जल्दी भोजन' },
+      ],
+      avoid: [
+        { gu: 'પેકેજ્ડ નાસ્તા, ઠંડા પીણાં અને વધારે ખાંડ', en: 'Packaged snacks, sugary drinks & refined desserts', hi: 'पैकेट स्नैक्स, मीठे पेय एवं अधिक चीनी' },
+        { gu: 'જમ્યા પછી તરત જ સૂઈ જવું', en: 'Sleeping immediately after meals', hi: 'भोजन के तुरंत बाद सो जाना' },
+      ],
+    },
+    durationNote: {
+      gu: 'સુરક્ષિત અને ટકાઉ પરિણામ માટે માસિક લક્ષ્યાંક સાથે માર્ગદર્શન.',
+      en: 'Monthly milestones focused on safe, steady, and lasting wellness.',
+      hi: 'सुरक्षित और स्थायी परिणाम हेतु मासिक लक्ष्य के साथ मार्गदर्शन।',
+    },
+  },
+  {
+    id: 'diabetes',
+    title: { gu: 'ડાયાબિટીસ માર્ગદર્શન', en: 'Diabetes Support', hi: 'मधुमेह (डायबिटीज़) सलाह' },
+    shortDesc: {
+      gu: 'શુગર નિયંત્રણ, આહાર અને દિનચર્યા માટે સહાયક આયુર્વેદિક સલાહ.',
+      en: 'Complementary Ayurvedic lifestyle and diet guidance for healthy blood sugar.',
+      hi: 'शुगर नियंत्रण, आहार एवं दिनचर्या के लिए सहायक आयुर्वेदिक मार्गदर्शन।',
+    },
+    category: 'lifestyle',
+    isCoreCard: false,
+    doshaNote: {
+      gu: 'પ્રમેહમાં કફ અને મેદ ધાતુના સંતુલન પર વિશેષ ભાર મુકાય છે.',
+      en: 'Focuses on balancing Kapha and healthy metabolic utilization.',
+      hi: 'प्रमेह में कफ और मेद धातु के संतुलन पर विशेष ध्यान दिया जाता है।',
+    },
+    symptoms: [
+      { gu: 'વારંવાર તરસ લાગવી અથવા પેશાબ થવો', en: 'Frequent thirst or urination', hi: 'बार-बार प्यास लगना या पेशाब आना' },
+      { gu: 'વગર કારણે થાક અને નબળાઈ અનુભવાવી', en: 'Unexplained fatigue or low stamina', hi: 'बिना कारण थकान और कमज़ोरी' },
+    ],
+    careApproach: [
+      { gu: 'ચાલુ દવાઓ સાથે સુરક્ષિત સહાયક માર્ગદર્શન', en: 'Safe complementary guidance alongside prescribed care', hi: 'चल रही दवाओं के साथ सुरक्षित सहायक मार्गदर्शन' },
+      { gu: 'HbA1c અને શુગર રિપોર્ટ આધારિત આહાર પ્લાન', en: 'Report-guided meal and exercise structuring', hi: 'रिपोर्ट आधारित आहार और व्यायाम योजना' },
+    ],
+    dietTips: {
+      prefer: [{ gu: 'કારેલા, મેથી, જાંબુ, જવ અને મગ', en: 'Bitter gourd, fenugreek, jamun, barley & moong', hi: 'करेला, मेथी, जामुन, जौ एवं मूंग' }],
+      avoid: [{ gu: 'સફેદ ખાંડ, મેંદો અને વધુ પડતો ગળ્યો ખોરાક', en: 'Refined sugar, white flour & sweetened drinks', hi: 'सफेद चीनी, मैदा एवं मीठे पेय' }],
+    },
+    durationNote: {
+      gu: 'નિયમિત રિપોર્ટ ટ્રેકિંગ સાથે માસિક સમીક્ષા.',
+      en: 'Monthly review alongside regular lab report tracking.',
+      hi: 'नियमित रिपोर्ट ट्रैकिंग के साथ मासिक समीक्षा।',
+    },
+  },
+  {
+    id: 'acidity',
+    title: { gu: 'એસિડિટી અને ગેસ', en: 'Acidity & Gas', hi: 'एसिडिटी एवं गैस' },
+    shortDesc: {
+      gu: 'છાતીમાં બળતરા, ખાટા ઓડકાર અને અપચાથી રાહત માટે સૌમ્ય ઉપાય.',
+      en: 'Cooling Ayurvedic guidance for heartburn, sour belching, and indigestion.',
+      hi: 'सीने में जलन, खट्टी डकार एवं अपच से राहत के लिए सौम्य उपाय।',
+    },
+    category: 'digestive',
+    isCoreCard: false,
+    doshaNote: {
+      gu: 'પિત્ત દોષની વૃદ્ધિ અને તીખા-અનિયમિત આહારથી થાય છે.',
+      en: 'Linked with excess Pitta and irregular, spicy eating habits.',
+      hi: 'पित्त दोष की वृद्धि और अनियमित तीखे भोजन से उत्पन्न होती है।',
+    },
+    symptoms: [
+      { gu: 'છાતી અને ગળામાં બળતરા થવી', en: 'Burning sensation in chest or throat', hi: 'सीने और गले में जलन होना' },
+      { gu: 'ખાટા ઓડકાર અને ઊલટી જેવું લાગવું', en: 'Sour belching and queasiness after meals', hi: 'खट्टी डकार और मिचली जैसा लगना' },
+    ],
+    careApproach: [
+      { gu: 'પિત્ત શાંત કરનાર સૌમ્ય ઔષધિય સલાહ', en: 'Cooling herbal support to soothe the stomach lining', hi: 'पित्त शांत करने हेतु सौम्य औषधीय सलाह' },
+      { gu: 'લાંબો ઉપવાસ ટાળીને યોગ્ય ભોજન અંતર', en: 'Structured meal gaps to prevent acid spikes', hi: 'लम्बा उपवास टालकर सही भोजन अंतराल' },
+    ],
+    dietTips: {
+      prefer: [{ gu: 'મીઠાં ફળ, વરિયાળી, સાકર, દૂધી અને નાળિયેર પાણી', en: 'Fennel water, bottle gourd, sweet fruits & coconut water', hi: 'सौंफ, लौकी, मीठे फल एवं नारियल पानी' }],
+      avoid: [{ gu: 'વધારે મરચું, આથાવાળો ખોરાક અને ખાલી પેટે ચા', en: 'Excess chili, fermented foods & empty-stomach tea', hi: 'अधिक मिर्च, खमीर युक्त भोजन एवं खाली पेट चाय' }],
+    },
+    durationNote: {
+      gu: 'સામાન્ય રીતે 2 થી 4 અઠવાડિયામાં બળતરામાં સારો ફેર પડે છે.',
+      en: 'Heartburn and bloating generally calm within 2 to 4 weeks.',
+      hi: 'सामान्यतः 2 से 4 सप्ताह में जलन में अच्छा लाभ मिलता है।',
+    },
+  },
+  {
+    id: 'thyroid-migraine',
+    title: { gu: 'થાઈરોઈડ અને માઈગ્રેન', en: 'Thyroid & Migraine', hi: 'थायरॉइड एवं माइग्रेन' },
+    shortDesc: {
+      gu: 'અનિદ્રા, માથાનો દુખાવો અને થાઈરોઈડ સંતુલન માટે સમગ્ર માર્ગદર્શન.',
+      en: 'Holistic support for sleep quality, recurring headaches, and thyroid wellness.',
+      hi: 'अनिद्रा, सिरदर्द एवं थायरॉइड संतुलन के लिए समग्र मार्गदर्शन।',
+    },
+    category: 'women',
+    isCoreCard: false,
+    doshaNote: {
+      gu: 'વાત-પિત્ત સંતુલન, તણાવ અને દિનચર્યા સુધારણા આધારિત.',
+      en: 'Focuses on Vata–Pitta steadiness, rest, and routine balance.',
+      hi: 'वात-पित्त संतुलन, तनाव मुक्ति एवं दिनचर्या सुधार पर आधारित।',
+    },
+    symptoms: [
+      { gu: 'એક તરફનો માથાનો દુખાવો કે પ્રકાશથી તકલીફ', en: 'One-sided throbbing headache or light sensitivity', hi: 'आधे सिर में दर्द या तेज़ रोशनी से परेशानी' },
+      { gu: 'અનિદ્રા, થાક અને વજન વધઘટ', en: 'Poor sleep, fatigue, or unexplained weight changes', hi: 'नींद की कमी, थकान या वजन में उतार-चढ़ाव' },
+    ],
+    careApproach: [
+      { gu: 'તણાવ ઘટાડતી દિનચર્યા અને પ્રાણાયામ પદ્ધતિ', en: 'Calming evening routines and guided breathing', hi: 'तनाव कम करने वाली दिनचर्या एवं प्राणायाम' },
+      { gu: 'રિપોર્ટ મુજબ પૂરક આયુર્વેદિક માર્ગદર્શન', en: 'Report-based complementary herbal wellness plan', hi: 'रिपोर्ट अनुसार सहायक आयुर्वेदिक योजना' },
+    ],
+    dietTips: {
+      prefer: [{ gu: 'બદામ, અખરોટ, ધાણાનું પાણી અને ગરમ ઘી', en: 'Soaked almonds, coriander-seed water & warm ghee', hi: 'भीगे बादाम, धनिया पानी एवं गुनगुना घी' }],
+      avoid: [{ gu: 'રાત્રે મોડે સુધી સ્ક્રીન અને ભૂખ્યા રહેવું', en: 'Late-night screen exposure and skipping meals', hi: 'देर रात स्क्रीन और भोजन छोड़ना' }],
+    },
+    durationNote: {
+      gu: '4 થી 8 અઠવાડિયાના નિયમિત ફોલો-અપમાં સારી સ્થિરતા.',
+      en: 'Follow-up across 4 to 8 weeks helps stabilize triggers.',
+      hi: '4 से 8 सप्ताह के नियमित फॉलो-अप से बेहतर स्थिरता मिलती है।',
+    },
+  },
+];
+
+const GUIDE_VIDEOS = [
+  {
+    id: 'g0',
+    title: { gu: 'ડૉ. ચંદ્રિકા સાથે મુલાકાત', en: 'Consultation with Dr. Chandrika', hi: 'डॉ. चंद्रिका से परामर्श' },
+    summary: {
+      gu: 'તમારી મુખ્ય તકલીફ વિશે ડૉક્ટર સાથે પ્રથમ મુલાકાતમાં કેવી રીતે વાત કરવી.',
+      en: 'What to expect during your first consultation and how to share your concerns.',
+      hi: 'पहली मुलाकात में अपनी मुख्य समस्या डॉक्टर को कैसे बताएं।',
+    },
+    duration: '0:45',
+    poster: CLINIC_ASSETS.cover0,
+    videoUrl: 'https://sunshineayurvedaclinic.nevil-4935.chatgpt.site/topic0.mp4',
+  },
+  {
+    id: 'g1',
+    title: { gu: 'ડાયાબિટીસ', en: 'Diabetes Guidance', hi: 'डायबिटीज़ मार्गदर्शन' },
+    summary: {
+      gu: 'ડાયાબિટીસ માટે ડૉક્ટરને કયા મહત્વના પ્રશ્નો પૂછવા અને કયા રિપોર્ટ સાથે લાવવા.',
+      en: 'Key questions to ask your Ayurvedic doctor about sugar care and lab reports.',
+      hi: 'डायबिटीज़ के लिए डॉक्टर से पूछने योग्य जरूरी सवाल और रिपोर्ट्स।',
+    },
+    duration: '0:52',
+    poster: CLINIC_ASSETS.cover1,
+    videoUrl: 'https://sunshineayurvedaclinic.nevil-4935.chatgpt.site/topic1.mp4',
+  },
+  {
+    id: 'g2',
+    title: { gu: 'વજન ઘટાડવું', en: 'Healthy Weight Loss', hi: 'स्वस्थ वजन घटाना' },
+    summary: {
+      gu: 'ક્રેશ ડાયેટ વગર આયુર્વેદિક રીતે સ્વસ્થ વજન સંતુલન અંગે સરળ સમજ.',
+      en: 'How Ayurveda approaches sustainable weight reduction without weakness.',
+      hi: 'बिना क्रैश डाइट आयुर्वेद से वजन कम करने की सरल समझ।',
+    },
+    duration: '0:48',
+    poster: CLINIC_ASSETS.cover2,
+    videoUrl: 'https://sunshineayurvedaclinic.nevil-4935.chatgpt.site/topic2.mp4',
+  },
+  {
+    id: 'g3',
+    title: { gu: 'કબજિયાત', en: 'Constipation Relief', hi: 'कब्ज से राहत' },
+    summary: {
+      gu: 'પાચન સુધારવા માટે આહાર અને દિનચર્યામાં નાના પણ અસરકારક ફેરફાર.',
+      en: 'Small daily diet and habit adjustments that improve bowel comfort.',
+      hi: 'पाचन सुधारने के लिए आहार और दिनचर्या में छोटे प्रभावी बदलाव।',
+    },
+    duration: '0:42',
+    poster: CLINIC_ASSETS.cover3,
+    videoUrl: 'https://sunshineayurvedaclinic.nevil-4935.chatgpt.site/topic3.mp4',
+  },
+  {
+    id: 'g4',
+    title: { gu: 'નાડી પરીક્ષણ', en: 'Free Nadi Parikshan', hi: 'निःशुल्क नाड़ी परीक्षण' },
+    summary: {
+      gu: 'કાંડા પર નાડી પરીક્ષણ કેવી રીતે થાય છે અને તેનાથી શું સમજાય છે.',
+      en: 'How traditional wrist pulse assessment reveals your dosha balance.',
+      hi: 'कलाई पर नाड़ी परीक्षण कैसे होता है और इससे क्या पता चलता है।',
+    },
+    duration: '0:55',
+    poster: CLINIC_ASSETS.cover4,
+    videoUrl: 'https://sunshineayurvedaclinic.nevil-4935.chatgpt.site/topic4.mp4',
+  },
+];
+
+const INITIAL_REVIEWS = [
+  {
+    id: 'seed-4',
+    author: 'Ramesh Kakadiya',
+    stars: 5,
+    body: 'હરસ મસા કબજીયાત તકલીફ માં ખૂબ રાહત મળી હવે સારુ છે',
+    topic: 'હરસ અને મસા',
+    createdAt: 1797852420000,
+    approved: true,
+    verifiedByClinic: true,
+  },
+  {
+    id: 'seed-3',
+    author: 'Verified Patient',
+    stars: 5,
+    body: 'Mulakat sari rhi badhuj detail ma samjave che. Doctor patience thi vat sambhale che.',
+    topic: 'General Consultation',
+    createdAt: 1797848478000,
+    approved: true,
+    verifiedByClinic: true,
+  },
+  {
+    id: 'seed-2',
+    author: 'Jayesh Patel',
+    stars: 5,
+    body: 'કબજીયાત માં ખૂબ સારું પરિણામ છે Thanks Sunshine Ayurveda',
+    topic: 'કબજિયાત',
+    createdAt: 1797760960000,
+    approved: true,
+    verifiedByClinic: true,
+  },
+  {
+    id: 'seed-1',
+    author: 'Rita Dobariya',
+    stars: 5,
+    body: 'વજન ઘટાડવા કન્સલ્ટ કરેલ ખૂબ સારું પરિણામ મળ્યું વજન ઘટવા સાથે બીજી તકલીફો પણ દૂર થઈ.',
+    topic: 'વજન નિયંત્રણ',
+    createdAt: 1797755941000,
+    approved: true,
+    verifiedByClinic: true,
+  },
+];
+
+const INITIAL_GALLERY = [
+  {
+    id: 'gal-1',
+    title: 'Free Nadi Parikshan',
+    caption: 'Traditional pulse examination during your first consultation',
+    src: CLINIC_ASSETS.pulseImg,
+    addedAt: 1797700000000,
+  },
+  {
+    id: 'gal-2',
+    title: 'Pure Herbal Formulations',
+    caption: 'Authentic herbs, turmeric, and traditional Ayurvedic preparations',
+    src: CLINIC_ASSETS.herbsHero,
+    addedAt: 1797700001000,
+  },
+  {
+    id: 'gal-3',
+    title: 'Dr. Chandrika Ladumor',
+    caption: 'BAMS (GAU) · Reg. GB I 21835 · Sunshine Ayurveda Clinic',
+    src: CLINIC_ASSETS.chandrikaTeam,
+    addedAt: 1797700002000,
+  },
+  {
+    id: 'gal-4',
+    title: 'Dr. Feni Mavani',
+    caption: 'BAMS (GAU) · Reg. GB I 26026 · Sunshine Ayurveda Clinic',
+    src: CLINIC_ASSETS.feniTeam,
+    addedAt: 1797700003000,
+  },
+];
+
+const DOSHA_QUESTIONS = [
+  {
+    id: 'q1',
+    question: {
+      gu: 'તમારી શારીરિક રચના અને વજન કેવું રહે છે?',
+      en: 'How would you describe your natural body frame & weight?',
+      hi: 'आपकी प्राकृतिक शारीरिक बनावट और वजन कैसा रहता है?',
+    },
+    options: [
+      { dosha: 'vata', label: { gu: 'પાતળું શરીર, વજન વધારવું મુશ્કેલ', en: 'Lean or light frame; hard to gain weight', hi: 'दुबला शरीर; वजन बढ़ना मुश्किल' } },
+      { dosha: 'pitta', label: { gu: 'મધ્યમ બાંધો, સંતુલિત વજન', en: 'Medium, athletic build; steady weight', hi: 'मध्यम बनावट; संतुलित वजन' } },
+      { dosha: 'kapha', label: { gu: 'ભારે/મજબૂત બાંધો, વજન ઝડપથી વધે', en: 'Broad or sturdy build; gains weight easily', hi: 'मज़बूत शरीर; वजन जल्दी बढ़ता है' } },
+    ],
+  },
+  {
+    id: 'q2',
+    question: {
+      gu: 'તમારી ભૂખ અને પાચનશક્તિ કેવી છે?',
+      en: 'How is your appetite and digestion most days?',
+      hi: 'आपकी भूख और पाचन शक्ति अधिकतर कैसी रहती है?',
+    },
+    options: [
+      { dosha: 'vata', label: { gu: 'અનિયમિત ભૂખ, ક્યારેક ગેસ કે કબજિયાત', en: 'Irregular appetite; prone to gas or dryness', hi: 'अनियमित भूख; गैस या कब्ज की शिकायत' } },
+      { dosha: 'pitta', label: { gu: 'તીવ્ર ભૂખ, જમવાનું મોડું થાય તો બળતરા', en: 'Strong appetite; acidity if meals are delayed', hi: 'तेज़ भूख; देर होने पर एसिडिटी या जलन' } },
+      { dosha: 'kapha', label: { gu: 'ધીમું પાચન, ઓછું ખાઈએ તોય ભારેપણું', en: 'Slow, steady digestion; feels heavy quickly', hi: 'धीमा पाचन; कम खाने पर भी भारीपन' } },
+    ],
+  },
+  {
+    id: 'q3',
+    question: {
+      gu: 'તમારી ત્વચા અને વાળની પ્રકૃતિ કેવી છે?',
+      en: 'What best describes your skin and hair naturally?',
+      hi: 'आपकी त्वचा और बालों का स्वभाव कैसा है?',
+    },
+    options: [
+      { dosha: 'vata', label: { gu: 'સૂકી ત્વચા, બરછટ અથવા પાતળા વાળ', en: 'Dry, cool skin; frizzy or dry hair', hi: 'रूखी त्वचा; सूखे या पतले बाल' } },
+      { dosha: 'pitta', label: { gu: 'સંવેદનશીલ/ગરમ ત્વચા, ખીલ કે વાળ સફેદ થવા', en: 'Warm, sensitive skin; prone to acne or greying', hi: 'गर्म/संवेदनशील त्वचा; मुंहासे या जल्दी सफेद बाल' } },
+      { dosha: 'kapha', label: { gu: 'ચીકણી/સુંવાળી ત્વચા, ઘાટા અને મજબૂત વાળ', en: 'Smooth, slightly oily skin; thick lustrous hair', hi: 'मुलायम/तैलीय त्वचा; घने और मज़बूत बाल' } },
+    ],
+  },
+  {
+    id: 'q4',
+    question: {
+      gu: 'તમને કયું હવામાન વધારે પસંદ આવે છે?',
+      en: 'Which weather feels most comfortable for you?',
+      hi: 'आपको कौन सा मौसम अधिक आरामदायक लगता है?',
+    },
+    options: [
+      { dosha: 'vata', label: { gu: 'હૂંફાળું વાતાવરણ, ઠંડીમાં જકડાહટ થાય', en: 'Warm & humid; easily bothered by cold wind', hi: 'गर्म वातावरण; ठंड में परेशानी होती है' } },
+      { dosha: 'pitta', label: { gu: 'ઠંડું અને શાંત હવામાન, ગરમી સહન ન થાય', en: 'Cool & breezy; quickly drained by heat', hi: 'ठंडा मौसम; तेज़ गर्मी जल्दी असहज करती है' } },
+      { dosha: 'kapha', label: { gu: 'સૂકું અને હૂંફાળું, ભેજમાં આળસ આવે', en: 'Warm & dry; feels sluggish in damp cold', hi: 'सूखा व हल्का गर्म; नमी/ठंड में सुस्ती' } },
+    ],
+  },
+  {
+    id: 'q5',
+    question: {
+      gu: 'તમારી ઊંઘની આદત કેવી છે?',
+      en: 'How would you describe your sleep pattern?',
+      hi: 'आपकी नींद की आदत कैसी रहती है?',
+    },
+    options: [
+      { dosha: 'vata', label: { gu: 'હળવી ઊંઘ, રાત્રે વારંવાર ઉઠી જવાય', en: 'Light sleeper; wakes up easily at night', hi: 'हल्की नींद; रात में बार-बार खुल जाती है' } },
+      { dosha: 'pitta', label: { gu: 'મધ્યમ પણ સારી ઊંઘ, મોડે સુધી જાગવું ગમે', en: 'Moderate sound sleep; active mind late night', hi: 'मध्यम गहरी नींद; दिमाग रात को सक्रिय रहता है' } },
+      { dosha: 'kapha', label: { gu: 'ઊંડી અને લાંબી ઊંઘ, સવારે ઉઠવું અઘરું', en: 'Deep, heavy sleep; hard to wake up early', hi: 'गहरी व लंबी नींद; सुबह उठना मुश्किल' } },
+    ],
+  },
+  {
+    id: 'q6',
+    question: {
+      gu: 'તણાવની સ્થિતિમાં તમારી પ્રતિક્રિયા કેવી હોય છે?',
+      en: 'How do you usually respond under stress?',
+      hi: 'तनाव की स्थिति में आपकी प्रतिक्रिया कैसी होती है?',
+    },
+    options: [
+      { dosha: 'vata', label: { gu: 'ચિંતા, વિચારોની અધીરાઈ અને બેચેની', en: 'Worry, overthinking, and restlessness', hi: 'चिंता, अधिक सोचना और बेचैनी' } },
+      { dosha: 'pitta', label: { gu: 'ચીડિયાપણું, ગુસ્સો કે ઉતાવળ', en: 'Irritability, frustration, or impatience', hi: 'चिड़चिड़ापन, गुस्सा या जल्दबाज़ी' } },
+      { dosha: 'kapha', label: { gu: 'શાંત પણ ઉદાસી અથવા કામ ટાળવાની વૃત્તિ', en: 'Calm outwardly, yet withdrawn or sluggish', hi: 'शांत पर उदासी या काम टालने की प्रवृत्ति' } },
+    ],
+  },
+];
+
+const DOSHA_PROFILES = {
+  vata: {
+    name: { gu: 'વાત પ્રકૃતિ', en: 'Vata Constitution', hi: 'वात प्रकृति' },
+    element: { gu: 'વાયુ + આકાશ', en: 'Air & Space', hi: 'वायु + आकाश' },
+    summary: {
+      gu: 'તમે ઊર્જાવાન, ઝડપી વિચારશીલ અને સર્જનાત્મક છો. નિયમિત ભોજન, ગરમ ખોરાક અને પૂરતી ઊંઘ તમને સૌથી વધુ સંતુલનમાં રાખે છે.',
+      en: 'You tend to be creative, alert, and energetic. Regular meal timings, warm cooked food, oil massage, and restful sleep keep you grounded.',
+      hi: 'आप ऊर्जावान, तेज़ सोच वाले और रचनात्मक हैं। नियमित समय पर गर्म भोजन, तेल मालिश और पूरी नींद आपको संतुलित रखती है।',
+    },
+    tips: [
+      { gu: 'હંમેશા હૂંફાળું પાણી અને તાજો ગરમ ખોરાક લો.', en: 'Prefer warm water and freshly cooked meals.', hi: 'हमेशा गुनगुना पानी और ताज़ा गर्म भोजन लें।' },
+      { gu: 'અઠવાડિયે 2–3 વાર હૂંફાળા તલના તેલથી માલિશ કરો.', en: 'Try warm sesame oil self-massage twice a week.', hi: 'सप्ताह में 2 बार गुनगुने तिल के तेल से मालिश करें।' },
+      { gu: 'સૂવાનો અને ઉઠવાનો સમય નિશ્ચિત રાખો.', en: 'Keep steady sleep and wake timings daily.', hi: 'सोने और जागने का समय निश्चित रखें।' },
+    ],
+    color: '#4c7a6b',
+  },
+  pitta: {
+    name: { gu: 'પિત્ત પ્રકૃતિ', en: 'Pitta Constitution', hi: 'पित्त प्रकृति' },
+    element: { gu: 'અગ્નિ + જળ', en: 'Fire & Water', hi: 'अग्नि + जल' },
+    summary: {
+      gu: 'તમારી પાચનશક્તિ અને નિર્ણયશક્તિ મજબૂત છે. ઠંડા ગુણધર્મવાળો સાદો આહાર, સમયસર ભોજન અને તણાવ-મુક્ત સાંજ તમારા માટે શ્રેષ્ઠ છે.',
+      en: 'You have sharp focus and strong digestion. Cooling whole foods, avoiding skipped meals, and calmer evenings maintain your natural harmony.',
+      hi: 'आपकी पाचन शक्ति और निर्णय क्षमता मज़बूत है। ठंडी तासीर वाला सादा आहार, समय पर भोजन और शांत शाम आपके लिए उत्तम है।',
+    },
+    tips: [
+      { gu: 'તીખું, વધુ ખાટું અને તળેલું ભોજન મર્યાદિત રાખો.', en: 'Limit excess spicy, sour, and fried foods.', hi: 'तीखा, अधिक खट्टा और तला भोजन सीमित रखें।' },
+      { gu: 'વરિયાળી, દૂધી અને તાજા મીઠા ફળોનો સમાવેશ કરો.', en: 'Include fennel, bottle gourd, and sweet fruits.', hi: 'सौंफ, लौकी और ताज़े मीठे फल शामिल करें।' },
+      { gu: 'બપોરે ભોજન ચૂકવું નહીં અને રાત્રે વહેલા ઊંઘો.', en: 'Never skip lunch and avoid late-night work.', hi: 'दोपहर का भोजन न छोड़ें और समय से सोएं।' },
+    ],
+    color: '#c76018',
+  },
+  kapha: {
+    name: { gu: 'કફ પ્રકૃતિ', en: 'Kapha Constitution', hi: 'कफ प्रकृति' },
+    element: { gu: 'પૃથ્વી + જળ', en: 'Earth & Water', hi: 'पृथ्वी + जल' },
+    summary: {
+      gu: 'તમે શાંત, સ્થિર અને સહનશીલ સ્વભાવના છો. હળવો ગરમ આહાર, સવારની સક્રિય કસરત અને વહેલા ઉઠવાની આદત તમારી સ્ફૂર્તિ વધારે છે.',
+      en: 'You are steady, calm, and naturally resilient. Light warm meals, active morning exercise, and avoiding daytime naps boost vitality.',
+      hi: 'आप शांत, स्थिर और सहनशील स्वभाव के हैं। हल्का गर्म भोजन, सुबह का व्यायाम और जल्दी उठना आपकी स्फूर्ति बढ़ाता है।',
+    },
+    tips: [
+      { gu: 'સવારે વહેલા ઉઠીને 30 મિનિટ ઝડપથી ચાલો.', en: 'Wake early and walk briskly for 30 minutes.', hi: 'सुबह जल्दी उठकर 30 मिनट तेज़ टहलें।' },
+      { gu: 'ખાંડ, તળેલું અને દિવસે સૂવાની આદત ટાળો.', en: 'Avoid heavy sweets and daytime sleeping.', hi: 'अधिक मीठा और दिन में सोने से बचें।' },
+      { gu: 'આદુ, હળદર અને મગ જેવા હળવા ખોરાકને પ્રાધાન્ય આપો.', en: 'Choose ginger, turmeric, barley, and moong.', hi: 'अदरक, हल्दी, जौ और मूंग को प्राथमिकता दें।' },
+    ],
+    color: '#155340',
+  },
+};
+
+const FAQS = [
+  {
+    id: 'f1',
+    question: {
+      gu: 'કન્સલ્ટેશન ફી કેટલી છે અને નાડી પરીક્ષણ માટે અલગ ચાર્જ છે?',
+      en: 'What is the consultation fee and is Nadi Parikshan charged separately?',
+      hi: 'परामर्श शुल्क कितना है और क्या नाड़ी परीक्षण का अलग चार्ज है?',
+    },
+    answer: {
+      gu: 'સનશાઇન આયુર્વેદા ક્લિનિકમાં ડૉક્ટર કન્સલ્ટેશન ફી માત્ર ₹100 છે અને તેની સાથે નાડી પરીક્ષણ સંપૂર્ણપણે નિઃશુલ્ક (₹0) છે.',
+      en: 'Doctor consultation is just ₹100, and traditional Nadi Parikshan (pulse assessment) is completely free with your consultation.',
+      hi: 'क्लि‍निक में डॉक्टर परामर्श शुल्क केवल ₹100 है और नाड़ी परीक्षण पूरी तरह निःशुल्क है।',
+    },
+  },
+  {
+    id: 'f2',
+    question: {
+      gu: 'ક્લિનિકનો સમય અને લોકેશન શું છે?',
+      en: 'What are the OPD timings and exact clinic address?',
+      hi: 'क्लि‍निक का समय और सही पता क्या है?',
+    },
+    answer: {
+      gu: 'સવારે 10:00 થી 12:30 અને બપોરે 3:30 થી સાંજે 7:00. સરનામું: 3rd Floor, Prime Shoppers, Near Rajpat Party Plot, Opp. Infinity Baug, Sarthana Jakatnaka, Surat.',
+      en: 'Morning 10:00 AM to 12:30 PM & Evening 3:30 PM to 7:00 PM. Address: 3rd Floor, Prime Shoppers, Near Rajpat Party Plot, Opp. Infinity Baug, Sarthana Jakatnaka, Surat.',
+      hi: 'सुबह 10:00 से 12:30 और दोपहर 3:30 से शाम 7:00 बजे। पता: 3rd Floor, Prime Shoppers, Near Rajpat Party Plot, Opp. Infinity Baug, Sarthana Jakatnaka, Surat.',
+    },
+  },
+  {
+    id: 'f3',
+    question: {
+      gu: 'પહેલી મુલાકાત વખતે શું સાથે લાવવું?',
+      en: 'What should I bring for my first visit?',
+      hi: 'पहली बार आते समय क्या साथ लाना चाहिए?',
+    },
+    answer: {
+      gu: 'જો તમારી પાસે અગાઉના બ્લડ રિપોર્ટ, સોનોગ્રાફી અથવા ચાલુ દવાઓની યાદી હોય તો સાથે લાવવી, જેથી ડૉક્ટર સચોટ માર્ગદર્શન આપી શકે.',
+      en: 'Please bring any previous blood tests, scan reports, or a list of current medications so our doctors can review your complete health picture.',
+      hi: 'कृपया अपनी पिछली जांच रिपोर्ट, सोनोग्राफी या चल रही दवाओं की सूची साथ लाएं ताकि सटीक मार्गदर्शन मिल सके।',
+    },
+  },
+  {
+    id: 'f4',
+    question: {
+      gu: 'શું ઑનલાઇન કન્સલ્ટેશન ઉપલબ્ધ છે?',
+      en: 'Is online consultation available for patients outside Surat?',
+      hi: 'क्या सूरत के बाहर के मरीज़ों के लिए ऑनलाइन परामर्श उपलब्ध है?',
+    },
+    answer: {
+      gu: 'હા, બુકિંગ ફોર્મમાં "ઑનલાઇન કન્સલ્ટેશન" પસંદ કરીને WhatsApp પર વિનંતી મોકલો. ક્લિનિક તરફથી સમય નક્કી થયા બાદ વિડિયો અથવા ફોન દ્વારા સલાહ મળી શકશે.',
+      en: 'Yes. Select "Online Consultation" in the booking form and send your request via WhatsApp. Once confirmed, our doctors will connect via video or phone.',
+      hi: 'जी हाँ, बुकिंग फॉर्म में "ऑनलाइन परामर्श" चुनकर WhatsApp पर अनुरोध भेजें। समय की पुष्टि के बाद वीडियो या फ़ोन पर परामर्श मिलेगा।',
+    },
+  },
+  {
+    id: 'f5',
+    question: {
+      gu: 'શું મારા અગાઉના રોગની દવાઓ ચાલુ હોય તો આયુર્વેદ લઈ શકાય?',
+      en: 'Can I consult Ayurveda while taking ongoing prescribed medicines?',
+      hi: 'क्या पहले से चल रही दवाओं के साथ आयुर्वेदिक सलाह ली जा सकती है?',
+    },
+    answer: {
+      gu: 'હા, તમે તમારી ચાલુ દવાઓની વિગત ડૉક્ટરને બતાવો. ડૉક્ટર સુરક્ષિત અંતર અને યોગ્ય આહાર-ઔષધ માર્ગદર્શન આપશે. કોઈ પણ દવા ડૉક્ટરને પૂછ્યા વગર બંધ ન કરવી.',
+      en: 'Yes. Share your ongoing prescriptions during consultation so our doctors can guide safe timing and complementary care. Never stop prescribed medicines without medical advice.',
+      hi: 'जी हाँ, डॉक्टर को अपनी चल रही दवाएं दिखाएं। वे सुरक्षित अंतराल और सहायक आहार-औषधि मार्गदर्शन देंगी। बिना सलाह कोई दवा बंद न करें।',
+    },
+  },
+];
+
+const UI_STRINGS = {
+  nav: {
+    home: { gu: 'હોમ', en: 'Home', hi: 'होम' },
+    team: { gu: 'ટીમ', en: 'Team', hi: 'टीम' },
+    care: { gu: 'સારવાર', en: 'Treatments', hi: 'उपचार' },
+    book: { gu: 'મુલાકાત', en: 'Book', hi: 'अपॉइंटमेंट' },
+    reviews: { gu: 'રિવ્યૂ', en: 'Reviews', hi: 'रिव्यू' },
+    call: { gu: 'કૉલ કરો', en: 'Call Now', hi: 'कॉल करें' },
+  },
+  hero: {
+    titleLine1: { gu: 'તમારા સ્વાસ્થ્ય માટે', en: 'Authentic Ayurvedic Care', hi: 'आपके स्वास्थ्य के लिए' },
+    titleLine2: { gu: 'આયુર્વેદિક સંભાળ', en: 'For Your Family', hi: 'आयुर्वेदिक संभाल' },
+    subtitle: {
+      gu: 'તમારી તકલીફ વિશે ડૉક્ટર સાથે ખુલ્લા મને વાત કરો અને તમારા માટે યોગ્ય સલાહ મેળવો.',
+      en: 'Speak openly with our qualified BAMS doctors and receive root-cause, natural guidance tailored to your body.',
+      hi: 'अपनी स्वास्थ्य समस्या पर डॉक्टर से खुलकर बात करें और प्रकृति अनुसार सही आयुर्वेदिक सलाह पाएं।',
+    },
+    bookBtn: { gu: 'મુલાકાત બુક કરો', en: 'Book Appointment', hi: 'अपॉइंटमेंट बुक करें' },
+    doshaBtn: { gu: 'પ્રકૃતિ ટેસ્ટ', en: 'Dosha Check', hi: 'प्रकृति जाँच' },
+    hoursTitle: { gu: 'ડૉક્ટરને મળવાનો સમય', en: 'Clinic OPD Hours', hi: 'डॉक्टर से मिलने का समय' },
+    morning: { gu: 'સવારે 10:00 થી 12:30', en: 'Morning 10:00 – 12:30', hi: 'सुबह 10:00 से 12:30' },
+    evening: { gu: 'બપોરે 3:30 થી સાંજે 7:00', en: 'Evening 3:30 – 7:00', hi: 'दोपहर 3:30 से शाम 7:00' },
+    feeLine: { gu: 'કન્સલ્ટેશન માત્ર', en: 'Consultation only', hi: 'परामर्श मात्र' },
+    freePulse: { gu: 'નિઃશુલ્ક નાડી પરીક્ષણ', en: 'Free Nadi Parikshan', hi: 'निःशुल्क नाड़ी परीक्षण' },
+    mapLink: { gu: 'લોકેશન જુઓ', en: 'View Map', hi: 'लोकेशन देखें' },
+    copiedAddress: { gu: 'સરનામું કૉપી થયું', en: 'Address copied', hi: 'पता कॉपी हो गया' },
+  },
+  team: {
+    founderLabel: { gu: 'Founder', en: 'Founders', hi: 'संस्थापक' },
+    heading: { gu: 'અમારી ટીમ', en: 'Our Doctors', hi: 'हमारी टीम' },
+    bookWith: { gu: 'મુલાકાત બુક કરો', en: 'Book Consultation', hi: 'परामर्श बुक करें' },
+  },
+  care: {
+    heading: { gu: 'કઈ તકલીફ માટે સલાહ જોઈએ છે?', en: 'What Can We Help You With?', hi: 'किस समस्या के लिए सलाह चाहिए?' },
+    subheading: {
+      gu: 'કોઈ પણ કાર્ડ પર ક્લિક કરીને લક્ષણો, આહાર સલાહ (પથ્ય-અપથ્ય) અને ઉપચાર પદ્ધતિ જુઓ.',
+      en: 'Click any condition card to view symptoms, Ayurvedic diet tips, and consultation approach.',
+      hi: 'किसी भी कार्ड पर क्लिक कर लक्षण, आहार सलाह और उपचार पद्धति देखें।',
+    },
+    searchPlaceholder: {
+      gu: 'તકલીફ શોધો (દા.ત. PCOD, કબજિયાત, સાંધા)...',
+      en: 'Search conditions (e.g. PCOD, piles, acidity)...',
+      hi: 'समस्या खोजें (जैसे PCOD, कब्ज, जोड़ों)...',
+    },
+    allTab: { gu: 'બધી સારવાર', en: 'All Care', hi: 'सभी उपचार' },
+    digestiveTab: { gu: 'પાચન', en: 'Digestive', hi: 'पाचन' },
+    womenTab: { gu: 'સ્ત્રી રોગ', en: "Women's Care", hi: 'स्त्री रोग' },
+    painTab: { gu: 'સાંધા/દુખાવો', en: 'Joint Care', hi: 'जोड़ों का दर्द' },
+    lifestyleTab: { gu: 'જીવનશૈલી', en: 'Lifestyle', hi: 'जीवनशैली' },
+    bookForTopic: { gu: 'આ તકલીફ માટે બુક કરો', en: 'Book For This Condition', hi: 'इस समस्या के लिए बुक करें' },
+  },
+  pulse: {
+    eyebrow: { gu: 'નિઃશુલ્ક નાડી પરીક્ષણ', en: 'Free Nadi Parikshan', hi: 'निःशुल्क नाड़ी परीक्षण' },
+    heading: { gu: 'મુલાકાત વખતે શું થશે?', en: 'What Happens During Your Visit?', hi: 'परामर्श के दौरान क्या होता है?' },
+    p1: {
+      gu: 'ડૉક્ટર તમારી તકલીફ, ઊંઘ, આહાર અને રોજિંદી આદતો વિશે પૂછશે. નાડી પરીક્ષણ દરમિયાન ડૉક્ટર તમારા કાંડા પર આંગળીઓ રાખીને નાડી તપાસશે.',
+      en: 'Our physician listens carefully to your symptoms, sleep, diet, and daily habits, then gently examines your radial wrist pulse (Nadi Parikshan).',
+      hi: 'डॉक्टर आपकी समस्या, नींद, आहार और दिनचर्या के बारे में पूछती हैं और आपकी कलाई की नाड़ी का निःशुल्क परीक्षण करती हैं।',
+    },
+    p2: {
+      gu: 'તમારી જરૂરિયાત પ્રમાણે આહાર અને દિનચર્યા અંગે સલાહ મેળવો. અગાઉના રિપોર્ટ હોય તો સાથે લાવશો.',
+      en: 'You receive clear guidance on food habits, daily routine, and natural remedies. Please bring previous reports if available.',
+      hi: 'अपनी आवश्यकता अनुसार आहार और दिनचर्या की स्पष्ट सलाह पाएं। पुरानी रिपोर्ट हो तो साथ लाएं।',
+    },
+    cta: { gu: 'મુલાકાત માટે સમય પૂછો', en: 'Request Appointment Time', hi: 'मुलाकात का समय पूछें' },
+  },
+  wellness: {
+    heading: { gu: 'પ્રકૃતિ અને સ્વાસ્થ્ય માર્ગદર્શક', en: 'Prakriti & Wellness Check', hi: 'प्रकृति एवं स्वास्थ्य मार्गदर्शक' },
+    doshaTab: { gu: 'દોષ (પ્રકૃતિ) ટેસ્ટ', en: 'Dosha Quiz', hi: 'दोष (प्रकृति) जाँच' },
+    bmiTab: { gu: 'BMI કેલ્ક્યુલેટર', en: 'BMI Snapshot', hi: 'BMI कैलकुलेटर' },
+  },
+  book: {
+    heading: { gu: 'સનશાઇન આયુર્વેદામાં ડૉક્ટર સાથે મુલાકાત', en: 'Book Your Visit at Sunshine Ayurveda', hi: 'सनशाइन आयुर्वेद में डॉक्टर से मिलें' },
+    sub: {
+      gu: 'તમારી પ્રકૃતિ વિશે જાણો અને આહાર, દિનચર્યા તથા સારવાર અંગે માર્ગદર્શન મેળવો.',
+      en: 'Choose your preferred doctor, date, and OPD slot to generate a booking pass and send it via WhatsApp.',
+      hi: 'अपनी पसंद के डॉक्टर, तारीख और समय का चयन कर डिजिटल टोकन बनाएं और WhatsApp पर भेजें।',
+    },
+    historyBtn: { gu: 'મારી અગાઉની બુકિંગ', en: 'My Bookings', hi: 'मेरी बुकिंग' },
+  },
+  reviews: {
+    heading: { gu: 'વિડિયો અને રિવ્યૂ', en: 'Videos & Patient Reviews', hi: 'वीडियो और रिव्यू' },
+    videosTab: { gu: 'ક્લિનિકના વિડિયો', en: 'Clinic Videos', hi: 'क्लि‍निक वीडियो' },
+    reviewsTab: { gu: 'દર્દીઓના રિવ્યૂ', en: 'Patient Reviews', hi: 'मरीज़ों के रिव्यू' },
+    addReviewBtn: { gu: '＋ રિવ્યૂ ઉમેરો', en: '+ Add Review', hi: '+ रिव्यू जोड़ें' },
+  },
+  faq: {
+    heading: { gu: 'વારંવાર પૂછાતા પ્રશ્નો', en: 'Frequently Asked Questions', hi: 'अक्सर पूछे जाने वाले प्रश्न' },
+  },
+  gallery: {
+    heading: { gu: 'ક્લિનિક ગેલેરી', en: 'Clinic Gallery', hi: 'क्लि‍निक गैलरी' },
+  },
+};

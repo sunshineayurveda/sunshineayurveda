@@ -1,0 +1,1727 @@
+// Sunshine Ayurveda Clinic — Standalone Vanilla JavaScript
+// 100% identical design and functionality to the React/Tailwind build.
+// Zero build step or framework required — simply open index.html in any browser!
+
+(function () {
+  'use strict';
+
+  const STORAGE_KEYS = {
+    lang: 'sunshine_ayurveda_lang_v1',
+    config: 'sunshine_ayurveda_config_v1',
+    reviews: 'sunshine_ayurveda_reviews_v1',
+    appointments: 'sunshine_ayurveda_appointments_v1',
+    gallery: 'sunshine_ayurveda_gallery_v1',
+  };
+
+  function loadStorage(key, fallback) {
+    try {
+      const raw = window.localStorage.getItem(key);
+      if (!raw) return fallback;
+      return JSON.parse(raw);
+    } catch {
+      return fallback;
+    }
+  }
+
+  function saveStorage(key, value) {
+    try {
+      window.localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // Ignore quota errors gracefully
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function t(obj, lang) {
+    if (!obj) return '';
+    return obj[lang] || obj.gu || '';
+  }
+
+  // Inline SVG icons (exact Lucide equivalents)
+  const ICONS = {
+    phone: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+    phoneSm: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+    menu: '<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>',
+    x: '<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+    xSm: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+    mapPin: '<svg class="mt-0.5 h-4 w-4 shrink-0 text-[#a95512]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>',
+    ext: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+    extMd: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+    copy: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>',
+    check: '<svg class="h-3.5 w-3.5 text-[#155340]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    checkMd: '<svg class="mt-0.5 h-4 w-4 shrink-0 text-[#155340]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    checkWhite: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
+    checkCircle: '<svg class="h-8 w-8 shrink-0 text-[#155340]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+    wa: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>',
+    waSm: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>',
+    cal: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>',
+    calMd: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>',
+    search: '<svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64786c]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+    arrowRight: '<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>',
+    arrowUp: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>',
+    leaf: '<svg class="mr-1.5 inline h-4 w-4 text-[#155340]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
+    rotate: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
+    clock: '<svg class="h-4 w-4 text-[#a95512]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    download: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>',
+    printer: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>',
+    history: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>',
+    trash: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
+    starFill: '<svg class="h-4 w-4 fill-[#cb8d36] text-[#cb8d36]" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    starLgFill: '<svg class="h-5 w-5 fill-[#cb8d36] text-[#cb8d36]" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    starLgEmpty: '<svg class="h-5 w-5 text-[#dfd6c0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    chevLeft: '<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+    chevRight: '<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+    chevDown: (open) =>
+      `<svg class="h-5 w-5 shrink-0 text-[#8c440e] transition-transform duration-200 ${open ? 'rotate-180' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`,
+    upload: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>',
+    plus: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
+    eye: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
+    eyeOff: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>',
+  };
+
+  // Helpers
+  function parseMinutes(hhmm) {
+    const parts = String(hhmm).split(':').map(Number);
+    return parts[0] * 60 + (parts[1] || 0);
+  }
+
+  function format12Hour(hhmm) {
+    const parts = String(hhmm || '10:00').split(':').map(Number);
+    const period = parts[0] >= 12 ? 'PM' : 'AM';
+    const h12 = parts[0] % 12 === 0 ? 12 : parts[0] % 12;
+    return `${h12}:${String(parts[1] || 0).padStart(2, '0')} ${period}`;
+  }
+
+  function getTodayISO() {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }
+
+  function generateRefCode() {
+    const d = new Date();
+    const num = Math.floor(1000 + Math.random() * 9000);
+    return `SA-${String(d.getDate()).padStart(2, '0')}${String(d.getMonth() + 1).padStart(2, '0')}-${num}`;
+  }
+
+  function getClinicLiveStatus(config) {
+    const ist = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Kolkata',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(new Date());
+    const [h, m] = ist.split(':').map(Number);
+    const mins = h * 60 + m;
+    const mStart = parseMinutes(config.morningStart);
+    const mEnd = parseMinutes(config.morningEnd);
+    const eStart = parseMinutes(config.eveningStart);
+    const eEnd = parseMinutes(config.eveningEnd);
+
+    if (mins >= mStart && mins < mEnd) {
+      return {
+        label: { gu: 'હવે ખુલ્લું છે', en: 'Open Now', hi: 'अभी खुला है' },
+        nextInfo: {
+          gu: `સવારની OPD · ${config.morningEnd} વાગ્યા સુધી`,
+          en: `Morning OPD · Until ${format12Hour(config.morningEnd)}`,
+          hi: `सुबह की OPD · ${format12Hour(config.morningEnd)} तक`,
+        },
+      };
+    }
+    if (mins >= eStart && mins < eEnd) {
+      return {
+        label: { gu: 'હવે ખુલ્લું છે', en: 'Open Now', hi: 'अभी खुला है' },
+        nextInfo: {
+          gu: `સાંજની OPD · ${config.eveningEnd} વાગ્યા સુધી`,
+          en: `Evening OPD · Until ${format12Hour(config.eveningEnd)}`,
+          hi: `शाम की OPD · ${format12Hour(config.eveningEnd)} तक`,
+        },
+      };
+    }
+    if (mins < mStart) {
+      return {
+        label: { gu: 'હાલ બંધ છે', en: 'Currently Closed', hi: 'अभी बंद है' },
+        nextInfo: {
+          gu: `આજે સવારે ${format12Hour(config.morningStart)} વાગ્યે ખુલશે`,
+          en: `Opens today at ${format12Hour(config.morningStart)}`,
+          hi: `आज सुबह ${format12Hour(config.morningStart)} बजे खुलेगा`,
+        },
+      };
+    }
+    if (mins < eStart) {
+      return {
+        label: { gu: 'બપોરનો વિરામ', en: 'Afternoon Break', hi: 'दोपहर का विराम' },
+        nextInfo: {
+          gu: `આજે બપોરે ${format12Hour(config.eveningStart)} વાગ્યે ખુલશે`,
+          en: `Reopens today at ${format12Hour(config.eveningStart)}`,
+          hi: `आज दोपहर ${format12Hour(config.eveningStart)} बजे पुनः खुलेगा`,
+        },
+      };
+    }
+    return {
+      label: { gu: 'આજની OPD પૂર્ણ', en: 'Closed for Today', hi: 'आज की OPD समाप्त' },
+      nextInfo: {
+        gu: `આવતીકાલે સવારે ${format12Hour(config.morningStart)} વાગ્યે ખુલશે`,
+        en: `Opens tomorrow at ${format12Hour(config.morningStart)}`,
+        hi: `कल सुबह ${format12Hour(config.morningStart)} बजे खुलेगा`,
+      },
+    };
+  }
+
+  function getModeLabel(mode, lang) {
+    const map = {
+      clinic: { gu: 'ક્લિનિકમાં મુલાકાત', en: 'In-Clinic Visit', hi: 'क्लिनिक में परामर्श' },
+      online: { gu: 'ઑનલાઇન કન્સલ્ટેશન', en: 'Online Consultation', hi: 'ऑनलाइन परामर्श' },
+      call: { gu: 'મને કૉલ કરો', en: 'Request Callback', hi: 'मुझे कॉल करें' },
+    };
+    return map[mode][lang];
+  }
+
+  function buildWhatsAppBookingUrl(rec, lang) {
+    const lines = [
+      lang === 'en'
+        ? 'Namaste, I would like to request an appointment at Sunshine Ayurveda Clinic.'
+        : lang === 'hi'
+          ? 'नमस्ते, मैं सनशाइन आयुर्वेद क्लिनिक में अपॉइंटमेंट बुक करना चाहता/चाहती हूँ।'
+          : 'નમસ્તે, સનશાઇન આયુર્વેદા ક્લિનિકમાં મુલાકાત માટે સમય જોઈએ છે.',
+      `Ref: ${rec.refCode}`,
+      `Name: ${rec.name}`,
+      `Mobile: ${rec.phone}`,
+      rec.doctorName ? `Doctor: ${rec.doctorName}` : '',
+      rec.topic ? `Topic: ${rec.topic}` : '',
+      `Mode: ${getModeLabel(rec.mode, lang)}`,
+      rec.date ? `Date: ${rec.date}` : '',
+      rec.slot ? `Time Slot: ${format12Hour(rec.slot)}` : '',
+      rec.hasReports ? 'Previous Reports: Yes' : '',
+      rec.doshaResult ? `Dosha Self-Check: ${rec.doshaResult}` : '',
+      rec.notes ? `Notes: ${rec.notes}` : '',
+    ].filter(Boolean);
+    return `https://wa.me/91${rec.whatsappTarget}?text=${encodeURIComponent(lines.join('\n'))}`;
+  }
+
+  function downloadICS(rec, address) {
+    const dateCompact = rec.date.replace(/-/g, '');
+    const [h, m] = (rec.slot || '10:00').split(':').map(Number);
+    const startStr = `${dateCompact}T${String(h).padStart(2, '0')}${String(m).padStart(2, '0')}00`;
+    const endDate = new Date(`${rec.date}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00`);
+    endDate.setMinutes(endDate.getMinutes() + 30);
+    const endStr = `${dateCompact}T${String(endDate.getHours()).padStart(2, '0')}${String(endDate.getMinutes()).padStart(2, '0')}00`;
+    const ics = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Sunshine Ayurveda Clinic//Appointment//EN',
+      'BEGIN:VEVENT',
+      `UID:${rec.refCode}@sunshineayurvedaclinic.local`,
+      `DTSTART;TZID=Asia/Kolkata:${startStr}`,
+      `DTEND;TZID=Asia/Kolkata:${endStr}`,
+      `SUMMARY:Sunshine Ayurveda Appointment (${rec.refCode})`,
+      `DESCRIPTION:Patient: ${rec.name}\\nDoctor: ${rec.doctorName || 'Any Available Doctor'}\\nTopic: ${rec.topic || 'General Consultation'}\\nFee: ₹100 (Free Nadi Parikshan)`,
+      `LOCATION:${address}`,
+      'END:VEVENT',
+      'END:VCALENDAR',
+    ].join('\r\n');
+    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `sunshine-ayurveda-${rec.refCode}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function calcIndianBmi(h, w) {
+    if (!h || !w || h < 80 || h > 240 || w < 15 || w > 250) return null;
+    const m = h / 100;
+    const bmi = Number((w / (m * m)).toFixed(1));
+    if (bmi < 18.5) return { bmi, categoryKey: 'under', color: '#3b6ea5' };
+    if (bmi < 23) return { bmi, categoryKey: 'ideal', color: '#155340' };
+    if (bmi < 25) return { bmi, categoryKey: 'over', color: '#b86814' };
+    return { bmi, categoryKey: 'obese', color: '#a23b26' };
+  }
+
+  // Application State
+  const state = {
+    lang: loadStorage(STORAGE_KEYS.lang, 'gu'),
+    config: loadStorage(STORAGE_KEYS.config, DEFAULT_CLINIC_CONFIG),
+    reviews: loadStorage(STORAGE_KEYS.reviews, INITIAL_REVIEWS),
+    appointments: loadStorage(STORAGE_KEYS.appointments, []),
+    gallery: loadStorage(STORAGE_KEYS.gallery, INITIAL_GALLERY),
+
+    mobileMenuOpen: false,
+    addressCopied: false,
+    activeDoctorId: null,
+
+    careCategory: 'all',
+    careQuery: '',
+    activeTreatmentId: null,
+
+    wellnessTab: 'dosha',
+    doshaStep: 0,
+    doshaAnswers: {},
+    bmiHeight: '165',
+    bmiWeight: '68',
+
+    form: {
+      name: '',
+      phone: '',
+      doctorId: '',
+      topic: '',
+      mode: 'clinic',
+      date: getTodayISO(),
+      slot: '10:30',
+      whatsappTarget: '9537531791',
+      hasReports: false,
+      notes: '',
+      doshaResult: '',
+    },
+    bookingError: '',
+    confirmedRecord: null,
+    historyOpen: false,
+
+    showcasePanel: 'videos',
+    guideIndex: 0,
+    videoErrors: {},
+    reviewIndex: 0,
+    reviewFormOpen: false,
+    reviewDraft: { author: '', stars: 5, body: '', picture: '', consent: false, msg: '' },
+
+    openFaqId: FAQS[0].id,
+    lightboxId: null,
+
+    studioOpen: false,
+    studioTab: 'bookings',
+    studioNotice: '',
+    studioDraftPhotoTitle: '',
+    studioDraftPhotoCaption: '',
+  };
+
+  function persistAll() {
+    document.documentElement.lang = state.lang;
+    saveStorage(STORAGE_KEYS.lang, state.lang);
+    saveStorage(STORAGE_KEYS.config, state.config);
+    saveStorage(STORAGE_KEYS.reviews, state.reviews);
+    saveStorage(STORAGE_KEYS.appointments, state.appointments);
+    saveStorage(STORAGE_KEYS.gallery, state.gallery);
+  }
+
+  function scrollToId(id) {
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }, 30);
+  }
+
+  // Render Templates
+  function renderHeaderHero() {
+    const { lang, config } = state;
+    const status = getClinicLiveStatus(config);
+    const waDirect = `https://wa.me/91${config.primaryPhone}?text=${encodeURIComponent(
+      lang === 'en'
+        ? 'Namaste, I would like to know available appointment timings at Sunshine Ayurveda Clinic.'
+        : lang === 'hi'
+          ? 'नमस्ते, मुझे सनशाइन आयुर्वेद क्लिनिक में अपॉइंटमेंट के समय की जानकारी चाहिए।'
+          : 'નમસ્તે, મુલાકાત માટે સમય જાણવો છે'
+    )}`;
+
+    return `
+      ${config.announcementEnabled ? `<div class="bg-[#103e32] px-4 py-2 text-center text-[13px] font-medium text-[#ffedc8]">${escapeHtml(t(config.announcement, lang))}</div>` : ''}
+      <header class="sticky top-0 z-40 border-b border-[#eadfca] bg-white/95 backdrop-blur-md">
+        <div class="mx-auto flex max-w-[1320px] items-center justify-between gap-8 px-5 py-3.5 md:px-10">
+          <a href="#home" class="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:rounded-md">
+            <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda" class="h-10 w-12 object-contain" />
+            <span class="font-display text-xl font-semibold tracking-tight text-[#143f34] sm:text-2xl">Sunshine Ayurveda</span>
+          </a>
+          <nav aria-label="Primary navigation" class="hidden items-center gap-7 text-[15px] font-medium text-[#355348] lg:flex">
+            <a href="#home" class="whitespace-nowrap shrink-0 transition-colors hover:text-[#a95512] hover:underline hover:underline-offset-8">${t(UI_STRINGS.nav.home, lang)}</a>
+            <a href="#team" class="whitespace-nowrap shrink-0 transition-colors hover:text-[#a95512] hover:underline hover:underline-offset-8">${t(UI_STRINGS.nav.team, lang)}</a>
+            <a href="#care" class="whitespace-nowrap shrink-0 transition-colors hover:text-[#a95512] hover:underline hover:underline-offset-8">${t(UI_STRINGS.nav.care, lang)}</a>
+            <a href="#book" class="whitespace-nowrap shrink-0 transition-colors hover:text-[#a95512] hover:underline hover:underline-offset-8">${t(UI_STRINGS.nav.book, lang)}</a>
+            <a href="#reviews" class="whitespace-nowrap shrink-0 transition-colors hover:text-[#a95512] hover:underline hover:underline-offset-8">${t(UI_STRINGS.nav.reviews, lang)}</a>
+          </nav>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <a href="tel:+91${config.primaryPhone}" class="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#155340] px-4 py-2 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32]">
+              ${ICONS.phone}<span>${t(UI_STRINGS.nav.call, lang)}</span>
+            </a>
+            <button type="button" data-action="toggle-menu" aria-label="Toggle menu" class="inline-flex h-[42px] w-[42px] items-center justify-center rounded-xl border border-[#d6ccb4] bg-[#fffcf6] text-[#143f34] lg:hidden">
+              ${state.mobileMenuOpen ? ICONS.x : ICONS.menu}
+            </button>
+          </div>
+        </div>
+        ${state.mobileMenuOpen ? `
+          <div class="border-t border-[#eadfca] bg-[#fffcf6] px-5 py-4 lg:hidden">
+            <nav class="flex flex-col gap-1 text-[15px] font-medium text-[#143f34]">
+              <a href="#home" data-action="close-menu" class="min-h-[44px] flex items-center rounded-lg px-2 hover:bg-[#f2ebda]">${t(UI_STRINGS.nav.home, lang)}</a>
+              <a href="#team" data-action="close-menu" class="min-h-[44px] flex items-center rounded-lg px-2 hover:bg-[#f2ebda]">${t(UI_STRINGS.nav.team, lang)}</a>
+              <a href="#care" data-action="close-menu" class="min-h-[44px] flex items-center rounded-lg px-2 hover:bg-[#f2ebda]">${t(UI_STRINGS.nav.care, lang)}</a>
+              <a href="#wellness" data-action="close-menu" class="min-h-[44px] flex items-center rounded-lg px-2 hover:bg-[#f2ebda]">${t(UI_STRINGS.wellness.doshaTab, lang)}</a>
+              <a href="#book" data-action="close-menu" class="min-h-[44px] flex items-center rounded-lg px-2 hover:bg-[#f2ebda]">${t(UI_STRINGS.nav.book, lang)}</a>
+              <a href="#reviews" data-action="close-menu" class="min-h-[44px] flex items-center rounded-lg px-2 hover:bg-[#f2ebda]">${t(UI_STRINGS.nav.reviews, lang)}</a>
+              <a href="#faq" data-action="close-menu" class="min-h-[44px] flex items-center rounded-lg px-2 hover:bg-[#f2ebda]">${t(UI_STRINGS.faq.heading, lang)}</a>
+            </nav>
+          </div>
+        ` : ''}
+      </header>
+
+      <main id="home" class="relative isolate overflow-hidden border-b border-[#eadfca]" style="background: radial-gradient(ellipse at 78% 58%, rgba(232,226,191,0.85), transparent 56%), linear-gradient(112deg, #fffdf7 0%, #f8f0dc 100%);">
+        <img src="${CLINIC_ASSETS.herbsHero}" alt="" aria-hidden="true" class="pointer-events-none absolute right-0 top-0 -z-10 h-full w-full object-cover opacity-[0.13] md:w-[62%]" style="mask-image: linear-gradient(90deg, transparent 0%, black 42%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 42%);" />
+        <div class="mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-10 px-5 py-10 md:px-10 md:py-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 lg:py-16">
+          <div class="min-w-0">
+            <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+              <div class="flex flex-wrap items-center gap-2 text-[13px] text-[#3f594e]">
+                <span class="font-semibold text-[#143f34]">${status.label[lang]}</span>
+                <span aria-hidden="true" class="text-[#9e8a64]">·</span>
+                <span class="tabular-nums">${status.nextInfo[lang]}</span>
+              </div>
+              <div role="group" aria-label="Language selector" class="inline-flex items-center gap-1 rounded-lg border border-[#dfd5be] bg-white/80 p-0.5">
+                ${[{ id: 'gu', l: 'ગુજરાતી' }, { id: 'en', l: 'EN' }, { id: 'hi', l: 'हिंदी' }].map((o) => `
+                  <button type="button" data-action="set-lang" data-lang="${o.id}" class="min-h-[30px] rounded-md px-2.5 py-1 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors ${lang === o.id ? 'bg-[#103e32] text-white' : 'text-[#39554a] hover:text-[#103e32]'}">${o.l}</button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="mx-auto mb-7 flex h-44 w-44 items-center justify-center rounded-full border border-[#e3cd99] bg-white p-5 hero-orb-ring lg:hidden">
+              <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda Clinic" class="h-full w-full object-contain" />
+            </div>
+
+            <p class="font-display text-xl font-semibold text-[#143f34] sm:text-2xl">${escapeHtml(config.clinicName)}</p>
+
+            <div class="mt-3 max-w-xl rounded-2xl border border-[#e5dac2] bg-white/70 p-4 backdrop-blur-xs">
+              <div class="flex items-start gap-2.5 text-[14px] leading-relaxed text-[#2c4a3f]">
+                ${ICONS.mapPin}
+                <div class="min-w-0 flex-1">
+                  <p lang="en">${escapeHtml(config.addressEn)}</p>
+                  <div class="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] font-semibold">
+                    <a href="${config.mapsUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[#93511d] underline underline-offset-4 hover:text-[#6f3b12]">${t(UI_STRINGS.hero.mapLink, lang)} ${ICONS.ext}</a>
+                    <button type="button" data-action="copy-address" class="inline-flex items-center gap-1 text-[#355348] hover:text-[#103e32]">
+                      ${state.addressCopied ? ICONS.check : ICONS.copy}
+                      ${state.addressCopied ? t(UI_STRINGS.hero.copiedAddress, lang) : lang === 'en' ? 'Copy address' : lang === 'hi' ? 'पता कॉपी करें' : 'સરનામું કૉપી કરો'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-3 border-t border-[#e8dec7] pt-3">
+                <p class="text-[13px] font-semibold text-[#143f34]">${t(UI_STRINGS.hero.hoursTitle, lang)}</p>
+                <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-[#355348] tabular-nums">
+                  <span>${t(UI_STRINGS.hero.morning, lang)}</span>
+                  <span aria-hidden="true" class="hidden text-[#b39d76] sm:inline">·</span>
+                  <span>${t(UI_STRINGS.hero.evening, lang)}</span>
+                </div>
+              </div>
+            </div>
+
+            <h1 class="mt-6 max-w-2xl text-[clamp(2.25rem,4.2vw,3.9rem)] font-bold leading-[1.2] tracking-[-0.015em] text-[#143f34]">
+              ${t(UI_STRINGS.hero.titleLine1, lang)}<br />
+              <span class="text-[#a95512]">${t(UI_STRINGS.hero.titleLine2, lang)}</span>
+            </h1>
+            <p class="mt-4 max-w-xl text-[16px] leading-[1.7] text-[#3f594e] sm:text-[17px]">${t(UI_STRINGS.hero.subtitle, lang)}</p>
+
+            <div class="mt-7 flex flex-wrap items-center gap-3">
+              <a href="#book" class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-6 py-3 text-[15px] font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32]">
+                ${t(UI_STRINGS.hero.bookBtn, lang)} ${ICONS.extMd}
+              </a>
+              <a href="${waDirect}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#b7c8bc] bg-white/90 px-5 py-3 text-[15px] font-semibold text-[#155340] whitespace-nowrap shrink-0 transition-colors hover:border-[#155340] hover:bg-white">
+                ${ICONS.wa} WhatsApp
+              </a>
+              <button type="button" data-action="open-dosha" class="inline-flex min-h-[48px] items-center px-3 text-[15px] font-semibold text-[#8c440e] underline underline-offset-4 whitespace-nowrap shrink-0 transition-colors hover:text-[#663109]">
+                ${t(UI_STRINGS.hero.doshaBtn, lang)} →
+              </button>
+            </div>
+
+            <div class="mt-6 flex flex-wrap items-center gap-2.5 text-[15px] text-[#355348] tabular-nums">
+              <span>${t(UI_STRINGS.hero.feeLine, lang)} <strong class="text-[19px] font-bold text-[#a95512]">₹${config.fee}</strong></span>
+              <span aria-hidden="true" class="text-[#b39d76]">·</span>
+              <span class="font-medium text-[#143f34]">${t(UI_STRINGS.hero.freePulse, lang)}</span>
+            </div>
+          </div>
+
+          <div class="hidden items-center justify-center lg:flex">
+            <div class="flex aspect-square w-full max-w-[430px] items-center justify-center rounded-full border border-[#e3cd99] bg-white p-11 hero-orb-ring">
+              <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda Clinic emblem" class="h-full w-full object-contain" />
+            </div>
+          </div>
+        </div>
+      </main>
+    `;
+  }
+
+  function renderTeam() {
+    const { lang } = state;
+    return `
+      <section id="team" class="px-5 py-14 text-center text-white md:px-10 md:py-16" style="background: radial-gradient(ellipse at 50% 0%, #1a5142 0%, #0a372e 72%);">
+        <div class="mx-auto max-w-[1090px]">
+          <div class="mx-auto max-w-[740px]">
+            <p class="font-display text-sm tracking-[0.18em] text-[#ebce94]">Sunshine Ayurveda</p>
+            <p class="mt-2 text-base font-medium text-[#ffedc8]">${t(UI_STRINGS.team.founderLabel, lang)}</p>
+            <div lang="en" class="mt-2.5 grid grid-cols-2 items-center font-display text-[clamp(1.05rem,2.2vw,1.85rem)] font-medium text-[#fffdf7]">
+              <span class="pr-3 sm:pr-6">${FOUNDERS[0]}</span>
+              <span class="border-l border-[#e5c488]/60 pl-3 sm:pl-6">${FOUNDERS[1]}</span>
+            </div>
+            <div class="mt-5 flex items-center justify-center gap-3 text-[#e2bf7b]" aria-hidden="true">
+              <span class="h-px w-[38%] bg-gradient-to-r from-transparent to-[#dfbd78]/70"></span>
+              <span class="h-2 w-2 rotate-45 bg-[#e2bf7b]"></span>
+              <span class="h-px w-[38%] bg-gradient-to-l from-transparent to-[#dfbd78]/70"></span>
+            </div>
+          </div>
+
+          <h2 class="mt-8 text-[clamp(1.75rem,3vw,2.6rem)] font-bold text-white">${t(UI_STRINGS.team.heading, lang)}</h2>
+
+          <div class="mx-auto mt-8 grid max-w-[820px] grid-cols-1 gap-6 sm:grid-cols-2">
+            ${DOCTORS.map((doc) => `
+              <article class="group flex flex-row items-center gap-4 rounded-2xl bg-white p-3.5 text-left text-[#143f34] sm:flex-col sm:p-4 sm:text-center">
+                <div class="aspect-square w-28 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e8] sm:w-full">
+                  <img src="${doc.teamPhoto}" alt="${doc.displayName}" class="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.03]" />
+                </div>
+                <div class="flex min-w-0 flex-1 flex-col sm:items-center sm:pt-3 sm:pb-1">
+                  <h3 class="font-display text-xl font-bold leading-snug text-[#143f34] sm:text-2xl">${doc.firstName} <span class="italic font-semibold">${doc.lastName}</span></h3>
+                  <p class="mt-1 text-sm font-medium text-[#52685a] tabular-nums">${doc.degree} · <span class="text-[#924811]">${doc.registration}</span></p>
+                  <p class="mt-2 hidden text-[14px] leading-relaxed text-[#496157] sm:block">${t(doc.specialty, lang)}</p>
+                  <div class="mt-3 flex flex-wrap items-center gap-3 sm:mt-4 sm:justify-center">
+                    <button type="button" data-action="book-doctor" data-id="${doc.id}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#155340] px-3.5 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32]">
+                      ${ICONS.cal} ${t(UI_STRINGS.team.bookWith, lang)}
+                    </button>
+                    <button type="button" data-action="view-doctor" data-id="${doc.id}" class="min-h-[40px] px-2 text-xs font-semibold text-[#8c440e] underline underline-offset-4 whitespace-nowrap shrink-0 hover:text-[#632f09]">
+                      ${lang === 'en' ? 'View profile' : lang === 'hi' ? 'प्रोफ़ाइल देखें' : 'વિગત જુઓ'}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderTreatments() {
+    const { lang, careCategory, careQuery } = state;
+    const q = careQuery.trim().toLowerCase();
+    const filtered = TREATMENTS.filter((item) => {
+      if (careCategory !== 'all' && item.category !== careCategory) return false;
+      if (!q) return true;
+      return [item.title.gu, item.title.en, item.title.hi, item.shortDesc.gu, item.shortDesc.en, item.shortDesc.hi].join(' ').toLowerCase().includes(q);
+    });
+    const core = filtered.filter((tItem) => tItem.isCoreCard);
+    const extended = filtered.filter((tItem) => !tItem.isCoreCard);
+    const tabs = [
+      { id: 'all', l: UI_STRINGS.care.allTab },
+      { id: 'digestive', l: UI_STRINGS.care.digestiveTab },
+      { id: 'women', l: UI_STRINGS.care.womenTab },
+      { id: 'pain', l: UI_STRINGS.care.painTab },
+      { id: 'lifestyle', l: UI_STRINGS.care.lifestyleTab },
+    ];
+
+    return `
+      <section id="care" class="bg-[#fffdf8] px-5 py-14 md:px-10 md:py-16">
+        <div class="mx-auto max-w-[1240px]">
+          <div class="mx-auto max-w-2xl text-center">
+            <h2 class="text-[clamp(1.75rem,3vw,2.6rem)] font-bold leading-tight text-[#143f34]">${t(UI_STRINGS.care.heading, lang)}</h2>
+            <p class="mt-3 text-[15px] leading-relaxed text-[#496157]">${t(UI_STRINGS.care.subheading, lang)}</p>
+          </div>
+          <div class="mt-8 flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-center">
+            <div class="flex items-center gap-1 overflow-x-auto rounded-xl border border-[#e6decb] bg-[#f4efe2] p-1">
+              ${tabs.map((tab) => `
+                <button type="button" data-action="set-care-cat" data-cat="${tab.id}" class="min-h-[38px] rounded-lg px-3.5 py-1.5 text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${careCategory === tab.id ? 'bg-white text-[#103e32] shadow-xs' : 'text-[#4c6256] hover:text-[#103e32]'}">${t(tab.l, lang)}</button>
+              `).join('')}
+            </div>
+            <div class="relative w-full md:max-w-xs">
+              ${ICONS.search}
+              <input id="care-search" type="search" value="${escapeHtml(careQuery)}" placeholder="${escapeHtml(t(UI_STRINGS.care.searchPlaceholder, lang))}" class="min-h-[44px] w-full rounded-xl border border-[#d6ccb4] bg-white pl-10 pr-4 text-sm text-[#143f34] placeholder:text-[#74847b] focus:border-[#155340] focus:outline-none" />
+            </div>
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="mt-10 rounded-2xl border border-[#e6decb] bg-white p-10 text-center">
+              <p class="text-[15px] text-[#496157]">${lang === 'en' ? 'No matching treatment found. Reset your filter to see all conditions.' : lang === 'hi' ? 'कोई परिणाम नहीं मिला। सभी उपचार देखने के लिए फ़िल्टर रीसेट करें।' : 'કોઈ મેળ ખાતી સારવાર મળી નથી. બધી સારવાર જોવા ફિલ્ટર રીસેટ કરો.'}</p>
+              <button type="button" data-action="reset-care" class="mt-4 inline-flex min-h-[42px] items-center rounded-lg border border-[#155340] px-4 py-2 text-sm font-semibold text-[#155340] hover:bg-[#155340] hover:text-white">${lang === 'en' ? 'Reset Filters' : lang === 'hi' ? 'फ़िल्टर रीसेट करें' : 'ફિલ્ટર રીસેટ કરો'}</button>
+            </div>
+          ` : `
+            ${core.length ? `
+              <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+                ${core.map((item) => {
+                  const idx = item.spriteIndex || 0;
+                  const px = `${(idx % 3) * 50}%`;
+                  const py = `${Math.floor(idx / 3) * 100}%`;
+                  return `
+                    <button type="button" data-action="view-treatment" data-id="${item.id}" class="group flex flex-col items-center rounded-2xl border border-[#ede4d1] bg-white p-3 pb-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-[#cb8d36]">
+                      <div class="treatment-sprite aspect-square w-full rounded-xl bg-[#fff7eb]" style="background-image: url(${CLINIC_ASSETS.careSprite}); background-position: ${px} ${py};" aria-hidden="true"></div>
+                      <span class="mt-3 text-[15px] font-semibold leading-snug text-[#143f34] group-hover:text-[#a95512]">${t(item.title, lang)}</span>
+                      <span class="mt-1 text-xs font-medium text-[#708074]">${lang === 'en' ? 'View guide →' : lang === 'hi' ? 'विवरण देखें →' : 'માહિતી જુઓ →'}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+            ${extended.length ? `
+              <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+                ${extended.map((item) => `
+                  <button type="button" data-action="view-treatment" data-id="${item.id}" class="group flex h-full flex-col justify-between rounded-2xl border border-[#e6decb] bg-[#f8f5ec] p-5 text-left transition-colors hover:border-[#cb8d36] hover:bg-white">
+                    <div>
+                      <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-[17px] font-bold text-[#143f34] group-hover:text-[#a95512]">${t(item.title, lang)}</h3>
+                        <span class="text-[#8c440e]">${ICONS.arrowRight}</span>
+                      </div>
+                      <p class="mt-2 text-sm leading-relaxed text-[#496157]">${t(item.shortDesc, lang)}</p>
+                    </div>
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          `}
+        </div>
+      </section>
+    `;
+  }
+
+  function renderPulse() {
+    const { lang } = state;
+    return `
+      <section id="pulse" class="border-y border-[#eadfca] bg-[#f7f3e8] px-5 py-14 md:px-10 md:py-16">
+        <div class="mx-auto grid max-w-[1200px] grid-cols-1 items-stretch gap-8 lg:grid-cols-2 lg:gap-12">
+          <div class="overflow-hidden rounded-2xl border border-[#e3d9c3] bg-white">
+            <img src="${CLINIC_ASSETS.pulseImg}" alt="Traditional Ayurvedic Nadi Parikshan" class="h-full w-full object-cover aspect-[3/2] lg:aspect-auto" />
+          </div>
+          <div class="flex flex-col justify-center">
+            <p class="text-sm font-semibold text-[#a95512]">${t(UI_STRINGS.pulse.eyebrow, lang)}</p>
+            <h2 class="mt-2 text-[clamp(1.75rem,3vw,2.6rem)] font-bold leading-tight text-[#143f34]">${t(UI_STRINGS.pulse.heading, lang)}</h2>
+            <p class="mt-4 text-[16px] leading-[1.75] text-[#3f594e]">${t(UI_STRINGS.pulse.p1, lang)}</p>
+            <p class="mt-3 text-[16px] leading-[1.75] text-[#3f594e]">${t(UI_STRINGS.pulse.p2, lang)}</p>
+            <div class="mt-6 grid grid-cols-3 gap-4 border-t border-[#e0d6be] pt-5 text-left">
+              <div><p class="font-display text-2xl font-bold text-[#143f34] tabular-nums">01.</p><p class="mt-1 text-[13px] font-medium text-[#4a6256]">${lang === 'en' ? 'Symptoms & Habits' : lang === 'hi' ? 'लक्षण व दिनचर्या' : 'તકલીફ અને આદતો'}</p></div>
+              <div><p class="font-display text-2xl font-bold text-[#143f34] tabular-nums">02.</p><p class="mt-1 text-[13px] font-medium text-[#4a6256]">${lang === 'en' ? 'Free Nadi Check' : lang === 'hi' ? 'निःशुल्क नाड़ी जांच' : 'નિઃશુલ્ક નાડી પરીક્ષણ'}</p></div>
+              <div><p class="font-display text-2xl font-bold text-[#143f34] tabular-nums">03.</p><p class="mt-1 text-[13px] font-medium text-[#4a6256]">${lang === 'en' ? 'Diet & Care Plan' : lang === 'hi' ? 'आहार-उपचार योजना' : 'આહાર અને સારવાર'}</p></div>
+            </div>
+            <div class="mt-7">
+              <a href="#book" class="inline-flex min-h-[46px] items-center gap-2 text-[15px] font-semibold text-[#155340] underline underline-offset-4 transition-colors hover:text-[#a95512]">${t(UI_STRINGS.pulse.cta, lang)} ${ICONS.arrowRight}</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderWellness() {
+    const { lang, wellnessTab, doshaStep, doshaAnswers, bmiHeight, bmiWeight } = state;
+    const answeredCount = Object.keys(doshaAnswers).length;
+    const quizComplete = answeredCount === DOSHA_QUESTIONS.length;
+    const curQ = DOSHA_QUESTIONS[doshaStep];
+
+    const counts = { vata: 0, pitta: 0, kapha: 0 };
+    Object.values(doshaAnswers).forEach((d) => { counts[d] += 1; });
+    const ranked = ['vata', 'pitta', 'kapha']
+      .map((k) => ({ key: k, count: counts[k], pct: Math.round((counts[k] / Math.max(1, answeredCount)) * 100) }))
+      .sort((a, b) => b.count - a.count);
+    const dom = DOSHA_PROFILES[ranked[0].key];
+
+    const bmi = calcIndianBmi(Number(bmiHeight), Number(bmiWeight));
+    const bmiMap = {
+      under: { gu: ['ઓછું વજન (Underweight)', 'પોષક અને વાત-શાંત આહાર તેમજ બળવર્ધક સલાહ માટે ડૉક્ટરને મળો.'], en: ['Underweight', 'Consider a nourishing, Vata-balancing meal plan guided by our doctors.'], hi: ['कम वजन (Underweight)', 'पोषक एवं बलवर्धक आयुर्वेदिक आहार योजना के लिए परामर्श लें।'] },
+      ideal: { gu: ['સંતુલિત વજન (Healthy Range)', 'તમારું વજન ભારતીય માપદંડ મુજબ આદર્શ છે. દિનચર્યા અને પાચન જાળવી રાખો.'], en: ['Healthy Indian Range', 'Your weight is within the recommended Asian-Indian range (18.5–22.9).'], hi: ['संतुलित वजन (Healthy Range)', 'आपका वजन भारतीय मानदंड (18.5–22.9) के अनुसार आदर्श है।'] },
+      over: { gu: ['સામાન્યથી વધુ (Overweight)', 'હળવો ગરમ આહાર અને નિયમિત ચાલવાથી સરળતાથી સંતુલન લાવી શકાય.'], en: ['Above Ideal Range', 'Gentle metabolism-friendly meals and brisk walking can restore balance.'], hi: ['सामान्य से अधिक (Overweight)', 'हल्के गर्म भोजन और नियमित टहलने से संतुलन लाया जा सकता है।'] },
+      obese: { gu: ['વજન નિયંત્રણની જરૂર (Elevated)', 'ક્રેશ ડાયેટ વગર સુરક્ષિત અને ટકાઉ આયુર્વેદિક વજન નિયંત્રણ સલાહ લો.'], en: ['Needs Guided Balance', 'Explore our sustainable Ayurvedic weight-balance plan without crash diets.'], hi: ['वजन नियंत्रण आवश्यक', 'क्रैश डाइट के बिना स्थायी आयुर्वेदिक वजन नियंत्रण परामर्श लें।'] },
+    };
+
+    return `
+      <section id="wellness" class="bg-[#fffcf6] px-5 py-14 md:px-10 md:py-16">
+        <div class="mx-auto max-w-[1060px]">
+          <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+              <h2 class="text-[clamp(1.75rem,3vw,2.45rem)] font-bold text-[#143f34]">${t(UI_STRINGS.wellness.heading, lang)}</h2>
+              <p class="mt-2 max-w-xl text-[15px] text-[#496157]">${lang === 'en' ? 'Quick self-checks before your clinic visit. Note: these are educational tools, not a medical diagnosis.' : lang === 'hi' ? 'मुलाकात से पहले त्वरित स्व-जाँच। यह केवल जानकारी के लिए है।' : 'ક્લિનિક મુલાકાત પહેલા પ્રાથમિક સમજ માટે સરળ સ્વ-તપાસ (આ મેડિકલ નિદાન નથી).'}</p>
+            </div>
+            <div class="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#e3d9c3] bg-[#f4efe2] p-1">
+              <button type="button" data-action="set-wellness-tab" data-tab="dosha" class="min-h-[38px] rounded-lg px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${wellnessTab === 'dosha' ? 'bg-white text-[#103e32] shadow-xs' : 'text-[#4c6256] hover:text-[#103e32]'}">${t(UI_STRINGS.wellness.doshaTab, lang)}</button>
+              <button type="button" data-action="set-wellness-tab" data-tab="bmi" class="min-h-[38px] rounded-lg px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${wellnessTab === 'bmi' ? 'bg-white text-[#103e32] shadow-xs' : 'text-[#4c6256] hover:text-[#103e32]'}">${t(UI_STRINGS.wellness.bmiTab, lang)}</button>
+            </div>
+          </div>
+
+          ${wellnessTab === 'dosha' ? `
+            <div class="mt-7 rounded-2xl border border-[#e5dac2] bg-white p-6 sm:p-8">
+              ${!quizComplete ? `
+                <div>
+                  <div class="flex items-center justify-between gap-4 text-sm text-[#4f675b]">
+                    <span class="font-semibold text-[#143f34] tabular-nums">${lang === 'en' ? `Question ${doshaStep + 1} of ${DOSHA_QUESTIONS.length}` : lang === 'hi' ? `प्रश्न ${doshaStep + 1} / ${DOSHA_QUESTIONS.length}` : `પ્રશ્ન ${doshaStep + 1} / ${DOSHA_QUESTIONS.length}`}</span>
+                    <span class="tabular-nums">${Math.round((answeredCount / DOSHA_QUESTIONS.length) * 100)}%</span>
+                  </div>
+                  <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#efe8d8]">
+                    <div class="h-full rounded-full bg-[#155340] transition-all duration-200" style="width: ${((doshaStep + 1) / DOSHA_QUESTIONS.length) * 100}%"></div>
+                  </div>
+                  <h3 class="mt-6 text-xl font-bold text-[#143f34] sm:text-2xl">${t(curQ.question, lang)}</h3>
+                  <div class="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+                    ${curQ.options.map((opt) => {
+                      const sel = doshaAnswers[curQ.id] === opt.dosha;
+                      return `<button type="button" data-action="answer-dosha" data-q="${curQ.id}" data-dosha="${opt.dosha}" class="flex min-h-[76px] flex-col items-start justify-center rounded-xl border p-4 text-left text-[15px] leading-snug transition-colors ${sel ? 'border-[#155340] bg-[#eef4eb] font-semibold text-[#103e32]' : 'border-[#e0d7c3] bg-[#fffdf8] text-[#355348] hover:border-[#cb8d36] hover:bg-white'}">${t(opt.label, lang)}</button>`;
+                    }).join('')}
+                  </div>
+                  <div class="mt-6 flex items-center justify-between gap-4 border-t border-[#eee7d8] pt-4">
+                    <button type="button" data-action="dosha-prev" ${doshaStep === 0 ? 'disabled' : ''} class="min-h-[40px] rounded-lg px-3 text-sm font-medium text-[#355348] disabled:opacity-40 hover:bg-[#f4efe2]">← ${lang === 'en' ? 'Previous' : lang === 'hi' ? 'पिछला' : 'પાછળ'}</button>
+                    <div class="flex items-center gap-2">
+                      ${DOSHA_QUESTIONS.map((q, idx) => `<button type="button" data-action="dosha-jump" data-idx="${idx}" aria-label="Question ${idx + 1}" class="h-2.5 w-2.5 rounded-full transition-colors ${idx === doshaStep ? 'bg-[#a95512]' : doshaAnswers[q.id] ? 'bg-[#155340]' : 'bg-[#dfd7c5]'}"></button>`).join('')}
+                    </div>
+                    <button type="button" data-action="dosha-next" ${doshaStep === DOSHA_QUESTIONS.length - 1 ? 'disabled' : ''} class="min-h-[40px] rounded-lg px-3 text-sm font-medium text-[#355348] disabled:opacity-40 hover:bg-[#f4efe2]">${lang === 'en' ? 'Next' : lang === 'hi' ? 'अगला' : 'આગળ'} →</button>
+                  </div>
+                </div>
+              ` : `
+                <div class="grid grid-cols-1 gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+                  <div>
+                    <p class="text-xs font-semibold text-[#8c440e]">${t(dom.element, lang)}</p>
+                    <h3 class="mt-1 text-2xl font-bold text-[#143f34] sm:text-3xl">${t(dom.name, lang)}</h3>
+                    <p class="mt-3 text-[15px] leading-relaxed text-[#3f594e]">${t(dom.summary, lang)}</p>
+                    <div class="mt-5 space-y-2 border-t border-[#eee7d8] pt-4 text-sm text-[#2c4a3e]">
+                      <p class="font-bold text-[#143f34]">${lang === 'en' ? 'Suggested Daily Habits' : lang === 'hi' ? 'दैनिक सुझाव' : 'દિનચર્યા માટે સૂચનો'}</p>
+                      ${dom.tips.map((tip, i) => `<p class="leading-relaxed">${i + 1}. ${t(tip, lang)}</p>`).join('')}
+                    </div>
+                    <div class="mt-6 flex flex-wrap items-center gap-3">
+                      <button type="button" data-action="attach-dosha" class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#103e32]">
+                        ${lang === 'en' ? 'Attach Result to Booking' : lang === 'hi' ? 'परिणाम बुकिंग में जोड़ें' : 'પરિણામ બુકિંગમાં જોડો'} ${ICONS.arrowRight}
+                      </button>
+                      <button type="button" data-action="reset-dosha" class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#d6ccb4] px-4 py-2 text-sm font-medium text-[#355348] hover:bg-[#f4efe2]">
+                        ${ICONS.rotate} ${lang === 'en' ? 'Retake Quiz' : lang === 'hi' ? 'फिर से जांचें' : 'ફરીથી કરો'}
+                      </button>
+                    </div>
+                  </div>
+                  <div class="flex flex-col justify-center rounded-xl border border-[#e7deca] bg-[#fbf8f0] p-5">
+                    <p class="text-sm font-bold text-[#143f34]">${lang === 'en' ? 'Dosha Balance Breakdown' : lang === 'hi' ? 'दोष संतुलन अनुपात' : 'ત્રિદોષનું પ્રમાણ'}</p>
+                    <div class="mt-4 space-y-4">
+                      ${ranked.map((r) => {
+                        const info = DOSHA_PROFILES[r.key];
+                        return `<div><div class="flex items-center justify-between text-sm"><span class="font-semibold text-[#143f34]">${t(info.name, lang)}</span><span class="font-semibold text-[#496157] tabular-nums">${r.pct}%</span></div><div class="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[#e9e1cf]"><div class="h-full rounded-full transition-all duration-300" style="width:${r.pct}%;background-color:${info.color}"></div></div></div>`;
+                      }).join('')}
+                    </div>
+                    <p class="mt-5 text-xs leading-relaxed text-[#5c7166]">${lang === 'en' ? 'Your exact Prakriti is confirmed during free Nadi Parikshan at the clinic.' : lang === 'hi' ? 'सटीक प्रकृति की पुष्टि क्लिनिक में निःशुल्क नाड़ी परीक्षण से होती है।' : 'ચોક્કસ પ્રકૃતિની ખાતરી ક્લિનિકમાં નિઃશુલ્ક નાડી પરીક્ષણ દ્વારા થાય છે.'}</p>
+                  </div>
+                </div>
+              `}
+            </div>
+          ` : `
+            <div class="mt-7 grid grid-cols-1 gap-6 rounded-2xl border border-[#e5dac2] bg-white p-6 sm:p-8 md:grid-cols-2">
+              <div class="space-y-4">
+                <h3 class="text-xl font-bold text-[#143f34]">${lang === 'en' ? 'Asian-Indian BMI Wellness Check' : lang === 'hi' ? 'भारतीय मानदंड अनुसार BMI जांच' : 'ભારતીય માપદંડ મુજબ BMI તપાસ'}</h3>
+                <p class="text-sm leading-relaxed text-[#496157]">${lang === 'en' ? 'Standard healthy range for Indian adults is 18.5 to 22.9 kg/m².' : lang === 'hi' ? 'भारतीय वयस्कों के लिए स्वस्थ BMI सीमा 18.5 से 22.9 kg/m² है।' : 'ભારતીય વયસ્કો માટે આદર્શ BMI સીમા 18.5 થી 22.9 kg/m² ગણાય છે.'}</p>
+                <div class="grid grid-cols-2 gap-4 pt-1">
+                  <label class="block text-sm font-medium text-[#143f34]">${lang === 'en' ? 'Height (cm)' : lang === 'hi' ? 'ऊंचाई (cm)' : 'ઊંચાઈ (સેમી)'}
+                    <input id="bmi-height" type="number" min="80" max="240" value="${escapeHtml(bmiHeight)}" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#c9d4cb] bg-white px-3.5 text-base font-medium tabular-nums focus:border-[#155340] focus:outline-none" />
+                  </label>
+                  <label class="block text-sm font-medium text-[#143f34]">${lang === 'en' ? 'Weight (kg)' : lang === 'hi' ? 'वजन (kg)' : 'વજન (કિગ્રા)'}
+                    <input id="bmi-weight" type="number" min="15" max="250" value="${escapeHtml(bmiWeight)}" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#c9d4cb] bg-white px-3.5 text-base font-medium tabular-nums focus:border-[#155340] focus:outline-none" />
+                  </label>
+                </div>
+              </div>
+              <div class="flex flex-col justify-between rounded-xl border border-[#e7deca] bg-[#fbf8f0] p-6">
+                ${bmi ? `
+                  <div>
+                    <p class="text-xs font-semibold text-[#5b7166]">${lang === 'en' ? 'Your Calculated BMI' : lang === 'hi' ? 'आपका BMI' : 'તમારો BMI આંક'}</p>
+                    <p class="mt-1 font-display text-5xl font-bold tabular-nums" style="color:${bmi.color}">${bmi.bmi}</p>
+                    <p class="mt-2 text-base font-bold text-[#143f34]">${bmiMap[bmi.categoryKey][lang][0]}</p>
+                    <p class="mt-1.5 text-sm leading-relaxed text-[#496157]">${bmiMap[bmi.categoryKey][lang][1]}</p>
+                  </div>
+                  <button type="button" data-action="book-weight" class="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#103e32]">
+                    ${lang === 'en' ? 'Consult for Healthy Weight Plan' : lang === 'hi' ? 'स्वस्थ वजन योजना हेतु परामर्श लें' : 'વજન નિયંત્રણ માટે સલાહ બુક કરો'} ${ICONS.arrowRight}
+                  </button>
+                ` : `<p class="text-sm text-[#5d7367]">Enter valid height (80–240 cm) and weight (15–250 kg).</p>`}
+              </div>
+            </div>
+          `}
+        </div>
+      </section>
+    `;
+  }
+
+  function renderBooking() {
+    const { lang, config, form, bookingError, confirmedRecord, appointments } = state;
+    return `
+      <section id="book" class="border-t border-[#dde6da] bg-[#e9efe7] px-5 py-14 md:px-10 md:py-16">
+        <div class="mx-auto grid max-w-[1220px] grid-cols-1 items-start gap-10 lg:grid-cols-[0.95fr_1.15fr] lg:gap-14">
+          <div>
+            <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-tight text-[#143f34]">${t(UI_STRINGS.book.heading, lang)}</h2>
+            <div class="mt-6 grid max-w-[440px] grid-cols-2 gap-3.5">
+              <div class="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-2"><img src="${CLINIC_ASSETS.chandrikaCard}" alt="Dr. Chandrika Ladumor" class="aspect-square w-full object-contain" /></div>
+              <div class="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-2"><img src="${CLINIC_ASSETS.feniCard}" alt="Dr. Feni Mavani" class="aspect-square w-full object-contain" /></div>
+            </div>
+            <p class="mt-5 max-w-md text-[15px] leading-relaxed text-[#39554a]">${t(UI_STRINGS.book.sub, lang)}</p>
+            <div class="mt-5 space-y-3 rounded-2xl border border-[#d2dccf] bg-white/75 p-5">
+              <p class="font-display text-lg font-bold text-[#143f34]">${escapeHtml(config.clinicName)}</p>
+              <a href="${config.mapsUrl}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-2.5 text-sm leading-relaxed text-[#2e4c40] hover:text-[#103e32]">
+                ${ICONS.mapPin}
+                <span><span lang="en">${escapeHtml(config.addressEn)}</span> <span class="font-semibold text-[#8c440e] underline underline-offset-4">${t(UI_STRINGS.hero.mapLink, lang)} ↗</span></span>
+              </a>
+              <div class="border-t border-[#e1e7de] pt-3 text-sm text-[#355348]">
+                <p class="font-semibold text-[#143f34]">${t(UI_STRINGS.hero.hoursTitle, lang)}</p>
+                <p class="mt-1 tabular-nums">${t(UI_STRINGS.hero.morning, lang)} · ${t(UI_STRINGS.hero.evening, lang)}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-4 border-t border-[#e1e7de] pt-3 text-sm font-semibold tabular-nums">
+                <a href="tel:+91${config.primaryPhone}" class="text-[#155340] underline underline-offset-4">${config.primaryPhone}</a>
+                <a href="tel:+91${config.secondaryPhone}" class="text-[#155340] underline underline-offset-4">${config.secondaryPhone}</a>
+              </div>
+            </div>
+            ${appointments.length ? `
+              <button type="button" data-action="open-history" class="mt-4 inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#b9c7b6] bg-white px-4 py-2 text-sm font-semibold text-[#143f34] hover:border-[#155340]">
+                ${ICONS.history} ${t(UI_STRINGS.book.historyBtn, lang)} (${appointments.length})
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="rounded-2xl border border-[#d6dfd2] bg-white p-6 sm:p-8">
+            ${confirmedRecord ? `
+              <div class="space-y-5">
+                <div class="flex items-center gap-3 border-b border-[#e8e3d6] pb-4">
+                  ${ICONS.checkCircle}
+                  <div>
+                    <h3 class="text-xl font-bold text-[#143f34]">${lang === 'en' ? 'Booking Pass Ready' : lang === 'hi' ? 'आपका बुकिंग पास तैयार है' : 'તમારી બુકિંગ સ્લિપ તૈયાર છે'}</h3>
+                    <p class="text-sm text-[#4f675b] tabular-nums">Ref: <strong class="text-[#a95512]">${escapeHtml(confirmedRecord.refCode)}</strong></p>
+                  </div>
+                </div>
+                <dl class="grid grid-cols-1 gap-3 rounded-xl border border-[#e6decb] bg-[#fbf8f0] p-4 text-sm sm:grid-cols-2">
+                  <div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Patient Name' : lang === 'hi' ? 'रोगी का नाम' : 'દર્દીનું નામ'}</dt><dd class="font-semibold text-[#143f34]">${escapeHtml(confirmedRecord.name)}</dd></div>
+                  <div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Mobile Number' : lang === 'hi' ? 'मोबाइल नंबर' : 'મોબાઇલ નંબર'}</dt><dd class="font-semibold text-[#143f34] tabular-nums">${escapeHtml(confirmedRecord.phone)}</dd></div>
+                  <div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Date & Slot' : lang === 'hi' ? 'तारीख और समय' : 'તારીખ અને સમય'}</dt><dd class="font-semibold text-[#143f34] tabular-nums">${escapeHtml(confirmedRecord.date)} · ${format12Hour(confirmedRecord.slot)}</dd></div>
+                  <div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Mode' : lang === 'hi' ? 'प्रकार' : 'મુલાકાતનો પ્રકાર'}</dt><dd class="font-semibold text-[#143f34]">${getModeLabel(confirmedRecord.mode, lang)}</dd></div>
+                  ${confirmedRecord.doctorName ? `<div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Doctor' : lang === 'hi' ? 'डॉक्टर' : 'ડૉક્ટર'}</dt><dd class="font-semibold text-[#143f34]">${escapeHtml(confirmedRecord.doctorName)}</dd></div>` : ''}
+                  ${confirmedRecord.topic ? `<div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Concern' : lang === 'hi' ? 'समस्या' : 'સલાહનો વિષય'}</dt><dd class="font-semibold text-[#143f34]">${escapeHtml(confirmedRecord.topic)}</dd></div>` : ''}
+                </dl>
+                <div class="flex flex-col gap-3 sm:flex-row">
+                  <a href="${buildWhatsAppBookingUrl(confirmedRecord, lang)}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#155340] px-5 py-3 text-sm font-semibold text-white hover:bg-[#103e32]">
+                    ${lang === 'en' ? 'Send on WhatsApp' : lang === 'hi' ? 'WhatsApp पर भेजें' : 'WhatsApp પર વિનંતી મોકલો'} ${ICONS.extMd}
+                  </a>
+                  <button type="button" data-action="download-ics" class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#c9d4cb] bg-white px-4 py-2.5 text-sm font-semibold text-[#143f34] hover:bg-[#f4efe2]">${ICONS.download} .ICS</button>
+                  <button type="button" data-action="print-pass" class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#c9d4cb] bg-white px-4 py-2.5 text-sm font-semibold text-[#143f34] hover:bg-[#f4efe2]">${ICONS.printer}</button>
+                </div>
+                <button type="button" data-action="new-booking" class="text-sm font-semibold text-[#8c440e] underline underline-offset-4 hover:text-[#5d2d09]">${lang === 'en' ? 'Book another appointment' : lang === 'hi' ? 'दूसरी अपॉइंटमेंट बुक करें' : 'બીજી મુલાકાત બુક કરો'}</button>
+              </div>
+            ` : `
+              <form id="booking-form" class="space-y-4" novalidate>
+                ${form.doshaResult ? `
+                  <div class="flex items-center justify-between gap-2 rounded-xl border border-[#d6dfd2] bg-[#f3f7f1] px-3.5 py-2.5 text-xs text-[#143f34]">
+                    <span><strong>Dosha:</strong> ${escapeHtml(form.doshaResult)}</span>
+                    <button type="button" data-action="clear-dosha" aria-label="Remove" class="rounded p-1 hover:bg-white">${ICONS.xSm}</button>
+                  </div>
+                ` : ''}
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <label class="block text-sm font-medium text-[#143f34]">${lang === 'en' ? 'Your Name *' : lang === 'hi' ? 'आपका नाम *' : 'તમારું નામ *'}
+                    <input name="name" type="text" maxlength="60" value="${escapeHtml(form.name)}" placeholder="${lang === 'en' ? 'Full name' : lang === 'hi' ? 'पूरा नाम' : 'પૂરું નામ'}" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-[15px] focus:border-[#155340] focus:outline-none" />
+                  </label>
+                  <label class="block text-sm font-medium text-[#143f34]">${lang === 'en' ? 'Mobile Number *' : lang === 'hi' ? 'मोबाइल नंबर *' : 'મોબાઇલ નંબર *'}
+                    <input name="phone" type="tel" inputmode="numeric" maxlength="10" value="${escapeHtml(form.phone)}" placeholder="${lang === 'en' ? '10-digit number' : lang === 'hi' ? '10 अंकों का नंबर' : '10 અંકનો નંબર'}" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-[15px] tabular-nums focus:border-[#155340] focus:outline-none" />
+                  </label>
+                </div>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <label class="block text-sm font-medium text-[#143f34]">${lang === 'en' ? 'Preferred Doctor' : lang === 'hi' ? 'डॉक्टर चुनें (वैकल्पिक)' : 'ડૉક્ટર પસંદ કરો (વૈકલ્પિક)'}
+                    <select name="doctorId" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdcec3] bg-white px-3 text-[15px] focus:border-[#155340] focus:outline-none">
+                      <option value="">${lang === 'en' ? 'Any Doctor' : lang === 'hi' ? 'कोई भी डॉक्टर' : 'કોઈ પણ ડૉક્ટર'}</option>
+                      ${DOCTORS.map((d) => `<option value="${d.id}" ${form.doctorId === d.id ? 'selected' : ''}>${t(d.name, lang)}</option>`).join('')}
+                    </select>
+                  </label>
+                  <label class="block text-sm font-medium text-[#143f34]">${lang === 'en' ? 'Consultation Topic' : lang === 'hi' ? 'सलाह का विषय' : 'સલાહનો વિષય (વૈકલ્પિક)'}
+                    <select name="topic" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdcec3] bg-white px-3 text-[15px] focus:border-[#155340] focus:outline-none">
+                      <option value="">${lang === 'en' ? 'Select topic' : lang === 'hi' ? 'विषय चुनें' : 'વિષય પસંદ કરો'}</option>
+                      ${TREATMENTS.map((tr) => {
+                        const val = t(tr.title, lang);
+                        return `<option value="${escapeHtml(val)}" ${form.topic === val ? 'selected' : ''}>${escapeHtml(val)}</option>`;
+                      }).join('')}
+                      <option value="Other">${lang === 'en' ? 'Other' : lang === 'hi' ? 'अन्य' : 'અન્ય'}</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <label class="block text-sm font-medium text-[#143f34]">${lang === 'en' ? 'Consultation Mode' : lang === 'hi' ? 'मुलाकात का प्रकार' : 'મુલાકાતનો પ્રકાર'}
+                    <select name="mode" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdcec3] bg-white px-3 text-[15px] focus:border-[#155340] focus:outline-none">
+                      <option value="clinic" ${form.mode === 'clinic' ? 'selected' : ''}>${getModeLabel('clinic', lang)}</option>
+                      <option value="online" ${form.mode === 'online' ? 'selected' : ''}>${getModeLabel('online', lang)}</option>
+                      <option value="call" ${form.mode === 'call' ? 'selected' : ''}>${getModeLabel('call', lang)}</option>
+                    </select>
+                  </label>
+                  <label class="block text-sm font-medium text-[#143f34]">${lang === 'en' ? 'Preferred Date' : lang === 'hi' ? 'तारीख चुनें' : 'મુલાકાતની તારીખ'}
+                    <input name="date" type="date" min="${getTodayISO()}" value="${escapeHtml(form.date)}" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdcec3] bg-white px-3 text-[15px] tabular-nums focus:border-[#155340] focus:outline-none" />
+                  </label>
+                </div>
+                <div>
+                  <p class="flex items-center gap-1.5 text-sm font-medium text-[#143f34]">${ICONS.clock} ${lang === 'en' ? 'Select Preferred Time Slot' : lang === 'hi' ? 'पसंदीदा समय चुनें' : 'અનુકૂળ સમય પસંદ કરો'}</p>
+                  <div class="mt-2.5 space-y-2.5">
+                    <div>
+                      <p class="text-xs font-medium text-[#5a7165]">${lang === 'en' ? 'Morning OPD' : lang === 'hi' ? 'सुबह की OPD' : 'સવારનો સમય'}</p>
+                      <div class="mt-1.5 flex flex-wrap gap-1.5">
+                        ${TIME_SLOTS.morning.map((s) => `<button type="button" data-action="set-slot" data-slot="${s}" class="min-h-[36px] rounded-lg border px-3 py-1 text-xs font-semibold tabular-nums transition-colors ${form.slot === s ? 'border-[#155340] bg-[#155340] text-white' : 'border-[#d2ddd5] bg-[#fbfdf9] text-[#2d4a3f] hover:border-[#155340]'}">${format12Hour(s)}</button>`).join('')}
+                      </div>
+                    </div>
+                    <div>
+                      <p class="text-xs font-medium text-[#5a7165]">${lang === 'en' ? 'Evening OPD' : lang === 'hi' ? 'शाम की OPD' : 'બપોર / સાંજનો સમય'}</p>
+                      <div class="mt-1.5 flex flex-wrap gap-1.5">
+                        ${TIME_SLOTS.evening.map((s) => `<button type="button" data-action="set-slot" data-slot="${s}" class="min-h-[36px] rounded-lg border px-3 py-1 text-xs font-semibold tabular-nums transition-colors ${form.slot === s ? 'border-[#155340] bg-[#155340] text-white' : 'border-[#d2ddd5] bg-[#fbfdf9] text-[#2d4a3f] hover:border-[#155340]'}">${format12Hour(s)}</button>`).join('')}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <label class="block text-sm font-medium text-[#143f34]">${lang === 'en' ? 'Clinic WhatsApp Number' : lang === 'hi' ? 'क्लिनिक WhatsApp नंबर' : 'ક્લિનિકનો WhatsApp નંબર'}
+                    <select name="whatsappTarget" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdcec3] bg-white px-3 text-[15px] tabular-nums focus:border-[#155340] focus:outline-none">
+                      <option value="9537531791" ${form.whatsappTarget === '9537531791' ? 'selected' : ''}>${config.primaryPhone}</option>
+                      <option value="9429621753" ${form.whatsappTarget === '9429621753' ? 'selected' : ''}>${config.secondaryPhone}</option>
+                    </select>
+                  </label>
+                  <label class="flex min-h-[44px] cursor-pointer items-center gap-2.5 self-end rounded-xl border border-[#dce4db] bg-[#f6f9f4] px-3.5 py-2 text-sm text-[#2c4a3f]">
+                    <input name="hasReports" type="checkbox" ${form.hasReports ? 'checked' : ''} class="h-4 w-4 accent-[#155340]" />
+                    <span>${lang === 'en' ? 'I have previous reports' : lang === 'hi' ? 'मेरे पास पुरानी रिपोर्ट हैं' : 'મારી પાસે જૂના રિપોર્ટ છે'}</span>
+                  </label>
+                </div>
+                <label class="block text-sm font-medium text-[#143f34]">${lang === 'en' ? 'Brief note (optional)' : lang === 'hi' ? 'संक्षिप्त विवरण (वैकल्पिक)' : 'વધુ વિગત (વૈકલ્પિક)'}
+                  <textarea name="notes" rows="2" maxlength="240" class="mt-1.5 w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 py-2.5 text-sm focus:border-[#155340] focus:outline-none">${escapeHtml(form.notes)}</textarea>
+                </label>
+                ${bookingError ? `<p role="alert" class="rounded-lg bg-[#fbece7] px-3.5 py-2.5 text-sm font-medium text-[#8f2d14]">${escapeHtml(bookingError)}</p>` : ''}
+                <button type="submit" class="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#103e32]">
+                  ${ICONS.calMd} ${lang === 'en' ? 'Generate Booking Pass & Send to WhatsApp' : lang === 'hi' ? 'बुकिंग पास बनाएं और WhatsApp पर भेजें' : 'બુકિંગ સ્લિપ બનાવો અને WhatsApp પર મોકલો'}
+                </button>
+                <p class="text-xs leading-relaxed text-[#52685a]">${lang === 'en' ? 'Review details inside WhatsApp before pressing Send. Appointment is confirmed once the clinic replies.' : lang === 'hi' ? 'WhatsApp में विवरण जांचकर Send दबाएं।' : 'WhatsAppમાં વિગતો તપાસીને Send દબાવો. ક્લિનિક તરફથી સમયની પુષ્ટિ થયા પછી મુલાકાત નક્કી થશે.'}</p>
+              </form>
+            `}
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  function renderReviewsShowcase() {
+    const { lang, showcasePanel, guideIndex, reviewIndex, reviewFormOpen, reviewDraft } = state;
+    const visible = state.reviews.filter((r) => r.approved);
+    const avg = visible.length ? (visible.reduce((s, r) => s + (r.stars || 5), 0) / visible.length).toFixed(1) : '0';
+    const curGuide = GUIDE_VIDEOS[guideIndex];
+    const safeIdx = visible.length ? reviewIndex % visible.length : 0;
+    const curRev = visible[safeIdx];
+
+    return `
+      <section id="reviews" class="px-5 py-14 md:px-10 md:py-16" style="background: linear-gradient(115deg, #f4eddc 0%, #ecf4eb 100%);">
+        <div class="mx-auto max-w-[1080px]">
+          <div class="grid grid-cols-1 items-center gap-8 rounded-[28px] border border-[#e3d3b2] bg-white p-5 sm:p-8 lg:grid-cols-[0.95fr_1.15fr] lg:p-10">
+            <div class="flex flex-col items-center text-center">
+              <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda" class="w-28 max-w-[155px] sm:w-36" />
+              <h2 class="mt-3 text-[clamp(1.65rem,3vw,2.35rem)] font-bold text-[#143f34]">${t(UI_STRINGS.reviews.heading, lang)}</h2>
+              ${visible.length ? `<div class="mt-2 flex items-center gap-2 text-sm text-[#4f675b] tabular-nums"><span class="inline-flex items-center gap-1 font-bold text-[#a95512]">${ICONS.starFill} ${avg} / 5</span><span>·</span><span>${visible.length} ${lang === 'en' ? 'reviews' : lang === 'hi' ? 'रिव्यू' : 'રિવ્યૂ'}</span></div>` : ''}
+              <div class="mt-5 inline-flex items-center gap-1 rounded-full bg-[#edf3ef] p-1">
+                <button type="button" data-action="set-showcase" data-panel="videos" class="min-h-[40px] rounded-full px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${showcasePanel === 'videos' ? 'bg-[#155340] text-white' : 'text-[#174638] hover:bg-white/60'}">${t(UI_STRINGS.reviews.videosTab, lang)}</button>
+                <button type="button" data-action="set-showcase" data-panel="reviews" class="min-h-[40px] rounded-full px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${showcasePanel === 'reviews' ? 'bg-[#155340] text-white' : 'text-[#174638] hover:bg-white/60'}">${t(UI_STRINGS.reviews.reviewsTab, lang)}</button>
+              </div>
+              <p class="mt-4 max-w-xs text-sm leading-relaxed text-[#4f675b]">${lang === 'en' ? 'Watch short guidance clips from our doctors or read real patient experiences.' : lang === 'hi' ? 'डॉक्टर के संक्षिप्त वीडियो देखें या मरीज़ों के वास्तविक अनुभव पढ़ें।' : 'ક્લિનિકની મુલાકાતનો તમારો અનુભવ ફોટા કે લખાણમાં શેર કરો.'}</p>
+              <button type="button" data-action="toggle-review-form" class="mt-5 inline-flex min-h-[42px] items-center rounded-xl border border-[#d3b270] bg-[#fff9e9] px-5 py-2 text-sm font-semibold text-[#164030] whitespace-nowrap shrink-0 transition-colors hover:bg-[#f7eccd]">
+                ${reviewFormOpen ? (lang === 'en' ? 'Close Form ×' : lang === 'hi' ? 'फ़ॉर्म बंद करें ×' : 'ફોર્મ બંધ કરો ×') : t(UI_STRINGS.reviews.addReviewBtn, lang)}
+              </button>
+            </div>
+
+            <div class="min-w-0">
+              ${showcasePanel === 'videos' ? `
+                <div>
+                  <div class="overflow-hidden rounded-2xl bg-[#103e32]">
+                    ${state.videoErrors[curGuide.id] ? `
+                      <div class="relative aspect-square w-full">
+                        <img src="${curGuide.poster}" alt="${escapeHtml(t(curGuide.title, lang))}" class="h-full w-full object-cover" />
+                        <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-5 text-white">
+                          <p class="text-base font-bold">${t(curGuide.title, lang)}</p>
+                          <p class="mt-1 text-xs text-white/85">${t(curGuide.summary, lang)}</p>
+                        </div>
+                      </div>
+                    ` : `<video id="guide-video" controls playsinline preload="none" poster="${curGuide.poster}" src="${curGuide.videoUrl}" class="block aspect-square w-full bg-[#103e32] object-contain"></video>`}
+                  </div>
+                  <div class="mt-3 text-center">
+                    <p class="text-sm font-bold text-[#143f34]">${t(curGuide.title, lang)}</p>
+                    <p class="mt-0.5 text-xs text-[#536a5e]">${t(curGuide.summary, lang)}</p>
+                  </div>
+                  <div class="mt-3 flex items-center justify-center gap-4">
+                    <button type="button" data-action="guide-prev" aria-label="Previous video" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]">${ICONS.chevLeft}</button>
+                    <span class="text-sm font-semibold text-[#143f34] tabular-nums">${guideIndex + 1} / ${GUIDE_VIDEOS.length}</span>
+                    <button type="button" data-action="guide-next" aria-label="Next video" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]">${ICONS.chevRight}</button>
+                  </div>
+                  <div class="mt-3 grid grid-cols-5 gap-2">
+                    ${GUIDE_VIDEOS.map((g, i) => `<button type="button" data-action="guide-set" data-idx="${i}" class="overflow-hidden rounded-xl border-2 p-0.5 transition-colors ${i === guideIndex ? 'border-[#bd842f]' : 'border-transparent opacity-75 hover:opacity-100'}"><img src="${g.poster}" alt="" class="aspect-square w-full rounded-lg object-cover" /></button>`).join('')}
+                  </div>
+                </div>
+              ` : `
+                <div>
+                  ${curRev ? `
+                    <article class="flex min-h-[290px] flex-col justify-between rounded-2xl border border-[#e6decb] bg-[#fffdf8] p-6 text-center sm:p-8">
+                      <div>
+                        <div class="flex justify-center gap-0.5">${Array.from({ length: 5 }).map((_, i) => i < curRev.stars ? ICONS.starLgFill : ICONS.starLgEmpty).join('')}</div>
+                        <p class="mt-5 text-[18px] leading-[1.7] text-[#143f34]">“${escapeHtml(curRev.body)}”</p>
+                        ${curRev.picture ? `<img src="${curRev.picture}" alt="Patient review" class="mx-auto mt-4 max-h-52 rounded-xl object-contain" />` : ''}
+                      </div>
+                      <div class="mt-6 border-t border-[#eee7d8] pt-4">
+                        <p class="font-display text-lg font-bold text-[#143f34]">${escapeHtml(curRev.author)}</p>
+                        <p class="mt-0.5 text-xs text-[#64786c]">${curRev.topic ? `${escapeHtml(curRev.topic)} · ` : ''}${curRev.verifiedByClinic ? (lang === 'en' ? 'Verified Clinic Review' : lang === 'hi' ? 'सत्यापित रिव्यू' : 'ક્લિનિક ચકાસાયેલ રિવ્યૂ') : (lang === 'en' ? 'Patient Submission' : lang === 'hi' ? 'मरीज़ द्वारा साझा' : 'દર્દી દ્વારા શેર કરેલ')}</p>
+                      </div>
+                    </article>
+                  ` : `<div class="rounded-2xl border border-[#e6decb] bg-[#fffdf8] p-10 text-center text-sm text-[#4f675b]">${lang === 'en' ? 'Share your experience here.' : 'તમારી મુલાકાતનો અનુભવ અહીં શેર કરો.'}</div>`}
+                  ${visible.length ? `
+                    <div class="mt-4 flex items-center justify-center gap-4">
+                      <button type="button" data-action="rev-prev" ${visible.length < 2 ? 'disabled' : ''} class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#155340] text-white disabled:opacity-40 hover:bg-[#103e32]">${ICONS.chevLeft}</button>
+                      <span class="text-sm font-semibold text-[#143f34] tabular-nums">${safeIdx + 1} / ${visible.length}</span>
+                      <button type="button" data-action="rev-next" ${visible.length < 2 ? 'disabled' : ''} class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#155340] text-white disabled:opacity-40 hover:bg-[#103e32]">${ICONS.chevRight}</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `}
+            </div>
+          </div>
+
+          ${reviewFormOpen ? `
+            <form id="review-form" class="modal-enter mx-auto mt-6 max-w-2xl space-y-4 rounded-2xl border border-[#dfd5be] bg-white p-6 text-left sm:p-8">
+              <h3 class="text-lg font-bold text-[#143f34]">${lang === 'en' ? 'Share Your Experience' : lang === 'hi' ? 'अपना अनुभव साझा करें' : 'તમારો અનુભવ લખો'}</h3>
+              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <label class="block text-sm font-medium text-[#143f34]">${lang === 'en' ? 'Your Name (optional)' : lang === 'hi' ? 'नाम (वैकल्पिक)' : 'દર્દીનું નામ (વૈકલ્પિક)'}
+                  <input name="author" type="text" maxlength="45" value="${escapeHtml(reviewDraft.author)}" placeholder="${lang === 'en' ? 'Leave blank for anonymous' : 'નામ ગુપ્ત રાખવા ખાલી છોડો'}" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdcec3] px-3.5 text-sm" />
+                </label>
+                <label class="block text-sm font-medium text-[#143f34]">${lang === 'en' ? 'Rating' : lang === 'hi' ? 'रेटिंग' : 'રેટિંગ'}
+                  <select name="stars" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdcec3] px-3 text-sm">
+                    ${[5, 4, 3, 2, 1].map((s) => `<option value="${s}" ${reviewDraft.stars === s ? 'selected' : ''}>${'★'.repeat(s)}${'☆'.repeat(5 - s)} (${s})</option>`).join('')}
+                  </select>
+                </label>
+              </div>
+              <label class="block text-sm font-medium text-[#143f34]">${lang === 'en' ? 'How was your consultation?' : lang === 'hi' ? 'डॉक्टर के साथ आपका अनुभव कैसा रहा?' : 'ડૉક્ટર સાથે તમારી મુલાકાત કેવી રહી?'}
+                <textarea name="body" rows="3" maxlength="700" class="mt-1.5 w-full rounded-xl border border-[#bdcec3] px-3.5 py-2.5 text-sm">${escapeHtml(reviewDraft.body)}</textarea>
+              </label>
+              <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-[#337a5e] bg-[#edf6f0] px-4 py-2.5 text-sm font-semibold text-[#124332]">
+                ${ICONS.upload} <span>${lang === 'en' ? 'Attach Photo (optional)' : 'ફોટો જોડો (વૈકલ્પિક)'}</span>
+                <input id="review-photo-input" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+              </label>
+              ${reviewDraft.picture ? `<div class="flex items-center gap-3 rounded-xl bg-[#f6f6ed] p-2.5"><img src="${reviewDraft.picture}" alt="Preview" class="h-16 w-16 rounded-lg object-cover" /><button type="button" data-action="remove-rev-pic" class="text-xs font-semibold text-[#8f2d14] underline">Remove</button></div>` : ''}
+              <label class="flex cursor-pointer items-start gap-2.5 text-xs text-[#4a6256]">
+                <input name="consent" type="checkbox" ${reviewDraft.consent ? 'checked' : ''} class="mt-0.5 h-4 w-4 accent-[#155340]" />
+                <span>${lang === 'en' ? 'I confirm consent to publish this review on the clinic website.' : lang === 'hi' ? 'मैं इस रिव्यू को वेबसाइट पर प्रकाशित करने की सहमति देता/देती हूँ।' : 'આ વિગતો અને ફોટો વેબસાઇટ પર મૂકવા માટે દર્દીની સંમતિ છે.'}</span>
+              </label>
+              <div class="flex flex-wrap items-center gap-4">
+                <button type="submit" class="min-h-[44px] rounded-xl bg-[#155340] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#103e32]">${lang === 'en' ? 'Publish Review' : lang === 'hi' ? 'रिव्यू भेजें' : 'રિવ્યૂ મોકલો'}</button>
+                ${reviewDraft.msg ? `<p role="status" class="text-sm font-medium text-[#155340]">${escapeHtml(reviewDraft.msg)}</p>` : ''}
+              </div>
+            </form>
+          ` : ''}
+        </div>
+      </section>
+    `;
+  }
+
+  function renderGalleryFaqFooter() {
+    const { lang, config, gallery, openFaqId } = state;
+    const waUrl = `https://wa.me/91${config.primaryPhone}?text=${encodeURIComponent('નમસ્તે, સનશાઇન આયુર્વેદા ક્લિનિકમાં મુલાકાત માટે માહિતી જોઈએ છે.')}`;
+    return `
+      <section id="gallery" class="bg-[#f7f3e8] px-5 py-14 md:px-10 md:py-16">
+        <div class="mx-auto max-w-[1200px]">
+          <h2 class="text-center text-[clamp(1.75rem,3vw,2.4rem)] font-bold text-[#143f34]">${t(UI_STRINGS.gallery.heading, lang)}</h2>
+          <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+            ${gallery.map((p) => `
+              <button type="button" data-action="open-lightbox" data-id="${p.id}" class="group overflow-hidden rounded-2xl border border-[#e3d9c3] bg-white p-2 text-left transition-colors hover:border-[#cb8d36]">
+                <div class="aspect-[4/3] overflow-hidden rounded-xl bg-[#f3efe5]">
+                  <img src="${p.src}" alt="${escapeHtml(p.title)}" class="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.03]" />
+                </div>
+                <p class="mt-2.5 truncate px-1 text-sm font-semibold text-[#143f34]">${escapeHtml(p.title)}</p>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      </section>
+
+      <section id="faq" class="bg-[#fffcf6] px-5 py-14 md:px-10 md:py-16">
+        <div class="mx-auto max-w-[820px]">
+          <h2 class="text-center text-[clamp(1.75rem,3vw,2.4rem)] font-bold text-[#143f34]">${t(UI_STRINGS.faq.heading, lang)}</h2>
+          <div class="mt-8 divide-y divide-[#e5dac2] rounded-2xl border border-[#e5dac2] bg-white">
+            ${FAQS.map((item) => {
+              const isOpen = openFaqId === item.id;
+              return `
+                <div>
+                  <button type="button" data-action="toggle-faq" data-id="${item.id}" aria-expanded="${isOpen}" class="flex min-h-[58px] w-full items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-[#143f34] transition-colors hover:bg-[#fcf9f2] sm:px-6">
+                    <span>${t(item.question, lang)}</span>
+                    ${ICONS.chevDown(isOpen)}
+                  </button>
+                  ${isOpen ? `<div class="px-5 pb-5 text-[15px] leading-relaxed text-[#435b50] sm:px-6">${t(item.answer, lang)}</div>` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      </section>
+
+      <footer class="border-t border-[#eadfca] bg-[#fffdf8] px-5 py-10 pb-24 text-[#143f34] md:px-10 md:pb-10">
+        <div class="mx-auto flex max-w-[1240px] flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+          <div>
+            <p class="font-display text-xl font-bold text-[#143f34]">${escapeHtml(config.clinicName)}</p>
+            <p class="mt-1 max-w-md text-xs text-[#546b5f]" lang="en">${escapeHtml(config.addressEn)}</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold tabular-nums">
+            <a href="tel:+91${config.primaryPhone}" class="underline underline-offset-4 hover:text-[#a95512]">${config.primaryPhone}</a>
+            <a href="tel:+91${config.secondaryPhone}" class="underline underline-offset-4 hover:text-[#a95512]">${config.secondaryPhone}</a>
+            <button type="button" data-action="open-studio" class="font-medium text-[#4f675b] hover:text-[#103e32] hover:underline hover:underline-offset-4">${lang === 'en' ? 'Clinic Login' : lang === 'hi' ? 'क्लिनिक लॉगिन' : 'ક્લિનિક લૉગિન'}</button>
+            <a href="#home" class="inline-flex items-center gap-1 font-medium text-[#155340] hover:text-[#a95512]">${lang === 'en' ? 'Top' : lang === 'hi' ? 'ऊपर' : 'ઉપર જાઓ'} ${ICONS.arrowUp}</a>
+          </div>
+        </div>
+      </footer>
+
+      <div class="fixed inset-x-0 bottom-0 z-30 border-t border-[#ddd2ba] bg-white/95 px-3 py-2 backdrop-blur-md md:hidden">
+        <div class="grid grid-cols-3 gap-2">
+          <a href="tel:+91${config.primaryPhone}" class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg border border-[#d6ccb4] bg-[#fffcf6] text-xs font-semibold text-[#143f34]">${ICONS.phoneSm} ${lang === 'en' ? 'Call' : lang === 'hi' ? 'कॉल' : 'કૉલ'}</a>
+          <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg border border-[#d6ccb4] bg-[#eef5ef] text-xs font-semibold text-[#155340]">${ICONS.waSm} WhatsApp</a>
+          <a href="#book" class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg bg-[#155340] text-xs font-semibold text-white">${ICONS.cal} ${lang === 'en' ? 'Book' : lang === 'hi' ? 'बुक' : 'બુક કરો'}</a>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderModals() {
+    const { lang } = state;
+    let html = '';
+
+    // Doctor Profile Modal
+    if (state.activeDoctorId) {
+      const doc = DOCTORS.find((d) => d.id === state.activeDoctorId);
+      if (doc) {
+        html += `
+          <div data-action="close-modals-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs" role="dialog" aria-modal="true">
+            <div class="modal-enter relative w-full max-w-xl overflow-hidden rounded-2xl bg-[#fffcf6] text-left text-[#143f34]">
+              <button type="button" data-action="close-modals" aria-label="Close" class="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#143f34] hover:bg-white">${ICONS.x}</button>
+              <div class="grid grid-cols-1 sm:grid-cols-[0.85fr_1.15fr]">
+                <div class="aspect-square bg-white p-4 sm:aspect-auto sm:flex sm:items-center"><img src="${doc.cardPhoto}" alt="${doc.displayName}" class="mx-auto max-h-64 w-full object-contain sm:max-h-full" /></div>
+                <div class="p-6">
+                  <p class="text-xs font-medium text-[#8c440e] tabular-nums">${doc.degree} · ${doc.registration}</p>
+                  <h3 class="mt-1 font-display text-2xl font-bold text-[#143f34]">${t(doc.name, lang)}</h3>
+                  <p class="mt-3 text-[15px] leading-relaxed text-[#3f594e]">${t(doc.bio, lang)}</p>
+                  <div class="mt-4 border-t border-[#e8dec7] pt-3.5 text-sm">
+                    <p class="font-semibold text-[#143f34]">${lang === 'en' ? 'Key Consultation Areas' : lang === 'hi' ? 'मुख्य परामर्श क्षेत्र' : 'મુખ્ય સલાહના વિષયો'}</p>
+                    <p class="mt-1 text-[#496157]">${doc.focusAreas.map((a) => t(a, lang)).join(' · ')}</p>
+                    <p class="mt-3 text-xs text-[#5d7367]">${t(doc.languages, lang)}</p>
+                  </div>
+                  <button type="button" data-action="book-doctor" data-id="${doc.id}" class="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#103e32]">${ICONS.calMd} ${t(UI_STRINGS.team.bookWith, lang)}</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Treatment Guide Modal
+    if (state.activeTreatmentId) {
+      const tr = TREATMENTS.find((x) => x.id === state.activeTreatmentId);
+      if (tr) {
+        html += `
+          <div data-action="close-modals-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs" role="dialog" aria-modal="true">
+            <div class="modal-enter relative max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-[#fffcf6] p-6 text-left text-[#143f34] sm:p-8">
+              <button type="button" data-action="close-modals" aria-label="Close" class="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#e5dac2] bg-white text-[#143f34] hover:bg-[#f6f1e5]">${ICONS.x}</button>
+              <p class="text-xs font-semibold text-[#8c440e]">${lang === 'en' ? 'Ayurvedic Care Guide' : lang === 'hi' ? 'आयुर्वेदिक मार्गदर्शन' : 'આયુર્વેદિક માર્ગદર્શિકા'}</p>
+              <h3 class="mt-1 pr-10 text-2xl font-bold text-[#143f34] sm:text-3xl">${t(tr.title, lang)}</h3>
+              <p class="mt-2 text-[15px] leading-relaxed text-[#3f594e]">${t(tr.shortDesc, lang)}</p>
+              <p class="mt-3 rounded-xl border border-[#e7deca] bg-[#f8f3e5] p-3.5 text-sm text-[#435b50]">${ICONS.leaf} ${t(tr.doshaNote, lang)}</p>
+              <div class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+                <div>
+                  <h4 class="text-sm font-bold text-[#143f34]">${lang === 'en' ? 'Common Symptoms' : lang === 'hi' ? 'सामान्य लक्षण' : 'સામાન્ય લક્ષણો'}</h4>
+                  <ul class="mt-2.5 space-y-2 text-sm text-[#3f594e]">${tr.symptoms.map((s) => `<li class="flex items-start gap-2"><span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#a95512]"></span><span>${t(s, lang)}</span></li>`).join('')}</ul>
+                </div>
+                <div>
+                  <h4 class="text-sm font-bold text-[#143f34]">${lang === 'en' ? 'Our Consultation Approach' : lang === 'hi' ? 'उपचार एवं परामर्श पद्धति' : 'ક્લિનિકની સારવાર પદ્ધતિ'}</h4>
+                  <ul class="mt-2.5 space-y-2 text-sm text-[#3f594e]">${tr.careApproach.map((s) => `<li class="flex items-start gap-2">${ICONS.checkMd}<span>${t(s, lang)}</span></li>`).join('')}</ul>
+                </div>
+              </div>
+              <div class="mt-6 grid grid-cols-1 gap-4 border-t border-[#e8dec7] pt-5 sm:grid-cols-2">
+                <div class="rounded-xl bg-[#eef4eb] p-4"><h4 class="text-sm font-bold text-[#103e32]">${lang === 'en' ? 'Helpful Foods (Pathya)' : lang === 'hi' ? 'क्या खाएं (पथ्य)' : 'શું લેવું (પથ્ય)'}</h4><ul class="mt-2 space-y-1.5 text-sm text-[#2c4a3e]">${tr.dietTips.prefer.map((i) => `<li>${t(i, lang)}</li>`).join('')}</ul></div>
+                <div class="rounded-xl bg-[#faf0e6] p-4"><h4 class="text-sm font-bold text-[#8c440e]">${lang === 'en' ? 'Foods to Limit (Apathya)' : lang === 'hi' ? 'क्या टालें (अपथ्य)' : 'શું ટાળવું (અપથ્ય)'}</h4><ul class="mt-2 space-y-1.5 text-sm text-[#633c20]">${tr.dietTips.avoid.map((i) => `<li>${t(i, lang)}</li>`).join('')}</ul></div>
+              </div>
+              <p class="mt-4 text-xs text-[#5d7367]">${t(tr.durationNote, lang)}</p>
+              <div class="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-[#e8dec7] pt-5">
+                <button type="button" data-action="close-modals" class="min-h-[44px] rounded-xl border border-[#cfc6b2] bg-white px-5 py-2.5 text-sm font-semibold text-[#143f34] hover:bg-[#f4efe2]">${lang === 'en' ? 'Close' : lang === 'hi' ? 'बंद करें' : 'બંધ કરો'}</button>
+                <button type="button" data-action="book-topic" data-topic="${escapeHtml(t(tr.title, lang))}" class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#103e32]">${t(UI_STRINGS.care.bookForTopic, lang)} ${ICONS.arrowRight}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // History Drawer Modal
+    if (state.historyOpen) {
+      html += `
+        <div data-action="close-modals-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs" role="dialog" aria-modal="true">
+          <div class="modal-enter relative max-h-[82vh] w-full max-w-xl overflow-y-auto rounded-2xl bg-[#fffcf6] p-6 text-[#143f34]">
+            <div class="flex items-center justify-between border-b border-[#e5dac2] pb-3.5">
+              <h3 class="text-lg font-bold">${t(UI_STRINGS.book.historyBtn, lang)}</h3>
+              <button type="button" data-action="close-modals" aria-label="Close" class="inline-flex h-9 w-9 items-center justify-center rounded-full hover:bg-[#f1e9d8]">${ICONS.x}</button>
+            </div>
+            <div class="mt-4 space-y-3">
+              ${state.appointments.map((apt) => `
+                <div class="rounded-xl border border-[#e3d9c3] bg-white p-4 text-sm">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-bold text-[#143f34] tabular-nums">${escapeHtml(apt.refCode)} · ${escapeHtml(apt.name)}</span>
+                    <span class="text-xs font-semibold text-[#8c440e]">${escapeHtml(apt.status)}</span>
+                  </div>
+                  <p class="mt-1 text-xs text-[#4f675b] tabular-nums">${escapeHtml(apt.date)} · ${format12Hour(apt.slot)} · ${getModeLabel(apt.mode, lang)}${apt.topic ? ` · ${escapeHtml(apt.topic)}` : ''}</p>
+                  <div class="mt-3 flex flex-wrap items-center gap-3">
+                    <a href="${buildWhatsAppBookingUrl(apt, lang)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-[#155340] underline underline-offset-4">WhatsApp ↗</a>
+                    ${apt.status !== 'cancelled' ? `<button type="button" data-action="cancel-apt" data-id="${apt.id}" class="inline-flex items-center gap-1 text-xs font-medium text-[#8f2d14] hover:underline">${ICONS.trash} ${lang === 'en' ? 'Cancel' : lang === 'hi' ? 'रद्द करें' : 'રદ કરો'}</button>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // Lightbox Modal
+    if (state.lightboxId) {
+      const p = state.gallery.find((g) => g.id === state.lightboxId);
+      if (p) {
+        html += `
+          <div data-action="close-modals-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" role="dialog" aria-modal="true">
+            <div class="modal-enter relative max-w-3xl overflow-hidden rounded-2xl bg-white p-3">
+              <button type="button" data-action="close-modals" aria-label="Close" class="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#143f34] hover:bg-white">${ICONS.x}</button>
+              <img src="${p.src}" alt="${escapeHtml(p.title)}" class="max-h-[74vh] w-full rounded-xl object-contain" />
+              <div class="px-2 pt-3 pb-1 text-center"><p class="font-bold text-[#143f34]">${escapeHtml(p.title)}</p><p class="text-xs text-[#546b5f]">${escapeHtml(p.caption)}</p></div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    // Clinic Management Studio Modal
+    if (state.studioOpen) {
+      const { studioTab, config, appointments, reviews, gallery, studioNotice } = state;
+      html += `
+        <div data-action="close-modals-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs" role="dialog" aria-modal="true">
+          <div class="modal-enter flex max-h-[88vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-[#fffcf6] text-[#143f34]">
+            <div class="flex items-center justify-between border-b border-[#e5dac2] bg-[#103e32] px-6 py-4 text-white">
+              <div>
+                <h2 class="font-display text-xl font-bold">${lang === 'en' ? 'Clinic Management Studio' : lang === 'hi' ? 'क्लिनिक प्रबंधन पैनल' : 'ક્લિનિક સંચાલન'}</h2>
+                <p class="text-xs text-[#ffedc8]">${lang === 'en' ? 'Local browser workspace · Changes save automatically' : 'બ્રાઉઝરમાં સ્થાનિક રીતે સાચવવામાં આવે છે'}</p>
+              </div>
+              <button type="button" data-action="close-modals" aria-label="Close" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20">${ICONS.x}</button>
+            </div>
+            <div class="flex items-center gap-1 overflow-x-auto border-b border-[#e5dac2] bg-[#f4efe2] px-4 py-2">
+              ${[
+                { id: 'bookings', l: `Bookings (${appointments.length})` },
+                { id: 'reviews', l: `Reviews (${reviews.length})` },
+                { id: 'gallery', l: `Gallery (${gallery.length})` },
+                { id: 'settings', l: 'Site Settings' },
+              ].map((tb) => `<button type="button" data-action="set-studio-tab" data-tab="${tb.id}" class="min-h-[38px] rounded-lg px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${studioTab === tb.id ? 'bg-white text-[#103e32] shadow-xs' : 'text-[#4c6256] hover:text-[#103e32]'}">${tb.l}</button>`).join('')}
+            </div>
+            <div class="flex-1 overflow-y-auto p-6">
+              ${studioTab === 'bookings' ? `
+                <div class="space-y-3">
+                  ${appointments.length === 0 ? `<p class="py-10 text-center text-sm text-[#5a7165]">No appointments recorded in this browser yet.</p>` : appointments.map((apt) => `
+                    <div class="flex flex-col justify-between gap-3 rounded-xl border border-[#e5dac2] bg-white p-4 sm:flex-row sm:items-center">
+                      <div class="text-sm"><p class="font-bold text-[#143f34] tabular-nums">${escapeHtml(apt.refCode)} · ${escapeHtml(apt.name)} (${escapeHtml(apt.phone)})</p><p class="mt-0.5 text-xs text-[#4f675b] tabular-nums">${escapeHtml(apt.date)} · ${format12Hour(apt.slot)} · ${getModeLabel(apt.mode, lang)}${apt.topic ? ` · ${escapeHtml(apt.topic)}` : ''}</p></div>
+                      <select data-action="apt-status" data-id="${apt.id}" class="min-h-[38px] rounded-lg border border-[#c9d4cb] bg-[#fbfdf9] px-3 text-xs font-semibold text-[#143f34]">
+                        ${['pending', 'confirmed', 'completed', 'cancelled'].map((st) => `<option value="${st}" ${apt.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                      </select>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : studioTab === 'reviews' ? `
+                <div class="space-y-3">
+                  ${reviews.map((r) => `
+                    <div class="rounded-xl border border-[#e5dac2] bg-white p-4 text-sm">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="font-bold text-[#143f34]">${escapeHtml(r.author)} · ${'★'.repeat(r.stars)}</span>
+                        <div class="flex items-center gap-2">
+                          <button type="button" data-action="toggle-rev" data-id="${r.id}" class="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#cfc6b2] px-3 text-xs font-semibold hover:bg-[#f4efe2]">${r.approved ? `${ICONS.eyeOff} Hide` : `${ICONS.eye} Publish`}</button>
+                          <button type="button" data-action="del-rev" data-id="${r.id}" class="inline-flex min-h-[34px] items-center rounded-lg border border-[#e5c2b9] px-2.5 text-xs text-[#8f2d14] hover:bg-[#fbece7]">${ICONS.trash}</button>
+                        </div>
+                      </div>
+                      <p class="mt-2 text-[#435b50]">${escapeHtml(r.body)}</p>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : studioTab === 'gallery' ? `
+                <div class="space-y-5">
+                  <div class="rounded-xl border border-[#e5dac2] bg-[#f8f3e5] p-4">
+                    <p class="flex items-center gap-1.5 text-sm font-bold text-[#143f34]">${ICONS.plus} Add Clinic Photo</p>
+                    <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      <input id="studio-photo-title" type="text" value="${escapeHtml(state.studioDraftPhotoTitle)}" placeholder="Photo title" class="min-h-[40px] rounded-lg border border-[#cfc6b2] bg-white px-3 text-sm" />
+                      <input id="studio-photo-caption" type="text" value="${escapeHtml(state.studioDraftPhotoCaption)}" placeholder="Short caption" class="min-h-[40px] rounded-lg border border-[#cfc6b2] bg-white px-3 text-sm" />
+                    </div>
+                    <label class="mt-3 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-[#155340] px-4 py-2 text-xs font-semibold text-white hover:bg-[#103e32]">
+                      ${ICONS.upload} Select Image File (Max 4 MB)
+                      <input id="studio-photo-file" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+                    </label>
+                  </div>
+                  <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    ${gallery.map((g) => `<div class="overflow-hidden rounded-xl border border-[#e5dac2] bg-white p-2"><img src="${g.src}" alt="${escapeHtml(g.title)}" class="aspect-[4/3] w-full rounded-lg object-cover" /><p class="mt-1.5 truncate text-xs font-semibold">${escapeHtml(g.title)}</p><button type="button" data-action="del-gal" data-id="${g.id}" class="mt-1 text-xs font-medium text-[#8f2d14] hover:underline">Remove</button></div>`).join('')}
+                  </div>
+                </div>
+              ` : `
+                <form id="studio-settings-form" class="space-y-4">
+                  <label class="block text-sm font-medium text-[#143f34]">Consultation Fee (₹)
+                    <input name="fee" type="number" min="0" value="${config.fee}" class="mt-1.5 min-h-[42px] w-40 rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm tabular-nums" />
+                  </label>
+                  <label class="flex items-center gap-2.5 text-sm font-medium text-[#143f34]">
+                    <input name="announcementEnabled" type="checkbox" ${config.announcementEnabled ? 'checked' : ''} class="h-4 w-4 accent-[#155340]" />
+                    Show top announcement banner
+                  </label>
+                  <label class="block text-sm font-medium text-[#143f34]">Announcement (Gujarati)
+                    <input name="bannerGu" type="text" value="${escapeHtml(config.announcement.gu)}" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
+                  </label>
+                  <label class="block text-sm font-medium text-[#143f34]">Announcement (English)
+                    <input name="bannerEn" type="text" value="${escapeHtml(config.announcement.en)}" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
+                  </label>
+                  <div class="flex items-center gap-4">
+                    <button type="submit" class="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#155340] px-5 text-sm font-semibold text-white hover:bg-[#103e32]">${ICONS.checkWhite} Save Changes</button>
+                    ${studioNotice ? `<span class="text-sm font-medium text-[#155340]">${escapeHtml(studioNotice)}</span>` : ''}
+                  </div>
+                </form>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    return html;
+  }
+
+  function render() {
+    const root = document.getElementById('app');
+    if (!root) return;
+    document.documentElement.lang = state.lang;
+    root.innerHTML =
+      renderHeaderHero() +
+      renderTeam() +
+      renderTreatments() +
+      renderPulse() +
+      renderWellness() +
+      renderBooking() +
+      renderReviewsShowcase() +
+      renderGalleryFaqFooter() +
+      renderModals();
+
+    bindDynamicListeners();
+  }
+
+  function bindDynamicListeners() {
+    const careSearch = document.getElementById('care-search');
+    if (careSearch) {
+      careSearch.addEventListener('input', (e) => {
+        state.careQuery = e.target.value;
+        const pos = e.target.selectionStart;
+        render();
+        const nextInput = document.getElementById('care-search');
+        if (nextInput) {
+          nextInput.focus();
+          try { nextInput.setSelectionRange(pos, pos); } catch {}
+        }
+      });
+    }
+
+    const bmiH = document.getElementById('bmi-height');
+    const bmiW = document.getElementById('bmi-weight');
+    if (bmiH) bmiH.addEventListener('input', (e) => { state.bmiHeight = e.target.value; render(); document.getElementById('bmi-height')?.focus(); });
+    if (bmiW) bmiW.addEventListener('input', (e) => { state.bmiWeight = e.target.value; render(); document.getElementById('bmi-weight')?.focus(); });
+
+    const bookingForm = document.getElementById('booking-form');
+    if (bookingForm) {
+      bookingForm.addEventListener('input', (e) => {
+        const { name, type, value, checked } = e.target;
+        if (name === 'phone') {
+          const clean = value.replace(/\D/g, '').slice(0, 10);
+          e.target.value = clean;
+          state.form.phone = clean;
+        } else if (type === 'checkbox') {
+          state.form[name] = checked;
+        } else if (name && name in state.form) {
+          state.form[name] = value;
+        }
+      });
+      bookingForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cleanName = state.form.name.trim();
+        const cleanPhone = state.form.phone.replace(/\D/g, '');
+        if (!cleanName) {
+          state.bookingError = state.lang === 'en' ? 'Please enter your full name.' : state.lang === 'hi' ? 'कृपया अपना नाम दर्ज करें।' : 'કૃપા કરીને તમારું નામ લખો.';
+          render();
+          return;
+        }
+        if (!/^[6-9][0-9]{9}$/.test(cleanPhone)) {
+          state.bookingError = state.lang === 'en' ? 'Please enter a valid 10-digit Indian mobile number.' : state.lang === 'hi' ? 'कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें।' : 'કૃપા કરીને સાચો 10 અંકનો મોબાઇલ નંબર લખો.';
+          render();
+          return;
+        }
+        state.bookingError = '';
+        const matched = DOCTORS.find((d) => d.id === state.form.doctorId);
+        const rec = {
+          id: `apt-${Date.now()}`,
+          refCode: generateRefCode(),
+          name: cleanName,
+          phone: cleanPhone,
+          doctorId: state.form.doctorId,
+          doctorName: matched ? t(matched.name, state.lang) : '',
+          topic: state.form.topic,
+          mode: state.form.mode,
+          date: state.form.date,
+          slot: state.form.slot,
+          whatsappTarget: state.form.whatsappTarget,
+          hasReports: state.form.hasReports,
+          doshaResult: state.form.doshaResult || undefined,
+          notes: state.form.notes.trim(),
+          createdAt: Date.now(),
+          status: 'pending',
+        };
+        state.appointments = [rec, ...state.appointments];
+        state.confirmedRecord = rec;
+        persistAll();
+        render();
+      });
+    }
+
+    const guideVideo = document.getElementById('guide-video');
+    if (guideVideo) {
+      guideVideo.addEventListener('error', () => {
+        const cur = GUIDE_VIDEOS[state.guideIndex];
+        state.videoErrors[cur.id] = true;
+        render();
+      });
+    }
+
+    const revForm = document.getElementById('review-form');
+    if (revForm) {
+      revForm.addEventListener('input', (e) => {
+        const { name, type, value, checked } = e.target;
+        if (name === 'stars') state.reviewDraft.stars = Number(value);
+        else if (type === 'checkbox') state.reviewDraft[name] = checked;
+        else if (name && name in state.reviewDraft) state.reviewDraft[name] = value;
+      });
+      revForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!state.reviewDraft.body.trim() && !state.reviewDraft.picture) {
+          state.reviewDraft.msg = state.lang === 'en' ? 'Please write your experience or attach a photo.' : 'કૃપા કરીને તમારો અનુભવ લખો અથવા ફોટો જોડો.';
+          render();
+          return;
+        }
+        if (!state.reviewDraft.consent) {
+          state.reviewDraft.msg = state.lang === 'en' ? 'Please confirm consent to publish this review.' : 'કૃપા કરીને રિવ્યૂ પ્રકાશિત કરવાની સંમતિ આપો.';
+          render();
+          return;
+        }
+        state.reviews = [{
+          id: `rev-${Date.now()}`,
+          author: state.reviewDraft.author.trim() || 'Patient',
+          stars: state.reviewDraft.stars,
+          body: state.reviewDraft.body.trim(),
+          picture: state.reviewDraft.picture || undefined,
+          createdAt: Date.now(),
+          approved: true,
+          verifiedByClinic: false,
+        }, ...state.reviews];
+        state.reviewDraft = {
+          author: '', stars: 5, body: '', picture: '', consent: false,
+          msg: state.lang === 'en' ? 'Thank you! Your review has been published.' : 'આભાર! તમારો રિવ્યૂ પ્રકાશિત થયો છે.',
+        };
+        state.showcasePanel = 'reviews';
+        state.reviewIndex = 0;
+        persistAll();
+        render();
+      });
+    }
+
+    const revPicInput = document.getElementById('review-photo-input');
+    if (revPicInput) {
+      revPicInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file || file.size > 3 * 1024 * 1024) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === 'string') {
+            state.reviewDraft.picture = reader.result;
+            render();
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const spTitle = document.getElementById('studio-photo-title');
+    const spCaption = document.getElementById('studio-photo-caption');
+    const spFile = document.getElementById('studio-photo-file');
+    if (spTitle) spTitle.addEventListener('input', (e) => { state.studioDraftPhotoTitle = e.target.value; });
+    if (spCaption) spCaption.addEventListener('input', (e) => { state.studioDraftPhotoCaption = e.target.value; });
+    if (spFile) {
+      spFile.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file || file.size > 4 * 1024 * 1024) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result === 'string') {
+            state.gallery = [{
+              id: `gal-${Date.now()}`,
+              title: state.studioDraftPhotoTitle.trim() || 'Clinic Photo',
+              caption: state.studioDraftPhotoCaption.trim() || 'Sunshine Ayurveda Clinic, Surat',
+              src: reader.result,
+              addedAt: Date.now(),
+            }, ...state.gallery];
+            state.studioDraftPhotoTitle = '';
+            state.studioDraftPhotoCaption = '';
+            persistAll();
+            render();
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const studioSettings = document.getElementById('studio-settings-form');
+    if (studioSettings) {
+      studioSettings.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const fd = new FormData(studioSettings);
+        state.config = {
+          ...state.config,
+          fee: Math.max(0, Number(fd.get('fee')) || state.config.fee),
+          announcementEnabled: Boolean(fd.get('announcementEnabled')),
+          announcement: {
+            ...state.config.announcement,
+            gu: String(fd.get('bannerGu') || ''),
+            en: String(fd.get('bannerEn') || ''),
+          },
+        };
+        state.studioNotice = state.lang === 'en' ? 'Settings saved locally.' : 'ફેરફાર સાચવ્યા છે.';
+        persistAll();
+        render();
+        setTimeout(() => { state.studioNotice = ''; render(); }, 2500);
+      });
+    }
+
+    document.querySelectorAll('select[data-action="apt-status"]').forEach((sel) => {
+      sel.addEventListener('change', (e) => {
+        const id = sel.getAttribute('data-id');
+        state.appointments = state.appointments.map((a) => (a.id === id ? { ...a, status: e.target.value } : a));
+        persistAll();
+      });
+    });
+  }
+
+  // Global Delegated Click Handler
+  document.addEventListener('click', (e) => {
+    const target = e.target.closest('[data-action]');
+    if (!target) return;
+    const action = target.getAttribute('data-action');
+
+    if (action === 'close-modals-bg' && e.target !== target) return;
+
+    switch (action) {
+      case 'toggle-menu':
+        state.mobileMenuOpen = !state.mobileMenuOpen;
+        render();
+        break;
+      case 'close-menu':
+        state.mobileMenuOpen = false;
+        render();
+        break;
+      case 'set-lang':
+        state.lang = target.getAttribute('data-lang');
+        persistAll();
+        render();
+        break;
+      case 'copy-address':
+        navigator.clipboard?.writeText(state.config.addressEn).catch(() => {});
+        state.addressCopied = true;
+        render();
+        setTimeout(() => { state.addressCopied = false; render(); }, 2200);
+        break;
+      case 'open-dosha':
+        state.wellnessTab = 'dosha';
+        render();
+        scrollToId('wellness');
+        break;
+      case 'view-doctor':
+        state.activeDoctorId = target.getAttribute('data-id');
+        render();
+        break;
+      case 'book-doctor':
+        state.form.doctorId = target.getAttribute('data-id');
+        state.activeDoctorId = null;
+        render();
+        scrollToId('book');
+        break;
+      case 'set-care-cat':
+        state.careCategory = target.getAttribute('data-cat');
+        render();
+        break;
+      case 'reset-care':
+        state.careCategory = 'all';
+        state.careQuery = '';
+        render();
+        break;
+      case 'view-treatment':
+        state.activeTreatmentId = target.getAttribute('data-id');
+        render();
+        break;
+      case 'book-topic':
+        state.form.topic = target.getAttribute('data-topic');
+        state.activeTreatmentId = null;
+        render();
+        scrollToId('book');
+        break;
+      case 'set-wellness-tab':
+        state.wellnessTab = target.getAttribute('data-tab');
+        render();
+        break;
+      case 'answer-dosha': {
+        const q = target.getAttribute('data-q');
+        const d = target.getAttribute('data-dosha');
+        state.doshaAnswers[q] = d;
+        render();
+        if (state.doshaStep < DOSHA_QUESTIONS.length - 1) {
+          setTimeout(() => { state.doshaStep = Math.min(DOSHA_QUESTIONS.length - 1, state.doshaStep + 1); render(); }, 150);
+        }
+        break;
+      }
+      case 'dosha-prev':
+        state.doshaStep = Math.max(0, state.doshaStep - 1);
+        render();
+        break;
+      case 'dosha-next':
+        state.doshaStep = Math.min(DOSHA_QUESTIONS.length - 1, state.doshaStep + 1);
+        render();
+        break;
+      case 'dosha-jump':
+        state.doshaStep = Number(target.getAttribute('data-idx'));
+        render();
+        break;
+      case 'reset-dosha':
+        state.doshaAnswers = {};
+        state.doshaStep = 0;
+        render();
+        break;
+      case 'attach-dosha': {
+        const counts = { vata: 0, pitta: 0, kapha: 0 };
+        Object.values(state.doshaAnswers).forEach((d) => { counts[d] += 1; });
+        const domKey = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
+        state.form.doshaResult = `${DOSHA_PROFILES[domKey].name.en} (V:${counts.vata}/P:${counts.pitta}/K:${counts.kapha})`;
+        render();
+        scrollToId('book');
+        break;
+      }
+      case 'book-weight':
+        state.form.topic = t({ gu: 'વજન નિયંત્રણ', en: 'Weight Management', hi: 'वजन नियंत्रण' }, state.lang);
+        render();
+        scrollToId('book');
+        break;
+      case 'clear-dosha':
+        state.form.doshaResult = '';
+        render();
+        break;
+      case 'set-slot':
+        state.form.slot = target.getAttribute('data-slot');
+        render();
+        break;
+      case 'download-ics':
+        if (state.confirmedRecord) downloadICS(state.confirmedRecord, state.config.addressEn);
+        break;
+      case 'print-pass':
+        window.print();
+        break;
+      case 'new-booking':
+        state.confirmedRecord = null;
+        state.form.notes = '';
+        render();
+        break;
+      case 'open-history':
+        state.historyOpen = true;
+        render();
+        break;
+      case 'cancel-apt': {
+        const id = target.getAttribute('data-id');
+        state.appointments = state.appointments.map((a) => (a.id === id ? { ...a, status: 'cancelled' } : a));
+        persistAll();
+        render();
+        break;
+      }
+      case 'set-showcase':
+        state.showcasePanel = target.getAttribute('data-panel');
+        render();
+        break;
+      case 'toggle-review-form':
+        state.showcasePanel = 'reviews';
+        state.reviewFormOpen = !state.reviewFormOpen;
+        state.reviewDraft.msg = '';
+        render();
+        break;
+      case 'remove-rev-pic':
+        state.reviewDraft.picture = '';
+        render();
+        break;
+      case 'guide-prev':
+        state.guideIndex = (state.guideIndex - 1 + GUIDE_VIDEOS.length) % GUIDE_VIDEOS.length;
+        render();
+        break;
+      case 'guide-next':
+        state.guideIndex = (state.guideIndex + 1) % GUIDE_VIDEOS.length;
+        render();
+        break;
+      case 'guide-set':
+        state.guideIndex = Number(target.getAttribute('data-idx'));
+        render();
+        break;
+      case 'rev-prev': {
+        const len = state.reviews.filter((r) => r.approved).length;
+        if (len) state.reviewIndex = (state.reviewIndex - 1 + len) % len;
+        render();
+        break;
+      }
+      case 'rev-next': {
+        const len = state.reviews.filter((r) => r.approved).length;
+        if (len) state.reviewIndex = (state.reviewIndex + 1) % len;
+        render();
+        break;
+      }
+      case 'toggle-faq': {
+        const id = target.getAttribute('data-id');
+        state.openFaqId = state.openFaqId === id ? '' : id;
+        render();
+        break;
+      }
+      case 'open-lightbox':
+        state.lightboxId = target.getAttribute('data-id');
+        render();
+        break;
+      case 'open-studio':
+        state.studioOpen = true;
+        render();
+        break;
+      case 'set-studio-tab':
+        state.studioTab = target.getAttribute('data-tab');
+        render();
+        break;
+      case 'toggle-rev': {
+        const id = target.getAttribute('data-id');
+        state.reviews = state.reviews.map((r) => (r.id === id ? { ...r, approved: !r.approved } : r));
+        persistAll();
+        render();
+        break;
+      }
+      case 'del-rev': {
+        const id = target.getAttribute('data-id');
+        state.reviews = state.reviews.filter((r) => r.id !== id);
+        persistAll();
+        render();
+        break;
+      }
+      case 'del-gal': {
+        const id = target.getAttribute('data-id');
+        state.gallery = state.gallery.filter((g) => g.id !== id);
+        persistAll();
+        render();
+        break;
+      }
+      case 'close-modals':
+      case 'close-modals-bg':
+        state.activeDoctorId = null;
+        state.activeTreatmentId = null;
+        state.historyOpen = false;
+        state.lightboxId = null;
+        state.studioOpen = false;
+        render();
+        break;
+    }
+  });
+
+  // Initial render
+  render();
+})();

@@ -142,16 +142,16 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
     >
       <div className="mx-auto max-w-[1080px]">
         {/* Reference Signature Split Showcase Card */}
-        <div className="grid grid-cols-1 items-center gap-8 rounded-[28px] border border-[#e3d3b2] bg-white p-5 sm:p-8 lg:grid-cols-[0.95fr_1.15fr] lg:p-10">
+        <div className="grid grid-cols-1 items-center gap-7 rounded-[24px] border border-[#e3d3b2] bg-white p-4 sm:rounded-[28px] sm:gap-8 sm:p-8 lg:grid-cols-[0.95fr_1.15fr] lg:p-10">
           {/* Intro Column */}
-          <div className="flex flex-col items-center text-center">
+          <div className="flex min-w-0 flex-col items-center text-center">
             <img
               src={CLINIC_ASSETS.logoLight}
               alt="Sunshine Ayurveda"
               referrerPolicy="no-referrer"
               className="w-28 max-w-[155px] sm:w-36"
             />
-            <h2 className="mt-3 text-[clamp(1.65rem,3vw,2.35rem)] font-bold text-[#143f34]">
+            <h2 className="mt-3 text-[clamp(1.55rem,3vw,2.35rem)] font-bold text-[#143f34]">
               {pickText(UI_STRINGS.reviews.heading, lang)}
             </h2>
 
@@ -170,12 +170,12 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
             )}
 
             {/* Switcher Tabs */}
-            <div className="mt-5 inline-flex items-center gap-1 rounded-full bg-[#edf3ef] p-1">
+            <div className="mt-5 inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-2xl bg-[#edf3ef] p-1 sm:rounded-full sm:flex-nowrap">
               <button
                 type="button"
                 aria-pressed={panel === 'videos'}
                 onClick={() => setPanel('videos')}
-                className={`min-h-[40px] rounded-full px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                className={`min-h-[38px] rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:min-h-[40px] sm:px-4 sm:text-sm ${
                   panel === 'videos'
                     ? 'bg-[#155340] text-white'
                     : 'text-[#174638] hover:bg-white/60'
@@ -187,7 +187,7 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                 type="button"
                 aria-pressed={panel === 'reviews'}
                 onClick={() => setPanel('reviews')}
-                className={`min-h-[40px] rounded-full px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                className={`min-h-[38px] rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:min-h-[40px] sm:px-4 sm:text-sm ${
                   panel === 'reviews'
                     ? 'bg-[#155340] text-white'
                     : 'text-[#174638] hover:bg-white/60'
@@ -213,7 +213,7 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                 setShowForm((v) => !v);
                 setFormMsg('');
               }}
-              className="mt-5 inline-flex min-h-[42px] items-center rounded-xl border border-[#d3b270] bg-[#fff9e9] px-5 py-2 text-sm font-semibold text-[#164030] whitespace-nowrap shrink-0 transition-colors hover:bg-[#f7eccd]"
+              className="mt-5 inline-flex min-h-[42px] max-w-full items-center justify-center rounded-xl border border-[#d3b270] bg-[#fff9e9] px-4 py-2 text-center text-sm font-semibold text-[#164030] transition-colors hover:bg-[#f7eccd] sm:px-5"
             >
               {showForm
                 ? lang === 'en' ? 'Close Form ×' : lang === 'hi' ? 'फ़ॉर्म बंद करें ×' : 'ફોર્મ બંધ કરો ×'

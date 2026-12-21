@@ -60,13 +60,13 @@ export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
 
         {/* Interactive Filter Controls + Search Bar */}
         <div className="mt-8 flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-center">
-          <div className="flex items-center gap-1 overflow-x-auto rounded-xl border border-[#e6decb] bg-[#f4efe2] p-1">
+          <div className="flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-[#e6decb] bg-[#f4efe2] p-1 md:flex-nowrap md:overflow-x-auto">
             {filterTabs.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => setCategory(tab.id)}
-                className={`min-h-[38px] rounded-lg px-3.5 py-1.5 text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${
+                className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors sm:px-3.5 sm:text-sm ${
                   category === tab.id
                     ? 'bg-white text-[#103e32] shadow-xs'
                     : 'text-[#4c6256] hover:text-[#103e32]'

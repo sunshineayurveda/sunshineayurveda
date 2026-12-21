@@ -33,10 +33,10 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
           </p>
           <div
             lang="en"
-            className="mt-2.5 grid grid-cols-2 items-center font-display text-[clamp(1.05rem,2.2vw,1.85rem)] font-medium text-[#fffdf7]"
+            className="mt-2.5 grid grid-cols-2 items-center font-display text-[clamp(0.88rem,3.4vw,1.85rem)] font-medium leading-snug text-[#fffdf7] break-words"
           >
-            <span className="pr-3 sm:pr-6">{FOUNDERS[0]}</span>
-            <span className="border-l border-[#e5c488]/60 pl-3 sm:pl-6">
+            <span className="pr-2 sm:pr-6">{FOUNDERS[0]}</span>
+            <span className="border-l border-[#e5c488]/60 pl-2 sm:pl-6">
               {FOUNDERS[1]}
             </span>
           </div>
@@ -57,9 +57,9 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
           {DOCTORS.map((doc) => (
             <article
               key={doc.id}
-              className="group flex flex-row items-center gap-4 rounded-2xl bg-white p-3.5 text-left text-[#143f34] sm:flex-col sm:p-4 sm:text-center"
+              className="group flex flex-row items-center gap-3 rounded-2xl bg-white p-3 text-left text-[#143f34] sm:flex-col sm:gap-4 sm:p-4 sm:text-center"
             >
-              <div className="aspect-square w-28 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e8] sm:w-full">
+              <div className="aspect-square w-20 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e8] min-[380px]:w-24 sm:w-full">
                 <img
                   src={doc.teamPhoto}
                   alt={doc.displayName}
@@ -69,18 +69,18 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
               </div>
 
               <div className="flex min-w-0 flex-1 flex-col sm:items-center sm:pt-3 sm:pb-1">
-                <h3 className="font-display text-xl font-bold leading-snug text-[#143f34] sm:text-2xl">
+                <h3 className="font-display text-base font-bold leading-snug break-words text-[#143f34] min-[380px]:text-lg sm:text-2xl">
                   {doc.firstName}{' '}
                   <span className="italic font-semibold">{doc.lastName}</span>
                 </h3>
-                <p className="mt-1 text-sm font-medium text-[#52685a] tabular-nums">
+                <p className="mt-1 text-xs font-medium break-words text-[#52685a] tabular-nums sm:text-sm">
                   {doc.degree} · <span className="text-[#924811]">{doc.registration}</span>
                 </p>
                 <p className="mt-2 hidden text-[14px] leading-relaxed text-[#496157] sm:block">
                   {pickText(doc.specialty, lang)}
                 </p>
 
-                <div className="mt-3 flex flex-wrap items-center gap-3 sm:mt-4 sm:justify-center">
+                <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-4 sm:justify-center sm:gap-3">
                   <button
                     type="button"
                     onClick={() => onSelectDoctorToBook(doc)}

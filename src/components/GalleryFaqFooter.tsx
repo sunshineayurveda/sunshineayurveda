@@ -150,30 +150,30 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
       </footer>
 
       {/* Compact Mobile Bottom Action Bar (strictly under 15% mobile height) */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#ddd2ba] bg-white/95 px-3 py-2 backdrop-blur-md md:hidden">
-        <div className="grid grid-cols-3 gap-2">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-[#ddd2ba] bg-white/95 px-2.5 py-2 backdrop-blur-md md:hidden">
+        <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
           <a
             href={`tel:+91${config.primaryPhone}`}
-            className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg border border-[#d6ccb4] bg-[#fffcf6] text-xs font-semibold text-[#143f34]"
+            className="inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-lg border border-[#d6ccb4] bg-[#fffcf6] px-1 text-[11px] font-semibold text-[#143f34] sm:gap-1.5 sm:text-xs"
           >
-            <Phone className="h-3.5 w-3.5" aria-hidden="true" />
-            {lang === 'en' ? 'Call' : lang === 'hi' ? 'कॉल' : 'કૉલ'}
+            <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{lang === 'en' ? 'Call' : lang === 'hi' ? 'कॉल' : 'કૉલ'}</span>
           </a>
           <a
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg border border-[#d6ccb4] bg-[#eef5ef] text-xs font-semibold text-[#155340]"
+            className="inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-lg border border-[#d6ccb4] bg-[#eef5ef] px-1 text-[11px] font-semibold text-[#155340] sm:gap-1.5 sm:text-xs"
           >
-            <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-            WhatsApp
+            <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">WhatsApp</span>
           </a>
           <a
             href="#book"
-            className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg bg-[#155340] text-xs font-semibold text-white"
+            className="inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-lg bg-[#155340] px-1 text-[11px] font-semibold text-white sm:gap-1.5 sm:text-xs"
           >
-            <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-            {lang === 'en' ? 'Book' : lang === 'hi' ? 'बुक' : 'બુક કરો'}
+            <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="truncate">{lang === 'en' ? 'Book' : lang === 'hi' ? 'बुक' : 'બુક કરો'}</span>
           </a>
         </div>
       </div>

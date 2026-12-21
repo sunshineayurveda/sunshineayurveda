@@ -126,7 +126,7 @@ export const ClinicStudioModal: React.FC<ClinicStudioModalProps> = ({
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-1 overflow-x-auto border-b border-[#e5dac2] bg-[#f4efe2] px-4 py-2">
+        <div className="flex max-w-full items-center gap-1 overflow-x-auto border-b border-[#e5dac2] bg-[#f4efe2] px-3 py-2 sm:px-4">
           {([
             { id: 'bookings', label: `Bookings (${appointments.length})` },
             { id: 'reviews', label: `Reviews (${reviews.length})` },
@@ -137,7 +137,7 @@ export const ClinicStudioModal: React.FC<ClinicStudioModalProps> = ({
               key={item.id}
               type="button"
               onClick={() => setTab(item.id)}
-              className={`min-h-[38px] rounded-lg px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
+              className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:px-4 sm:text-sm ${
                 tab === item.id
                   ? 'bg-white text-[#103e32] shadow-xs'
                   : 'text-[#4c6256] hover:text-[#103e32]'
@@ -148,7 +148,7 @@ export const ClinicStudioModal: React.FC<ClinicStudioModalProps> = ({
           ))}
         </div>
 
-        <div className="flex-1 overflow-y-auto p-6">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-6">
           {tab === 'bookings' && (
             <div className="space-y-3">
               {appointments.length === 0 ? (

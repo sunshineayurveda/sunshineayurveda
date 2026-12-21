@@ -335,10 +335,10 @@
     return `
       ${config.announcementEnabled ? `<div class="bg-[#103e32] px-4 py-2 text-center text-[13px] font-medium text-[#ffedc8]">${escapeHtml(t(config.announcement, lang))}</div>` : ''}
       <header class="sticky top-0 z-40 border-b border-[#eadfca] bg-white/95 backdrop-blur-md">
-        <div class="mx-auto flex max-w-[1320px] items-center justify-between gap-8 px-5 py-3.5 md:px-10">
-          <a href="#home" class="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:rounded-md">
-            <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda" class="h-10 w-12 object-contain" />
-            <span class="font-display text-xl font-semibold tracking-tight text-[#143f34] sm:text-2xl">Sunshine Ayurveda</span>
+        <div class="mx-auto flex max-w-[1320px] items-center justify-between gap-2 px-3.5 py-3 sm:gap-4 sm:px-5 md:px-10 lg:gap-8 lg:py-3.5">
+          <a href="#home" class="flex min-w-0 items-center gap-2 focus-visible:rounded-md sm:gap-2.5 lg:shrink-0">
+            <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda" class="h-8 w-10 shrink-0 object-contain sm:h-10 sm:w-12" />
+            <span class="truncate font-display text-[17px] font-semibold tracking-tight text-[#143f34] sm:text-xl lg:text-2xl">Sunshine Ayurveda</span>
           </a>
           <nav aria-label="Primary navigation" class="hidden items-center gap-7 text-[15px] font-medium text-[#355348] lg:flex">
             <a href="#home" class="whitespace-nowrap shrink-0 transition-colors hover:text-[#a95512] hover:underline hover:underline-offset-8">${t(UI_STRINGS.nav.home, lang)}</a>
@@ -347,11 +347,11 @@
             <a href="#book" class="whitespace-nowrap shrink-0 transition-colors hover:text-[#a95512] hover:underline hover:underline-offset-8">${t(UI_STRINGS.nav.book, lang)}</a>
             <a href="#reviews" class="whitespace-nowrap shrink-0 transition-colors hover:text-[#a95512] hover:underline hover:underline-offset-8">${t(UI_STRINGS.nav.reviews, lang)}</a>
           </nav>
-          <div class="flex items-center gap-2.5 shrink-0">
-            <a href="tel:+91${config.primaryPhone}" class="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#155340] px-4 py-2 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32]">
-              ${ICONS.phone}<span>${t(UI_STRINGS.nav.call, lang)}</span>
+          <div class="flex shrink-0 items-center gap-2 sm:gap-2.5">
+            <a href="tel:+91${config.primaryPhone}" aria-label="${escapeHtml(t(UI_STRINGS.nav.call, lang))}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#155340] px-3 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:min-h-[42px] sm:gap-2 sm:px-4 sm:text-sm">
+              ${ICONS.phone}<span class="hidden min-[380px]:inline">${t(UI_STRINGS.nav.call, lang)}</span>
             </a>
-            <button type="button" data-action="toggle-menu" aria-label="Toggle menu" class="inline-flex h-[42px] w-[42px] items-center justify-center rounded-xl border border-[#d6ccb4] bg-[#fffcf6] text-[#143f34] lg:hidden">
+            <button type="button" data-action="toggle-menu" aria-label="Toggle menu" class="inline-flex h-[40px] w-[40px] items-center justify-center rounded-xl border border-[#d6ccb4] bg-[#fffcf6] text-[#143f34] sm:h-[42px] sm:w-[42px] lg:hidden">
               ${state.mobileMenuOpen ? ICONS.x : ICONS.menu}
             </button>
           </div>
@@ -373,7 +373,7 @@
 
       <main id="home" class="relative isolate overflow-hidden border-b border-[#eadfca]" style="background: radial-gradient(ellipse at 78% 58%, rgba(232,226,191,0.85), transparent 56%), linear-gradient(112deg, #fffdf7 0%, #f8f0dc 100%);">
         <img src="${CLINIC_ASSETS.herbsHero}" alt="" aria-hidden="true" class="pointer-events-none absolute right-0 top-0 -z-10 h-full w-full object-cover opacity-[0.13] md:w-[62%]" style="mask-image: linear-gradient(90deg, transparent 0%, black 42%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 42%);" />
-        <div class="mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-10 px-5 py-10 md:px-10 md:py-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 lg:py-16">
+        <div class="mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-8 px-4 py-8 sm:px-5 sm:py-10 md:px-10 md:py-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 lg:py-16">
           <div class="min-w-0">
             <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
               <div class="flex flex-wrap items-center gap-2 text-[13px] text-[#3f594e]">
@@ -418,20 +418,20 @@
               </div>
             </div>
 
-            <h1 class="mt-6 max-w-2xl text-[clamp(2.25rem,4.2vw,3.9rem)] font-bold leading-[1.2] tracking-[-0.015em] text-[#143f34]">
+            <h1 class="mt-6 max-w-2xl text-[clamp(1.85rem,5.2vw,3.9rem)] font-bold leading-[1.2] tracking-[-0.015em] text-[#143f34] break-words">
               ${t(UI_STRINGS.hero.titleLine1, lang)}<br />
               <span class="text-[#a95512]">${t(UI_STRINGS.hero.titleLine2, lang)}</span>
             </h1>
-            <p class="mt-4 max-w-xl text-[16px] leading-[1.7] text-[#3f594e] sm:text-[17px]">${t(UI_STRINGS.hero.subtitle, lang)}</p>
+            <p class="mt-4 max-w-xl text-[15px] leading-[1.7] text-[#3f594e] sm:text-[17px]">${t(UI_STRINGS.hero.subtitle, lang)}</p>
 
-            <div class="mt-7 flex flex-wrap items-center gap-3">
-              <a href="#book" class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-6 py-3 text-[15px] font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32]">
+            <div class="mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <a href="#book" class="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:min-h-[48px] sm:px-6 sm:text-[15px]">
                 ${t(UI_STRINGS.hero.bookBtn, lang)} ${ICONS.extMd}
               </a>
-              <a href="${waDirect}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#b7c8bc] bg-white/90 px-5 py-3 text-[15px] font-semibold text-[#155340] whitespace-nowrap shrink-0 transition-colors hover:border-[#155340] hover:bg-white">
+              <a href="${waDirect}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#b7c8bc] bg-white/90 px-4 py-3 text-sm font-semibold text-[#155340] whitespace-nowrap shrink-0 transition-colors hover:border-[#155340] hover:bg-white sm:min-h-[48px] sm:px-5 sm:text-[15px]">
                 ${ICONS.wa} WhatsApp
               </a>
-              <button type="button" data-action="open-dosha" class="inline-flex min-h-[48px] items-center px-3 text-[15px] font-semibold text-[#8c440e] underline underline-offset-4 whitespace-nowrap shrink-0 transition-colors hover:text-[#663109]">
+              <button type="button" data-action="open-dosha" class="inline-flex min-h-[46px] items-center px-2 text-sm font-semibold text-[#8c440e] underline underline-offset-4 whitespace-nowrap shrink-0 transition-colors hover:text-[#663109] sm:min-h-[48px] sm:px-3 sm:text-[15px]">
                 ${t(UI_STRINGS.hero.doshaBtn, lang)} →
               </button>
             </div>
@@ -461,9 +461,9 @@
           <div class="mx-auto max-w-[740px]">
             <p class="font-display text-sm tracking-[0.18em] text-[#ebce94]">Sunshine Ayurveda</p>
             <p class="mt-2 text-base font-medium text-[#ffedc8]">${t(UI_STRINGS.team.founderLabel, lang)}</p>
-            <div lang="en" class="mt-2.5 grid grid-cols-2 items-center font-display text-[clamp(1.05rem,2.2vw,1.85rem)] font-medium text-[#fffdf7]">
-              <span class="pr-3 sm:pr-6">${FOUNDERS[0]}</span>
-              <span class="border-l border-[#e5c488]/60 pl-3 sm:pl-6">${FOUNDERS[1]}</span>
+            <div lang="en" class="mt-2.5 grid grid-cols-2 items-center font-display text-[clamp(0.88rem,3.4vw,1.85rem)] font-medium leading-snug text-[#fffdf7] break-words">
+              <span class="pr-2 sm:pr-6">${FOUNDERS[0]}</span>
+              <span class="border-l border-[#e5c488]/60 pl-2 sm:pl-6">${FOUNDERS[1]}</span>
             </div>
             <div class="mt-5 flex items-center justify-center gap-3 text-[#e2bf7b]" aria-hidden="true">
               <span class="h-px w-[38%] bg-gradient-to-r from-transparent to-[#dfbd78]/70"></span>
@@ -476,15 +476,15 @@
 
           <div class="mx-auto mt-8 grid max-w-[820px] grid-cols-1 gap-6 sm:grid-cols-2">
             ${DOCTORS.map((doc) => `
-              <article class="group flex flex-row items-center gap-4 rounded-2xl bg-white p-3.5 text-left text-[#143f34] sm:flex-col sm:p-4 sm:text-center">
-                <div class="aspect-square w-28 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e8] sm:w-full">
+              <article class="group flex flex-row items-center gap-3 rounded-2xl bg-white p-3 text-left text-[#143f34] sm:flex-col sm:gap-4 sm:p-4 sm:text-center">
+                <div class="aspect-square w-20 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e8] min-[380px]:w-24 sm:w-full">
                   <img src="${doc.teamPhoto}" alt="${doc.displayName}" class="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.03]" />
                 </div>
                 <div class="flex min-w-0 flex-1 flex-col sm:items-center sm:pt-3 sm:pb-1">
-                  <h3 class="font-display text-xl font-bold leading-snug text-[#143f34] sm:text-2xl">${doc.firstName} <span class="italic font-semibold">${doc.lastName}</span></h3>
-                  <p class="mt-1 text-sm font-medium text-[#52685a] tabular-nums">${doc.degree} · <span class="text-[#924811]">${doc.registration}</span></p>
+                  <h3 class="font-display text-base font-bold leading-snug break-words text-[#143f34] min-[380px]:text-lg sm:text-2xl">${doc.firstName} <span class="italic font-semibold">${doc.lastName}</span></h3>
+                  <p class="mt-1 text-xs font-medium break-words text-[#52685a] tabular-nums sm:text-sm">${doc.degree} · <span class="text-[#924811]">${doc.registration}</span></p>
                   <p class="mt-2 hidden text-[14px] leading-relaxed text-[#496157] sm:block">${t(doc.specialty, lang)}</p>
-                  <div class="mt-3 flex flex-wrap items-center gap-3 sm:mt-4 sm:justify-center">
+                  <div class="mt-3 flex flex-wrap items-center gap-2 sm:mt-4 sm:justify-center sm:gap-3">
                     <button type="button" data-action="book-doctor" data-id="${doc.id}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#155340] px-3.5 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32]">
                       ${ICONS.cal} ${t(UI_STRINGS.team.bookWith, lang)}
                     </button>
@@ -527,9 +527,9 @@
             <p class="mt-3 text-[15px] leading-relaxed text-[#496157]">${t(UI_STRINGS.care.subheading, lang)}</p>
           </div>
           <div class="mt-8 flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-center">
-            <div class="flex items-center gap-1 overflow-x-auto rounded-xl border border-[#e6decb] bg-[#f4efe2] p-1">
+            <div class="flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-[#e6decb] bg-[#f4efe2] p-1 md:flex-nowrap md:overflow-x-auto">
               ${tabs.map((tab) => `
-                <button type="button" data-action="set-care-cat" data-cat="${tab.id}" class="min-h-[38px] rounded-lg px-3.5 py-1.5 text-sm font-medium whitespace-nowrap shrink-0 transition-colors ${careCategory === tab.id ? 'bg-white text-[#103e32] shadow-xs' : 'text-[#4c6256] hover:text-[#103e32]'}">${t(tab.l, lang)}</button>
+                <button type="button" data-action="set-care-cat" data-cat="${tab.id}" class="min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors sm:px-3.5 sm:text-sm ${careCategory === tab.id ? 'bg-white text-[#103e32] shadow-xs' : 'text-[#4c6256] hover:text-[#103e32]'}">${t(tab.l, lang)}</button>
               `).join('')}
             </div>
             <div class="relative w-full md:max-w-xs">
@@ -594,10 +594,10 @@
             <h2 class="mt-2 text-[clamp(1.75rem,3vw,2.6rem)] font-bold leading-tight text-[#143f34]">${t(UI_STRINGS.pulse.heading, lang)}</h2>
             <p class="mt-4 text-[16px] leading-[1.75] text-[#3f594e]">${t(UI_STRINGS.pulse.p1, lang)}</p>
             <p class="mt-3 text-[16px] leading-[1.75] text-[#3f594e]">${t(UI_STRINGS.pulse.p2, lang)}</p>
-            <div class="mt-6 grid grid-cols-3 gap-4 border-t border-[#e0d6be] pt-5 text-left">
-              <div><p class="font-display text-2xl font-bold text-[#143f34] tabular-nums">01.</p><p class="mt-1 text-[13px] font-medium text-[#4a6256]">${lang === 'en' ? 'Symptoms & Habits' : lang === 'hi' ? 'लक्षण व दिनचर्या' : 'તકલીફ અને આદતો'}</p></div>
-              <div><p class="font-display text-2xl font-bold text-[#143f34] tabular-nums">02.</p><p class="mt-1 text-[13px] font-medium text-[#4a6256]">${lang === 'en' ? 'Free Nadi Check' : lang === 'hi' ? 'निःशुल्क नाड़ी जांच' : 'નિઃશુલ્ક નાડી પરીક્ષણ'}</p></div>
-              <div><p class="font-display text-2xl font-bold text-[#143f34] tabular-nums">03.</p><p class="mt-1 text-[13px] font-medium text-[#4a6256]">${lang === 'en' ? 'Diet & Care Plan' : lang === 'hi' ? 'आहार-उपचार योजना' : 'આહાર અને સારવાર'}</p></div>
+            <div class="mt-6 grid grid-cols-3 gap-2 border-t border-[#e0d6be] pt-5 text-left sm:gap-4">
+              <div class="min-w-0"><p class="font-display text-xl font-bold text-[#143f34] tabular-nums sm:text-2xl">01.</p><p class="mt-1 text-xs font-medium leading-snug text-[#4a6256] break-words sm:text-[13px]">${lang === 'en' ? 'Symptoms & Habits' : lang === 'hi' ? 'लक्षण व दिनचर्या' : 'તકલીફ અને આદતો'}</p></div>
+              <div class="min-w-0"><p class="font-display text-xl font-bold text-[#143f34] tabular-nums sm:text-2xl">02.</p><p class="mt-1 text-xs font-medium leading-snug text-[#4a6256] break-words sm:text-[13px]">${lang === 'en' ? 'Free Nadi Check' : lang === 'hi' ? 'निःशुल्क नाड़ी जांच' : 'નિઃશુલ્ક નાડી પરીક્ષણ'}</p></div>
+              <div class="min-w-0"><p class="font-display text-xl font-bold text-[#143f34] tabular-nums sm:text-2xl">03.</p><p class="mt-1 text-xs font-medium leading-snug text-[#4a6256] break-words sm:text-[13px]">${lang === 'en' ? 'Diet & Care Plan' : lang === 'hi' ? 'आहार-उपचार योजना' : 'આહાર અને સારવાર'}</p></div>
             </div>
             <div class="mt-7">
               <a href="#book" class="inline-flex min-h-[46px] items-center gap-2 text-[15px] font-semibold text-[#155340] underline underline-offset-4 transition-colors hover:text-[#a95512]">${t(UI_STRINGS.pulse.cta, lang)} ${ICONS.arrowRight}</a>
@@ -637,9 +637,9 @@
               <h2 class="text-[clamp(1.75rem,3vw,2.45rem)] font-bold text-[#143f34]">${t(UI_STRINGS.wellness.heading, lang)}</h2>
               <p class="mt-2 max-w-xl text-[15px] text-[#496157]">${lang === 'en' ? 'Quick self-checks before your clinic visit. Note: these are educational tools, not a medical diagnosis.' : lang === 'hi' ? 'मुलाकात से पहले त्वरित स्व-जाँच। यह केवल जानकारी के लिए है।' : 'ક્લિનિક મુલાકાત પહેલા પ્રાથમિક સમજ માટે સરળ સ્વ-તપાસ (આ મેડિકલ નિદાન નથી).'}</p>
             </div>
-            <div class="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#e3d9c3] bg-[#f4efe2] p-1">
-              <button type="button" data-action="set-wellness-tab" data-tab="dosha" class="min-h-[38px] rounded-lg px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${wellnessTab === 'dosha' ? 'bg-white text-[#103e32] shadow-xs' : 'text-[#4c6256] hover:text-[#103e32]'}">${t(UI_STRINGS.wellness.doshaTab, lang)}</button>
-              <button type="button" data-action="set-wellness-tab" data-tab="bmi" class="min-h-[38px] rounded-lg px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${wellnessTab === 'bmi' ? 'bg-white text-[#103e32] shadow-xs' : 'text-[#4c6256] hover:text-[#103e32]'}">${t(UI_STRINGS.wellness.bmiTab, lang)}</button>
+            <div class="inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-[#e3d9c3] bg-[#f4efe2] p-1 sm:shrink-0 sm:flex-nowrap">
+              <button type="button" data-action="set-wellness-tab" data-tab="dosha" class="min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:px-4 sm:text-sm ${wellnessTab === 'dosha' ? 'bg-white text-[#103e32] shadow-xs' : 'text-[#4c6256] hover:text-[#103e32]'}">${t(UI_STRINGS.wellness.doshaTab, lang)}</button>
+              <button type="button" data-action="set-wellness-tab" data-tab="bmi" class="min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:px-4 sm:text-sm ${wellnessTab === 'bmi' ? 'bg-white text-[#103e32] shadow-xs' : 'text-[#4c6256] hover:text-[#103e32]'}">${t(UI_STRINGS.wellness.bmiTab, lang)}</button>
             </div>
           </div>
 
@@ -739,19 +739,19 @@
     const { lang, config, form, bookingError, confirmedRecord, appointments } = state;
     return `
       <section id="book" class="border-t border-[#dde6da] bg-[#e9efe7] px-5 py-14 md:px-10 md:py-16">
-        <div class="mx-auto grid max-w-[1220px] grid-cols-1 items-start gap-10 lg:grid-cols-[0.95fr_1.15fr] lg:gap-14">
-          <div>
-            <h2 class="text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-tight text-[#143f34]">${t(UI_STRINGS.book.heading, lang)}</h2>
+        <div class="mx-auto grid max-w-[1220px] grid-cols-1 items-start gap-8 lg:grid-cols-[0.95fr_1.15fr] lg:gap-14">
+          <div class="min-w-0">
+            <h2 class="text-[clamp(1.65rem,3vw,2.5rem)] font-bold leading-tight text-[#143f34]">${t(UI_STRINGS.book.heading, lang)}</h2>
             <div class="mt-6 grid max-w-[440px] grid-cols-2 gap-3.5">
               <div class="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-2"><img src="${CLINIC_ASSETS.chandrikaCard}" alt="Dr. Chandrika Ladumor" class="aspect-square w-full object-contain" /></div>
               <div class="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-2"><img src="${CLINIC_ASSETS.feniCard}" alt="Dr. Feni Mavani" class="aspect-square w-full object-contain" /></div>
             </div>
             <p class="mt-5 max-w-md text-[15px] leading-relaxed text-[#39554a]">${t(UI_STRINGS.book.sub, lang)}</p>
-            <div class="mt-5 space-y-3 rounded-2xl border border-[#d2dccf] bg-white/75 p-5">
+            <div class="mt-5 space-y-3 rounded-2xl border border-[#d2dccf] bg-white/75 p-4 sm:p-5">
               <p class="font-display text-lg font-bold text-[#143f34]">${escapeHtml(config.clinicName)}</p>
-              <a href="${config.mapsUrl}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-2.5 text-sm leading-relaxed text-[#2e4c40] hover:text-[#103e32]">
+              <a href="${config.mapsUrl}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-2.5 text-sm leading-relaxed text-[#2e4c40] break-words hover:text-[#103e32]">
                 ${ICONS.mapPin}
-                <span><span lang="en">${escapeHtml(config.addressEn)}</span> <span class="font-semibold text-[#8c440e] underline underline-offset-4">${t(UI_STRINGS.hero.mapLink, lang)} ↗</span></span>
+                <span class="min-w-0"><span lang="en">${escapeHtml(config.addressEn)}</span> <span class="font-semibold text-[#8c440e] underline underline-offset-4">${t(UI_STRINGS.hero.mapLink, lang)} ↗</span></span>
               </a>
               <div class="border-t border-[#e1e7de] pt-3 text-sm text-[#355348]">
                 <p class="font-semibold text-[#143f34]">${t(UI_STRINGS.hero.hoursTitle, lang)}</p>
@@ -769,7 +769,7 @@
             ` : ''}
           </div>
 
-          <div class="rounded-2xl border border-[#d6dfd2] bg-white p-6 sm:p-8">
+          <div class="min-w-0 rounded-2xl border border-[#d6dfd2] bg-white p-4 sm:p-8">
             ${confirmedRecord ? `
               <div class="space-y-5">
                 <div class="flex items-center gap-3 border-b border-[#e8e3d6] pb-4">
@@ -898,17 +898,17 @@
     return `
       <section id="reviews" class="px-5 py-14 md:px-10 md:py-16" style="background: linear-gradient(115deg, #f4eddc 0%, #ecf4eb 100%);">
         <div class="mx-auto max-w-[1080px]">
-          <div class="grid grid-cols-1 items-center gap-8 rounded-[28px] border border-[#e3d3b2] bg-white p-5 sm:p-8 lg:grid-cols-[0.95fr_1.15fr] lg:p-10">
-            <div class="flex flex-col items-center text-center">
+          <div class="grid grid-cols-1 items-center gap-7 rounded-[24px] border border-[#e3d3b2] bg-white p-4 sm:rounded-[28px] sm:gap-8 sm:p-8 lg:grid-cols-[0.95fr_1.15fr] lg:p-10">
+            <div class="flex min-w-0 flex-col items-center text-center">
               <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda" class="w-28 max-w-[155px] sm:w-36" />
-              <h2 class="mt-3 text-[clamp(1.65rem,3vw,2.35rem)] font-bold text-[#143f34]">${t(UI_STRINGS.reviews.heading, lang)}</h2>
+              <h2 class="mt-3 text-[clamp(1.55rem,3vw,2.35rem)] font-bold text-[#143f34]">${t(UI_STRINGS.reviews.heading, lang)}</h2>
               ${visible.length ? `<div class="mt-2 flex items-center gap-2 text-sm text-[#4f675b] tabular-nums"><span class="inline-flex items-center gap-1 font-bold text-[#a95512]">${ICONS.starFill} ${avg} / 5</span><span>·</span><span>${visible.length} ${lang === 'en' ? 'reviews' : lang === 'hi' ? 'रिव्यू' : 'રિવ્યૂ'}</span></div>` : ''}
-              <div class="mt-5 inline-flex items-center gap-1 rounded-full bg-[#edf3ef] p-1">
-                <button type="button" data-action="set-showcase" data-panel="videos" class="min-h-[40px] rounded-full px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${showcasePanel === 'videos' ? 'bg-[#155340] text-white' : 'text-[#174638] hover:bg-white/60'}">${t(UI_STRINGS.reviews.videosTab, lang)}</button>
-                <button type="button" data-action="set-showcase" data-panel="reviews" class="min-h-[40px] rounded-full px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${showcasePanel === 'reviews' ? 'bg-[#155340] text-white' : 'text-[#174638] hover:bg-white/60'}">${t(UI_STRINGS.reviews.reviewsTab, lang)}</button>
+              <div class="mt-5 inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-2xl bg-[#edf3ef] p-1 sm:rounded-full sm:flex-nowrap">
+                <button type="button" data-action="set-showcase" data-panel="videos" class="min-h-[38px] rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:min-h-[40px] sm:px-4 sm:text-sm ${showcasePanel === 'videos' ? 'bg-[#155340] text-white' : 'text-[#174638] hover:bg-white/60'}">${t(UI_STRINGS.reviews.videosTab, lang)}</button>
+                <button type="button" data-action="set-showcase" data-panel="reviews" class="min-h-[38px] rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:min-h-[40px] sm:px-4 sm:text-sm ${showcasePanel === 'reviews' ? 'bg-[#155340] text-white' : 'text-[#174638] hover:bg-white/60'}">${t(UI_STRINGS.reviews.reviewsTab, lang)}</button>
               </div>
               <p class="mt-4 max-w-xs text-sm leading-relaxed text-[#4f675b]">${lang === 'en' ? 'Watch short guidance clips from our doctors or read real patient experiences.' : lang === 'hi' ? 'डॉक्टर के संक्षिप्त वीडियो देखें या मरीज़ों के वास्तविक अनुभव पढ़ें।' : 'ક્લિનિકની મુલાકાતનો તમારો અનુભવ ફોટા કે લખાણમાં શેર કરો.'}</p>
-              <button type="button" data-action="toggle-review-form" class="mt-5 inline-flex min-h-[42px] items-center rounded-xl border border-[#d3b270] bg-[#fff9e9] px-5 py-2 text-sm font-semibold text-[#164030] whitespace-nowrap shrink-0 transition-colors hover:bg-[#f7eccd]">
+              <button type="button" data-action="toggle-review-form" class="mt-5 inline-flex min-h-[42px] max-w-full items-center justify-center rounded-xl border border-[#d3b270] bg-[#fff9e9] px-4 py-2 text-center text-sm font-semibold text-[#164030] transition-colors hover:bg-[#f7eccd] sm:px-5">
                 ${reviewFormOpen ? (lang === 'en' ? 'Close Form ×' : lang === 'hi' ? 'फ़ॉर्म बंद करें ×' : 'ફોર્મ બંધ કરો ×') : t(UI_STRINGS.reviews.addReviewBtn, lang)}
               </button>
             </div>
@@ -1058,11 +1058,11 @@
         </div>
       </footer>
 
-      <div class="fixed inset-x-0 bottom-0 z-30 border-t border-[#ddd2ba] bg-white/95 px-3 py-2 backdrop-blur-md md:hidden">
-        <div class="grid grid-cols-3 gap-2">
-          <a href="tel:+91${config.primaryPhone}" class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg border border-[#d6ccb4] bg-[#fffcf6] text-xs font-semibold text-[#143f34]">${ICONS.phoneSm} ${lang === 'en' ? 'Call' : lang === 'hi' ? 'कॉल' : 'કૉલ'}</a>
-          <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg border border-[#d6ccb4] bg-[#eef5ef] text-xs font-semibold text-[#155340]">${ICONS.waSm} WhatsApp</a>
-          <a href="#book" class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-lg bg-[#155340] text-xs font-semibold text-white">${ICONS.cal} ${lang === 'en' ? 'Book' : lang === 'hi' ? 'बुक' : 'બુક કરો'}</a>
+      <div class="fixed inset-x-0 bottom-0 z-30 border-t border-[#ddd2ba] bg-white/95 px-2.5 py-2 backdrop-blur-md md:hidden">
+        <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
+          <a href="tel:+91${config.primaryPhone}" class="inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-lg border border-[#d6ccb4] bg-[#fffcf6] px-1 text-[11px] font-semibold text-[#143f34] sm:gap-1.5 sm:text-xs">${ICONS.phoneSm} <span class="truncate">${lang === 'en' ? 'Call' : lang === 'hi' ? 'कॉल' : 'કૉલ'}</span></a>
+          <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-lg border border-[#d6ccb4] bg-[#eef5ef] px-1 text-[11px] font-semibold text-[#155340] sm:gap-1.5 sm:text-xs">${ICONS.waSm} <span class="truncate">WhatsApp</span></a>
+          <a href="#book" class="inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-lg bg-[#155340] px-1 text-[11px] font-semibold text-white sm:gap-1.5 sm:text-xs">${ICONS.cal} <span class="truncate">${lang === 'en' ? 'Book' : lang === 'hi' ? 'बुक' : 'બુક કરો'}</span></a>
         </div>
       </div>
     `;
@@ -1195,15 +1195,15 @@
               </div>
               <button type="button" data-action="close-modals" aria-label="Close" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20">${ICONS.x}</button>
             </div>
-            <div class="flex items-center gap-1 overflow-x-auto border-b border-[#e5dac2] bg-[#f4efe2] px-4 py-2">
+            <div class="flex max-w-full items-center gap-1 overflow-x-auto border-b border-[#e5dac2] bg-[#f4efe2] px-3 py-2 sm:px-4">
               ${[
                 { id: 'bookings', l: `Bookings (${appointments.length})` },
                 { id: 'reviews', l: `Reviews (${reviews.length})` },
                 { id: 'gallery', l: `Gallery (${gallery.length})` },
                 { id: 'settings', l: 'Site Settings' },
-              ].map((tb) => `<button type="button" data-action="set-studio-tab" data-tab="${tb.id}" class="min-h-[38px] rounded-lg px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${studioTab === tb.id ? 'bg-white text-[#103e32] shadow-xs' : 'text-[#4c6256] hover:text-[#103e32]'}">${tb.l}</button>`).join('')}
+              ].map((tb) => `<button type="button" data-action="set-studio-tab" data-tab="${tb.id}" class="min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:px-4 sm:text-sm ${studioTab === tb.id ? 'bg-white text-[#103e32] shadow-xs' : 'text-[#4c6256] hover:text-[#103e32]'}">${tb.l}</button>`).join('')}
             </div>
-            <div class="flex-1 overflow-y-auto p-6">
+            <div class="flex-1 overflow-y-auto p-4 sm:p-6">
               ${studioTab === 'bookings' ? `
                 <div class="space-y-3">
                   ${appointments.length === 0 ? `<p class="py-10 text-center text-sm text-[#5a7165]">No appointments recorded in this browser yet.</p>` : appointments.map((apt) => `

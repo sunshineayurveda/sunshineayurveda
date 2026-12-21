@@ -135,10 +135,10 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       id="book"
       className="border-t border-[#dde6da] bg-[#e9efe7] px-5 py-14 md:px-10 md:py-16"
     >
-      <div className="mx-auto grid max-w-[1220px] grid-cols-1 items-start gap-10 lg:grid-cols-[0.95fr_1.15fr] lg:gap-14">
+      <div className="mx-auto grid max-w-[1220px] grid-cols-1 items-start gap-8 lg:grid-cols-[0.95fr_1.15fr] lg:gap-14">
         {/* Left Clinic & Doctor Info */}
-        <div>
-          <h2 className="text-[clamp(1.75rem,3vw,2.5rem)] font-bold leading-tight text-[#143f34]">
+        <div className="min-w-0">
+          <h2 className="text-[clamp(1.65rem,3vw,2.5rem)] font-bold leading-tight text-[#143f34]">
             {pickText(UI_STRINGS.book.heading, lang)}
           </h2>
 
@@ -166,7 +166,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
             {pickText(UI_STRINGS.book.sub, lang)}
           </p>
 
-          <div className="mt-5 space-y-3 rounded-2xl border border-[#d2dccf] bg-white/75 p-5">
+          <div className="mt-5 space-y-3 rounded-2xl border border-[#d2dccf] bg-white/75 p-4 sm:p-5">
             <p className="font-display text-lg font-bold text-[#143f34]">
               {config.clinicName}
             </p>
@@ -174,10 +174,10 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               href={config.mapsUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-start gap-2.5 text-sm leading-relaxed text-[#2e4c40] hover:text-[#103e32]"
+              className="flex items-start gap-2.5 text-sm leading-relaxed text-[#2e4c40] break-words hover:text-[#103e32]"
             >
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#a95512]" aria-hidden="true" />
-              <span>
+              <span className="min-w-0">
                 <span lang="en">{config.addressEn}</span>{' '}
                 <span className="font-semibold text-[#8c440e] underline underline-offset-4">
                   {pickText(UI_STRINGS.hero.mapLink, lang)} ↗
@@ -224,7 +224,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         </div>
 
         {/* Right Smart Booking Form OR Digital Confirmation Pass */}
-        <div className="rounded-2xl border border-[#d6dfd2] bg-white p-6 sm:p-8">
+        <div className="min-w-0 rounded-2xl border border-[#d6dfd2] bg-white p-4 sm:p-8">
           {confirmedRecord ? (
             <div className="space-y-5">
               <div className="flex items-start justify-between gap-4 border-b border-[#e8e3d6] pb-4">

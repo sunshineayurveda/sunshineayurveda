@@ -146,7 +146,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#fffcf6] text-[#143f34]">
+    <div className="min-h-screen w-full overflow-x-clip bg-[#fffcf6] text-[#143f34]">
       <HeaderHero
         lang={lang}
         onLangChange={setLang}

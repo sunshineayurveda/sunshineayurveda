@@ -34,22 +34,22 @@ export const NadiParikshanSection: React.FC<NadiParikshanSectionProps> = ({ lang
             {pickText(UI_STRINGS.pulse.p2, lang)}
           </p>
 
-          <div className="mt-6 grid grid-cols-3 gap-4 border-t border-[#e0d6be] pt-5 text-left">
-            <div>
-              <p className="font-display text-2xl font-bold text-[#143f34] tabular-nums">01.</p>
-              <p className="mt-1 text-[13px] font-medium text-[#4a6256]">
+          <div className="mt-6 grid grid-cols-3 gap-2 border-t border-[#e0d6be] pt-5 text-left sm:gap-4">
+            <div className="min-w-0">
+              <p className="font-display text-xl font-bold text-[#143f34] tabular-nums sm:text-2xl">01.</p>
+              <p className="mt-1 text-xs font-medium leading-snug text-[#4a6256] break-words sm:text-[13px]">
                 {lang === 'en' ? 'Symptoms & Habits' : lang === 'hi' ? 'लक्षण व दिनचर्या' : 'તકલીફ અને આદતો'}
               </p>
             </div>
-            <div>
-              <p className="font-display text-2xl font-bold text-[#143f34] tabular-nums">02.</p>
-              <p className="mt-1 text-[13px] font-medium text-[#4a6256]">
+            <div className="min-w-0">
+              <p className="font-display text-xl font-bold text-[#143f34] tabular-nums sm:text-2xl">02.</p>
+              <p className="mt-1 text-xs font-medium leading-snug text-[#4a6256] break-words sm:text-[13px]">
                 {lang === 'en' ? 'Free Nadi Check' : lang === 'hi' ? 'निःशुल्क नाड़ी जांच' : 'નિઃશુલ્ક નાડી પરીક્ષણ'}
               </p>
             </div>
-            <div>
-              <p className="font-display text-2xl font-bold text-[#143f34] tabular-nums">03.</p>
-              <p className="mt-1 text-[13px] font-medium text-[#4a6256]">
+            <div className="min-w-0">
+              <p className="font-display text-xl font-bold text-[#143f34] tabular-nums sm:text-2xl">03.</p>
+              <p className="mt-1 text-xs font-medium leading-snug text-[#4a6256] break-words sm:text-[13px]">
                 {lang === 'en' ? 'Diet & Care Plan' : lang === 'hi' ? 'आहार-उपचार योजना' : 'આહાર અને સારવાર'}
               </p>
             </div>

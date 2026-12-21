@@ -59,19 +59,19 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
 
       {/* Strictly 3-zone Top Bar Contract */}
       <header className="sticky top-0 z-40 border-b border-[#eadfca] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-8 px-5 py-3.5 md:px-10">
+        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-2 px-3.5 py-3 sm:gap-4 sm:px-5 md:px-10 lg:gap-8 lg:py-3.5">
           {/* Zone 1: Brand wordmark (clean single-line element) */}
           <a
             href="#home"
-            className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:rounded-md"
+            className="flex min-w-0 items-center gap-2 focus-visible:rounded-md sm:gap-2.5 lg:shrink-0"
           >
             <img
               src={CLINIC_ASSETS.logoLight}
               alt="Sunshine Ayurveda"
-              className="h-10 w-12 object-contain"
+              className="h-8 w-10 shrink-0 object-contain sm:h-10 sm:w-12"
               referrerPolicy="no-referrer"
             />
-            <span className="font-display text-xl font-semibold tracking-tight text-[#143f34] sm:text-2xl">
+            <span className="truncate font-display text-[17px] font-semibold tracking-tight text-[#143f34] sm:text-xl lg:text-2xl">
               Sunshine Ayurveda
             </span>
           </a>
@@ -114,20 +114,23 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
           </nav>
 
           {/* Zone 3: 1 primary action + mobile drawer button */}
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
             <a
               href={`tel:+91${config.primaryPhone}`}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#155340] px-4 py-2 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32]"
+              aria-label={pickText(UI_STRINGS.nav.call, lang)}
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#155340] px-3 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:min-h-[42px] sm:gap-2 sm:px-4 sm:text-sm"
             >
-              <Phone className="h-4 w-4" aria-hidden="true" />
-              <span>{pickText(UI_STRINGS.nav.call, lang)}</span>
+              <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="hidden min-[380px]:inline">
+                {pickText(UI_STRINGS.nav.call, lang)}
+              </span>
             </a>
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
               aria-expanded={mobileMenuOpen}
-              className="inline-flex h-[42px] w-[42px] items-center justify-center rounded-xl border border-[#d6ccb4] bg-[#fffcf6] text-[#143f34] lg:hidden"
+              className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-xl border border-[#d6ccb4] bg-[#fffcf6] text-[#143f34] sm:h-[42px] sm:w-[42px] lg:hidden"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -181,7 +184,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
           }}
         />
 
-        <div className="mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-10 px-5 py-10 md:px-10 md:py-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 lg:py-16">
+        <div className="mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-8 px-4 py-8 sm:px-5 sm:py-10 md:px-10 md:py-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 lg:py-16">
           {/* Left Content Column */}
           <div className="min-w-0">
             {/* Utility row: Language Switcher + Real IST Clinic Status (unboxed text, zero dots/pills) */}
@@ -292,7 +295,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
             </div>
 
             {/* Hero Display Headline */}
-            <h1 className="mt-6 max-w-2xl text-[clamp(2.25rem,4.2vw,3.9rem)] font-bold leading-[1.2] tracking-[-0.015em] text-[#143f34]">
+            <h1 className="mt-6 max-w-2xl text-[clamp(1.85rem,5.2vw,3.9rem)] font-bold leading-[1.2] tracking-[-0.015em] text-[#143f34] break-words">
               {pickText(UI_STRINGS.hero.titleLine1, lang)}
               <br />
               <span className="text-[#a95512]">
@@ -300,15 +303,15 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
               </span>
             </h1>
 
-            <p className="mt-4 max-w-xl text-[16px] leading-[1.7] text-[#3f594e] sm:text-[17px]">
+            <p className="mt-4 max-w-xl text-[15px] leading-[1.7] text-[#3f594e] sm:text-[17px]">
               {pickText(UI_STRINGS.hero.subtitle, lang)}
             </p>
 
             {/* Primary & Secondary Actions */}
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3">
               <a
                 href="#book"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-6 py-3 text-[15px] font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32]"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:min-h-[48px] sm:px-6 sm:text-[15px]"
               >
                 {pickText(UI_STRINGS.hero.bookBtn, lang)}
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
@@ -318,7 +321,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
                 href={whatsappDirectUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#b7c8bc] bg-white/90 px-5 py-3 text-[15px] font-semibold text-[#155340] whitespace-nowrap shrink-0 transition-colors hover:border-[#155340] hover:bg-white"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#b7c8bc] bg-white/90 px-4 py-3 text-sm font-semibold text-[#155340] whitespace-nowrap shrink-0 transition-colors hover:border-[#155340] hover:bg-white sm:min-h-[48px] sm:px-5 sm:text-[15px]"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 WhatsApp
@@ -327,7 +330,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
               <button
                 type="button"
                 onClick={onOpenDosha}
-                className="inline-flex min-h-[48px] items-center px-3 text-[15px] font-semibold text-[#8c440e] underline underline-offset-4 whitespace-nowrap shrink-0 transition-colors hover:text-[#663109]"
+                className="inline-flex min-h-[46px] items-center px-2 text-sm font-semibold text-[#8c440e] underline underline-offset-4 whitespace-nowrap shrink-0 transition-colors hover:text-[#663109] sm:min-h-[48px] sm:px-3 sm:text-[15px]"
               >
                 {pickText(UI_STRINGS.hero.doshaBtn, lang)} →
               </button>

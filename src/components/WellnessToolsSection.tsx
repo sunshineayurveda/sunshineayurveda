@@ -112,11 +112,11 @@ export const WellnessToolsSection: React.FC<WellnessToolsSectionProps> = ({
             </p>
           </div>
 
-          <div className="inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#e3d9c3] bg-[#f4efe2] p-1">
+          <div className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-[#e3d9c3] bg-[#f4efe2] p-1 sm:shrink-0 sm:flex-nowrap">
             <button
               type="button"
               onClick={() => onTabChange('dosha')}
-              className={`min-h-[38px] rounded-lg px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
+              className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:px-4 sm:text-sm ${
                 activeTab === 'dosha'
                   ? 'bg-white text-[#103e32] shadow-xs'
                   : 'text-[#4c6256] hover:text-[#103e32]'
@@ -127,7 +127,7 @@ export const WellnessToolsSection: React.FC<WellnessToolsSectionProps> = ({
             <button
               type="button"
               onClick={() => onTabChange('bmi')}
-              className={`min-h-[38px] rounded-lg px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
+              className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:px-4 sm:text-sm ${
                 activeTab === 'bmi'
                   ? 'bg-white text-[#103e32] shadow-xs'
                   : 'text-[#4c6256] hover:text-[#103e32]'

@@ -47,19 +47,19 @@ export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
   ];
 
   return (
-    <section id="care" className="bg-[#fffdf8] px-5 py-14 md:px-10 md:py-16">
-      <div className="mx-auto max-w-[1240px]">
+    <section id="care" className="bg-[#fffdf8] px-4 py-9 md:px-8 md:py-11">
+      <div className="mx-auto max-w-[1220px]">
         <div className="mx-auto max-w-2xl text-center">
-          <h2 className="text-[clamp(1.75rem,3vw,2.6rem)] font-bold leading-tight text-[#143f34]">
+          <h2 className="text-[clamp(1.7rem,3vw,2.45rem)] font-bold leading-tight text-[#143f34]">
             {pickText(UI_STRINGS.care.heading, lang)}
           </h2>
-          <p className="mt-3 text-[15px] leading-relaxed text-[#496157]">
+          <p className="mt-2 text-[15px] leading-relaxed text-[#496157]">
             {pickText(UI_STRINGS.care.subheading, lang)}
           </p>
         </div>
 
         {/* Interactive Filter Controls + Search Bar */}
-        <div className="mt-8 flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-center">
+        <div className="mt-5 flex flex-col items-stretch justify-between gap-3 md:flex-row md:items-center">
           <div className="flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-[#e6decb] bg-[#f4efe2] p-1 md:flex-nowrap md:overflow-x-auto">
             {filterTabs.map((tab) => (
               <button
@@ -95,7 +95,7 @@ export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
 
         {/* Primary 6 Core Visual Cards + Extended Condition Guides */}
         {filtered.length === 0 ? (
-          <div className="mt-10 rounded-2xl border border-[#e6decb] bg-white p-10 text-center">
+          <div className="mt-6 rounded-2xl border border-[#e6decb] bg-white p-8 text-center">
             <p className="text-[15px] text-[#496157]">
               {lang === 'en'
                 ? 'No matching treatment found. Reset your filter to see all conditions.'
@@ -115,7 +115,7 @@ export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
             </button>
           </div>
         ) : (
-          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
             {filtered
               .filter((t) => t.isCoreCard)
               .map((item) => {
@@ -151,7 +151,7 @@ export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
 
         {/* Secondary Extended Conditions Strip (clean typographic cards, no pill clutter) */}
         {filtered.some((t) => !t.isCoreCard) && (
-          <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4">
             {filtered
               .filter((t) => !t.isCoreCard)
               .map((item) => (
@@ -159,7 +159,7 @@ export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => setSelectedTreatment(item)}
-                  className="group flex h-full flex-col justify-between rounded-2xl border border-[#e6decb] bg-[#f8f5ec] p-5 text-left transition-colors hover:border-[#cb8d36] hover:bg-white"
+                  className="group flex h-full flex-col justify-between rounded-2xl border border-[#e6decb] bg-[#f8f5ec] p-4 text-left transition-colors hover:border-[#cb8d36] hover:bg-white"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">

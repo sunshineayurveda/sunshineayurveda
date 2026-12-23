@@ -135,28 +135,28 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
   return (
     <section
       id="reviews"
-      className="px-5 py-14 md:px-10 md:py-16"
+      className="px-4 py-9 md:px-8 md:py-11"
       style={{
         background: 'linear-gradient(115deg, #f4eddc 0%, #ecf4eb 100%)',
       }}
     >
-      <div className="mx-auto max-w-[1080px]">
+      <div className="mx-auto max-w-[1060px]">
         {/* Reference Signature Split Showcase Card */}
-        <div className="grid grid-cols-1 items-center gap-7 rounded-[24px] border border-[#e3d3b2] bg-white p-4 sm:rounded-[28px] sm:gap-8 sm:p-8 lg:grid-cols-[0.95fr_1.15fr] lg:p-10">
+        <div className="grid grid-cols-1 items-center gap-5 rounded-[22px] border border-[#e3d3b2] bg-white p-4 sm:rounded-[26px] sm:gap-6 sm:p-6 lg:grid-cols-[0.95fr_1.15fr] lg:p-7">
           {/* Intro Column */}
           <div className="flex min-w-0 flex-col items-center text-center">
             <img
               src={CLINIC_ASSETS.logoLight}
               alt="Sunshine Ayurveda"
               referrerPolicy="no-referrer"
-              className="w-28 max-w-[155px] sm:w-36"
+              className="w-24 max-w-[136px] sm:w-32"
             />
-            <h2 className="mt-3 text-[clamp(1.55rem,3vw,2.35rem)] font-bold text-[#143f34]">
+            <h2 className="mt-2.5 text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-[#143f34]">
               {pickText(UI_STRINGS.reviews.heading, lang)}
             </h2>
 
             {ratingStats.count > 0 && (
-              <div className="mt-2 flex items-center gap-2 text-sm text-[#4f675b] tabular-nums">
+              <div className="mt-1.5 flex items-center gap-2 text-sm text-[#4f675b] tabular-nums">
                 <span className="inline-flex items-center gap-1 font-bold text-[#a95512]">
                   <Star className="h-4 w-4 fill-[#cb8d36] text-[#cb8d36]" aria-hidden="true" />
                   {ratingStats.avg} / 5
@@ -170,7 +170,7 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
             )}
 
             {/* Switcher Tabs */}
-            <div className="mt-5 inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-2xl bg-[#edf3ef] p-1 sm:rounded-full sm:flex-nowrap">
+            <div className="mt-4 inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-2xl bg-[#edf3ef] p-1 sm:rounded-full sm:flex-nowrap">
               <button
                 type="button"
                 aria-pressed={panel === 'videos'}
@@ -197,7 +197,7 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
               </button>
             </div>
 
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-[#4f675b]">
+            <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#4f675b]">
               {lang === 'en'
                 ? 'Watch short guidance clips from our doctors or read real patient experiences.'
                 : lang === 'hi'
@@ -213,7 +213,7 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                 setShowForm((v) => !v);
                 setFormMsg('');
               }}
-              className="mt-5 inline-flex min-h-[42px] max-w-full items-center justify-center rounded-xl border border-[#d3b270] bg-[#fff9e9] px-4 py-2 text-center text-sm font-semibold text-[#164030] transition-colors hover:bg-[#f7eccd] sm:px-5"
+              className="mt-4 inline-flex min-h-[42px] max-w-full items-center justify-center rounded-xl border border-[#d3b270] bg-[#fff9e9] px-4 py-2 text-center text-sm font-semibold text-[#164030] transition-colors hover:bg-[#f7eccd] sm:px-5"
             >
               {showForm
                 ? lang === 'en' ? 'Close Form ×' : lang === 'hi' ? 'फ़ॉर्म बंद करें ×' : 'ફોર્મ બંધ કરો ×'
@@ -235,7 +235,7 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                   }
                 }}
               >
-                <div className="overflow-hidden rounded-2xl bg-[#103e32]">
+                <div className="mx-auto max-w-[390px] overflow-hidden rounded-2xl bg-[#103e32]">
                   {videoErrorMap[currentGuide.id] ? (
                     <div className="relative aspect-square w-full">
                       <img
@@ -308,7 +308,7 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                 </div>
 
                 {/* Real 5-thumbnail strip */}
-                <div className="mt-3 grid grid-cols-5 gap-2">
+                <div className="mx-auto mt-3 grid max-w-[390px] grid-cols-5 gap-2">
                   {GUIDE_VIDEOS.map((g, i) => (
                     <button
                       key={g.id}
@@ -345,7 +345,7 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                 }}
               >
                 {currentReview ? (
-                  <article className="flex min-h-[290px] flex-col justify-between rounded-2xl border border-[#e6decb] bg-[#fffdf8] p-6 text-center sm:p-8">
+                  <article className="flex min-h-[230px] flex-col justify-between rounded-2xl border border-[#e6decb] bg-[#fffdf8] p-5 text-center sm:p-6">
                     <div>
                       <div className="flex justify-center gap-0.5 text-[#cb8d36]" aria-label={`${currentReview.stars} out of 5 stars`}>
                         {Array.from({ length: 5 }).map((_, i) => (
@@ -445,7 +445,7 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
         {showForm && (
           <form
             onSubmit={handleReviewSubmit}
-            className="modal-enter mx-auto mt-6 max-w-2xl space-y-4 rounded-2xl border border-[#dfd5be] bg-white p-6 text-left sm:p-8"
+            className="modal-enter mx-auto mt-5 max-w-2xl space-y-3.5 rounded-2xl border border-[#dfd5be] bg-white p-5 text-left sm:p-6"
           >
             <h3 className="text-lg font-bold text-[#143f34]">
               {lang === 'en'

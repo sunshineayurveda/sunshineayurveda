@@ -33,13 +33,13 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
   return (
     <>
       {/* Clinic Gallery */}
-      <section id="gallery" className="bg-[#f7f3e8] px-5 py-14 md:px-10 md:py-16">
-        <div className="mx-auto max-w-[1200px]">
-          <h2 className="text-center text-[clamp(1.75rem,3vw,2.4rem)] font-bold text-[#143f34]">
+      <section id="gallery" className="bg-[#f7f3e8] px-4 py-9 md:px-8 md:py-11">
+        <div className="mx-auto max-w-[1220px]">
+          <h2 className="text-center text-[clamp(1.7rem,3vw,2.35rem)] font-bold text-[#143f34]">
             {pickText(UI_STRINGS.gallery.heading, lang)}
           </h2>
 
-          <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
             {gallery.map((photo) => (
               <button
                 key={photo.id}
@@ -65,13 +65,13 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
       </section>
 
       {/* FAQ Accordion */}
-      <section id="faq" className="bg-[#fffcf6] px-5 py-14 md:px-10 md:py-16">
+      <section id="faq" className="bg-[#fffcf6] px-4 py-9 md:px-8 md:py-11">
         <div className="mx-auto max-w-[820px]">
-          <h2 className="text-center text-[clamp(1.75rem,3vw,2.4rem)] font-bold text-[#143f34]">
+          <h2 className="text-center text-[clamp(1.7rem,3vw,2.35rem)] font-bold text-[#143f34]">
             {pickText(UI_STRINGS.faq.heading, lang)}
           </h2>
 
-          <div className="mt-8 divide-y divide-[#e5dac2] rounded-2xl border border-[#e5dac2] bg-white">
+          <div className="mt-5 divide-y divide-[#e5dac2] rounded-2xl border border-[#e5dac2] bg-white">
             {FAQS.map((item) => {
               const isOpen = openFaqId === item.id;
               return (
@@ -80,7 +80,7 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenFaqId(isOpen ? '' : item.id)}
-                    className="flex min-h-[58px] w-full items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-[#143f34] transition-colors hover:bg-[#fcf9f2] sm:px-6"
+                    className="flex min-h-[52px] w-full items-center justify-between gap-4 px-4 py-3.5 text-left text-[15px] font-semibold text-[#143f34] transition-colors hover:bg-[#fcf9f2] sm:px-5"
                   >
                     <span>{pickText(item.question, lang)}</span>
                     <ChevronDown
@@ -91,7 +91,7 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
                     />
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-5 text-[15px] leading-relaxed text-[#435b50] sm:px-6">
+                    <div className="px-4 pb-4 text-[14px] leading-relaxed text-[#435b50] sm:px-5 sm:text-[15px]">
                       {pickText(item.answer, lang)}
                     </div>
                   )}
@@ -103,8 +103,8 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
       </section>
 
       {/* Quiet Editorial Footer */}
-      <footer className="border-t border-[#eadfca] bg-[#fffdf8] px-5 py-10 pb-24 text-[#143f34] md:px-10 md:pb-10">
-        <div className="mx-auto flex max-w-[1240px] flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+      <footer className="border-t border-[#eadfca] bg-[#fffdf8] px-4 py-7 pb-20 text-[#143f34] md:px-8 md:pb-7">
+        <div className="mx-auto flex max-w-[1220px] flex-col items-start justify-between gap-4 md:flex-row md:items-center">
           <div>
             <p className="font-display text-xl font-bold text-[#143f34]">
               {config.clinicName}

@@ -17,12 +17,12 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
   return (
     <section
       id="team"
-      className="px-5 py-14 text-center text-white md:px-10 md:py-16"
+      className="px-4 py-9 text-center text-white md:px-8 md:py-11"
       style={{
         background: 'radial-gradient(ellipse at 50% 0%, #1a5142 0%, #0a372e 72%)',
       }}
     >
-      <div className="mx-auto max-w-[1090px]">
+      <div className="mx-auto max-w-[1060px]">
         {/* Founders Leadership Lockup (exact reference homage) */}
         <div className="mx-auto max-w-[740px]">
           <p className="font-display text-sm tracking-[0.18em] text-[#ebce94]">
@@ -41,23 +41,23 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
             </span>
           </div>
 
-          <div className="mt-5 flex items-center justify-center gap-3 text-[#e2bf7b]" aria-hidden="true">
+          <div className="mt-3.5 flex items-center justify-center gap-3 text-[#e2bf7b]" aria-hidden="true">
             <span className="h-px w-[38%] bg-gradient-to-r from-transparent to-[#dfbd78]/70" />
             <span className="h-2 w-2 rotate-45 bg-[#e2bf7b]" />
             <span className="h-px w-[38%] bg-gradient-to-l from-transparent to-[#dfbd78]/70" />
           </div>
         </div>
 
-        <h2 className="mt-8 text-[clamp(1.75rem,3vw,2.6rem)] font-bold text-white">
+        <h2 className="mt-5 text-[clamp(1.7rem,3vw,2.45rem)] font-bold text-white">
           {pickText(UI_STRINGS.team.heading, lang)}
         </h2>
 
         {/* Doctor Profile Cards */}
-        <div className="mx-auto mt-8 grid max-w-[820px] grid-cols-1 gap-6 sm:grid-cols-2">
+        <div className="mx-auto mt-5 grid max-w-[820px] grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
           {DOCTORS.map((doc) => (
             <article
               key={doc.id}
-              className="group flex flex-row items-center gap-3 rounded-2xl bg-white p-3 text-left text-[#143f34] sm:flex-col sm:gap-4 sm:p-4 sm:text-center"
+              className="group flex flex-row items-center gap-3 rounded-2xl bg-white p-3 text-left text-[#143f34] sm:flex-col sm:gap-3 sm:p-3.5 sm:text-center"
             >
               <div className="aspect-square w-20 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e8] min-[380px]:w-24 sm:w-full">
                 <img
@@ -68,7 +68,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
                 />
               </div>
 
-              <div className="flex min-w-0 flex-1 flex-col sm:items-center sm:pt-3 sm:pb-1">
+              <div className="flex min-w-0 flex-1 flex-col sm:items-center sm:pt-2 sm:pb-1">
                 <h3 className="font-display text-base font-bold leading-snug break-words text-[#143f34] min-[380px]:text-lg sm:text-2xl">
                   {doc.firstName}{' '}
                   <span className="italic font-semibold">{doc.lastName}</span>

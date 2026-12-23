@@ -333,9 +333,9 @@
     )}`;
 
     return `
-      ${config.announcementEnabled ? `<div class="bg-[#103e32] px-4 py-2 text-center text-[13px] font-medium text-[#ffedc8]">${escapeHtml(t(config.announcement, lang))}</div>` : ''}
+      ${config.announcementEnabled ? `<div class="bg-[#103e32] px-4 py-1.5 text-center text-[13px] font-medium text-[#ffedc8]">${escapeHtml(t(config.announcement, lang))}</div>` : ''}
       <header class="sticky top-0 z-40 border-b border-[#eadfca] bg-white/95 backdrop-blur-md">
-        <div class="mx-auto flex max-w-[1320px] items-center justify-between gap-2 px-3.5 py-3 sm:gap-4 sm:px-5 md:px-10 lg:gap-8 lg:py-3.5">
+        <div class="mx-auto flex max-w-[1220px] items-center justify-between gap-2 px-3.5 py-2.5 sm:gap-4 sm:px-5 md:px-8 lg:gap-6 lg:py-2.5">
           <a href="#home" class="flex min-w-0 items-center gap-2 focus-visible:rounded-md sm:gap-2.5 lg:shrink-0">
             <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda" class="h-8 w-10 shrink-0 object-contain sm:h-10 sm:w-12" />
             <span class="truncate font-display text-[17px] font-semibold tracking-tight text-[#143f34] sm:text-xl lg:text-2xl">Sunshine Ayurveda</span>
@@ -373,9 +373,9 @@
 
       <main id="home" class="relative isolate overflow-hidden border-b border-[#eadfca]" style="background: radial-gradient(ellipse at 78% 58%, rgba(232,226,191,0.85), transparent 56%), linear-gradient(112deg, #fffdf7 0%, #f8f0dc 100%);">
         <img src="${CLINIC_ASSETS.herbsHero}" alt="" aria-hidden="true" class="pointer-events-none absolute right-0 top-0 -z-10 h-full w-full object-cover opacity-[0.13] md:w-[62%]" style="mask-image: linear-gradient(90deg, transparent 0%, black 42%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 42%);" />
-        <div class="mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-8 px-4 py-8 sm:px-5 sm:py-10 md:px-10 md:py-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 lg:py-16">
+        <div class="mx-auto grid max-w-[1220px] grid-cols-1 items-center gap-6 px-4 py-6 sm:px-5 sm:py-7 md:px-8 md:py-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-10 lg:py-10">
           <div class="min-w-0">
-            <div class="mb-5 flex flex-wrap items-center justify-between gap-4">
+            <div class="mb-3.5 flex flex-wrap items-center justify-between gap-3">
               <div class="flex flex-wrap items-center gap-2 text-[13px] text-[#3f594e]">
                 <span class="font-semibold text-[#143f34]">${status.label[lang]}</span>
                 <span aria-hidden="true" class="text-[#9e8a64]">·</span>
@@ -388,13 +388,13 @@
               </div>
             </div>
 
-            <div class="mx-auto mb-7 flex h-44 w-44 items-center justify-center rounded-full border border-[#e3cd99] bg-white p-5 hero-orb-ring lg:hidden">
+            <div class="mx-auto mb-4 flex h-32 w-32 items-center justify-center rounded-full border border-[#e3cd99] bg-white p-3.5 hero-orb-ring lg:hidden">
               <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda Clinic" class="h-full w-full object-contain" />
             </div>
 
             <p class="font-display text-xl font-semibold text-[#143f34] sm:text-2xl">${escapeHtml(config.clinicName)}</p>
 
-            <div class="mt-3 max-w-xl rounded-2xl border border-[#e5dac2] bg-white/70 p-4 backdrop-blur-xs">
+            <div class="mt-2.5 max-w-xl rounded-2xl border border-[#e5dac2] bg-white/70 p-3.5 backdrop-blur-xs">
               <div class="flex items-start gap-2.5 text-[14px] leading-relaxed text-[#2c4a3f]">
                 ${ICONS.mapPin}
                 <div class="min-w-0 flex-1">
@@ -408,7 +408,7 @@
                   </div>
                 </div>
               </div>
-              <div class="mt-3 border-t border-[#e8dec7] pt-3">
+              <div class="mt-2.5 border-t border-[#e8dec7] pt-2.5">
                 <p class="text-[13px] font-semibold text-[#143f34]">${t(UI_STRINGS.hero.hoursTitle, lang)}</p>
                 <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-[#355348] tabular-nums">
                   <span>${t(UI_STRINGS.hero.morning, lang)}</span>
@@ -418,13 +418,13 @@
               </div>
             </div>
 
-            <h1 class="mt-6 max-w-2xl text-[clamp(1.85rem,5.2vw,3.9rem)] font-bold leading-[1.2] tracking-[-0.015em] text-[#143f34] break-words">
+            <h1 class="mt-4 max-w-2xl text-[clamp(1.85rem,5.2vw,3.75rem)] font-bold leading-[1.18] tracking-[-0.015em] text-[#143f34] break-words">
               ${t(UI_STRINGS.hero.titleLine1, lang)}<br />
               <span class="text-[#a95512]">${t(UI_STRINGS.hero.titleLine2, lang)}</span>
             </h1>
-            <p class="mt-4 max-w-xl text-[15px] leading-[1.7] text-[#3f594e] sm:text-[17px]">${t(UI_STRINGS.hero.subtitle, lang)}</p>
+            <p class="mt-2.5 max-w-xl text-[15px] leading-[1.65] text-[#3f594e] sm:text-[17px]">${t(UI_STRINGS.hero.subtitle, lang)}</p>
 
-            <div class="mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <div class="mt-4 flex flex-wrap items-center gap-2.5 sm:gap-3">
               <a href="#book" class="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:min-h-[48px] sm:px-6 sm:text-[15px]">
                 ${t(UI_STRINGS.hero.bookBtn, lang)} ${ICONS.extMd}
               </a>
@@ -436,7 +436,7 @@
               </button>
             </div>
 
-            <div class="mt-6 flex flex-wrap items-center gap-2.5 text-[15px] text-[#355348] tabular-nums">
+            <div class="mt-4 flex flex-wrap items-center gap-2.5 text-[15px] text-[#355348] tabular-nums">
               <span>${t(UI_STRINGS.hero.feeLine, lang)} <strong class="text-[19px] font-bold text-[#a95512]">₹${config.fee}</strong></span>
               <span aria-hidden="true" class="text-[#b39d76]">·</span>
               <span class="font-medium text-[#143f34]">${t(UI_STRINGS.hero.freePulse, lang)}</span>
@@ -444,7 +444,7 @@
           </div>
 
           <div class="hidden items-center justify-center lg:flex">
-            <div class="flex aspect-square w-full max-w-[430px] items-center justify-center rounded-full border border-[#e3cd99] bg-white p-11 hero-orb-ring">
+            <div class="flex aspect-square w-full max-w-[340px] items-center justify-center rounded-full border border-[#e3cd99] bg-white p-7 hero-orb-ring">
               <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda Clinic emblem" class="h-full w-full object-contain" />
             </div>
           </div>
@@ -456,8 +456,8 @@
   function renderTeam() {
     const { lang } = state;
     return `
-      <section id="team" class="px-5 py-14 text-center text-white md:px-10 md:py-16" style="background: radial-gradient(ellipse at 50% 0%, #1a5142 0%, #0a372e 72%);">
-        <div class="mx-auto max-w-[1090px]">
+      <section id="team" class="px-4 py-9 text-center text-white md:px-8 md:py-11" style="background: radial-gradient(ellipse at 50% 0%, #1a5142 0%, #0a372e 72%);">
+        <div class="mx-auto max-w-[1060px]">
           <div class="mx-auto max-w-[740px]">
             <p class="font-display text-sm tracking-[0.18em] text-[#ebce94]">Sunshine Ayurveda</p>
             <p class="mt-2 text-base font-medium text-[#ffedc8]">${t(UI_STRINGS.team.founderLabel, lang)}</p>
@@ -465,22 +465,22 @@
               <span class="pr-2 sm:pr-6">${FOUNDERS[0]}</span>
               <span class="border-l border-[#e5c488]/60 pl-2 sm:pl-6">${FOUNDERS[1]}</span>
             </div>
-            <div class="mt-5 flex items-center justify-center gap-3 text-[#e2bf7b]" aria-hidden="true">
+            <div class="mt-3.5 flex items-center justify-center gap-3 text-[#e2bf7b]" aria-hidden="true">
               <span class="h-px w-[38%] bg-gradient-to-r from-transparent to-[#dfbd78]/70"></span>
               <span class="h-2 w-2 rotate-45 bg-[#e2bf7b]"></span>
               <span class="h-px w-[38%] bg-gradient-to-l from-transparent to-[#dfbd78]/70"></span>
             </div>
           </div>
 
-          <h2 class="mt-8 text-[clamp(1.75rem,3vw,2.6rem)] font-bold text-white">${t(UI_STRINGS.team.heading, lang)}</h2>
+          <h2 class="mt-5 text-[clamp(1.7rem,3vw,2.45rem)] font-bold text-white">${t(UI_STRINGS.team.heading, lang)}</h2>
 
-          <div class="mx-auto mt-8 grid max-w-[820px] grid-cols-1 gap-6 sm:grid-cols-2">
+          <div class="mx-auto mt-5 grid max-w-[820px] grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
             ${DOCTORS.map((doc) => `
-              <article class="group flex flex-row items-center gap-3 rounded-2xl bg-white p-3 text-left text-[#143f34] sm:flex-col sm:gap-4 sm:p-4 sm:text-center">
+              <article class="group flex flex-row items-center gap-3 rounded-2xl bg-white p-3 text-left text-[#143f34] sm:flex-col sm:gap-3 sm:p-3.5 sm:text-center">
                 <div class="aspect-square w-20 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e8] min-[380px]:w-24 sm:w-full">
                   <img src="${doc.teamPhoto}" alt="${doc.displayName}" class="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.03]" />
                 </div>
-                <div class="flex min-w-0 flex-1 flex-col sm:items-center sm:pt-3 sm:pb-1">
+                <div class="flex min-w-0 flex-1 flex-col sm:items-center sm:pt-2 sm:pb-1">
                   <h3 class="font-display text-base font-bold leading-snug break-words text-[#143f34] min-[380px]:text-lg sm:text-2xl">${doc.firstName} <span class="italic font-semibold">${doc.lastName}</span></h3>
                   <p class="mt-1 text-xs font-medium break-words text-[#52685a] tabular-nums sm:text-sm">${doc.degree} · <span class="text-[#924811]">${doc.registration}</span></p>
                   <p class="mt-2 hidden text-[14px] leading-relaxed text-[#496157] sm:block">${t(doc.specialty, lang)}</p>
@@ -520,13 +520,13 @@
     ];
 
     return `
-      <section id="care" class="bg-[#fffdf8] px-5 py-14 md:px-10 md:py-16">
-        <div class="mx-auto max-w-[1240px]">
+      <section id="care" class="bg-[#fffdf8] px-4 py-9 md:px-8 md:py-11">
+        <div class="mx-auto max-w-[1220px]">
           <div class="mx-auto max-w-2xl text-center">
-            <h2 class="text-[clamp(1.75rem,3vw,2.6rem)] font-bold leading-tight text-[#143f34]">${t(UI_STRINGS.care.heading, lang)}</h2>
-            <p class="mt-3 text-[15px] leading-relaxed text-[#496157]">${t(UI_STRINGS.care.subheading, lang)}</p>
+            <h2 class="text-[clamp(1.7rem,3vw,2.45rem)] font-bold leading-tight text-[#143f34]">${t(UI_STRINGS.care.heading, lang)}</h2>
+            <p class="mt-2 text-[15px] leading-relaxed text-[#496157]">${t(UI_STRINGS.care.subheading, lang)}</p>
           </div>
-          <div class="mt-8 flex flex-col items-stretch justify-between gap-4 md:flex-row md:items-center">
+          <div class="mt-5 flex flex-col items-stretch justify-between gap-3 md:flex-row md:items-center">
             <div class="flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-[#e6decb] bg-[#f4efe2] p-1 md:flex-nowrap md:overflow-x-auto">
               ${tabs.map((tab) => `
                 <button type="button" data-action="set-care-cat" data-cat="${tab.id}" class="min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors sm:px-3.5 sm:text-sm ${careCategory === tab.id ? 'bg-white text-[#103e32] shadow-xs' : 'text-[#4c6256] hover:text-[#103e32]'}">${t(tab.l, lang)}</button>
@@ -539,13 +539,13 @@
           </div>
 
           ${filtered.length === 0 ? `
-            <div class="mt-10 rounded-2xl border border-[#e6decb] bg-white p-10 text-center">
+            <div class="mt-6 rounded-2xl border border-[#e6decb] bg-white p-8 text-center">
               <p class="text-[15px] text-[#496157]">${lang === 'en' ? 'No matching treatment found. Reset your filter to see all conditions.' : lang === 'hi' ? 'कोई परिणाम नहीं मिला। सभी उपचार देखने के लिए फ़िल्टर रीसेट करें।' : 'કોઈ મેળ ખાતી સારવાર મળી નથી. બધી સારવાર જોવા ફિલ્ટર રીસેટ કરો.'}</p>
               <button type="button" data-action="reset-care" class="mt-4 inline-flex min-h-[42px] items-center rounded-lg border border-[#155340] px-4 py-2 text-sm font-semibold text-[#155340] hover:bg-[#155340] hover:text-white">${lang === 'en' ? 'Reset Filters' : lang === 'hi' ? 'फ़िल्टर रीसेट करें' : 'ફિલ્ટર રીસેટ કરો'}</button>
             </div>
           ` : `
             ${core.length ? `
-              <div class="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+              <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
                 ${core.map((item) => {
                   const idx = item.spriteIndex || 0;
                   const px = `${(idx % 3) * 50}%`;
@@ -561,9 +561,9 @@
               </div>
             ` : ''}
             ${extended.length ? `
-              <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+              <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4">
                 ${extended.map((item) => `
-                  <button type="button" data-action="view-treatment" data-id="${item.id}" class="group flex h-full flex-col justify-between rounded-2xl border border-[#e6decb] bg-[#f8f5ec] p-5 text-left transition-colors hover:border-[#cb8d36] hover:bg-white">
+                  <button type="button" data-action="view-treatment" data-id="${item.id}" class="group flex h-full flex-col justify-between rounded-2xl border border-[#e6decb] bg-[#f8f5ec] p-4 text-left transition-colors hover:border-[#cb8d36] hover:bg-white">
                     <div>
                       <div class="flex items-center justify-between gap-2">
                         <h3 class="text-[17px] font-bold text-[#143f34] group-hover:text-[#a95512]">${t(item.title, lang)}</h3>
@@ -584,23 +584,23 @@
   function renderPulse() {
     const { lang } = state;
     return `
-      <section id="pulse" class="border-y border-[#eadfca] bg-[#f7f3e8] px-5 py-14 md:px-10 md:py-16">
-        <div class="mx-auto grid max-w-[1200px] grid-cols-1 items-stretch gap-8 lg:grid-cols-2 lg:gap-12">
+      <section id="pulse" class="border-y border-[#eadfca] bg-[#f7f3e8] px-4 py-9 md:px-8 md:py-11">
+        <div class="mx-auto grid max-w-[1220px] grid-cols-1 items-stretch gap-6 lg:grid-cols-2 lg:gap-9">
           <div class="overflow-hidden rounded-2xl border border-[#e3d9c3] bg-white">
             <img src="${CLINIC_ASSETS.pulseImg}" alt="Traditional Ayurvedic Nadi Parikshan" class="h-full w-full object-cover aspect-[3/2] lg:aspect-auto" />
           </div>
           <div class="flex flex-col justify-center">
             <p class="text-sm font-semibold text-[#a95512]">${t(UI_STRINGS.pulse.eyebrow, lang)}</p>
-            <h2 class="mt-2 text-[clamp(1.75rem,3vw,2.6rem)] font-bold leading-tight text-[#143f34]">${t(UI_STRINGS.pulse.heading, lang)}</h2>
-            <p class="mt-4 text-[16px] leading-[1.75] text-[#3f594e]">${t(UI_STRINGS.pulse.p1, lang)}</p>
-            <p class="mt-3 text-[16px] leading-[1.75] text-[#3f594e]">${t(UI_STRINGS.pulse.p2, lang)}</p>
-            <div class="mt-6 grid grid-cols-3 gap-2 border-t border-[#e0d6be] pt-5 text-left sm:gap-4">
+            <h2 class="mt-1.5 text-[clamp(1.7rem,3vw,2.45rem)] font-bold leading-tight text-[#143f34]">${t(UI_STRINGS.pulse.heading, lang)}</h2>
+            <p class="mt-3 text-[15px] leading-[1.7] text-[#3f594e] sm:text-[16px]">${t(UI_STRINGS.pulse.p1, lang)}</p>
+            <p class="mt-2.5 text-[15px] leading-[1.7] text-[#3f594e] sm:text-[16px]">${t(UI_STRINGS.pulse.p2, lang)}</p>
+            <div class="mt-4 grid grid-cols-3 gap-2 border-t border-[#e0d6be] pt-4 text-left sm:gap-4">
               <div class="min-w-0"><p class="font-display text-xl font-bold text-[#143f34] tabular-nums sm:text-2xl">01.</p><p class="mt-1 text-xs font-medium leading-snug text-[#4a6256] break-words sm:text-[13px]">${lang === 'en' ? 'Symptoms & Habits' : lang === 'hi' ? 'लक्षण व दिनचर्या' : 'તકલીફ અને આદતો'}</p></div>
               <div class="min-w-0"><p class="font-display text-xl font-bold text-[#143f34] tabular-nums sm:text-2xl">02.</p><p class="mt-1 text-xs font-medium leading-snug text-[#4a6256] break-words sm:text-[13px]">${lang === 'en' ? 'Free Nadi Check' : lang === 'hi' ? 'निःशुल्क नाड़ी जांच' : 'નિઃશુલ્ક નાડી પરીક્ષણ'}</p></div>
               <div class="min-w-0"><p class="font-display text-xl font-bold text-[#143f34] tabular-nums sm:text-2xl">03.</p><p class="mt-1 text-xs font-medium leading-snug text-[#4a6256] break-words sm:text-[13px]">${lang === 'en' ? 'Diet & Care Plan' : lang === 'hi' ? 'आहार-उपचार योजना' : 'આહાર અને સારવાર'}</p></div>
             </div>
-            <div class="mt-7">
-              <a href="#book" class="inline-flex min-h-[46px] items-center gap-2 text-[15px] font-semibold text-[#155340] underline underline-offset-4 transition-colors hover:text-[#a95512]">${t(UI_STRINGS.pulse.cta, lang)} ${ICONS.arrowRight}</a>
+            <div class="mt-4">
+              <a href="#book" class="inline-flex min-h-[44px] items-center gap-2 text-[15px] font-semibold text-[#155340] underline underline-offset-4 transition-colors hover:text-[#a95512]">${t(UI_STRINGS.pulse.cta, lang)} ${ICONS.arrowRight}</a>
             </div>
           </div>
         </div>
@@ -630,12 +630,12 @@
     };
 
     return `
-      <section id="wellness" class="bg-[#fffcf6] px-5 py-14 md:px-10 md:py-16">
+      <section id="wellness" class="bg-[#fffcf6] px-4 py-9 md:px-8 md:py-11">
         <div class="mx-auto max-w-[1060px]">
-          <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+          <div class="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
             <div>
-              <h2 class="text-[clamp(1.75rem,3vw,2.45rem)] font-bold text-[#143f34]">${t(UI_STRINGS.wellness.heading, lang)}</h2>
-              <p class="mt-2 max-w-xl text-[15px] text-[#496157]">${lang === 'en' ? 'Quick self-checks before your clinic visit. Note: these are educational tools, not a medical diagnosis.' : lang === 'hi' ? 'मुलाकात से पहले त्वरित स्व-जाँच। यह केवल जानकारी के लिए है।' : 'ક્લિનિક મુલાકાત પહેલા પ્રાથમિક સમજ માટે સરળ સ્વ-તપાસ (આ મેડિકલ નિદાન નથી).'}</p>
+              <h2 class="text-[clamp(1.7rem,3vw,2.35rem)] font-bold text-[#143f34]">${t(UI_STRINGS.wellness.heading, lang)}</h2>
+              <p class="mt-1.5 max-w-xl text-[15px] text-[#496157]">${lang === 'en' ? 'Quick self-checks before your clinic visit. Note: these are educational tools, not a medical diagnosis.' : lang === 'hi' ? 'मुलाकात से पहले त्वरित स्व-जाँच। यह केवल जानकारी के लिए है।' : 'ક્લિનિક મુલાકાત પહેલા પ્રાથમિક સમજ માટે સરળ સ્વ-તપાસ (આ મેડિકલ નિદાન નથી).'}</p>
             </div>
             <div class="inline-flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-[#e3d9c3] bg-[#f4efe2] p-1 sm:shrink-0 sm:flex-nowrap">
               <button type="button" data-action="set-wellness-tab" data-tab="dosha" class="min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:px-4 sm:text-sm ${wellnessTab === 'dosha' ? 'bg-white text-[#103e32] shadow-xs' : 'text-[#4c6256] hover:text-[#103e32]'}">${t(UI_STRINGS.wellness.doshaTab, lang)}</button>
@@ -644,24 +644,24 @@
           </div>
 
           ${wellnessTab === 'dosha' ? `
-            <div class="mt-7 rounded-2xl border border-[#e5dac2] bg-white p-6 sm:p-8">
+            <div class="mt-5 rounded-2xl border border-[#e5dac2] bg-white p-4 sm:p-6">
               ${!quizComplete ? `
                 <div>
                   <div class="flex items-center justify-between gap-4 text-sm text-[#4f675b]">
                     <span class="font-semibold text-[#143f34] tabular-nums">${lang === 'en' ? `Question ${doshaStep + 1} of ${DOSHA_QUESTIONS.length}` : lang === 'hi' ? `प्रश्न ${doshaStep + 1} / ${DOSHA_QUESTIONS.length}` : `પ્રશ્ન ${doshaStep + 1} / ${DOSHA_QUESTIONS.length}`}</span>
                     <span class="tabular-nums">${Math.round((answeredCount / DOSHA_QUESTIONS.length) * 100)}%</span>
                   </div>
-                  <div class="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#efe8d8]">
+                  <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#efe8d8]">
                     <div class="h-full rounded-full bg-[#155340] transition-all duration-200" style="width: ${((doshaStep + 1) / DOSHA_QUESTIONS.length) * 100}%"></div>
                   </div>
-                  <h3 class="mt-6 text-xl font-bold text-[#143f34] sm:text-2xl">${t(curQ.question, lang)}</h3>
-                  <div class="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+                  <h3 class="mt-4 text-lg font-bold text-[#143f34] sm:text-xl">${t(curQ.question, lang)}</h3>
+                  <div class="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-3 md:gap-3">
                     ${curQ.options.map((opt) => {
                       const sel = doshaAnswers[curQ.id] === opt.dosha;
-                      return `<button type="button" data-action="answer-dosha" data-q="${curQ.id}" data-dosha="${opt.dosha}" class="flex min-h-[76px] flex-col items-start justify-center rounded-xl border p-4 text-left text-[15px] leading-snug transition-colors ${sel ? 'border-[#155340] bg-[#eef4eb] font-semibold text-[#103e32]' : 'border-[#e0d7c3] bg-[#fffdf8] text-[#355348] hover:border-[#cb8d36] hover:bg-white'}">${t(opt.label, lang)}</button>`;
+                      return `<button type="button" data-action="answer-dosha" data-q="${curQ.id}" data-dosha="${opt.dosha}" class="flex min-h-[66px] flex-col items-start justify-center rounded-xl border p-3.5 text-left text-[15px] leading-snug transition-colors ${sel ? 'border-[#155340] bg-[#eef4eb] font-semibold text-[#103e32]' : 'border-[#e0d7c3] bg-[#fffdf8] text-[#355348] hover:border-[#cb8d36] hover:bg-white'}">${t(opt.label, lang)}</button>`;
                     }).join('')}
                   </div>
-                  <div class="mt-6 flex items-center justify-between gap-4 border-t border-[#eee7d8] pt-4">
+                  <div class="mt-4 flex items-center justify-between gap-4 border-t border-[#eee7d8] pt-3">
                     <button type="button" data-action="dosha-prev" ${doshaStep === 0 ? 'disabled' : ''} class="min-h-[40px] rounded-lg px-3 text-sm font-medium text-[#355348] disabled:opacity-40 hover:bg-[#f4efe2]">← ${lang === 'en' ? 'Previous' : lang === 'hi' ? 'पिछला' : 'પાછળ'}</button>
                     <div class="flex items-center gap-2">
                       ${DOSHA_QUESTIONS.map((q, idx) => `<button type="button" data-action="dosha-jump" data-idx="${idx}" aria-label="Question ${idx + 1}" class="h-2.5 w-2.5 rounded-full transition-colors ${idx === doshaStep ? 'bg-[#a95512]' : doshaAnswers[q.id] ? 'bg-[#155340]' : 'bg-[#dfd7c5]'}"></button>`).join('')}
@@ -670,16 +670,16 @@
                   </div>
                 </div>
               ` : `
-                <div class="grid grid-cols-1 gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+                <div class="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr]">
                   <div>
                     <p class="text-xs font-semibold text-[#8c440e]">${t(dom.element, lang)}</p>
                     <h3 class="mt-1 text-2xl font-bold text-[#143f34] sm:text-3xl">${t(dom.name, lang)}</h3>
-                    <p class="mt-3 text-[15px] leading-relaxed text-[#3f594e]">${t(dom.summary, lang)}</p>
-                    <div class="mt-5 space-y-2 border-t border-[#eee7d8] pt-4 text-sm text-[#2c4a3e]">
+                    <p class="mt-2 text-[15px] leading-relaxed text-[#3f594e]">${t(dom.summary, lang)}</p>
+                    <div class="mt-4 space-y-1.5 border-t border-[#eee7d8] pt-3 text-sm text-[#2c4a3e]">
                       <p class="font-bold text-[#143f34]">${lang === 'en' ? 'Suggested Daily Habits' : lang === 'hi' ? 'दैनिक सुझाव' : 'દિનચર્યા માટે સૂચનો'}</p>
                       ${dom.tips.map((tip, i) => `<p class="leading-relaxed">${i + 1}. ${t(tip, lang)}</p>`).join('')}
                     </div>
-                    <div class="mt-6 flex flex-wrap items-center gap-3">
+                    <div class="mt-4 flex flex-wrap items-center gap-3">
                       <button type="button" data-action="attach-dosha" class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#103e32]">
                         ${lang === 'en' ? 'Attach Result to Booking' : lang === 'hi' ? 'परिणाम बुकिंग में जोड़ें' : 'પરિણામ બુકિંગમાં જોડો'} ${ICONS.arrowRight}
                       </button>
@@ -702,8 +702,8 @@
               `}
             </div>
           ` : `
-            <div class="mt-7 grid grid-cols-1 gap-6 rounded-2xl border border-[#e5dac2] bg-white p-6 sm:p-8 md:grid-cols-2">
-              <div class="space-y-4">
+            <div class="mt-5 grid grid-cols-1 gap-5 rounded-2xl border border-[#e5dac2] bg-white p-4 sm:p-6 md:grid-cols-2">
+              <div class="space-y-3">
                 <h3 class="text-xl font-bold text-[#143f34]">${lang === 'en' ? 'Asian-Indian BMI Wellness Check' : lang === 'hi' ? 'भारतीय मानदंड अनुसार BMI जांच' : 'ભારતીય માપદંડ મુજબ BMI તપાસ'}</h3>
                 <p class="text-sm leading-relaxed text-[#496157]">${lang === 'en' ? 'Standard healthy range for Indian adults is 18.5 to 22.9 kg/m².' : lang === 'hi' ? 'भारतीय वयस्कों के लिए स्वस्थ BMI सीमा 18.5 से 22.9 kg/m² है।' : 'ભારતીય વયસ્કો માટે આદર્શ BMI સીમા 18.5 થી 22.9 kg/m² ગણાય છે.'}</p>
                 <div class="grid grid-cols-2 gap-4 pt-1">
@@ -715,7 +715,7 @@
                   </label>
                 </div>
               </div>
-              <div class="flex flex-col justify-between rounded-xl border border-[#e7deca] bg-[#fbf8f0] p-6">
+              <div class="flex flex-col justify-between rounded-xl border border-[#e7deca] bg-[#fbf8f0] p-4 sm:p-5">
                 ${bmi ? `
                   <div>
                     <p class="text-xs font-semibold text-[#5b7166]">${lang === 'en' ? 'Your Calculated BMI' : lang === 'hi' ? 'आपका BMI' : 'તમારો BMI આંક'}</p>
@@ -738,16 +738,16 @@
   function renderBooking() {
     const { lang, config, form, bookingError, confirmedRecord, appointments } = state;
     return `
-      <section id="book" class="border-t border-[#dde6da] bg-[#e9efe7] px-5 py-14 md:px-10 md:py-16">
-        <div class="mx-auto grid max-w-[1220px] grid-cols-1 items-start gap-8 lg:grid-cols-[0.95fr_1.15fr] lg:gap-14">
+      <section id="book" class="border-t border-[#dde6da] bg-[#e9efe7] px-4 py-9 md:px-8 md:py-11">
+        <div class="mx-auto grid max-w-[1220px] grid-cols-1 items-start gap-6 lg:grid-cols-[0.95fr_1.15fr] lg:gap-10">
           <div class="min-w-0">
-            <h2 class="text-[clamp(1.65rem,3vw,2.5rem)] font-bold leading-tight text-[#143f34]">${t(UI_STRINGS.book.heading, lang)}</h2>
-            <div class="mt-6 grid max-w-[440px] grid-cols-2 gap-3.5">
-              <div class="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-2"><img src="${CLINIC_ASSETS.chandrikaCard}" alt="Dr. Chandrika Ladumor" class="aspect-square w-full object-contain" /></div>
-              <div class="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-2"><img src="${CLINIC_ASSETS.feniCard}" alt="Dr. Feni Mavani" class="aspect-square w-full object-contain" /></div>
+            <h2 class="text-[clamp(1.65rem,3vw,2.45rem)] font-bold leading-tight text-[#143f34]">${t(UI_STRINGS.book.heading, lang)}</h2>
+            <div class="mt-4 grid max-w-[420px] grid-cols-2 gap-3">
+              <div class="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-1.5"><img src="${CLINIC_ASSETS.chandrikaCard}" alt="Dr. Chandrika Ladumor" class="aspect-square w-full object-contain" /></div>
+              <div class="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-1.5"><img src="${CLINIC_ASSETS.feniCard}" alt="Dr. Feni Mavani" class="aspect-square w-full object-contain" /></div>
             </div>
-            <p class="mt-5 max-w-md text-[15px] leading-relaxed text-[#39554a]">${t(UI_STRINGS.book.sub, lang)}</p>
-            <div class="mt-5 space-y-3 rounded-2xl border border-[#d2dccf] bg-white/75 p-4 sm:p-5">
+            <p class="mt-3.5 max-w-md text-[15px] leading-relaxed text-[#39554a]">${t(UI_STRINGS.book.sub, lang)}</p>
+            <div class="mt-4 space-y-2.5 rounded-2xl border border-[#d2dccf] bg-white/75 p-4">
               <p class="font-display text-lg font-bold text-[#143f34]">${escapeHtml(config.clinicName)}</p>
               <a href="${config.mapsUrl}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-2.5 text-sm leading-relaxed text-[#2e4c40] break-words hover:text-[#103e32]">
                 ${ICONS.mapPin}
@@ -769,9 +769,9 @@
             ` : ''}
           </div>
 
-          <div class="min-w-0 rounded-2xl border border-[#d6dfd2] bg-white p-4 sm:p-8">
+          <div class="min-w-0 rounded-2xl border border-[#d6dfd2] bg-white p-4 sm:p-6">
             ${confirmedRecord ? `
-              <div class="space-y-5">
+              <div class="space-y-4">
                 <div class="flex items-center gap-3 border-b border-[#e8e3d6] pb-4">
                   ${ICONS.checkCircle}
                   <div>
@@ -797,7 +797,7 @@
                 <button type="button" data-action="new-booking" class="text-sm font-semibold text-[#8c440e] underline underline-offset-4 hover:text-[#5d2d09]">${lang === 'en' ? 'Book another appointment' : lang === 'hi' ? 'दूसरी अपॉइंटमेंट बुक करें' : 'બીજી મુલાકાત બુક કરો'}</button>
               </div>
             ` : `
-              <form id="booking-form" class="space-y-4" novalidate>
+              <form id="booking-form" class="space-y-3.5" novalidate>
                 ${form.doshaResult ? `
                   <div class="flex items-center justify-between gap-2 rounded-xl border border-[#d6dfd2] bg-[#f3f7f1] px-3.5 py-2.5 text-xs text-[#143f34]">
                     <span><strong>Dosha:</strong> ${escapeHtml(form.doshaResult)}</span>
@@ -896,19 +896,19 @@
     const curRev = visible[safeIdx];
 
     return `
-      <section id="reviews" class="px-5 py-14 md:px-10 md:py-16" style="background: linear-gradient(115deg, #f4eddc 0%, #ecf4eb 100%);">
-        <div class="mx-auto max-w-[1080px]">
-          <div class="grid grid-cols-1 items-center gap-7 rounded-[24px] border border-[#e3d3b2] bg-white p-4 sm:rounded-[28px] sm:gap-8 sm:p-8 lg:grid-cols-[0.95fr_1.15fr] lg:p-10">
+      <section id="reviews" class="px-4 py-9 md:px-8 md:py-11" style="background: linear-gradient(115deg, #f4eddc 0%, #ecf4eb 100%);">
+        <div class="mx-auto max-w-[1060px]">
+          <div class="grid grid-cols-1 items-center gap-5 rounded-[22px] border border-[#e3d3b2] bg-white p-4 sm:rounded-[26px] sm:gap-6 sm:p-6 lg:grid-cols-[0.95fr_1.15fr] lg:p-7">
             <div class="flex min-w-0 flex-col items-center text-center">
-              <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda" class="w-28 max-w-[155px] sm:w-36" />
-              <h2 class="mt-3 text-[clamp(1.55rem,3vw,2.35rem)] font-bold text-[#143f34]">${t(UI_STRINGS.reviews.heading, lang)}</h2>
-              ${visible.length ? `<div class="mt-2 flex items-center gap-2 text-sm text-[#4f675b] tabular-nums"><span class="inline-flex items-center gap-1 font-bold text-[#a95512]">${ICONS.starFill} ${avg} / 5</span><span>·</span><span>${visible.length} ${lang === 'en' ? 'reviews' : lang === 'hi' ? 'रिव्यू' : 'રિવ્યૂ'}</span></div>` : ''}
-              <div class="mt-5 inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-2xl bg-[#edf3ef] p-1 sm:rounded-full sm:flex-nowrap">
+              <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda" class="w-24 max-w-[136px] sm:w-32" />
+              <h2 class="mt-2.5 text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-[#143f34]">${t(UI_STRINGS.reviews.heading, lang)}</h2>
+              ${visible.length ? `<div class="mt-1.5 flex items-center gap-2 text-sm text-[#4f675b] tabular-nums"><span class="inline-flex items-center gap-1 font-bold text-[#a95512]">${ICONS.starFill} ${avg} / 5</span><span>·</span><span>${visible.length} ${lang === 'en' ? 'reviews' : lang === 'hi' ? 'रिव्यू' : 'રિવ્યૂ'}</span></div>` : ''}
+              <div class="mt-4 inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-2xl bg-[#edf3ef] p-1 sm:rounded-full sm:flex-nowrap">
                 <button type="button" data-action="set-showcase" data-panel="videos" class="min-h-[38px] rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:min-h-[40px] sm:px-4 sm:text-sm ${showcasePanel === 'videos' ? 'bg-[#155340] text-white' : 'text-[#174638] hover:bg-white/60'}">${t(UI_STRINGS.reviews.videosTab, lang)}</button>
                 <button type="button" data-action="set-showcase" data-panel="reviews" class="min-h-[38px] rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:min-h-[40px] sm:px-4 sm:text-sm ${showcasePanel === 'reviews' ? 'bg-[#155340] text-white' : 'text-[#174638] hover:bg-white/60'}">${t(UI_STRINGS.reviews.reviewsTab, lang)}</button>
               </div>
-              <p class="mt-4 max-w-xs text-sm leading-relaxed text-[#4f675b]">${lang === 'en' ? 'Watch short guidance clips from our doctors or read real patient experiences.' : lang === 'hi' ? 'डॉक्टर के संक्षिप्त वीडियो देखें या मरीज़ों के वास्तविक अनुभव पढ़ें।' : 'ક્લિનિકની મુલાકાતનો તમારો અનુભવ ફોટા કે લખાણમાં શેર કરો.'}</p>
-              <button type="button" data-action="toggle-review-form" class="mt-5 inline-flex min-h-[42px] max-w-full items-center justify-center rounded-xl border border-[#d3b270] bg-[#fff9e9] px-4 py-2 text-center text-sm font-semibold text-[#164030] transition-colors hover:bg-[#f7eccd] sm:px-5">
+              <p class="mt-3 max-w-xs text-sm leading-relaxed text-[#4f675b]">${lang === 'en' ? 'Watch short guidance clips from our doctors or read real patient experiences.' : lang === 'hi' ? 'डॉक्टर के संक्षिप्त वीडियो देखें या मरीज़ों के वास्तविक अनुभव पढ़ें।' : 'ક્લિનિકની મુલાકાતનો તમારો અનુભવ ફોટા કે લખાણમાં શેર કરો.'}</p>
+              <button type="button" data-action="toggle-review-form" class="mt-4 inline-flex min-h-[42px] max-w-full items-center justify-center rounded-xl border border-[#d3b270] bg-[#fff9e9] px-4 py-2 text-center text-sm font-semibold text-[#164030] transition-colors hover:bg-[#f7eccd] sm:px-5">
                 ${reviewFormOpen ? (lang === 'en' ? 'Close Form ×' : lang === 'hi' ? 'फ़ॉर्म बंद करें ×' : 'ફોર્મ બંધ કરો ×') : t(UI_STRINGS.reviews.addReviewBtn, lang)}
               </button>
             </div>
@@ -916,7 +916,7 @@
             <div class="min-w-0">
               ${showcasePanel === 'videos' ? `
                 <div>
-                  <div class="overflow-hidden rounded-2xl bg-[#103e32]">
+                  <div class="mx-auto max-w-[390px] overflow-hidden rounded-2xl bg-[#103e32]">
                     ${state.videoErrors[curGuide.id] ? `
                       <div class="relative aspect-square w-full">
                         <img src="${curGuide.poster}" alt="${escapeHtml(t(curGuide.title, lang))}" class="h-full w-full object-cover" />
@@ -936,14 +936,14 @@
                     <span class="text-sm font-semibold text-[#143f34] tabular-nums">${guideIndex + 1} / ${GUIDE_VIDEOS.length}</span>
                     <button type="button" data-action="guide-next" aria-label="Next video" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]">${ICONS.chevRight}</button>
                   </div>
-                  <div class="mt-3 grid grid-cols-5 gap-2">
+                  <div class="mx-auto mt-3 grid max-w-[390px] grid-cols-5 gap-2">
                     ${GUIDE_VIDEOS.map((g, i) => `<button type="button" data-action="guide-set" data-idx="${i}" class="overflow-hidden rounded-xl border-2 p-0.5 transition-colors ${i === guideIndex ? 'border-[#bd842f]' : 'border-transparent opacity-75 hover:opacity-100'}"><img src="${g.poster}" alt="" class="aspect-square w-full rounded-lg object-cover" /></button>`).join('')}
                   </div>
                 </div>
               ` : `
                 <div>
                   ${curRev ? `
-                    <article class="flex min-h-[290px] flex-col justify-between rounded-2xl border border-[#e6decb] bg-[#fffdf8] p-6 text-center sm:p-8">
+                    <article class="flex min-h-[230px] flex-col justify-between rounded-2xl border border-[#e6decb] bg-[#fffdf8] p-5 text-center sm:p-6">
                       <div>
                         <div class="flex justify-center gap-0.5">${Array.from({ length: 5 }).map((_, i) => i < curRev.stars ? ICONS.starLgFill : ICONS.starLgEmpty).join('')}</div>
                         <p class="mt-5 text-[18px] leading-[1.7] text-[#143f34]">“${escapeHtml(curRev.body)}”</p>
@@ -968,7 +968,7 @@
           </div>
 
           ${reviewFormOpen ? `
-            <form id="review-form" class="modal-enter mx-auto mt-6 max-w-2xl space-y-4 rounded-2xl border border-[#dfd5be] bg-white p-6 text-left sm:p-8">
+            <form id="review-form" class="modal-enter mx-auto mt-5 max-w-2xl space-y-3.5 rounded-2xl border border-[#dfd5be] bg-white p-5 text-left sm:p-6">
               <h3 class="text-lg font-bold text-[#143f34]">${lang === 'en' ? 'Share Your Experience' : lang === 'hi' ? 'अपना अनुभव साझा करें' : 'તમારો અનુભવ લખો'}</h3>
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label class="block text-sm font-medium text-[#143f34]">${lang === 'en' ? 'Your Name (optional)' : lang === 'hi' ? 'नाम (वैकल्पिक)' : 'દર્દીનું નામ (વૈકલ્પિક)'}
@@ -1007,10 +1007,10 @@
     const { lang, config, gallery, openFaqId } = state;
     const waUrl = `https://wa.me/91${config.primaryPhone}?text=${encodeURIComponent('નમસ્તે, સનશાઇન આયુર્વેદા ક્લિનિકમાં મુલાકાત માટે માહિતી જોઈએ છે.')}`;
     return `
-      <section id="gallery" class="bg-[#f7f3e8] px-5 py-14 md:px-10 md:py-16">
-        <div class="mx-auto max-w-[1200px]">
-          <h2 class="text-center text-[clamp(1.75rem,3vw,2.4rem)] font-bold text-[#143f34]">${t(UI_STRINGS.gallery.heading, lang)}</h2>
-          <div class="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+      <section id="gallery" class="bg-[#f7f3e8] px-4 py-9 md:px-8 md:py-11">
+        <div class="mx-auto max-w-[1220px]">
+          <h2 class="text-center text-[clamp(1.7rem,3vw,2.35rem)] font-bold text-[#143f34]">${t(UI_STRINGS.gallery.heading, lang)}</h2>
+          <div class="mt-5 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
             ${gallery.map((p) => `
               <button type="button" data-action="open-lightbox" data-id="${p.id}" class="group overflow-hidden rounded-2xl border border-[#e3d9c3] bg-white p-2 text-left transition-colors hover:border-[#cb8d36]">
                 <div class="aspect-[4/3] overflow-hidden rounded-xl bg-[#f3efe5]">
@@ -1023,19 +1023,19 @@
         </div>
       </section>
 
-      <section id="faq" class="bg-[#fffcf6] px-5 py-14 md:px-10 md:py-16">
+      <section id="faq" class="bg-[#fffcf6] px-4 py-9 md:px-8 md:py-11">
         <div class="mx-auto max-w-[820px]">
-          <h2 class="text-center text-[clamp(1.75rem,3vw,2.4rem)] font-bold text-[#143f34]">${t(UI_STRINGS.faq.heading, lang)}</h2>
-          <div class="mt-8 divide-y divide-[#e5dac2] rounded-2xl border border-[#e5dac2] bg-white">
+          <h2 class="text-center text-[clamp(1.7rem,3vw,2.35rem)] font-bold text-[#143f34]">${t(UI_STRINGS.faq.heading, lang)}</h2>
+          <div class="mt-5 divide-y divide-[#e5dac2] rounded-2xl border border-[#e5dac2] bg-white">
             ${FAQS.map((item) => {
               const isOpen = openFaqId === item.id;
               return `
                 <div>
-                  <button type="button" data-action="toggle-faq" data-id="${item.id}" aria-expanded="${isOpen}" class="flex min-h-[58px] w-full items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-[#143f34] transition-colors hover:bg-[#fcf9f2] sm:px-6">
+                  <button type="button" data-action="toggle-faq" data-id="${item.id}" aria-expanded="${isOpen}" class="flex min-h-[52px] w-full items-center justify-between gap-4 px-4 py-3.5 text-left text-[15px] font-semibold text-[#143f34] transition-colors hover:bg-[#fcf9f2] sm:px-5">
                     <span>${t(item.question, lang)}</span>
                     ${ICONS.chevDown(isOpen)}
                   </button>
-                  ${isOpen ? `<div class="px-5 pb-5 text-[15px] leading-relaxed text-[#435b50] sm:px-6">${t(item.answer, lang)}</div>` : ''}
+                  ${isOpen ? `<div class="px-4 pb-4 text-[14px] leading-relaxed text-[#435b50] sm:px-5 sm:text-[15px]">${t(item.answer, lang)}</div>` : ''}
                 </div>
               `;
             }).join('')}
@@ -1043,8 +1043,8 @@
         </div>
       </section>
 
-      <footer class="border-t border-[#eadfca] bg-[#fffdf8] px-5 py-10 pb-24 text-[#143f34] md:px-10 md:pb-10">
-        <div class="mx-auto flex max-w-[1240px] flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+      <footer class="border-t border-[#eadfca] bg-[#fffdf8] px-4 py-7 pb-20 text-[#143f34] md:px-8 md:pb-7">
+        <div class="mx-auto flex max-w-[1220px] flex-col items-start justify-between gap-4 md:flex-row md:items-center">
           <div>
             <p class="font-display text-xl font-bold text-[#143f34]">${escapeHtml(config.clinicName)}</p>
             <p class="mt-1 max-w-md text-xs text-[#546b5f]" lang="en">${escapeHtml(config.addressEn)}</p>

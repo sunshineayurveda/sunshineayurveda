@@ -133,18 +133,18 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   return (
     <section
       id="book"
-      className="border-t border-[#dde6da] bg-[#e9efe7] px-5 py-14 md:px-10 md:py-16"
+      className="border-t border-[#dde6da] bg-[#e9efe7] px-4 py-9 md:px-8 md:py-11"
     >
-      <div className="mx-auto grid max-w-[1220px] grid-cols-1 items-start gap-8 lg:grid-cols-[0.95fr_1.15fr] lg:gap-14">
+      <div className="mx-auto grid max-w-[1220px] grid-cols-1 items-start gap-6 lg:grid-cols-[0.95fr_1.15fr] lg:gap-10">
         {/* Left Clinic & Doctor Info */}
         <div className="min-w-0">
-          <h2 className="text-[clamp(1.65rem,3vw,2.5rem)] font-bold leading-tight text-[#143f34]">
+          <h2 className="text-[clamp(1.65rem,3vw,2.45rem)] font-bold leading-tight text-[#143f34]">
             {pickText(UI_STRINGS.book.heading, lang)}
           </h2>
 
           {/* Signature Doctor Paired Emblem Cards (from reference site) */}
-          <div className="mt-6 grid max-w-[440px] grid-cols-2 gap-3.5">
-            <div className="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-2">
+          <div className="mt-4 grid max-w-[420px] grid-cols-2 gap-3">
+            <div className="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-1.5">
               <img
                 src={CLINIC_ASSETS.chandrikaCard}
                 alt="Dr. Chandrika Ladumor"
@@ -152,7 +152,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 className="aspect-square w-full object-contain"
               />
             </div>
-            <div className="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-2">
+            <div className="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-1.5">
               <img
                 src={CLINIC_ASSETS.feniCard}
                 alt="Dr. Feni Mavani"
@@ -162,11 +162,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
             </div>
           </div>
 
-          <p className="mt-5 max-w-md text-[15px] leading-relaxed text-[#39554a]">
+          <p className="mt-3.5 max-w-md text-[15px] leading-relaxed text-[#39554a]">
             {pickText(UI_STRINGS.book.sub, lang)}
           </p>
 
-          <div className="mt-5 space-y-3 rounded-2xl border border-[#d2dccf] bg-white/75 p-4 sm:p-5">
+          <div className="mt-4 space-y-2.5 rounded-2xl border border-[#d2dccf] bg-white/75 p-4">
             <p className="font-display text-lg font-bold text-[#143f34]">
               {config.clinicName}
             </p>
@@ -224,9 +224,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         </div>
 
         {/* Right Smart Booking Form OR Digital Confirmation Pass */}
-        <div className="min-w-0 rounded-2xl border border-[#d6dfd2] bg-white p-4 sm:p-8">
+        <div className="min-w-0 rounded-2xl border border-[#d6dfd2] bg-white p-4 sm:p-6">
           {confirmedRecord ? (
-            <div className="space-y-5">
+            <div className="space-y-4">
               <div className="flex items-start justify-between gap-4 border-b border-[#e8e3d6] pb-4">
                 <div className="flex items-center gap-3">
                   <CheckCircle2 className="h-8 w-8 shrink-0 text-[#155340]" aria-hidden="true" />
@@ -349,7 +349,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               </button>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+            <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
               {attachedDosha && (
                 <div className="flex items-center justify-between gap-2 rounded-xl border border-[#d6dfd2] bg-[#f3f7f1] px-3.5 py-2.5 text-xs text-[#143f34]">
                   <span>

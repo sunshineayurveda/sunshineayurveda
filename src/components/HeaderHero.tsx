@@ -52,14 +52,14 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
   return (
     <>
       {config.announcementEnabled && (
-        <div className="bg-[#103e32] px-4 py-2 text-center text-[13px] font-medium text-[#ffedc8]">
+        <div className="bg-[#103e32] px-4 py-1.5 text-center text-[13px] font-medium text-[#ffedc8]">
           {pickText(config.announcement, lang)}
         </div>
       )}
 
       {/* Strictly 3-zone Top Bar Contract */}
       <header className="sticky top-0 z-40 border-b border-[#eadfca] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1320px] items-center justify-between gap-2 px-3.5 py-3 sm:gap-4 sm:px-5 md:px-10 lg:gap-8 lg:py-3.5">
+        <div className="mx-auto flex max-w-[1220px] items-center justify-between gap-2 px-3.5 py-2.5 sm:gap-4 sm:px-5 md:px-8 lg:gap-6 lg:py-2.5">
           {/* Zone 1: Brand wordmark (clean single-line element) */}
           <a
             href="#home"
@@ -184,11 +184,11 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
           }}
         />
 
-        <div className="mx-auto grid max-w-[1320px] grid-cols-1 items-center gap-8 px-4 py-8 sm:px-5 sm:py-10 md:px-10 md:py-14 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 lg:py-16">
+        <div className="mx-auto grid max-w-[1220px] grid-cols-1 items-center gap-6 px-4 py-6 sm:px-5 sm:py-7 md:px-8 md:py-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-10 lg:py-10">
           {/* Left Content Column */}
           <div className="min-w-0">
             {/* Utility row: Language Switcher + Real IST Clinic Status (unboxed text, zero dots/pills) */}
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="mb-3.5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2 text-[13px] text-[#3f594e]">
                 <span className="font-semibold text-[#143f34]">
                   {liveStatus.label[lang]}
@@ -226,7 +226,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
             </div>
 
             {/* Mobile Logo Emblem (above title on small viewports, mirroring reference site) */}
-            <div className="mx-auto mb-7 flex h-44 w-44 items-center justify-center rounded-full border border-[#e3cd99] bg-white p-5 hero-orb-ring lg:hidden">
+            <div className="mx-auto mb-4 flex h-32 w-32 items-center justify-center rounded-full border border-[#e3cd99] bg-white p-3.5 hero-orb-ring lg:hidden">
               <img
                 src={CLINIC_ASSETS.logoLight}
                 alt="Sunshine Ayurveda Clinic"
@@ -240,7 +240,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
             </p>
 
             {/* Visit Info & OPD Timings Block */}
-            <div className="mt-3 max-w-xl rounded-2xl border border-[#e5dac2] bg-white/70 p-4 backdrop-blur-xs">
+            <div className="mt-2.5 max-w-xl rounded-2xl border border-[#e5dac2] bg-white/70 p-3.5 backdrop-blur-xs">
               <div className="flex items-start gap-2.5 text-[14px] leading-relaxed text-[#2c4a3f]">
                 <MapPin
                   className="mt-0.5 h-4 w-4 shrink-0 text-[#a95512]"
@@ -280,7 +280,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
                 </div>
               </div>
 
-              <div className="mt-3 border-t border-[#e8dec7] pt-3">
+              <div className="mt-2.5 border-t border-[#e8dec7] pt-2.5">
                 <p className="text-[13px] font-semibold text-[#143f34]">
                   {pickText(UI_STRINGS.hero.hoursTitle, lang)}
                 </p>
@@ -295,7 +295,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
             </div>
 
             {/* Hero Display Headline */}
-            <h1 className="mt-6 max-w-2xl text-[clamp(1.85rem,5.2vw,3.9rem)] font-bold leading-[1.2] tracking-[-0.015em] text-[#143f34] break-words">
+            <h1 className="mt-4 max-w-2xl text-[clamp(1.85rem,5.2vw,3.75rem)] font-bold leading-[1.18] tracking-[-0.015em] text-[#143f34] break-words">
               {pickText(UI_STRINGS.hero.titleLine1, lang)}
               <br />
               <span className="text-[#a95512]">
@@ -303,12 +303,12 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
               </span>
             </h1>
 
-            <p className="mt-4 max-w-xl text-[15px] leading-[1.7] text-[#3f594e] sm:text-[17px]">
+            <p className="mt-2.5 max-w-xl text-[15px] leading-[1.65] text-[#3f594e] sm:text-[17px]">
               {pickText(UI_STRINGS.hero.subtitle, lang)}
             </p>
 
             {/* Primary & Secondary Actions */}
-            <div className="mt-7 flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-2.5 sm:gap-3">
               <a
                 href="#book"
                 className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:min-h-[48px] sm:px-6 sm:text-[15px]"
@@ -337,7 +337,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
             </div>
 
             {/* Quiet Unboxed Fee & Nadi Parikshan Metadata Line */}
-            <div className="mt-6 flex flex-wrap items-center gap-2.5 text-[15px] text-[#355348] tabular-nums">
+            <div className="mt-4 flex flex-wrap items-center gap-2.5 text-[15px] text-[#355348] tabular-nums">
               <span>
                 {pickText(UI_STRINGS.hero.feeLine, lang)}{' '}
                 <strong className="text-[19px] font-bold text-[#a95512]">
@@ -355,7 +355,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
 
           {/* Right Signature Circular Logo Emblem (Desktop) */}
           <div className="hidden items-center justify-center lg:flex">
-            <div className="flex aspect-square w-full max-w-[430px] items-center justify-center rounded-full border border-[#e3cd99] bg-white p-11 hero-orb-ring">
+            <div className="flex aspect-square w-full max-w-[340px] items-center justify-center rounded-full border border-[#e3cd99] bg-white p-7 hero-orb-ring">
               <img
                 src={CLINIC_ASSETS.logoLight}
                 alt="Sunshine Ayurveda Clinic emblem"

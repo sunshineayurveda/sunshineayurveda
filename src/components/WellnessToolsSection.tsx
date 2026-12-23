@@ -96,14 +96,14 @@ export const WellnessToolsSection: React.FC<WellnessToolsSectionProps> = ({
   const dominantProfile = DOSHA_PROFILES[doshaScores.dominant];
 
   return (
-    <section id="wellness" className="bg-[#fffcf6] px-5 py-14 md:px-10 md:py-16">
+    <section id="wellness" className="bg-[#fffcf6] px-4 py-9 md:px-8 md:py-11">
       <div className="mx-auto max-w-[1060px]">
-        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+        <div className="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
           <div>
-            <h2 className="text-[clamp(1.75rem,3vw,2.45rem)] font-bold text-[#143f34]">
+            <h2 className="text-[clamp(1.7rem,3vw,2.35rem)] font-bold text-[#143f34]">
               {pickText(UI_STRINGS.wellness.heading, lang)}
             </h2>
-            <p className="mt-2 max-w-xl text-[15px] text-[#496157]">
+            <p className="mt-1.5 max-w-xl text-[15px] text-[#496157]">
               {lang === 'en'
                 ? 'Quick self-checks before your clinic visit. Note: these are educational tools, not a medical diagnosis.'
                 : lang === 'hi'
@@ -140,7 +140,7 @@ export const WellnessToolsSection: React.FC<WellnessToolsSectionProps> = ({
 
         {/* Dosha Quiz View */}
         {activeTab === 'dosha' && (
-          <div className="mt-7 rounded-2xl border border-[#e5dac2] bg-white p-6 sm:p-8">
+          <div className="mt-5 rounded-2xl border border-[#e5dac2] bg-white p-4 sm:p-6">
             {!quizComplete ? (
               <div>
                 <div className="flex items-center justify-between gap-4 text-sm text-[#4f675b]">
@@ -156,7 +156,7 @@ export const WellnessToolsSection: React.FC<WellnessToolsSectionProps> = ({
                   </span>
                 </div>
 
-                <div className="mt-2.5 h-1.5 w-full overflow-hidden rounded-full bg-[#efe8d8]">
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#efe8d8]">
                   <div
                     className="h-full rounded-full bg-[#155340] transition-all duration-200"
                     style={{
@@ -165,11 +165,11 @@ export const WellnessToolsSection: React.FC<WellnessToolsSectionProps> = ({
                   />
                 </div>
 
-                <h3 className="mt-6 text-xl font-bold text-[#143f34] sm:text-2xl">
+                <h3 className="mt-4 text-lg font-bold text-[#143f34] sm:text-xl">
                   {pickText(currentQuestion.question, lang)}
                 </h3>
 
-                <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+                <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-3 md:gap-3">
                   {currentQuestion.options.map((opt) => {
                     const selected = answers[currentQuestion.id] === opt.dosha;
                     return (
@@ -177,7 +177,7 @@ export const WellnessToolsSection: React.FC<WellnessToolsSectionProps> = ({
                         key={opt.dosha}
                         type="button"
                         onClick={() => handleSelectOption(currentQuestion.id, opt.dosha)}
-                        className={`flex min-h-[76px] flex-col items-start justify-center rounded-xl border p-4 text-left text-[15px] leading-snug transition-colors ${
+                        className={`flex min-h-[66px] flex-col items-start justify-center rounded-xl border p-3.5 text-left text-[15px] leading-snug transition-colors ${
                           selected
                             ? 'border-[#155340] bg-[#eef4eb] font-semibold text-[#103e32]'
                             : 'border-[#e0d7c3] bg-[#fffdf8] text-[#355348] hover:border-[#cb8d36] hover:bg-white'
@@ -189,7 +189,7 @@ export const WellnessToolsSection: React.FC<WellnessToolsSectionProps> = ({
                   })}
                 </div>
 
-                <div className="mt-6 flex items-center justify-between gap-4 border-t border-[#eee7d8] pt-4">
+                <div className="mt-4 flex items-center justify-between gap-4 border-t border-[#eee7d8] pt-3">
                   <button
                     type="button"
                     disabled={step === 0}
@@ -230,7 +230,7 @@ export const WellnessToolsSection: React.FC<WellnessToolsSectionProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+              <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr]">
                 <div>
                   <p className="text-xs font-semibold text-[#8c440e]">
                     {pickText(dominantProfile.element, lang)}
@@ -238,11 +238,11 @@ export const WellnessToolsSection: React.FC<WellnessToolsSectionProps> = ({
                   <h3 className="mt-1 text-2xl font-bold text-[#143f34] sm:text-3xl">
                     {pickText(dominantProfile.name, lang)}
                   </h3>
-                  <p className="mt-3 text-[15px] leading-relaxed text-[#3f594e]">
+                  <p className="mt-2 text-[15px] leading-relaxed text-[#3f594e]">
                     {pickText(dominantProfile.summary, lang)}
                   </p>
 
-                  <div className="mt-5 space-y-2 border-t border-[#eee7d8] pt-4 text-sm text-[#2c4a3e]">
+                  <div className="mt-4 space-y-1.5 border-t border-[#eee7d8] pt-3 text-sm text-[#2c4a3e]">
                     <p className="font-bold text-[#143f34]">
                       {lang === 'en'
                         ? 'Suggested Daily Habits'
@@ -257,7 +257,7 @@ export const WellnessToolsSection: React.FC<WellnessToolsSectionProps> = ({
                     ))}
                   </div>
 
-                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <div className="mt-4 flex flex-wrap items-center gap-3">
                     <button
                       type="button"
                       onClick={() => {
@@ -335,8 +335,8 @@ export const WellnessToolsSection: React.FC<WellnessToolsSectionProps> = ({
 
         {/* BMI Snapshot Calculator View */}
         {activeTab === 'bmi' && (
-          <div className="mt-7 grid grid-cols-1 gap-6 rounded-2xl border border-[#e5dac2] bg-white p-6 sm:p-8 md:grid-cols-2">
-            <div className="space-y-4">
+          <div className="mt-5 grid grid-cols-1 gap-5 rounded-2xl border border-[#e5dac2] bg-white p-4 sm:p-6 md:grid-cols-2">
+            <div className="space-y-3">
               <h3 className="text-xl font-bold text-[#143f34]">
                 {lang === 'en'
                   ? 'Asian-Indian BMI Wellness Check'
@@ -379,7 +379,7 @@ export const WellnessToolsSection: React.FC<WellnessToolsSectionProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-col justify-between rounded-xl border border-[#e7deca] bg-[#fbf8f0] p-6">
+            <div className="flex flex-col justify-between rounded-xl border border-[#e7deca] bg-[#fbf8f0] p-4 sm:p-5">
               {bmiResult ? (
                 <>
                   <div>

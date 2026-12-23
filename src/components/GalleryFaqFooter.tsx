@@ -3,25 +3,27 @@ import {
   ArrowUp,
   Calendar,
   ChevronDown,
+  ExternalLink,
+  Instagram,
+  MapPin,
   MessageCircle,
   Phone,
   X,
+  Youtube,
 } from 'lucide-react';
-import { FAQS, UI_STRINGS, pickText } from '../data/clinicData';
+import { CLINIC_ASSETS, FAQS, UI_STRINGS, pickText } from '../data/clinicData';
 import type { ClinicConfig, GalleryPhoto, Lang } from '../types';
 
 interface GalleryFaqFooterProps {
   lang: Lang;
   config: ClinicConfig;
   gallery: GalleryPhoto[];
-  onOpenStudio: () => void;
 }
 
 export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
   lang,
   config,
   gallery,
-  onOpenStudio,
 }) => {
   const [openFaqId, setOpenFaqId] = useState<string>(FAQS[0].id);
   const [lightboxPhoto, setLightboxPhoto] = useState<GalleryPhoto | null>(null);
@@ -102,47 +104,147 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
         </div>
       </section>
 
-      {/* Quiet Editorial Footer */}
-      <footer className="border-t border-[#eadfca] bg-[#fffdf8] px-4 py-7 pb-20 text-[#143f34] md:px-8 md:pb-7">
-        <div className="mx-auto flex max-w-[1220px] flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-          <div>
-            <p className="font-display text-xl font-bold text-[#143f34]">
-              {config.clinicName}
-            </p>
-            <p className="mt-1 max-w-md text-xs text-[#546b5f]" lang="en">
-              {config.addressEn}
-            </p>
+      {/* Proper Editorial Footer with Clinic Info, Quick Links, Phone & Social Platforms */}
+      <footer className="border-t border-[#eadfca] bg-[#fffdf8] px-4 pt-9 pb-20 text-[#143f34] md:px-8 md:pt-10 md:pb-8">
+        <div className="mx-auto max-w-[1220px]">
+          <div className="grid grid-cols-1 gap-7 md:grid-cols-[1.25fr_0.9fr_1fr] md:gap-8">
+            {/* Brand & Location */}
+            <div className="min-w-0">
+              <div className="flex items-center gap-2.5">
+                <img
+                  src={CLINIC_ASSETS.logoLight}
+                  alt={config.clinicName}
+                  referrerPolicy="no-referrer"
+                  className="h-10 w-12 shrink-0 object-contain"
+                />
+                <div>
+                  <p className="font-display text-lg font-bold leading-snug text-[#143f34] sm:text-xl">
+                    {config.clinicName}
+                  </p>
+                  <p className="text-xs font-medium text-[#8c440e]">
+                    {lang === 'en'
+                      ? 'Sarthana Jakatnaka, Surat'
+                      : lang === 'hi'
+                        ? 'सरथाणा जकातनाका, सूरत'
+                        : 'સરથાણા જકાતનાકા, સુરત'}
+                  </p>
+                </div>
+              </div>
+
+              <p className="mt-3 max-w-sm text-xs leading-relaxed text-[#4f675b]" lang="en">
+                <MapPin className="mr-1 inline h-3.5 w-3.5 text-[#a95512]" aria-hidden="true" />
+                {config.addressEn}
+              </p>
+
+              <a
+                href={config.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#93511d] underline underline-offset-4 hover:text-[#6f3b12]"
+              >
+                {pickText(UI_STRINGS.hero.mapLink, lang)}
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            </div>
+
+            {/* Quick Navigation & OPD Timings */}
+            <div className="min-w-0">
+              <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-[#8c440e]">
+                {lang === 'en' ? 'Quick Links' : lang === 'hi' ? 'त्वरित लिंक' : 'મુખ્ય વિભાગો'}
+              </h3>
+              <nav
+                aria-label="Footer navigation"
+                className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm font-medium text-[#2f4d41]"
+              >
+                <a href="#home" className="hover:text-[#a95512] hover:underline hover:underline-offset-4">
+                  {pickText(UI_STRINGS.nav.home, lang)}
+                </a>
+                <a href="#team" className="hover:text-[#a95512] hover:underline hover:underline-offset-4">
+                  {pickText(UI_STRINGS.nav.team, lang)}
+                </a>
+                <a href="#care" className="hover:text-[#a95512] hover:underline hover:underline-offset-4">
+                  {pickText(UI_STRINGS.nav.care, lang)}
+                </a>
+                <a href="#book" className="hover:text-[#a95512] hover:underline hover:underline-offset-4">
+                  {pickText(UI_STRINGS.nav.book, lang)}
+                </a>
+                <a href="#reviews" className="hover:text-[#a95512] hover:underline hover:underline-offset-4">
+                  {pickText(UI_STRINGS.nav.reviews, lang)}
+                </a>
+                <a href="#faq" className="hover:text-[#a95512] hover:underline hover:underline-offset-4">
+                  {lang === 'en' ? 'FAQ' : lang === 'hi' ? 'सवाल-जवाब' : 'પ્રશ્નોત્તરી'}
+                </a>
+              </nav>
+
+              <p className="mt-3.5 text-xs text-[#546b5f] tabular-nums">
+                <strong className="font-semibold text-[#143f34]">OPD:</strong>{' '}
+                {pickText(UI_STRINGS.hero.morning, lang)} · {pickText(UI_STRINGS.hero.evening, lang)}
+              </p>
+            </div>
+
+            {/* Contact & Social Platforms (Instagram + YouTube only) */}
+            <div className="min-w-0">
+              <h3 className="text-xs font-bold uppercase tracking-[0.12em] text-[#8c440e]">
+                {lang === 'en' ? 'Connect With Us' : lang === 'hi' ? 'संपर्क व सोशल मीडिया' : 'સંપર્ક અને સોશિયલ મીડિયા'}
+              </h3>
+
+              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm font-semibold tabular-nums">
+                <a
+                  href={`tel:+91${config.primaryPhone}`}
+                  className="inline-flex items-center gap-1.5 text-[#143f34] underline underline-offset-4 hover:text-[#a95512]"
+                >
+                  <Phone className="h-3.5 w-3.5 text-[#155340]" aria-hidden="true" />
+                  {config.primaryPhone}
+                </a>
+                <a
+                  href={`tel:+91${config.secondaryPhone}`}
+                  className="inline-flex items-center gap-1.5 text-[#143f34] underline underline-offset-4 hover:text-[#a95512]"
+                >
+                  <Phone className="h-3.5 w-3.5 text-[#155340]" aria-hidden="true" />
+                  {config.secondaryPhone}
+                </a>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                <a
+                  href="https://www.instagram.com/_sunshine_ayurveda_/?hl=en"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Sunshine Ayurveda on Instagram"
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#e3d3b2] bg-white px-3.5 py-2 text-xs font-semibold text-[#143f34] transition-colors hover:border-[#c13584] hover:bg-[#fdf5f9] hover:text-[#a92a6f] sm:text-sm"
+                >
+                  <Instagram className="h-4 w-4 text-[#c13584]" aria-hidden="true" />
+                  <span>Instagram</span>
+                </a>
+
+                <a
+                  href="https://www.youtube.com/@SunshineAyurveda1"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Sunshine Ayurveda on YouTube"
+                  className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#e3d3b2] bg-white px-3.5 py-2 text-xs font-semibold text-[#143f34] transition-colors hover:border-[#d92626] hover:bg-[#fff6f6] hover:text-[#b91c1c] sm:text-sm"
+                >
+                  <Youtube className="h-4 w-4 text-[#dc2626]" aria-hidden="true" />
+                  <span>YouTube</span>
+                </a>
+              </div>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold tabular-nums">
-            <a
-              href={`tel:+91${config.primaryPhone}`}
-              className="underline underline-offset-4 hover:text-[#a95512]"
-            >
-              {config.primaryPhone}
-            </a>
-            <a
-              href={`tel:+91${config.secondaryPhone}`}
-              className="underline underline-offset-4 hover:text-[#a95512]"
-            >
-              {config.secondaryPhone}
-            </a>
-            <button
-              type="button"
-              onClick={onOpenStudio}
-              className="font-medium text-[#4f675b] hover:text-[#103e32] hover:underline hover:underline-offset-4"
-            >
+          <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#ece3cf] pt-4 text-xs text-[#546b5f]">
+            <p>
+              © {new Date().getFullYear()} {config.clinicName}.{' '}
               {lang === 'en'
-                ? 'Clinic Login'
+                ? 'All rights reserved.'
                 : lang === 'hi'
-                  ? 'क्लिनिक लॉगिन'
-                  : 'ક્લિનિક લૉગિન'}
-            </button>
+                  ? 'सर्वाधिकार सुरक्षित।'
+                  : 'સર્વાધિકાર સુરક્ષિત.'}
+            </p>
             <a
               href="#home"
-              className="inline-flex items-center gap-1 font-medium text-[#155340] hover:text-[#a95512]"
+              className="inline-flex items-center gap-1 font-semibold text-[#155340] hover:text-[#a95512]"
             >
-              {lang === 'en' ? 'Top' : lang === 'hi' ? 'ऊपर' : 'ઉપર જાઓ'}
+              {lang === 'en' ? 'Back to Top' : lang === 'hi' ? 'ऊपर जाएं' : 'ઉપર જાઓ'}
               <ArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
           </div>

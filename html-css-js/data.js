@@ -30,7 +30,7 @@ const DEFAULT_CLINIC_CONFIG = {
   secondaryPhone: '9429621753',
   addressEn:
     '3rd Floor, Prime Shoppers, Near Rajpat Party Plot, Opp. Infinity Baug, Sarthana Jakatnaka, Surat',
-  mapsUrl: 'https://maps.app.goo.gl/qyWXxQaiZx9QJgQg9',
+  mapsUrl: 'https://maps.app.goo.gl/mN8NNS1zcH54LvQd7',
   announcementEnabled: false,
   announcement: {
     gu: 'રવિવાર અને જાહેર રજાના દિવસે ક્લિનિકમાં આવતા પહેલા ફોન કરીને સમય જાણી લેવો.',

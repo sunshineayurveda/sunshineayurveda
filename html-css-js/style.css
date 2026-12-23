@@ -75,6 +75,7 @@
     --color-white: #fff;
     --spacing: .25rem;
     --container-xs: 20rem;
+    --container-sm: 24rem;
     --container-md: 28rem;
     --container-xl: 36rem;
     --container-2xl: 42rem;
@@ -540,6 +541,14 @@
     margin-top: calc(var(--spacing) * 6);
   }
 
+  .mt-7 {
+    margin-top: calc(var(--spacing) * 7);
+  }
+
+  .mr-1 {
+    margin-right: var(--spacing);
+  }
+
   .mr-1\.5 {
     margin-right: calc(var(--spacing) * 1.5);
   }
@@ -602,6 +611,10 @@
 
   .h-2\.5 {
     height: calc(var(--spacing) * 2.5);
+  }
+
+  .h-3 {
+    height: calc(var(--spacing) * 3);
   }
 
   .h-3\.5 {
@@ -740,6 +753,10 @@
     width: calc(var(--spacing) * 2.5);
   }
 
+  .w-3 {
+    width: calc(var(--spacing) * 3);
+  }
+
   .w-3\.5 {
     width: calc(var(--spacing) * 3.5);
   }
@@ -766,6 +783,10 @@
 
   .w-11 {
     width: calc(var(--spacing) * 11);
+  }
+
+  .w-12 {
+    width: calc(var(--spacing) * 12);
   }
 
   .w-16 {
@@ -846,6 +867,10 @@
 
   .max-w-md {
     max-width: var(--container-md);
+  }
+
+  .max-w-sm {
+    max-width: var(--container-sm);
   }
 
   .max-w-xl {
@@ -1023,12 +1048,16 @@
     column-gap: calc(var(--spacing) * 4);
   }
 
-  .gap-x-6 {
-    column-gap: calc(var(--spacing) * 6);
+  .gap-x-5 {
+    column-gap: calc(var(--spacing) * 5);
   }
 
   .gap-y-1 {
     row-gap: var(--spacing);
+  }
+
+  .gap-y-1\.5 {
+    row-gap: calc(var(--spacing) * 1.5);
   }
 
   .gap-y-2 {
@@ -1258,6 +1287,10 @@
 
   .border-\[\#eadfca\] {
     border-color: #eadfca;
+  }
+
+  .border-\[\#ece3cf\] {
+    border-color: #ece3cf;
   }
 
   .border-\[\#ede4d1\] {
@@ -1673,10 +1706,6 @@
     padding-block: calc(var(--spacing) * 6);
   }
 
-  .py-7 {
-    padding-block: calc(var(--spacing) * 7);
-  }
-
   .py-9 {
     padding-block: calc(var(--spacing) * 9);
   }
@@ -1707,6 +1736,10 @@
 
   .pt-5 {
     padding-top: calc(var(--spacing) * 5);
+  }
+
+  .pt-9 {
+    padding-top: calc(var(--spacing) * 9);
   }
 
   .pr-2 {
@@ -1894,6 +1927,11 @@
     letter-spacing: -.015em;
   }
 
+  .tracking-\[0\.12em\] {
+    --tw-tracking: .12em;
+    letter-spacing: .12em;
+  }
+
   .tracking-\[0\.18em\] {
     --tw-tracking: .18em;
     letter-spacing: .18em;
@@ -1926,6 +1964,10 @@
 
   .text-\[\#2e4c40\] {
     color: #2e4c40;
+  }
+
+  .text-\[\#2f4d41\] {
+    color: #2f4d41;
   }
 
   .text-\[\#3f594e\] {
@@ -2052,8 +2094,16 @@
     color: #b39d76;
   }
 
+  .text-\[\#c13584\] {
+    color: #c13584;
+  }
+
   .text-\[\#cb8d36\] {
     color: #cb8d36;
+  }
+
+  .text-\[\#dc2626\] {
+    color: #dc2626;
   }
 
   .text-\[\#dfd6c0\] {
@@ -2088,6 +2138,10 @@
     .text-white\/85 {
       color: color-mix(in oklab, var(--color-white) 85%, transparent);
     }
+  }
+
+  .uppercase {
+    text-transform: uppercase;
   }
 
   .italic {
@@ -2218,8 +2272,16 @@
       border-color: #155340;
     }
 
+    .hover\:border-\[\#c13584\]:hover {
+      border-color: #c13584;
+    }
+
     .hover\:border-\[\#cb8d36\]:hover {
       border-color: #cb8d36;
+    }
+
+    .hover\:border-\[\#d92626\]:hover {
+      border-color: #d92626;
     }
 
     .hover\:bg-\[\#103e32\]:hover {
@@ -2256,6 +2318,14 @@
 
     .hover\:bg-\[\#fcf9f2\]:hover {
       background-color: #fcf9f2;
+    }
+
+    .hover\:bg-\[\#fdf5f9\]:hover {
+      background-color: #fdf5f9;
+    }
+
+    .hover\:bg-\[\#fff6f6\]:hover {
+      background-color: #fff6f6;
     }
 
     .hover\:bg-white:hover {
@@ -2302,8 +2372,16 @@
       color: #663109;
     }
 
+    .hover\:text-\[\#a92a6f\]:hover {
+      color: #a92a6f;
+    }
+
     .hover\:text-\[\#a95512\]:hover {
       color: #a95512;
+    }
+
+    .hover\:text-\[\#b91c1c\]:hover {
+      color: #b91c1c;
     }
 
     .hover\:text-white:hover {
@@ -2627,6 +2705,10 @@
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 
+    .md\:grid-cols-\[1\.25fr_0\.9fr_1fr\] {
+      grid-template-columns: 1.25fr .9fr 1fr;
+    }
+
     .md\:flex-row {
       flex-direction: row;
     }
@@ -2647,6 +2729,10 @@
       gap: calc(var(--spacing) * 4);
     }
 
+    .md\:gap-8 {
+      gap: calc(var(--spacing) * 8);
+    }
+
     .md\:overflow-x-auto {
       overflow-x: auto;
     }
@@ -2663,8 +2749,12 @@
       padding-block: calc(var(--spacing) * 11);
     }
 
-    .md\:pb-7 {
-      padding-bottom: calc(var(--spacing) * 7);
+    .md\:pt-10 {
+      padding-top: calc(var(--spacing) * 10);
+    }
+
+    .md\:pb-8 {
+      padding-bottom: calc(var(--spacing) * 8);
     }
   }
 

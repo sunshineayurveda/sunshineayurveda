@@ -85,6 +85,11 @@
     plus: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>',
     eye: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>',
     eyeOff: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>',
+    mapPinInline: '<svg class="mr-1 inline h-3.5 w-3.5 text-[#a95512]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>',
+    extSm: '<svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>',
+    phoneGreenSm: '<svg class="h-3.5 w-3.5 text-[#155340]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+    instagram: '<svg class="h-4 w-4 text-[#c13584]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>',
+    youtube: '<svg class="h-4 w-4 text-[#dc2626]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3v6Z"/></svg>',
   };
 
   // Helpers
@@ -251,7 +256,7 @@
   // Application State
   const state = {
     lang: loadStorage(STORAGE_KEYS.lang, 'gu'),
-    config: loadStorage(STORAGE_KEYS.config, DEFAULT_CLINIC_CONFIG),
+    config: DEFAULT_CLINIC_CONFIG,
     reviews: loadStorage(STORAGE_KEYS.reviews, INITIAL_REVIEWS),
     appointments: loadStorage(STORAGE_KEYS.appointments, []),
     gallery: loadStorage(STORAGE_KEYS.gallery, INITIAL_GALLERY),
@@ -1043,17 +1048,58 @@
         </div>
       </section>
 
-      <footer class="border-t border-[#eadfca] bg-[#fffdf8] px-4 py-7 pb-20 text-[#143f34] md:px-8 md:pb-7">
-        <div class="mx-auto flex max-w-[1220px] flex-col items-start justify-between gap-4 md:flex-row md:items-center">
-          <div>
-            <p class="font-display text-xl font-bold text-[#143f34]">${escapeHtml(config.clinicName)}</p>
-            <p class="mt-1 max-w-md text-xs text-[#546b5f]" lang="en">${escapeHtml(config.addressEn)}</p>
+      <footer class="border-t border-[#eadfca] bg-[#fffdf8] px-4 pt-9 pb-20 text-[#143f34] md:px-8 md:pt-10 md:pb-8">
+        <div class="mx-auto max-w-[1220px]">
+          <div class="grid grid-cols-1 gap-7 md:grid-cols-[1.25fr_0.9fr_1fr] md:gap-8">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2.5">
+                <img src="${CLINIC_ASSETS.logoLight}" alt="${escapeHtml(config.clinicName)}" class="h-10 w-12 shrink-0 object-contain" />
+                <div>
+                  <p class="font-display text-lg font-bold leading-snug text-[#143f34] sm:text-xl">${escapeHtml(config.clinicName)}</p>
+                  <p class="text-xs font-medium text-[#8c440e]">${lang === 'en' ? 'Sarthana Jakatnaka, Surat' : lang === 'hi' ? 'सरथाणा जकातनाका, सूरत' : 'સરથાણા જકાતનાકા, સુરત'}</p>
+                </div>
+              </div>
+              <p class="mt-3 max-w-sm text-xs leading-relaxed text-[#4f675b]" lang="en">${ICONS.mapPinInline}${escapeHtml(config.addressEn)}</p>
+              <a href="${config.mapsUrl}" target="_blank" rel="noopener noreferrer" class="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-[#93511d] underline underline-offset-4 hover:text-[#6f3b12]">
+                ${t(UI_STRINGS.hero.mapLink, lang)} ${ICONS.extSm}
+              </a>
+            </div>
+
+            <div class="min-w-0">
+              <h3 class="text-xs font-bold uppercase tracking-[0.12em] text-[#8c440e]">${lang === 'en' ? 'Quick Links' : lang === 'hi' ? 'त्वरित लिंक' : 'મુખ્ય વિભાગો'}</h3>
+              <nav aria-label="Footer navigation" class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm font-medium text-[#2f4d41]">
+                <a href="#home" class="hover:text-[#a95512] hover:underline hover:underline-offset-4">${t(UI_STRINGS.nav.home, lang)}</a>
+                <a href="#team" class="hover:text-[#a95512] hover:underline hover:underline-offset-4">${t(UI_STRINGS.nav.team, lang)}</a>
+                <a href="#care" class="hover:text-[#a95512] hover:underline hover:underline-offset-4">${t(UI_STRINGS.nav.care, lang)}</a>
+                <a href="#book" class="hover:text-[#a95512] hover:underline hover:underline-offset-4">${t(UI_STRINGS.nav.book, lang)}</a>
+                <a href="#reviews" class="hover:text-[#a95512] hover:underline hover:underline-offset-4">${t(UI_STRINGS.nav.reviews, lang)}</a>
+                <a href="#faq" class="hover:text-[#a95512] hover:underline hover:underline-offset-4">${lang === 'en' ? 'FAQ' : lang === 'hi' ? 'सवाल-जवाब' : 'પ્રશ્નોત્તરી'}</a>
+              </nav>
+              <p class="mt-3.5 text-xs text-[#546b5f] tabular-nums"><strong class="font-semibold text-[#143f34]">OPD:</strong> ${t(UI_STRINGS.hero.morning, lang)} · ${t(UI_STRINGS.hero.evening, lang)}</p>
+            </div>
+
+            <div class="min-w-0">
+              <h3 class="text-xs font-bold uppercase tracking-[0.12em] text-[#8c440e]">${lang === 'en' ? 'Connect With Us' : lang === 'hi' ? 'संपर्क व सोशल मीडिया' : 'સંપર્ક અને સોશિયલ મીડિયા'}</h3>
+              <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm font-semibold tabular-nums">
+                <a href="tel:+91${config.primaryPhone}" class="inline-flex items-center gap-1.5 text-[#143f34] underline underline-offset-4 hover:text-[#a95512]">${ICONS.phoneGreenSm}${config.primaryPhone}</a>
+                <a href="tel:+91${config.secondaryPhone}" class="inline-flex items-center gap-1.5 text-[#143f34] underline underline-offset-4 hover:text-[#a95512]">${ICONS.phoneGreenSm}${config.secondaryPhone}</a>
+              </div>
+              <div class="mt-4 flex flex-wrap items-center gap-2.5">
+                <a href="https://www.instagram.com/_sunshine_ayurveda_/?hl=en" target="_blank" rel="noopener noreferrer" aria-label="Sunshine Ayurveda on Instagram" class="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#e3d3b2] bg-white px-3.5 py-2 text-xs font-semibold text-[#143f34] transition-colors hover:border-[#c13584] hover:bg-[#fdf5f9] hover:text-[#a92a6f] sm:text-sm">
+                  ${ICONS.instagram}<span>Instagram</span>
+                </a>
+                <a href="https://www.youtube.com/@SunshineAyurveda1" target="_blank" rel="noopener noreferrer" aria-label="Sunshine Ayurveda on YouTube" class="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#e3d3b2] bg-white px-3.5 py-2 text-xs font-semibold text-[#143f34] transition-colors hover:border-[#d92626] hover:bg-[#fff6f6] hover:text-[#b91c1c] sm:text-sm">
+                  ${ICONS.youtube}<span>YouTube</span>
+                </a>
+              </div>
+            </div>
           </div>
-          <div class="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm font-semibold tabular-nums">
-            <a href="tel:+91${config.primaryPhone}" class="underline underline-offset-4 hover:text-[#a95512]">${config.primaryPhone}</a>
-            <a href="tel:+91${config.secondaryPhone}" class="underline underline-offset-4 hover:text-[#a95512]">${config.secondaryPhone}</a>
-            <button type="button" data-action="open-studio" class="font-medium text-[#4f675b] hover:text-[#103e32] hover:underline hover:underline-offset-4">${lang === 'en' ? 'Clinic Login' : lang === 'hi' ? 'क्लिनिक लॉगिन' : 'ક્લિનિક લૉગિન'}</button>
-            <a href="#home" class="inline-flex items-center gap-1 font-medium text-[#155340] hover:text-[#a95512]">${lang === 'en' ? 'Top' : lang === 'hi' ? 'ऊपर' : 'ઉપર જાઓ'} ${ICONS.arrowUp}</a>
+
+          <div class="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#ece3cf] pt-4 text-xs text-[#546b5f]">
+            <p>© ${new Date().getFullYear()} ${escapeHtml(config.clinicName)}. ${lang === 'en' ? 'All rights reserved.' : lang === 'hi' ? 'सर्वाधिकार सुरक्षित।' : 'સર્વાધિકાર સુરક્ષિત.'}</p>
+            <a href="#home" class="inline-flex items-center gap-1 font-semibold text-[#155340] hover:text-[#a95512]">
+              ${lang === 'en' ? 'Back to Top' : lang === 'hi' ? 'ऊपर जाएं' : 'ઉપર જાઓ'} ${ICONS.arrowUp}
+            </a>
           </div>
         </div>
       </footer>

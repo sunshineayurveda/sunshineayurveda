@@ -7,7 +7,6 @@ import { WellnessToolsSection } from './components/WellnessToolsSection';
 import { BookingSection } from './components/BookingSection';
 import { ReviewsShowcaseSection } from './components/ReviewsShowcaseSection';
 import { GalleryFaqFooter } from './components/GalleryFaqFooter';
-import { ClinicStudioModal } from './components/ClinicStudioModal';
 import {
   DEFAULT_CLINIC_CONFIG,
   INITIAL_GALLERY,
@@ -36,16 +35,14 @@ export default function App() {
   const [lang, setLang] = useState<Lang>(() =>
     loadFromStorage<Lang>(STORAGE_KEYS.lang, 'gu')
   );
-  const [config, setConfig] = useState<ClinicConfig>(() =>
-    loadFromStorage<ClinicConfig>(STORAGE_KEYS.config, DEFAULT_CLINIC_CONFIG)
-  );
+  const [config] = useState<ClinicConfig>(DEFAULT_CLINIC_CONFIG);
   const [reviews, setReviews] = useState<PatientReview[]>(() =>
     loadFromStorage<PatientReview[]>(STORAGE_KEYS.reviews, INITIAL_REVIEWS)
   );
   const [appointments, setAppointments] = useState<AppointmentRecord[]>(() =>
     loadFromStorage<AppointmentRecord[]>(STORAGE_KEYS.appointments, [])
   );
-  const [gallery, setGallery] = useState<GalleryPhoto[]>(() =>
+  const [gallery] = useState<GalleryPhoto[]>(() =>
     loadFromStorage<GalleryPhoto[]>(STORAGE_KEYS.gallery, INITIAL_GALLERY)
   );
 
@@ -53,16 +50,11 @@ export default function App() {
   const [selectedDoctorId, setSelectedDoctorId] = useState('');
   const [selectedTopic, setSelectedTopic] = useState('');
   const [attachedDosha, setAttachedDosha] = useState('');
-  const [studioOpen, setStudioOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.lang = lang;
     saveToStorage(STORAGE_KEYS.lang, lang);
   }, [lang]);
-
-  useEffect(() => {
-    saveToStorage(STORAGE_KEYS.config, config);
-  }, [config]);
 
   useEffect(() => {
     saveToStorage(STORAGE_KEYS.reviews, reviews);
@@ -71,10 +63,6 @@ export default function App() {
   useEffect(() => {
     saveToStorage(STORAGE_KEYS.appointments, appointments);
   }, [appointments]);
-
-  useEffect(() => {
-    saveToStorage(STORAGE_KEYS.gallery, gallery);
-  }, [gallery]);
 
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -127,24 +115,6 @@ export default function App() {
     setReviews((prev) => [review, ...prev]);
   };
 
-  const handleToggleReviewApproval = (id: string) => {
-    setReviews((prev) =>
-      prev.map((r) => (r.id === id ? { ...r, approved: !r.approved } : r))
-    );
-  };
-
-  const handleDeleteReview = (id: string) => {
-    setReviews((prev) => prev.filter((r) => r.id !== id));
-  };
-
-  const handleAddGalleryPhoto = (photo: GalleryPhoto) => {
-    setGallery((prev) => [photo, ...prev]);
-  };
-
-  const handleDeleteGalleryPhoto = (id: string) => {
-    setGallery((prev) => prev.filter((g) => g.id !== id));
-  };
-
   return (
     <div className="min-h-screen w-full overflow-x-clip bg-[#fffcf6] text-[#143f34]">
       <HeaderHero
@@ -193,23 +163,6 @@ export default function App() {
         lang={lang}
         config={config}
         gallery={gallery}
-        onOpenStudio={() => setStudioOpen(true)}
-      />
-
-      <ClinicStudioModal
-        open={studioOpen}
-        onClose={() => setStudioOpen(false)}
-        lang={lang}
-        config={config}
-        onUpdateConfig={setConfig}
-        reviews={reviews}
-        onToggleReviewApproval={handleToggleReviewApproval}
-        onDeleteReview={handleDeleteReview}
-        appointments={appointments}
-        onUpdateAppointmentStatus={handleUpdateAppointmentStatus}
-        gallery={gallery}
-        onAddGalleryPhoto={handleAddGalleryPhoto}
-        onDeleteGalleryPhoto={handleDeleteGalleryPhoto}
       />
     </div>
   );

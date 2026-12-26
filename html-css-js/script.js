@@ -759,6 +759,12 @@
       isOwner: false,
       authError: '',
       signingIn: false,
+      loginEmail: '',
+      loginPassword: '',
+      showPassword: false,
+      emailSigningIn: false,
+      verifyMsg: '',
+      verifyBusy: false,
       tab: 'bookings',
       appointments: [],
       reviews: [],
@@ -1981,13 +1987,37 @@
             </div>
             <h1 class="mt-3 font-display text-2xl font-bold text-[#143f34]">Sunshine Ayurveda Admin</h1>
             <p class="mt-2 text-sm leading-relaxed text-[#4f675b]">
-              Sign in with your authorized clinic Google account to manage patient bookings, time slots, reviews, and clinic settings.
+              Sign in with your authorized clinic Google account or email and password to manage patient bookings, time slots, reviews, and clinic settings.
             </p>
             ${ad.authError ? `<p role="alert" class="mt-4 rounded-lg bg-[#fbece7] px-3.5 py-2.5 text-xs font-medium text-[#8f2d14]">${escapeHtml(ad.authError)}</p>` : ''}
-            <button type="button" ${ad.signingIn ? 'disabled' : ''} data-action="admin-google-signin" class="mt-6 inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl bg-[#155340] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#103e32] disabled:opacity-60">
+            <button type="button" ${ad.signingIn || ad.emailSigningIn ? 'disabled' : ''} data-action="admin-google-signin" class="mt-6 inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl bg-[#155340] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#103e32] disabled:opacity-60">
               ${ICONS.shieldCheck} ${ad.signingIn ? 'Opening Google Sign-In...' : 'Sign in with Google'}
             </button>
-            <button type="button" data-action="admin-exit" class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#8c440e] underline underline-offset-4 hover:text-[#663109]">
+            <div class="my-5 flex items-center gap-3 text-xs font-semibold tracking-wider text-[#7a8f84]">
+              <span class="h-px flex-1 bg-[#e3d9c3]" aria-hidden="true"></span>
+              <span>OR</span>
+              <span class="h-px flex-1 bg-[#e3d9c3]" aria-hidden="true"></span>
+            </div>
+            <form id="admin-email-login-form" class="space-y-3.5 text-left">
+              <div>
+                <label for="admin-login-email" class="mb-1 block text-xs font-semibold text-[#143f34]">Admin Email</label>
+                <input id="admin-login-email" name="email" type="email" autocomplete="username" required value="${escapeHtml(ad.loginEmail)}" placeholder="name@example.com" class="min-h-[44px] w-full rounded-xl border border-[#d6ccb4] bg-[#fbfaf6] px-3.5 text-sm text-[#143f34] placeholder:text-[#8ea096] focus:border-[#155340] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#155340]/20" />
+              </div>
+              <div>
+                <label for="admin-login-password" class="mb-1 block text-xs font-semibold text-[#143f34]">Password</label>
+                <div class="relative">
+                  <input id="admin-login-password" name="password" type="${ad.showPassword ? 'text' : 'password'}" autocomplete="current-password" required value="${escapeHtml(ad.loginPassword)}" placeholder="Enter your password" class="min-h-[44px] w-full rounded-xl border border-[#d6ccb4] bg-[#fbfaf6] pl-3.5 pr-11 text-sm text-[#143f34] placeholder:text-[#8ea096] focus:border-[#155340] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#155340]/20" />
+                  <button type="button" data-action="admin-toggle-pw" aria-label="${ad.showPassword ? 'Hide password' : 'Show password'}" class="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-[#5a7165] hover:text-[#143f34]">
+                    ${ad.showPassword ? ICONS.eyeOff : ICONS.eye}
+                  </button>
+                </div>
+              </div>
+              <button type="submit" ${ad.signingIn || ad.emailSigningIn ? 'disabled' : ''} class="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-[#155340] bg-white px-5 py-2.5 text-sm font-semibold text-[#155340] transition-colors hover:bg-[#eef4eb] disabled:opacity-60">
+                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                ${ad.emailSigningIn ? 'Signing in...' : 'Sign in with Email'}
+              </button>
+            </form>
+            <button type="button" data-action="admin-exit" class="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#8c440e] underline underline-offset-4 hover:text-[#663109]">
               ${ICONS.arrowLeft} Back to Public Clinic Website
             </button>
           </div>
@@ -1996,17 +2026,35 @@
     }
 
     if (!ad.isAdmin) {
+      const needsVerification = !ad.user.emailVerified;
       return `
         <div class="flex min-h-screen flex-col items-center justify-center bg-[#f4efe2] px-4 py-10 text-[#143f34]">
           <div class="w-full max-w-md rounded-2xl border border-[#e5c2b9] bg-white p-6 text-center sm:p-8">
             <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-[#fbece7] text-[#8f2d14]">
-              ${ICONS.shieldAlert}
+              ${needsVerification
+                ? '<svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>'
+                : ICONS.shieldAlert}
             </div>
-            <h1 class="mt-4 font-display text-2xl font-bold text-[#143f34]">Access Restricted</h1>
+            <h1 class="mt-4 font-display text-2xl font-bold text-[#143f34]">${needsVerification ? 'Verify Your Email' : 'Access Restricted'}</h1>
             <p class="mt-2 text-sm leading-relaxed text-[#4f675b]">
-              Signed in as <strong class="text-[#143f34]">${escapeHtml(ad.user.email || '')}</strong>. This portal and patient booking records are strictly restricted to authorized Sunshine Ayurveda Clinic administrators.
+              Signed in as <strong class="text-[#143f34]">${escapeHtml(ad.user.email || '')}</strong>. ${needsVerification
+                ? 'For patient privacy and clinic security, please verify your email address before accessing the admin portal.'
+                : 'This portal and patient booking records are strictly restricted to authorized Sunshine Ayurveda Clinic administrators.'}
             </p>
-            <div class="mt-6 flex flex-col gap-2.5 sm:flex-row">
+            ${ad.verifyMsg ? `<p role="status" class="mt-4 rounded-lg bg-[#eef4eb] px-3.5 py-2.5 text-xs font-medium text-[#155340]">${escapeHtml(ad.verifyMsg)}</p>` : ''}
+            ${needsVerification ? `
+              <div class="mt-5 flex flex-col gap-2.5">
+                <button type="button" ${ad.verifyBusy ? 'disabled' : ''} data-action="admin-send-verify" class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-4 py-2 text-sm font-semibold text-white hover:bg-[#103e32] disabled:opacity-60">
+                  <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+                  ${ad.verifyBusy ? 'Please wait...' : 'Send Verification Email'}
+                </button>
+                <button type="button" ${ad.verifyBusy ? 'disabled' : ''} data-action="admin-refresh-verify" class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#155340] bg-white px-4 py-2 text-sm font-semibold text-[#155340] hover:bg-[#eef4eb] disabled:opacity-60">
+                  <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                  I've Verified — Refresh
+                </button>
+              </div>
+            ` : ''}
+            <div class="mt-5 flex flex-col gap-2.5 sm:flex-row">
               <button type="button" data-action="admin-signout" class="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#8f2d14] px-4 py-2 text-sm font-semibold text-white hover:bg-[#70220e]">
                 ${ICONS.logOut} Switch Account
               </button>
@@ -2403,6 +2451,57 @@
       });
     });
 
+    const adminEmailLoginForm = document.getElementById('admin-email-login-form');
+    if (adminEmailLoginForm) {
+      const loginEmailInput = document.getElementById('admin-login-email');
+      const loginPwInput = document.getElementById('admin-login-password');
+      if (loginEmailInput) {
+        loginEmailInput.addEventListener('input', (e) => {
+          state.admin.loginEmail = e.target.value;
+        });
+      }
+      if (loginPwInput) {
+        loginPwInput.addEventListener('input', (e) => {
+          state.admin.loginPassword = e.target.value;
+        });
+      }
+      adminEmailLoginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!window.SunshineFirebase || state.admin.signingIn || state.admin.emailSigningIn) return;
+        const email = state.admin.loginEmail.trim();
+        const password = state.admin.loginPassword;
+        if (!email || !password) {
+          state.admin.authError = 'Please enter both your email address and password.';
+          render();
+          return;
+        }
+        state.admin.authError = '';
+        state.admin.verifyMsg = '';
+        state.admin.emailSigningIn = true;
+        render();
+        try {
+          await window.SunshineFirebase.signInWithEmailPassword(email, password);
+          state.admin.loginPassword = '';
+        } catch (err) {
+          const code = err && typeof err === 'object' && 'code' in err ? String(err.code || '') : '';
+          const map = {
+            'auth/invalid-credential': 'Incorrect email or password. Please check your credentials and try again.',
+            'auth/wrong-password': 'Incorrect email or password. Please check your credentials and try again.',
+            'auth/user-not-found': 'Incorrect email or password. Please check your credentials and try again.',
+            'auth/invalid-email': 'Please enter a valid email address.',
+            'auth/operation-not-allowed': 'Email/Password sign-in is not enabled in Firebase Console yet. Enable it under Authentication → Sign-in method.',
+            'auth/too-many-requests': 'Too many failed attempts. Please wait a moment and try again.',
+            'auth/network-request-failed': 'Network error. Please check your internet connection and try again.',
+            'auth/user-disabled': 'This account has been disabled in Firebase Console.',
+          };
+          state.admin.authError = map[code] || 'Email sign-in failed. Please try again.';
+        } finally {
+          state.admin.emailSigningIn = false;
+          render();
+        }
+      });
+    }
+
     const adminAddReviewForm = document.getElementById('admin-add-review-form');
     if (adminAddReviewForm) {
       const authorInput = document.getElementById('admin-review-author');
@@ -2725,18 +2824,66 @@
 
     switch (action) {
       case 'admin-google-signin':
-        if (!window.SunshineFirebase || state.admin.signingIn) break;
+        if (!window.SunshineFirebase || state.admin.signingIn || state.admin.emailSigningIn) break;
         state.admin.authError = '';
+        state.admin.verifyMsg = '';
         state.admin.signingIn = true;
         render();
         try {
           await window.SunshineFirebase.signInWithGoogle();
+          state.admin.loginPassword = '';
         } catch (err) {
           state.admin.authError = err instanceof Error && err.message.includes('popup-closed-by-user')
             ? 'Sign-in window was closed. Please try again.'
             : 'Google sign-in failed. Please check popup permissions and try again.';
         } finally {
           state.admin.signingIn = false;
+          render();
+        }
+        break;
+      case 'admin-toggle-pw':
+        state.admin.showPassword = !state.admin.showPassword;
+        render();
+        break;
+      case 'admin-send-verify':
+        if (!window.SunshineFirebase || !state.admin.user || state.admin.verifyBusy) break;
+        state.admin.verifyBusy = true;
+        state.admin.verifyMsg = '';
+        render();
+        try {
+          await window.SunshineFirebase.sendVerificationEmail();
+          state.admin.verifyMsg = `Verification link sent to ${state.admin.user.email}. Open your inbox, verify it, then click Refresh below.`;
+        } catch (err) {
+          const code = err && typeof err === 'object' && 'code' in err ? String(err.code || '') : '';
+          state.admin.verifyMsg = code === 'auth/too-many-requests'
+            ? 'Verification email was already sent recently. Please check your inbox or spam folder.'
+            : 'Could not send verification email right now. Please try again shortly.';
+        } finally {
+          state.admin.verifyBusy = false;
+          render();
+        }
+        break;
+      case 'admin-refresh-verify':
+        if (!window.SunshineFirebase || !state.admin.user || state.admin.verifyBusy) break;
+        state.admin.verifyBusy = true;
+        state.admin.verifyMsg = '';
+        render();
+        try {
+          const res = await window.SunshineFirebase.refreshCurrentUser();
+          state.admin.user = res.user;
+          state.admin.isAdmin = res.isAdmin;
+          state.admin.isOwner = res.isOwner;
+          if (res.user && res.isAdmin) {
+            startAdminDataListeners();
+          } else if (res.user?.emailVerified && !res.isAdmin) {
+            state.admin.verifyMsg = 'Your email is verified, but this account is not authorized as a clinic administrator.';
+          } else {
+            state.admin.verifyMsg = 'Email is not verified yet. Please click the verification link in your inbox and try again.';
+          }
+        } catch {
+          state.admin.verifyMsg = 'Could not refresh verification status. Please check your connection and try again.';
+        } finally {
+          state.admin.verifyBusy = false;
           render();
         }
         break;
@@ -2748,6 +2895,9 @@
         state.admin.user = null;
         state.admin.isAdmin = false;
         state.admin.isOwner = false;
+        state.admin.loginPassword = '';
+        state.admin.verifyMsg = '';
+        state.admin.authError = '';
         state.admin.appointments = [];
         state.admin.reviews = [];
         state.admin.adminEmails = [];

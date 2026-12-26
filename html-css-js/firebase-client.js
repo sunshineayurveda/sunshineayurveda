@@ -3,6 +3,8 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebas
 import {
   getAuth,
   GoogleAuthProvider,
+  sendEmailVerification,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
   onAuthStateChanged,
@@ -371,6 +373,34 @@ async function signInWithGoogle() {
   return signInWithPopup(auth, googleProvider);
 }
 
+async function signInWithEmailPassword(email, password) {
+  await ensureReady();
+  return signInWithEmailAndPassword(auth, email, password);
+}
+
+async function sendVerificationEmail() {
+  await ensureReady();
+  if (!auth.currentUser) throw new Error('Not signed in');
+  return sendEmailVerification(auth.currentUser);
+}
+
+async function refreshCurrentUser() {
+  await ensureReady();
+  if (!auth.currentUser) return { user: null, isAdmin: false, isOwner: false };
+  await auth.currentUser.reload();
+  const refreshed = auth.currentUser;
+  if (refreshed.emailVerified) {
+    await refreshed.getIdToken(true);
+  }
+  const allowed = await checkIsAuthorizedAdmin(refreshed.email, refreshed.emailVerified);
+  const owner = Boolean(
+    refreshed.emailVerified &&
+      refreshed.email &&
+      refreshed.email.toLowerCase() === PRIMARY_ADMIN_EMAIL
+  );
+  return { user: refreshed, isAdmin: allowed, isOwner: owner };
+}
+
 async function signOutUser() {
   await ensureReady();
   return signOut(auth);
@@ -632,6 +662,9 @@ window.SunshineFirebase = {
   createReviewAdmin,
   onAuthChange,
   signInWithGoogle,
+  signInWithEmailPassword,
+  sendVerificationEmail,
+  refreshCurrentUser,
   signOutUser,
   subscribeAllAppointmentsAdmin,
   updateAppointmentAdmin,

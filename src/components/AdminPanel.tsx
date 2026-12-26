@@ -1,5 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import {
+  onAuthStateChanged,
+  sendEmailVerification,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  type User,
+} from 'firebase/auth';
 import {
   ArrowLeft,
   Calendar,
@@ -10,9 +17,11 @@ import {
   FileDown,
   Lock,
   LogOut,
+  Mail,
   MessageCircle,
   Phone,
   Plus,
+  RefreshCw,
   Search,
   ShieldAlert,
   ShieldCheck,
@@ -64,6 +73,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [isAdmin, setIsAdmin] = useState(false);
   const [authError, setAuthError] = useState('');
   const [signingIn, setSigningIn] = useState(false);
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [emailSigningIn, setEmailSigningIn] = useState(false);
+  const [verifyMsg, setVerifyMsg] = useState('');
+  const [verifyBusy, setVerifyBusy] = useState(false);
 
   const [tab, setTab] = useState<'bookings' | 'reviews' | 'settings' | 'admins'>('bookings');
   const [appointments, setAppointments] = useState<AppointmentRecord[]>([]);
@@ -168,11 +183,36 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     };
   }, [authReady, user, isAdmin, isOwner]);
 
+  const mapEmailAuthError = (err: unknown): string => {
+    const code =
+      err && typeof err === 'object' && 'code' in err ? String((err as { code?: unknown }).code) : '';
+    switch (code) {
+      case 'auth/invalid-credential':
+      case 'auth/wrong-password':
+      case 'auth/user-not-found':
+        return 'Incorrect email or password. Please check your credentials and try again.';
+      case 'auth/invalid-email':
+        return 'Please enter a valid email address.';
+      case 'auth/operation-not-allowed':
+        return 'Email/Password sign-in is not enabled in Firebase Console yet. Enable it under Authentication → Sign-in method.';
+      case 'auth/too-many-requests':
+        return 'Too many failed attempts. Please wait a moment and try again.';
+      case 'auth/network-request-failed':
+        return 'Network error. Please check your internet connection and try again.';
+      case 'auth/user-disabled':
+        return 'This account has been disabled in Firebase Console.';
+      default:
+        return 'Email sign-in failed. Please try again.';
+    }
+  };
+
   const handleGoogleSignIn = async () => {
     setAuthError('');
+    setVerifyMsg('');
     setSigningIn(true);
     try {
       await signInWithPopup(auth, googleProvider);
+      setLoginPassword('');
     } catch (err) {
       setAuthError(
         err instanceof Error && err.message.includes('popup-closed-by-user')
@@ -184,8 +224,76 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     }
   };
 
+  const handleEmailSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const email = loginEmail.trim();
+    if (!email || !loginPassword) {
+      setAuthError('Please enter both your email address and password.');
+      return;
+    }
+    setAuthError('');
+    setVerifyMsg('');
+    setEmailSigningIn(true);
+    try {
+      await signInWithEmailAndPassword(auth, email, loginPassword);
+      setLoginPassword('');
+    } catch (err) {
+      setAuthError(mapEmailAuthError(err));
+    } finally {
+      setEmailSigningIn(false);
+    }
+  };
+
+  const handleSendVerification = async () => {
+    if (!user || verifyBusy) return;
+    setVerifyBusy(true);
+    setVerifyMsg('');
+    try {
+      await sendEmailVerification(user);
+      setVerifyMsg(`Verification link sent to ${user.email}. Open your inbox, verify it, then click Refresh below.`);
+    } catch (err) {
+      const code =
+        err && typeof err === 'object' && 'code' in err ? String((err as { code?: unknown }).code) : '';
+      setVerifyMsg(
+        code === 'auth/too-many-requests'
+          ? 'Verification email was already sent recently. Please check your inbox or spam folder.'
+          : 'Could not send verification email right now. Please try again shortly.'
+      );
+    } finally {
+      setVerifyBusy(false);
+    }
+  };
+
+  const handleRefreshVerification = async () => {
+    if (!user || verifyBusy) return;
+    setVerifyBusy(true);
+    setVerifyMsg('');
+    try {
+      await user.reload();
+      const refreshed = auth.currentUser;
+      if (refreshed?.emailVerified) {
+        await refreshed.getIdToken(true);
+        const allowed = await checkIsAuthorizedAdmin(refreshed.email, refreshed.emailVerified);
+        setUser(refreshed);
+        setIsAdmin(allowed);
+        if (!allowed) {
+          setVerifyMsg('Your email is verified, but this account is not authorized as a clinic administrator.');
+        }
+      } else {
+        setVerifyMsg('Email is not verified yet. Please click the verification link in your inbox and try again.');
+      }
+    } catch {
+      setVerifyMsg('Could not refresh verification status. Please check your connection and try again.');
+    } finally {
+      setVerifyBusy(false);
+    }
+  };
+
   const handleSignOut = async () => {
     await signOut(auth);
+    setLoginPassword('');
+    setVerifyMsg('');
+    setAuthError('');
     setAppointments([]);
     setReviews([]);
     setAdminEmails([]);
@@ -361,7 +469,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             Sunshine Ayurveda Admin
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[#4f675b]">
-            Sign in with your authorized clinic Google account to manage patient bookings, time slots, reviews, and clinic settings.
+            Sign in with your authorized clinic Google account or email and password to manage patient bookings, time slots, reviews, and clinic settings.
           </p>
 
           {authError && (
@@ -372,7 +480,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
           <button
             type="button"
-            disabled={signingIn}
+            disabled={signingIn || emailSigningIn}
             onClick={handleGoogleSignIn}
             className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl bg-[#155340] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#103e32] disabled:opacity-60"
           >
@@ -380,10 +488,73 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             {signingIn ? 'Opening Google Sign-In...' : 'Sign in with Google'}
           </button>
 
+          <div className="my-5 flex items-center gap-3 text-xs font-semibold tracking-wider text-[#7a8f84]">
+            <span className="h-px flex-1 bg-[#e3d9c3]" aria-hidden="true" />
+            <span>OR</span>
+            <span className="h-px flex-1 bg-[#e3d9c3]" aria-hidden="true" />
+          </div>
+
+          <form onSubmit={handleEmailSignIn} className="space-y-3.5 text-left">
+            <div>
+              <label htmlFor="admin-login-email" className="mb-1 block text-xs font-semibold text-[#143f34]">
+                Admin Email
+              </label>
+              <input
+                id="admin-login-email"
+                type="email"
+                autoComplete="username"
+                required
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                placeholder="name@example.com"
+                className="min-h-[44px] w-full rounded-xl border border-[#d6ccb4] bg-[#fbfaf6] px-3.5 text-sm text-[#143f34] placeholder:text-[#8ea096] focus:border-[#155340] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#155340]/20"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="admin-login-password" className="mb-1 block text-xs font-semibold text-[#143f34]">
+                Password
+              </label>
+              <div className="relative">
+                <input
+                  id="admin-login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  required
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className="min-h-[44px] w-full rounded-xl border border-[#d6ccb4] bg-[#fbfaf6] pl-3.5 pr-11 text-sm text-[#143f34] placeholder:text-[#8ea096] focus:border-[#155340] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#155340]/20"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-[#5a7165] hover:text-[#143f34]"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={signingIn || emailSigningIn}
+              className="inline-flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl border border-[#155340] bg-white px-5 py-2.5 text-sm font-semibold text-[#155340] transition-colors hover:bg-[#eef4eb] disabled:opacity-60"
+            >
+              <Mail className="h-4 w-4 shrink-0" aria-hidden="true" />
+              {emailSigningIn ? 'Signing in...' : 'Sign in with Email'}
+            </button>
+          </form>
+
           <button
             type="button"
             onClick={onExitAdmin}
-            className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#8c440e] underline underline-offset-4 hover:text-[#663109]"
+            className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-[#8c440e] underline underline-offset-4 hover:text-[#663109]"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             Back to Public Clinic Website
@@ -393,21 +564,59 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     );
   }
 
-  // --- ACCESS DENIED FOR UNAUTHORIZED ACCOUNTS ---
+  // --- ACCESS DENIED FOR UNAUTHORIZED OR UNVERIFIED ACCOUNTS ---
   if (!isAdmin) {
+    const needsVerification = !user.emailVerified;
     return (
       <div className="flex min-h-screen flex-col items-center justify-center bg-[#f4efe2] px-4 py-10 text-[#143f34]">
         <div className="w-full max-w-md rounded-2xl border border-[#e5c2b9] bg-white p-6 text-center sm:p-8">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-[#fbece7] text-[#8f2d14]">
-            <ShieldAlert className="h-7 w-7" aria-hidden="true" />
+            {needsVerification ? (
+              <Mail className="h-7 w-7" aria-hidden="true" />
+            ) : (
+              <ShieldAlert className="h-7 w-7" aria-hidden="true" />
+            )}
           </div>
           <h1 className="mt-4 font-display text-2xl font-bold text-[#143f34]">
-            Access Restricted
+            {needsVerification ? 'Verify Your Email' : 'Access Restricted'}
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[#4f675b]">
-            Signed in as <strong className="text-[#143f34]">{user.email}</strong>. This portal and patient booking records are strictly restricted to authorized Sunshine Ayurveda Clinic administrators.
+            Signed in as <strong className="text-[#143f34]">{user.email}</strong>.{' '}
+            {needsVerification
+              ? 'For patient privacy and clinic security, please verify your email address before accessing the admin portal.'
+              : 'This portal and patient booking records are strictly restricted to authorized Sunshine Ayurveda Clinic administrators.'}
           </p>
-          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+
+          {verifyMsg && (
+            <p role="status" className="mt-4 rounded-lg bg-[#eef4eb] px-3.5 py-2.5 text-xs font-medium text-[#155340]">
+              {verifyMsg}
+            </p>
+          )}
+
+          {needsVerification && (
+            <div className="mt-5 flex flex-col gap-2.5">
+              <button
+                type="button"
+                disabled={verifyBusy}
+                onClick={handleSendVerification}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-4 py-2 text-sm font-semibold text-white hover:bg-[#103e32] disabled:opacity-60"
+              >
+                <Mail className="h-4 w-4" aria-hidden="true" />
+                {verifyBusy ? 'Please wait...' : 'Send Verification Email'}
+              </button>
+              <button
+                type="button"
+                disabled={verifyBusy}
+                onClick={handleRefreshVerification}
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#155340] bg-white px-4 py-2 text-sm font-semibold text-[#155340] hover:bg-[#eef4eb] disabled:opacity-60"
+              >
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                I&apos;ve Verified — Refresh
+              </button>
+            </div>
+          )}
+
+          <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
             <button
               type="button"
               onClick={handleSignOut}

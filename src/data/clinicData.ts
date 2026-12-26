@@ -1121,9 +1121,9 @@ export const UI_STRINGS = {
   book: {
     heading: { gu: 'સનશાઇન આયુર્વેદામાં ડૉક્ટર સાથે મુલાકાત', en: 'Book Your Visit at Sunshine Ayurveda', hi: 'सनशाइन आयुर्वेद में डॉक्टर से मिलें' },
     sub: {
-      gu: 'તમારી પ્રકૃતિ વિશે જાણો અને આહાર, દિનચર્યા તથા સારવાર અંગે માર્ગદર્શન મેળવો.',
-      en: 'Choose your preferred doctor, date, and OPD slot to generate a booking pass and send it via WhatsApp.',
-      hi: 'अपनी पसंद के डॉक्टर, तारीख और समय का चयन कर डिजिटल टोकन बनाएं और WhatsApp पर भेजें।',
+      gu: 'વિગતો ભરીને એક ક્લિકમાં તમારી ડિજિટલ ટિકિટ બનાવો અને તરત WhatsApp પર મોકલો.',
+      en: 'Fill in your details to instantly generate your booking ticket and share it on WhatsApp in one click.',
+      hi: 'विवरण भरें और एक ही क्लिक में अपना बुकिंग टिकट बनाकर तुरंत WhatsApp पर भेजें।',
     },
     historyBtn: { gu: 'મારી અગાઉની બુકિંગ', en: 'My Bookings', hi: 'मेरी बुकिंग' },
   },

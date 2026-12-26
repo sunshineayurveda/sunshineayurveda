@@ -83,6 +83,7 @@ export interface AppointmentRecord {
   doshaResult?: string;
   notes: string;
   createdAt: number;
+  whatsappSharedAt?: number;
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
 }
 

@@ -10,6 +10,7 @@
     config: 'sunshine_ayurveda_config_v1',
     reviews: 'sunshine_ayurveda_reviews_v1',
     appointments: 'sunshine_ayurveda_appointments_v1',
+    activeBooking: 'sunshine_ayurveda_active_booking_v1',
     gallery: 'sunshine_ayurveda_gallery_v1',
   };
 
@@ -71,6 +72,8 @@
     rotate: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
     clock: '<svg class="h-4 w-4 text-[#a95512]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
     download: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>',
+    fileDown: '<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>',
+    fileDownSm: '<svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>',
     printer: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>',
     history: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>',
     trash: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
@@ -211,6 +214,23 @@
     return `https://wa.me/91${rec.whatsappTarget}?text=${encodeURIComponent(lines.join('\n'))}`;
   }
 
+  function openWhatsAppUrl(url) {
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  function formatDisplayDate(isoDate) {
+    if (!isoDate || !isoDate.includes('-')) return isoDate;
+    const [y, m, d] = isoDate.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
   function downloadICS(rec, address) {
     const dateCompact = rec.date.replace(/-/g, '');
     const [h, m] = (rec.slot || '10:00').split(':').map(Number);
@@ -243,6 +263,447 @@
     URL.revokeObjectURL(url);
   }
 
+  function loadImgForPdf(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function drawRoundedRectPdf(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.lineTo(x + w - rad, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+    ctx.lineTo(x + w, y + h - rad);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+    ctx.lineTo(x + rad, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+    ctx.lineTo(x, y + rad);
+    ctx.quadraticCurveTo(x, y, x + rad, y);
+    ctx.closePath();
+  }
+
+  function wrapPdfLines(ctx, text, maxWidth, maxLines = 4) {
+    const words = String(text || '').trim().split(/\s+/);
+    const lines = [];
+    let current = '';
+    for (const word of words) {
+      const candidate = current ? `${current} ${word}` : word;
+      if (ctx.measureText(candidate).width <= maxWidth) {
+        current = candidate;
+      } else {
+        if (current) lines.push(current);
+        current = word;
+        if (lines.length === maxLines - 1) break;
+      }
+    }
+    if (current && lines.length < maxLines) lines.push(current);
+    return lines;
+  }
+
+  function buildSinglePagePdfFromJpeg(jpegBytes, imgW, imgH) {
+    const encoder = new TextEncoder();
+    const pageW = 595.28;
+    const pageH = 841.89;
+    const contentStream = `q\n${pageW} 0 0 ${pageH} 0 0 cm\n/Im0 Do\nQ\n`;
+    const contentBytes = encoder.encode(contentStream);
+    const chunks = [];
+    const offsets = [0];
+    let bytePos = 0;
+
+    const pushBytes = (b) => { chunks.push(b); bytePos += b.length; };
+    const pushText = (s) => { pushBytes(encoder.encode(s)); };
+
+    pushText('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
+    offsets.push(bytePos);
+    pushText('1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+    offsets.push(bytePos);
+    pushText('2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n');
+    offsets.push(bytePos);
+    pushText(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+    offsets.push(bytePos);
+    pushText(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${imgW} /Height ${imgH} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpegBytes.length} >>\nstream\n`);
+    pushBytes(jpegBytes);
+    pushText('\nendstream\nendobj\n');
+    offsets.push(bytePos);
+    pushText(`5 0 obj\n<< /Length ${contentBytes.length} >>\nstream\n`);
+    pushBytes(contentBytes);
+    pushText('endstream\nendobj\n');
+
+    const xrefStart = bytePos;
+    pushText(`xref\n0 ${offsets.length}\n0000000000 65535 f \n`);
+    for (let i = 1; i < offsets.length; i++) {
+      pushText(`${String(offsets[i]).padStart(10, '0')} 00000 n \n`);
+    }
+    pushText(`trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${xrefStart}\n%%EOF`);
+
+    const combined = new Uint8Array(bytePos);
+    let cursor = 0;
+    for (const c of chunks) {
+      combined.set(c, cursor);
+      cursor += c.length;
+    }
+    return new Blob([combined], { type: 'application/pdf' });
+  }
+
+  async function downloadTicketPdf(record, config, lang) {
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; } catch {}
+    }
+    const logoImg = await loadImgForPdf(CLINIC_ASSETS.logoLight);
+
+    const W = 1448;
+    const H = 2048;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const fontBody = '"Noto Sans Gujarati", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif';
+    const fontDisplay = '"Fraunces", Georgia, serif';
+
+    const labels = {
+      tagline: lang === 'en' ? 'Authentic Root-Cause Ayurvedic Healing · Sarthana Jakatnaka, Surat' : lang === 'hi' ? 'प्रामाणिक जड़-मूल आयुर्वेदिक चिकित्सा · सरथाना जकातनाका, सूरत' : 'મૂળમાંથી સચોટ આયુર્વેદિક સારવાર · સરથાણા જકાતનાકા, સુરત',
+      ticketTag: lang === 'en' ? 'APPOINTMENT TICKET' : lang === 'hi' ? 'अपॉइंटमेंट टिकट' : 'એપોઇન્ટમેન્ટ ટિકિટ',
+      confirmedTitle: lang === 'en' ? 'Your Appointment Slot Is Booked!' : lang === 'hi' ? 'आपका अपॉइंटमेंट स्लॉट बुक हो गया है!' : 'તમારો બુકિંગ સ્લોટ બુક થઈ ગયો છે!',
+      confirmedSub: lang === 'en' ? 'Confirmed digital appointment slip · Present this ticket at reception or keep ready for your call.' : lang === 'hi' ? 'पुष्ट डिजिटल अपॉइंटमेंट स्लिप · क्लिनिक आगमन या ऑनलाइन परामर्श पर यह टिकट साथ रखें।' : 'કન્ફર્મ થયેલ ડિજિટલ એપોઇન્ટમેન્ટ ટિકિટ · મુલાકાત સમયે રિસેપ્શન પર આ ટિકિટ બતાવો.',
+      feeBadge: lang === 'en' ? `Fee ₹${config.fee} · Free Nadi Parikshan` : lang === 'hi' ? `शुल्क ₹${config.fee} · निःशुल्क नाड़ी परीक्षण` : `ફી ₹${config.fee} · નિઃશુલ્ક નાડી પરીક્ષણ`,
+      bookingSection: lang === 'en' ? 'PATIENT & APPOINTMENT DETAILS' : lang === 'hi' ? 'रोगी एवं अपॉइंटमेंट विवरण' : 'દર્દી અને એપોઇન્ટમેન્ટની સંપૂર્ણ વિગતો',
+      patientName: lang === 'en' ? 'Patient Name' : lang === 'hi' ? 'रोगी का नाम' : 'દર્દીનું નામ',
+      mobile: lang === 'en' ? 'Mobile Number' : lang === 'hi' ? 'मोबाइल नंबर' : 'મોબાઇલ નંબર',
+      dateSlot: lang === 'en' ? 'Booked Date & Time Slot' : lang === 'hi' ? 'बुक तारीख एवं समय' : 'બુક કરેલ તારીખ અને સમય',
+      mode: lang === 'en' ? 'Consultation Mode' : lang === 'hi' ? 'परामर्श प्रकार' : 'મુલાકાતનો પ્રકાર',
+      doctor: lang === 'en' ? 'Consulting Physician' : lang === 'hi' ? 'परामर्श चिकित्सक' : 'ડૉક્ટર',
+      topic: lang === 'en' ? 'Consultation Concern' : lang === 'hi' ? 'सलाह का विषय' : 'સલાહનો વિષય',
+      reports: lang === 'en' ? 'Previous Lab Reports' : lang === 'hi' ? 'पुरानी मेडिकल रिपोर्ट' : 'જૂના રિપોર્ટ',
+      reportsYes: lang === 'en' ? 'Yes (Bring along)' : lang === 'hi' ? 'हाँ (साथ लाएं)' : 'હા (સાથે લાવવા)',
+      reportsNo: lang === 'en' ? 'Not specified' : lang === 'hi' ? 'उल्लेखित नहीं' : 'ઉલ્લેખ નથી',
+      status: lang === 'en' ? 'Booking Status' : lang === 'hi' ? 'बुकिंग स्थिति' : 'બુકિંગ સ્થિતિ',
+      statusVal: lang === 'en' ? 'Confirmed · Slot Booked' : lang === 'hi' ? 'पुष्ट · स्लॉट बुक' : 'કન્ફર્મ · સ્લોટ બુક',
+      dosha: lang === 'en' ? 'Dosha Self-Check' : lang === 'hi' ? 'दोष जांच विवरण' : 'દોષ / પ્રકૃતિ નોંધ',
+      notes: lang === 'en' ? 'Patient Notes' : lang === 'hi' ? 'अतिरिक्त नोट' : 'દર્દીની નોંધ',
+      clinicSection: lang === 'en' ? 'CLINIC INFORMATION & VISIT GUIDE' : lang === 'hi' ? 'क्लिनिक जानकारी एवं निर्देश' : 'ક્લિનિકની વિગતો અને મુલાકાત માર્ગદર્શિકા',
+      addressLabel: lang === 'en' ? 'Clinic Address' : lang === 'hi' ? 'क्लिनिक का पता' : 'ક્લિનિકનું સરનામું',
+      timingsLabel: lang === 'en' ? 'OPD Timings (IST)' : lang === 'hi' ? 'OPD समय (IST)' : 'OPD નો સમય (IST)',
+      helplineLabel: lang === 'en' ? 'Phone & WhatsApp' : lang === 'hi' ? 'फ़ोन एवं WhatsApp' : 'ફોન અને WhatsApp',
+      tipsTitle: lang === 'en' ? 'Helpful Guidelines for Your Consultation' : lang === 'hi' ? 'परामर्श के लिए उपयोगी सुझाव' : 'મુલાકાત માટે ઉપયોગી સૂચનાઓ',
+      tips: lang === 'en'
+        ? [
+            '1. Please arrive 10 minutes before your slot for smooth registration and Free Nadi Parikshan.',
+            '2. Bring recent blood reports, sonography, or current medicine list if available.',
+            '3. Need to reschedule? Message us on WhatsApp (+91 95375 31791) with your Ticket Ref.',
+          ]
+        : lang === 'hi'
+          ? [
+              '1. सुगम पंजीकरण और निःशुल्क नाड़ी परीक्षण के लिए समय से 10 मिनट पहले पधारें।',
+              '2. यदि उपलब्ध हो तो पुरानी जांच रिपोर्ट या वर्तमान दवाइयों की सूची साथ लाएं।',
+              '3. समय बदलने के लिए टिकट रेफरेंस के साथ WhatsApp (+91 95375 31791) पर संदेश भेजें।',
+            ]
+          : [
+              '1. નિઃશુલ્ક નાડી પરીક્ષણ અને રજિસ્ટ્રેશન માટે સમયથી 10 મિનિટ વહેલા આવવા વિનંતી.',
+              '2. જો કોઈ જૂના રિપોર્ટ, સોનોગ્રાફી કે ચાલુ દવાઓ હોય તો સાથે અવશ્ય લાવશો.',
+              '3. સમય બદલવો હોય તો ટિકિટ નંબર સાથે +91 95375 31791 પર WhatsApp કરશો.',
+            ],
+    };
+
+    ctx.fillStyle = '#fffcf6';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#e2d6bc';
+    ctx.lineWidth = 4;
+    drawRoundedRectPdf(ctx, 36, 36, W - 72, H - 72, 28);
+    ctx.stroke();
+
+    ctx.fillStyle = '#103e32';
+    drawRoundedRectPdf(ctx, 56, 56, W - 112, 250, 24);
+    ctx.fill();
+
+    const logoCx = 166;
+    const logoCy = 181;
+    ctx.fillStyle = '#fffcf6';
+    ctx.beginPath();
+    ctx.arc(logoCx, logoCy, 76, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#e3cd99';
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    if (logoImg) {
+      const maxDim = 116;
+      const sc = Math.min(maxDim / logoImg.width, maxDim / logoImg.height);
+      const dw = logoImg.width * sc;
+      const dh = logoImg.height * sc;
+      ctx.drawImage(logoImg, logoCx - dw / 2, logoCy - dh / 2, dw, dh);
+    }
+
+    ctx.fillStyle = '#ffefc8';
+    ctx.font = `700 48px ${fontDisplay}`;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillText(config.clinicName, 272, 160);
+
+    ctx.fillStyle = '#cfe5d8';
+    ctx.font = `500 22px ${fontBody}`;
+    wrapPdfLines(ctx, labels.tagline, 660, 2).forEach((line, idx) => {
+      ctx.fillText(line, 272, 204 + idx * 30);
+    });
+
+    ctx.fillStyle = '#185947';
+    drawRoundedRectPdf(ctx, W - 388, 108, 300, 142, 18);
+    ctx.fill();
+    ctx.strokeStyle = '#c8a665';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#ffdca0';
+    ctx.font = `700 18px ${fontBody}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(labels.ticketTag, W - 238, 150);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `700 34px ${fontBody}`;
+    ctx.fillText(record.refCode, W - 238, 202);
+    ctx.fillStyle = '#bfe0cc';
+    ctx.font = `500 17px ${fontBody}`;
+    ctx.fillText(`Booked: ${formatDisplayDate(record.date)}`, W - 238, 232);
+
+    let y = 336;
+    ctx.fillStyle = '#ebf6ee';
+    drawRoundedRectPdf(ctx, 56, y, W - 112, 142, 20);
+    ctx.fill();
+    ctx.strokeStyle = '#9ec9ab';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#155340';
+    ctx.beginPath();
+    ctx.arc(118, y + 71, 30, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 5;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(104, y + 71);
+    ctx.lineTo(114, y + 81);
+    ctx.lineTo(133, y + 60);
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#143f34';
+    ctx.font = `700 31px ${fontBody}`;
+    ctx.fillText(labels.confirmedTitle, 170, y + 58);
+
+    ctx.fillStyle = '#2d5747';
+    ctx.font = `500 20px ${fontBody}`;
+    wrapPdfLines(ctx, labels.confirmedSub, 780, 2).forEach((line, idx) => {
+      ctx.fillText(line, 170, y + 96 + idx * 27);
+    });
+
+    ctx.fillStyle = '#ffffff';
+    drawRoundedRectPdf(ctx, W - 404, y + 34, 320, 74, 14);
+    ctx.fill();
+    ctx.strokeStyle = '#d3b67a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#8c440e';
+    ctx.font = `700 20px ${fontBody}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(labels.feeBadge, W - 244, y + 78);
+
+    y = 508;
+    const detailsHeight = 760;
+    ctx.fillStyle = '#ffffff';
+    drawRoundedRectPdf(ctx, 56, y, W - 112, detailsHeight, 22);
+    ctx.fill();
+    ctx.strokeStyle = '#d8d2c1';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.fillStyle = '#f8f3e6';
+    drawRoundedRectPdf(ctx, 58, y + 2, W - 116, 68, 20);
+    ctx.fill();
+    ctx.fillStyle = '#143f34';
+    ctx.font = `700 22px ${fontBody}`;
+    ctx.textAlign = 'left';
+    ctx.fillText(labels.bookingSection, 94, y + 45);
+
+    const matchedDoc = DOCTORS.find((d) => d.id === record.doctorId);
+    const doctorDisplay = matchedDoc
+      ? `${t(matchedDoc.name, lang)} (${matchedDoc.degree} · ${matchedDoc.registration})`
+      : record.doctorName || (lang === 'en' ? 'Any Available Doctor' : lang === 'hi' ? 'कोई भी उपलब्ध डॉक्टर' : 'કોઈ પણ ઉપલબ્ધ ડૉક્ટર');
+
+    const colLeftX = 94;
+    const colRightX = W / 2 + 24;
+    const colW = W / 2 - 140;
+    let rowY = y + 108;
+
+    const drawField = (x, fy, width, label, value, highlight = false) => {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#62766b';
+      ctx.font = `600 18px ${fontBody}`;
+      ctx.fillText(label, x, fy);
+      ctx.fillStyle = highlight ? '#155340' : '#143f34';
+      ctx.font = `700 25px ${fontBody}`;
+      wrapPdfLines(ctx, value, width, 2).forEach((vl, i) => {
+        ctx.fillText(vl, x, fy + 34 + i * 31);
+      });
+    };
+
+    const drawRowRule = (ry) => {
+      ctx.strokeStyle = '#efe8d8';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(94, ry - 26);
+      ctx.lineTo(W - 94, ry - 26);
+      ctx.stroke();
+    };
+
+    drawField(colLeftX, rowY, colW, labels.patientName, record.name);
+    drawField(colRightX, rowY, colW, labels.mobile, `+91 ${record.phone}`);
+    rowY += 104;
+
+    drawRowRule(rowY);
+    drawField(colLeftX, rowY, colW, labels.dateSlot, `${formatDisplayDate(record.date)} · ${format12Hour(record.slot)}`, true);
+    drawField(colRightX, rowY, colW, labels.mode, getModeLabel(record.mode, lang));
+    rowY += 104;
+
+    drawRowRule(rowY);
+    drawField(colLeftX, rowY, W - 188, labels.doctor, doctorDisplay);
+    rowY += 100;
+
+    drawRowRule(rowY);
+    drawField(colLeftX, rowY, colW, labels.topic, record.topic || (lang === 'en' ? 'General Ayurvedic Consultation' : lang === 'hi' ? 'सामान्य आयुर्वेद परामर्श' : 'સામાન્ય આયુર્વેદ સલાહ'));
+    drawField(colRightX, rowY, colW, labels.status, labels.statusVal, true);
+    rowY += 104;
+
+    drawRowRule(rowY);
+    drawField(colLeftX, rowY, colW, labels.reports, record.hasReports ? labels.reportsYes : labels.reportsNo);
+    drawField(colRightX, rowY, colW, labels.dosha, record.doshaResult || (lang === 'en' ? 'To be assessed during visit' : lang === 'hi' ? 'परामर्श के समय जांच' : 'મુલાકાત સમયે તપાસ'));
+    rowY += 104;
+
+    if (record.notes) {
+      drawRowRule(rowY);
+      drawField(colLeftX, rowY, W - 188, labels.notes, record.notes);
+    }
+
+    const perfY = y + detailsHeight + 36;
+    ctx.save();
+    ctx.strokeStyle = '#c4b491';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([14, 12]);
+    ctx.beginPath();
+    ctx.moveTo(56, perfY);
+    ctx.lineTo(W - 56, perfY);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = '#fffcf6';
+    ctx.beginPath();
+    ctx.arc(36, perfY, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(W - 36, perfY, 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    const clinicY = perfY + 36;
+    const clinicH = 528;
+    ctx.fillStyle = '#f8f4ea';
+    drawRoundedRectPdf(ctx, 56, clinicY, W - 112, clinicH, 22);
+    ctx.fill();
+    ctx.strokeStyle = '#ded4bc';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#8c440e';
+    ctx.font = `700 22px ${fontBody}`;
+    ctx.fillText(labels.clinicSection, 94, clinicY + 52);
+
+    ctx.fillStyle = '#62766b';
+    ctx.font = `600 18px ${fontBody}`;
+    ctx.fillText(labels.addressLabel, 94, clinicY + 98);
+    ctx.fillStyle = '#143f34';
+    ctx.font = `600 22px ${fontBody}`;
+    wrapPdfLines(ctx, config.addressEn, W - 188, 2).forEach((al, idx) => {
+      ctx.fillText(al, 94, clinicY + 130 + idx * 30);
+    });
+
+    const infoRowY = clinicY + 216;
+    ctx.fillStyle = '#62766b';
+    ctx.font = `600 18px ${fontBody}`;
+    ctx.fillText(labels.timingsLabel, 94, infoRowY);
+    ctx.fillText(labels.helplineLabel, colRightX, infoRowY);
+
+    ctx.fillStyle = '#143f34';
+    ctx.font = `700 23px ${fontBody}`;
+    ctx.fillText(`${format12Hour(config.morningStart)} – ${format12Hour(config.morningEnd)}  |  ${format12Hour(config.eveningStart)} – ${format12Hour(config.eveningEnd)}`, 94, infoRowY + 36);
+    ctx.fillText(`+91 ${config.primaryPhone}  ·  +91 ${config.secondaryPhone}`, colRightX, infoRowY + 36);
+
+    const tipsY = clinicY + 292;
+    ctx.fillStyle = '#ffffff';
+    drawRoundedRectPdf(ctx, 90, tipsY, W - 180, 214, 16);
+    ctx.fill();
+    ctx.strokeStyle = '#e5dcc6';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#143f34';
+    ctx.font = `700 21px ${fontBody}`;
+    ctx.fillText(labels.tipsTitle, 118, tipsY + 40);
+
+    ctx.fillStyle = '#385449';
+    ctx.font = `500 18px ${fontBody}`;
+    let tipCursorY = tipsY + 78;
+    labels.tips.forEach((tip) => {
+      wrapPdfLines(ctx, tip, W - 240, 2).forEach((tl, idx) => {
+        ctx.fillText(tl, idx === 0 ? 118 : 138, tipCursorY);
+        tipCursorY += 25;
+      });
+      tipCursorY += 12;
+    });
+
+    const footY = H - 112;
+    ctx.fillStyle = '#143f34';
+    ctx.font = `700 21px ${fontDisplay}`;
+    ctx.textAlign = 'left';
+    ctx.fillText('Sunshine Ayurveda Clinic · Surat', 58, footY);
+
+    ctx.fillStyle = '#5c7265';
+    ctx.font = `500 18px ${fontBody}`;
+    ctx.textAlign = 'right';
+    ctx.fillText('Instagram: @_sunshine_ayurveda_   ·   YouTube: @SunshineAyurveda1', W - 58, footY);
+
+    ctx.fillStyle = '#8c440e';
+    ctx.font = `500 17px ${fontBody}`;
+    ctx.textAlign = 'left';
+    ctx.fillText(`Google Maps: ${config.mapsUrl}`, 58, footY + 34);
+
+    ctx.fillStyle = '#62766b';
+    ctx.textAlign = 'right';
+    ctx.fillText(`Generated: ${new Date().toLocaleDateString('en-IN')}`, W - 58, footY + 34);
+
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.93);
+    const base64 = dataUrl.split(',')[1];
+    const binaryStr = atob(base64);
+    const jpegBytes = new Uint8Array(binaryStr.length);
+    for (let i = 0; i < binaryStr.length; i++) jpegBytes[i] = binaryStr.charCodeAt(i);
+
+    const pdfBlob = buildSinglePagePdfFromJpeg(jpegBytes, W, H);
+    const blobUrl = URL.createObjectURL(pdfBlob);
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = `Sunshine-Ayurveda-Ticket-${record.refCode}.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+  }
+
   function calcIndianBmi(h, w) {
     if (!h || !w || h < 80 || h > 240 || w < 15 || w > 250) return null;
     const m = h / 100;
@@ -259,9 +720,14 @@
     config: DEFAULT_CLINIC_CONFIG,
     reviews: loadStorage(STORAGE_KEYS.reviews, INITIAL_REVIEWS),
     appointments: loadStorage(STORAGE_KEYS.appointments, []),
+    activeBookingId: loadStorage(STORAGE_KEYS.activeBooking, null),
     gallery: loadStorage(STORAGE_KEYS.gallery, INITIAL_GALLERY),
 
     mobileMenuOpen: false,
+    bannerDismissed: false,
+    returnedFromWhatsApp: false,
+    leftForWhatsApp: false,
+    pdfDownloading: false,
     addressCopied: false,
     activeDoctorId: null,
 
@@ -289,7 +755,6 @@
       doshaResult: '',
     },
     bookingError: '',
-    confirmedRecord: null,
     historyOpen: false,
 
     showcasePanel: 'videos',
@@ -309,12 +774,38 @@
     studioDraftPhotoCaption: '',
   };
 
+  function getActiveBooking() {
+    return state.appointments.find((a) => a.id === state.activeBookingId && a.status !== 'cancelled') || null;
+  }
+
+  function getUpcomingBooking() {
+    const today = getTodayISO();
+    return state.appointments.find((a) => a.status !== 'cancelled' && a.date >= today) || null;
+  }
+
+  function getBookedSlotsSet(isoDate) {
+    const set = new Set();
+    state.appointments.forEach((a) => {
+      if (a.status !== 'cancelled' && a.date === isoDate) set.add(a.slot);
+    });
+    return set;
+  }
+
+  function ensureAvailableSlot() {
+    const booked = getBookedSlotsSet(state.form.date);
+    if (!booked.has(state.form.slot)) return;
+    const allSlots = [...TIME_SLOTS.morning, ...TIME_SLOTS.evening];
+    const nextOpen = allSlots.find((s) => !booked.has(s));
+    if (nextOpen) state.form.slot = nextOpen;
+  }
+
   function persistAll() {
     document.documentElement.lang = state.lang;
     saveStorage(STORAGE_KEYS.lang, state.lang);
     saveStorage(STORAGE_KEYS.config, state.config);
     saveStorage(STORAGE_KEYS.reviews, state.reviews);
     saveStorage(STORAGE_KEYS.appointments, state.appointments);
+    saveStorage(STORAGE_KEYS.activeBooking, state.activeBookingId);
     saveStorage(STORAGE_KEYS.gallery, state.gallery);
   }
 
@@ -337,8 +828,31 @@
           : 'નમસ્તે, મુલાકાત માટે સમય જાણવો છે'
     )}`;
 
+    const upcomingBooking = getUpcomingBooking();
+    const bannerText = upcomingBooking
+      ? lang === 'en'
+        ? `<strong>Slot Booked:</strong> ${escapeHtml(formatDisplayDate(upcomingBooking.date))} at <span class="tabular-nums">${format12Hour(upcomingBooking.slot)}</span> (Ticket: <strong class="text-[#8c440e] tabular-nums">${escapeHtml(upcomingBooking.refCode)}</strong>)`
+        : lang === 'hi'
+          ? `<strong>आपका स्लॉट बुक हो गया है:</strong> ${escapeHtml(formatDisplayDate(upcomingBooking.date))} · <span class="tabular-nums">${format12Hour(upcomingBooking.slot)}</span> (टिकट: <strong class="text-[#8c440e] tabular-nums">${escapeHtml(upcomingBooking.refCode)}</strong>)`
+          : `<strong>તમારો બુકિંગ સ્લોટ બુક થઈ ગયો છે:</strong> ${escapeHtml(formatDisplayDate(upcomingBooking.date))} · <span class="tabular-nums">${format12Hour(upcomingBooking.slot)}</span> (ટિકિટ: <strong class="text-[#8c440e] tabular-nums">${escapeHtml(upcomingBooking.refCode)}</strong>)`
+      : '';
+
     return `
       ${config.announcementEnabled ? `<div class="bg-[#103e32] px-4 py-1.5 text-center text-[13px] font-medium text-[#ffedc8]">${escapeHtml(t(config.announcement, lang))}</div>` : ''}
+      ${upcomingBooking && !state.bannerDismissed ? `
+        <div role="status" class="border-b border-[#c5dccb] bg-[#ebf6ee] px-3.5 py-2 text-[#143f34]">
+          <div class="mx-auto flex max-w-[1220px] flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div class="flex min-w-0 flex-1 items-center gap-2">
+              <svg class="h-4 w-4 shrink-0 text-[#155340]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+              <p class="min-w-0 font-medium leading-snug">${bannerText}</p>
+            </div>
+            <div class="flex shrink-0 items-center gap-2">
+              <button type="button" data-action="view-ticket" data-id="${escapeHtml(upcomingBooking.id)}" class="rounded-lg bg-[#155340] px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-[#103e32]">${lang === 'en' ? 'View Ticket' : lang === 'hi' ? 'टिकट देखें' : 'ટિકિટ જુઓ'}</button>
+              <button type="button" data-action="dismiss-booking-banner" aria-label="Dismiss booking notice" class="inline-flex h-6 w-6 items-center justify-center rounded-md text-[#355348] hover:bg-[#d9ecde]">${ICONS.xSm}</button>
+            </div>
+          </div>
+        </div>
+      ` : ''}
       <header class="sticky top-0 z-40 border-b border-[#eadfca] bg-white/95 backdrop-blur-md">
         <div class="mx-auto flex max-w-[1220px] items-center justify-between gap-2 px-3.5 py-2.5 sm:gap-4 sm:px-5 md:px-8 lg:gap-6 lg:py-2.5">
           <a href="#home" class="flex min-w-0 items-center gap-2 focus-visible:rounded-md sm:gap-2.5 lg:shrink-0">
@@ -741,7 +1255,13 @@
   }
 
   function renderBooking() {
-    const { lang, config, form, bookingError, confirmedRecord, appointments } = state;
+    ensureAvailableSlot();
+    const { lang, config, form, bookingError, appointments, returnedFromWhatsApp } = state;
+    const activeBooking = getActiveBooking();
+    const upcomingBooking = getUpcomingBooking();
+    const bookedSlots = getBookedSlotsSet(form.date);
+    const bookedTag = lang === 'en' ? 'Booked' : lang === 'hi' ? 'बुक' : 'બુક';
+
     return `
       <section id="book" class="border-t border-[#dde6da] bg-[#e9efe7] px-4 py-9 md:px-8 md:py-11">
         <div class="mx-auto grid max-w-[1220px] grid-cols-1 items-start gap-6 lg:grid-cols-[0.95fr_1.15fr] lg:gap-10">
@@ -775,34 +1295,85 @@
           </div>
 
           <div class="min-w-0 rounded-2xl border border-[#d6dfd2] bg-white p-4 sm:p-6">
-            ${confirmedRecord ? `
+            ${activeBooking ? `
               <div class="space-y-4">
-                <div class="flex items-center gap-3 border-b border-[#e8e3d6] pb-4">
-                  ${ICONS.checkCircle}
-                  <div>
-                    <h3 class="text-xl font-bold text-[#143f34]">${lang === 'en' ? 'Booking Pass Ready' : lang === 'hi' ? 'आपका बुकिंग पास तैयार है' : 'તમારી બુકિંગ સ્લિપ તૈયાર છે'}</h3>
-                    <p class="text-sm text-[#4f675b] tabular-nums">Ref: <strong class="text-[#a95512]">${escapeHtml(confirmedRecord.refCode)}</strong></p>
+                <div class="rounded-xl border border-[#b8dac3] bg-[#edf8f0] p-4">
+                  <div class="flex items-start gap-3">
+                    ${ICONS.checkCircle}
+                    <div class="min-w-0 flex-1">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-lg font-bold text-[#143f34] sm:text-xl">${lang === 'en' ? 'Your Booking Slot Is Booked!' : lang === 'hi' ? 'आपका बुकिंग स्लॉट बुक हो गया है!' : 'તમારો બુકિંગ સ્લોટ બુક થઈ ગયો છે!'}</h3>
+                        <span class="rounded-md bg-[#155340] px-2.5 py-0.5 text-xs font-semibold text-white">${bookedTag}</span>
+                      </div>
+                      <p class="mt-1 text-sm text-[#2c5243]">
+                        ${returnedFromWhatsApp
+                          ? (lang === 'en'
+                            ? `Welcome back! Ticket ${escapeHtml(activeBooking.refCode)} for ${escapeHtml(formatDisplayDate(activeBooking.date))} (${format12Hour(activeBooking.slot)}) is saved and confirmed on this page.`
+                            : lang === 'hi'
+                              ? `वापस आने के लिए धन्यवाद! आपका टिकट ${escapeHtml(activeBooking.refCode)} (${escapeHtml(formatDisplayDate(activeBooking.date))} · ${format12Hour(activeBooking.slot)}) सेव और बुक हो गया है।`
+                              : `પાછા આવવા બદલ આભાર! તમારી ટિકિટ ${escapeHtml(activeBooking.refCode)} (${escapeHtml(formatDisplayDate(activeBooking.date))} · ${format12Hour(activeBooking.slot)}) આ પેજ પર સુરક્ષિત અને બુક થઈ ગઈ છે.`)
+                          : (lang === 'en'
+                            ? `Ticket ${escapeHtml(activeBooking.refCode)} is generated and shared to WhatsApp. Your booked slot stays saved here whenever you return.`
+                            : lang === 'hi'
+                              ? `टिकट ${escapeHtml(activeBooking.refCode)} बन गया है और WhatsApp पर शेयर किया गया है। जब भी आप इस पेज पर वापस आएंगे, आपका बुक किया हुआ स्लॉट यहाँ दिखाई देगा।`
+                              : `ટિકિટ ${escapeHtml(activeBooking.refCode)} બની ગઈ છે અને WhatsApp પર મેસેજ શેર થઈ ગયો છે. તમે જ્યારે પણ આ વેબપેજ પર પાછા આવશો ત્યારે તમારો બુક કરેલો સ્લોટ અહીં દેખાશે.`)}
+                      </p>
+                    </div>
                   </div>
                 </div>
-                <dl class="grid grid-cols-1 gap-3 rounded-xl border border-[#e6decb] bg-[#fbf8f0] p-4 text-sm sm:grid-cols-2">
-                  <div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Patient Name' : lang === 'hi' ? 'रोगी का नाम' : 'દર્દીનું નામ'}</dt><dd class="font-semibold text-[#143f34]">${escapeHtml(confirmedRecord.name)}</dd></div>
-                  <div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Mobile Number' : lang === 'hi' ? 'मोबाइल नंबर' : 'મોબાઇલ નંબર'}</dt><dd class="font-semibold text-[#143f34] tabular-nums">${escapeHtml(confirmedRecord.phone)}</dd></div>
-                  <div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Date & Slot' : lang === 'hi' ? 'तारीख और समय' : 'તારીખ અને સમય'}</dt><dd class="font-semibold text-[#143f34] tabular-nums">${escapeHtml(confirmedRecord.date)} · ${format12Hour(confirmedRecord.slot)}</dd></div>
-                  <div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Mode' : lang === 'hi' ? 'प्रकार' : 'મુલાકાતનો પ્રકાર'}</dt><dd class="font-semibold text-[#143f34]">${getModeLabel(confirmedRecord.mode, lang)}</dd></div>
-                  ${confirmedRecord.doctorName ? `<div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Doctor' : lang === 'hi' ? 'डॉक्टर' : 'ડૉક્ટર'}</dt><dd class="font-semibold text-[#143f34]">${escapeHtml(confirmedRecord.doctorName)}</dd></div>` : ''}
-                  ${confirmedRecord.topic ? `<div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Concern' : lang === 'hi' ? 'समस्या' : 'સલાહનો વિષય'}</dt><dd class="font-semibold text-[#143f34]">${escapeHtml(confirmedRecord.topic)}</dd></div>` : ''}
-                </dl>
-                <div class="flex flex-col gap-3 sm:flex-row">
-                  <a href="${buildWhatsAppBookingUrl(confirmedRecord, lang)}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#155340] px-5 py-3 text-sm font-semibold text-white hover:bg-[#103e32]">
-                    ${lang === 'en' ? 'Send on WhatsApp' : lang === 'hi' ? 'WhatsApp पर भेजें' : 'WhatsApp પર વિનંતી મોકલો'} ${ICONS.extMd}
-                  </a>
-                  <button type="button" data-action="download-ics" class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#c9d4cb] bg-white px-4 py-2.5 text-sm font-semibold text-[#143f34] hover:bg-[#f4efe2]">${ICONS.download} .ICS</button>
-                  <button type="button" data-action="print-pass" class="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#c9d4cb] bg-white px-4 py-2.5 text-sm font-semibold text-[#143f34] hover:bg-[#f4efe2]">${ICONS.printer}</button>
+
+                <div class="rounded-xl border border-dashed border-[#c9b996] bg-[#fbf8f0] p-4">
+                  <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#e6decb] pb-2.5 text-xs">
+                    <span class="font-semibold uppercase tracking-wide text-[#5a7165]">${lang === 'en' ? 'Appointment Ticket' : lang === 'hi' ? 'अपॉइंटमेंट टिकट' : 'એપોઇન્ટમેન્ટ ટિકિટ'}</span>
+                    <span class="font-bold text-[#a95512] tabular-nums">Ref: ${escapeHtml(activeBooking.refCode)}</span>
+                  </div>
+                  <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+                    <div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Patient Name' : lang === 'hi' ? 'रोगी का नाम' : 'દર્દીનું નામ'}</dt><dd class="font-semibold text-[#143f34]">${escapeHtml(activeBooking.name)}</dd></div>
+                    <div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Mobile Number' : lang === 'hi' ? 'मोबाइल नंबर' : 'મોબાઇલ નંબર'}</dt><dd class="font-semibold text-[#143f34] tabular-nums">${escapeHtml(activeBooking.phone)}</dd></div>
+                    <div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Booked Date & Time' : lang === 'hi' ? 'बुक तारीख और समय' : 'બુક કરેલ તારીખ અને સમય'}</dt><dd class="font-semibold text-[#155340] tabular-nums">${escapeHtml(formatDisplayDate(activeBooking.date))} · ${format12Hour(activeBooking.slot)}</dd></div>
+                    <div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Consultation Mode' : lang === 'hi' ? 'परामर्श प्रकार' : 'મુલાકાતનો પ્રકાર'}</dt><dd class="font-semibold text-[#143f34]">${getModeLabel(activeBooking.mode, lang)}</dd></div>
+                    ${activeBooking.doctorName ? `<div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Doctor' : lang === 'hi' ? 'डॉक्टर' : 'ડૉક્ટર'}</dt><dd class="font-semibold text-[#143f34]">${escapeHtml(activeBooking.doctorName)}</dd></div>` : ''}
+                    ${activeBooking.topic ? `<div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Concern' : lang === 'hi' ? 'समस्या' : 'સલાહનો વિષય'}</dt><dd class="font-semibold text-[#143f34]">${escapeHtml(activeBooking.topic)}</dd></div>` : ''}
+                    ${activeBooking.notes ? `<div class="sm:col-span-2"><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Notes' : lang === 'hi' ? 'विवरण' : 'નોંધ'}</dt><dd class="text-sm text-[#355348]">${escapeHtml(activeBooking.notes)}</dd></div>` : ''}
+                  </dl>
+                  <div class="mt-3 border-t border-[#e6decb] pt-2.5 text-xs text-[#5a7165]">
+                    ${lang === 'en' ? `Consultation Fee: ₹${config.fee} (Free Nadi Parikshan included)` : lang === 'hi' ? `परामर्श शुल्क: ₹${config.fee} (निःशुल्क नाड़ी परीक्षण शामिल)` : `કન્સલ્ટેશન ફી: ₹${config.fee} (નિઃશુલ્ક નાડી પરીક્ષણ સાથે)`}
+                  </div>
                 </div>
-                <button type="button" data-action="new-booking" class="text-sm font-semibold text-[#8c440e] underline underline-offset-4 hover:text-[#5d2d09]">${lang === 'en' ? 'Book another appointment' : lang === 'hi' ? 'दूसरी अपॉइंटमेंट बुक करें' : 'બીજી મુલાકાત બુક કરો'}</button>
+
+                <div class="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+                  <button type="button" ${state.pdfDownloading ? 'disabled' : ''} data-action="download-pdf" data-id="${escapeHtml(activeBooking.id)}" class="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#a95512] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#8c440e] disabled:opacity-60">
+                    ${ICONS.fileDown} ${state.pdfDownloading ? (lang === 'en' ? 'Preparing PDF...' : lang === 'hi' ? 'PDF बन रही है...' : 'PDF બની રહી છે...') : (lang === 'en' ? 'Download Ticket PDF' : lang === 'hi' ? 'टिकट PDF डाउनलोड करें' : 'ટિકિટ PDF ડાઉનલોડ કરો')}
+                  </button>
+                  <a href="${buildWhatsAppBookingUrl(activeBooking, lang)}" target="_blank" rel="noopener noreferrer" data-action="mark-wa-sent" class="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#155340] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#103e32]">
+                    ${ICONS.wa} ${lang === 'en' ? 'Resend on WhatsApp' : lang === 'hi' ? 'WhatsApp पर भेजें' : 'WhatsApp પર મોકલો'} ${ICONS.ext}
+                  </a>
+                  <div class="flex gap-2">
+                    <button type="button" data-action="download-ics" class="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl border border-[#c9d4cb] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#143f34] hover:bg-[#f4efe2] sm:flex-none">${ICONS.download} .ICS</button>
+                    <button type="button" data-action="print-pass" aria-label="Print ticket" class="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#c9d4cb] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#143f34] hover:bg-[#f4efe2]">${ICONS.printer}</button>
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#e8e3d6] pt-3">
+                  <button type="button" data-action="new-booking" class="text-sm font-semibold text-[#155340] underline underline-offset-4 hover:text-[#103e32]">${lang === 'en' ? '+ Book another time slot' : lang === 'hi' ? '+ दूसरा समय स्लॉट बुक करें' : '+ બીજો સ્લોટ બુક કરો'}</button>
+                  <button type="button" data-action="cancel-apt" data-id="${escapeHtml(activeBooking.id)}" class="inline-flex items-center gap-1 text-xs font-semibold text-[#8f2d14] hover:underline">${ICONS.trash} ${lang === 'en' ? 'Cancel this booking' : lang === 'hi' ? 'यह बुकिंग रद्द करें' : 'આ બુકિંગ રદ કરો'}</button>
+                </div>
               </div>
             ` : `
               <form id="booking-form" class="space-y-3.5" novalidate>
+                ${upcomingBooking ? `
+                  <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#b8dac3] bg-[#edf8f0] px-3.5 py-2.5 text-xs text-[#143f34]">
+                    <span class="flex items-center gap-1.5 font-medium">
+                      <svg class="h-4 w-4 shrink-0 text-[#155340]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                      ${lang === 'en'
+                        ? `Booked slot: ${escapeHtml(formatDisplayDate(upcomingBooking.date))} · ${format12Hour(upcomingBooking.slot)} (${escapeHtml(upcomingBooking.refCode)})`
+                        : lang === 'hi'
+                          ? `बुक स्लॉट: ${escapeHtml(formatDisplayDate(upcomingBooking.date))} · ${format12Hour(upcomingBooking.slot)} (${escapeHtml(upcomingBooking.refCode)})`
+                          : `બુક થયેલ સ્લોટ: ${escapeHtml(formatDisplayDate(upcomingBooking.date))} · ${format12Hour(upcomingBooking.slot)} (${escapeHtml(upcomingBooking.refCode)})`}
+                    </span>
+                    <button type="button" data-action="view-ticket" data-id="${escapeHtml(upcomingBooking.id)}" class="font-semibold text-[#155340] underline underline-offset-4">${lang === 'en' ? 'View Ticket' : lang === 'hi' ? 'टिकट देखें' : 'ટિકિટ જુઓ'}</button>
+                  </div>
+                ` : ''}
                 ${form.doshaResult ? `
                   <div class="flex items-center justify-between gap-2 rounded-xl border border-[#d6dfd2] bg-[#f3f7f1] px-3.5 py-2.5 text-xs text-[#143f34]">
                     <span><strong>Dosha:</strong> ${escapeHtml(form.doshaResult)}</span>
@@ -853,13 +1424,19 @@
                     <div>
                       <p class="text-xs font-medium text-[#5a7165]">${lang === 'en' ? 'Morning OPD' : lang === 'hi' ? 'सुबह की OPD' : 'સવારનો સમય'}</p>
                       <div class="mt-1.5 flex flex-wrap gap-1.5">
-                        ${TIME_SLOTS.morning.map((s) => `<button type="button" data-action="set-slot" data-slot="${s}" class="min-h-[36px] rounded-lg border px-3 py-1 text-xs font-semibold tabular-nums transition-colors ${form.slot === s ? 'border-[#155340] bg-[#155340] text-white' : 'border-[#d2ddd5] bg-[#fbfdf9] text-[#2d4a3f] hover:border-[#155340]'}">${format12Hour(s)}</button>`).join('')}
+                        ${TIME_SLOTS.morning.map((s) => {
+                          const isBooked = bookedSlots.has(s);
+                          return `<button type="button" ${isBooked ? 'disabled' : ''} data-action="set-slot" data-slot="${s}" class="min-h-[36px] rounded-lg border px-3 py-1 text-xs font-semibold tabular-nums transition-colors ${isBooked ? 'cursor-not-allowed border-[#c5dccb] bg-[#ebf6ee] text-[#155340]/75' : form.slot === s ? 'border-[#155340] bg-[#155340] text-white' : 'border-[#d2ddd5] bg-[#fbfdf9] text-[#2d4a3f] hover:border-[#155340]'}">${format12Hour(s)}${isBooked ? ` <span class="ml-1 text-[10px] font-bold">· ${bookedTag}</span>` : ''}</button>`;
+                        }).join('')}
                       </div>
                     </div>
                     <div>
                       <p class="text-xs font-medium text-[#5a7165]">${lang === 'en' ? 'Evening OPD' : lang === 'hi' ? 'शाम की OPD' : 'બપોર / સાંજનો સમય'}</p>
                       <div class="mt-1.5 flex flex-wrap gap-1.5">
-                        ${TIME_SLOTS.evening.map((s) => `<button type="button" data-action="set-slot" data-slot="${s}" class="min-h-[36px] rounded-lg border px-3 py-1 text-xs font-semibold tabular-nums transition-colors ${form.slot === s ? 'border-[#155340] bg-[#155340] text-white' : 'border-[#d2ddd5] bg-[#fbfdf9] text-[#2d4a3f] hover:border-[#155340]'}">${format12Hour(s)}</button>`).join('')}
+                        ${TIME_SLOTS.evening.map((s) => {
+                          const isBooked = bookedSlots.has(s);
+                          return `<button type="button" ${isBooked ? 'disabled' : ''} data-action="set-slot" data-slot="${s}" class="min-h-[36px] rounded-lg border px-3 py-1 text-xs font-semibold tabular-nums transition-colors ${isBooked ? 'cursor-not-allowed border-[#c5dccb] bg-[#ebf6ee] text-[#155340]/75' : form.slot === s ? 'border-[#155340] bg-[#155340] text-white' : 'border-[#d2ddd5] bg-[#fbfdf9] text-[#2d4a3f] hover:border-[#155340]'}">${format12Hour(s)}${isBooked ? ` <span class="ml-1 text-[10px] font-bold">· ${bookedTag}</span>` : ''}</button>`;
+                        }).join('')}
                       </div>
                     </div>
                   </div>
@@ -881,9 +1458,9 @@
                 </label>
                 ${bookingError ? `<p role="alert" class="rounded-lg bg-[#fbece7] px-3.5 py-2.5 text-sm font-medium text-[#8f2d14]">${escapeHtml(bookingError)}</p>` : ''}
                 <button type="submit" class="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#103e32]">
-                  ${ICONS.calMd} ${lang === 'en' ? 'Generate Booking Pass & Send to WhatsApp' : lang === 'hi' ? 'बुकिंग पास बनाएं और WhatsApp पर भेजें' : 'બુકિંગ સ્લિપ બનાવો અને WhatsApp પર મોકલો'}
+                  ${ICONS.calMd} ${lang === 'en' ? 'Book Slot & Send on WhatsApp' : lang === 'hi' ? 'स्लॉट बुक करें और WhatsApp पर भेजें' : 'સ્લોટ બુક કરો અને WhatsApp પર મોકલો'}
                 </button>
-                <p class="text-xs leading-relaxed text-[#52685a]">${lang === 'en' ? 'Review details inside WhatsApp before pressing Send. Appointment is confirmed once the clinic replies.' : lang === 'hi' ? 'WhatsApp में विवरण जांचकर Send दबाएं।' : 'WhatsAppમાં વિગતો તપાસીને Send દબાવો. ક્લિનિક તરફથી સમયની પુષ્ટિ થયા પછી મુલાકાત નક્કી થશે.'}</p>
+                <p class="text-xs leading-relaxed text-[#52685a]">${lang === 'en' ? 'One click generates your confirmed ticket, books your chosen slot, and opens WhatsApp with your details.' : lang === 'hi' ? 'एक क्लिक करते ही आपका टिकट बन जाएगा, स्लॉट बुक हो जाएगा और WhatsApp में संदेश खुल जाएगा।' : 'એક ક્લિક કરતા જ તમારી ટિકિટ બની જશે, સ્લોટ બુક થઈ જશે અને WhatsAppમાં વિગતો સાથે મેસેજ ખૂલી જશે.'}</p>
               </form>
             `}
           </div>
@@ -1197,10 +1774,11 @@
                 <div class="rounded-xl border border-[#e3d9c3] bg-white p-4 text-sm">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="font-bold text-[#143f34] tabular-nums">${escapeHtml(apt.refCode)} · ${escapeHtml(apt.name)}</span>
-                    <span class="text-xs font-semibold text-[#8c440e]">${escapeHtml(apt.status)}</span>
+                    <span class="text-xs font-semibold ${apt.status === 'cancelled' ? 'text-[#8f2d14]' : 'text-[#155340]'}">${apt.status === 'cancelled' ? (lang === 'en' ? 'Cancelled' : lang === 'hi' ? 'रद्द' : 'રદ') : (lang === 'en' ? 'Slot Booked' : lang === 'hi' ? 'स्लॉट बुक' : 'સ્લોટ બુક')}</span>
                   </div>
-                  <p class="mt-1 text-xs text-[#4f675b] tabular-nums">${escapeHtml(apt.date)} · ${format12Hour(apt.slot)} · ${getModeLabel(apt.mode, lang)}${apt.topic ? ` · ${escapeHtml(apt.topic)}` : ''}</p>
-                  <div class="mt-3 flex flex-wrap items-center gap-3">
+                  <p class="mt-1 text-xs text-[#4f675b] tabular-nums">${escapeHtml(formatDisplayDate(apt.date))} · ${format12Hour(apt.slot)} · ${getModeLabel(apt.mode, lang)}${apt.topic ? ` · ${escapeHtml(apt.topic)}` : ''}</p>
+                  <div class="mt-3 flex flex-wrap items-center gap-4">
+                    ${apt.status !== 'cancelled' ? `<button type="button" data-action="view-ticket" data-id="${escapeHtml(apt.id)}" class="text-xs font-semibold text-[#8c440e] underline underline-offset-4">${lang === 'en' ? 'View Ticket' : lang === 'hi' ? 'टिकट देखें' : 'ટિકિટ જુઓ'}</button><button type="button" data-action="download-pdf" data-id="${escapeHtml(apt.id)}" class="inline-flex items-center gap-1 text-xs font-semibold text-[#155340] underline underline-offset-4">${ICONS.fileDownSm} PDF</button>` : ''}
                     <a href="${buildWhatsAppBookingUrl(apt, lang)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-[#155340] underline underline-offset-4">WhatsApp ↗</a>
                     ${apt.status !== 'cancelled' ? `<button type="button" data-action="cancel-apt" data-id="${apt.id}" class="inline-flex items-center gap-1 text-xs font-medium text-[#8f2d14] hover:underline">${ICONS.trash} ${lang === 'en' ? 'Cancel' : lang === 'hi' ? 'रद्द करें' : 'રદ કરો'}</button>` : ''}
                   </div>
@@ -1373,6 +1951,10 @@
           state.form[name] = checked;
         } else if (name && name in state.form) {
           state.form[name] = value;
+          if (name === 'date') {
+            ensureAvailableSlot();
+            render();
+          }
         }
       });
       bookingForm.addEventListener('submit', (e) => {
@@ -1389,10 +1971,20 @@
           render();
           return;
         }
+        if (getBookedSlotsSet(state.form.date).has(state.form.slot)) {
+          state.bookingError = state.lang === 'en'
+            ? 'This time slot is already booked. Please choose another available time slot.'
+            : state.lang === 'hi'
+              ? 'यह समय स्लॉट पहले से बुक है। कृपया कोई अन्य उपलब्ध समय चुनें।'
+              : 'આ સમય સ્લોટ પહેલેથી જ બુક થઈ ગયો છે. કૃપા કરીને બીજો ઉપલબ્ધ સમય પસંદ કરો.';
+          render();
+          return;
+        }
         state.bookingError = '';
         const matched = DOCTORS.find((d) => d.id === state.form.doctorId);
+        const now = Date.now();
         const rec = {
-          id: `apt-${Date.now()}`,
+          id: `apt-${now}`,
           refCode: generateRefCode(),
           name: cleanName,
           phone: cleanPhone,
@@ -1406,13 +1998,18 @@
           hasReports: state.form.hasReports,
           doshaResult: state.form.doshaResult || undefined,
           notes: state.form.notes.trim(),
-          createdAt: Date.now(),
-          status: 'pending',
+          createdAt: now,
+          whatsappSharedAt: now,
+          status: 'confirmed',
         };
         state.appointments = [rec, ...state.appointments];
-        state.confirmedRecord = rec;
+        state.activeBookingId = rec.id;
+        state.bannerDismissed = false;
+        state.leftForWhatsApp = true;
+        state.returnedFromWhatsApp = false;
         persistAll();
         render();
+        openWhatsAppUrl(buildWhatsAppBookingUrl(rec, state.lang));
       });
     }
 
@@ -1582,6 +2179,8 @@
       case 'book-doctor':
         state.form.doctorId = target.getAttribute('data-id');
         state.activeDoctorId = null;
+        state.activeBookingId = null;
+        persistAll();
         render();
         scrollToId('book');
         break;
@@ -1601,6 +2200,8 @@
       case 'book-topic':
         state.form.topic = target.getAttribute('data-topic');
         state.activeTreatmentId = null;
+        state.activeBookingId = null;
+        persistAll();
         render();
         scrollToId('book');
         break;
@@ -1640,12 +2241,16 @@
         Object.values(state.doshaAnswers).forEach((d) => { counts[d] += 1; });
         const domKey = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0];
         state.form.doshaResult = `${DOSHA_PROFILES[domKey].name.en} (V:${counts.vata}/P:${counts.pitta}/K:${counts.kapha})`;
+        state.activeBookingId = null;
+        persistAll();
         render();
         scrollToId('book');
         break;
       }
       case 'book-weight':
         state.form.topic = t({ gu: 'વજન નિયંત્રણ', en: 'Weight Management', hi: 'वजन नियंत्रण' }, state.lang);
+        state.activeBookingId = null;
+        persistAll();
         render();
         scrollToId('book');
         break;
@@ -1657,15 +2262,46 @@
         state.form.slot = target.getAttribute('data-slot');
         render();
         break;
-      case 'download-ics':
-        if (state.confirmedRecord) downloadICS(state.confirmedRecord, state.config.addressEn);
+      case 'download-ics': {
+        const active = getActiveBooking();
+        if (active) downloadICS(active, state.config.addressEn);
         break;
+      }
+      case 'download-pdf': {
+        if (state.pdfDownloading) break;
+        const id = target.getAttribute('data-id');
+        const rec = state.appointments.find((a) => a.id === id) || getActiveBooking();
+        if (!rec) break;
+        state.pdfDownloading = true;
+        render();
+        downloadTicketPdf(rec, state.config, state.lang).finally(() => {
+          state.pdfDownloading = false;
+          render();
+        });
+        break;
+      }
       case 'print-pass':
         window.print();
         break;
+      case 'mark-wa-sent':
+        state.leftForWhatsApp = true;
+        break;
+      case 'view-ticket':
+        state.activeBookingId = target.getAttribute('data-id');
+        state.historyOpen = false;
+        persistAll();
+        render();
+        scrollToId('book');
+        break;
+      case 'dismiss-booking-banner':
+        state.bannerDismissed = true;
+        render();
+        break;
       case 'new-booking':
-        state.confirmedRecord = null;
+        state.activeBookingId = null;
+        state.returnedFromWhatsApp = false;
         state.form.notes = '';
+        persistAll();
         render();
         break;
       case 'open-history':
@@ -1675,6 +2311,10 @@
       case 'cancel-apt': {
         const id = target.getAttribute('data-id');
         state.appointments = state.appointments.map((a) => (a.id === id ? { ...a, status: 'cancelled' } : a));
+        if (state.activeBookingId === id) {
+          state.activeBookingId = null;
+          state.returnedFromWhatsApp = false;
+        }
         persistAll();
         render();
         break;
@@ -1766,6 +2406,20 @@
         render();
         break;
     }
+  });
+
+  function handleReturnFromWhatsApp() {
+    if (document.visibilityState === 'visible' && state.leftForWhatsApp && getActiveBooking()) {
+      state.leftForWhatsApp = false;
+      state.returnedFromWhatsApp = true;
+      render();
+    }
+  }
+  document.addEventListener('visibilitychange', handleReturnFromWhatsApp);
+  window.addEventListener('focus', handleReturnFromWhatsApp);
+  window.addEventListener('blur', () => {
+    const active = getActiveBooking();
+    if (active && active.whatsappSharedAt) state.leftForWhatsApp = true;
   });
 
   // Initial render

@@ -1,12 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Calendar,
   CheckCircle2,
   Clock,
   Download,
   ExternalLink,
+  FileDown,
   History,
   MapPin,
+  MessageCircle,
   Printer,
   Trash2,
   X,
@@ -29,10 +31,13 @@ import {
   buildWhatsAppBookingUrl,
   downloadCalendarInvite,
   format12Hour,
+  formatDisplayDate,
   generateRefCode,
   getModeLabel,
   getTodayISO,
+  openWhatsAppUrl,
 } from '../utils/clinicHelpers';
+import { downloadTicketPdf } from '../utils/ticketPdf';
 
 interface BookingSectionProps {
   lang: Lang;
@@ -42,7 +47,10 @@ interface BookingSectionProps {
   attachedDosha: string;
   onClearDosha: () => void;
   appointments: AppointmentRecord[];
+  activeBooking: AppointmentRecord | null;
+  upcomingBooking: AppointmentRecord | null;
   onAddAppointment: (record: AppointmentRecord) => void;
+  onSelectActiveBooking: (id: string | null) => void;
   onUpdateAppointmentStatus: (id: string, status: AppointmentRecord['status']) => void;
 }
 
@@ -54,7 +62,10 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   attachedDosha,
   onClearDosha,
   appointments,
+  activeBooking,
+  upcomingBooking,
   onAddAppointment,
+  onSelectActiveBooking,
   onUpdateAppointmentStatus,
 }) => {
   const [name, setName] = useState('');
@@ -68,8 +79,20 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const [hasReports, setHasReports] = useState(false);
   const [notes, setNotes] = useState('');
   const [formError, setFormError] = useState('');
-  const [confirmedRecord, setConfirmedRecord] = useState<AppointmentRecord | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [pdfDownloading, setPdfDownloading] = useState(false);
+  const [returnedFromWhatsApp, setReturnedFromWhatsApp] = useState(false);
+  const leftForWhatsAppRef = useRef(false);
+
+  const handleDownloadPdf = async (record: AppointmentRecord) => {
+    if (pdfDownloading) return;
+    setPdfDownloading(true);
+    try {
+      await downloadTicketPdf(record, config, lang);
+    } finally {
+      setPdfDownloading(false);
+    }
+  };
 
   useEffect(() => {
     if (selectedDoctorId) setDoctorId(selectedDoctorId);
@@ -78,6 +101,53 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   useEffect(() => {
     if (selectedTopic) setTopic(selectedTopic);
   }, [selectedTopic]);
+
+  // Map of slots already actively booked on the currently chosen date
+  const bookedSlotsOnDate = useMemo(() => {
+    const map = new Map<string, AppointmentRecord>();
+    appointments.forEach((apt) => {
+      if (apt.status !== 'cancelled' && apt.date === date) {
+        map.set(apt.slot, apt);
+      }
+    });
+    return map;
+  }, [appointments, date]);
+
+  // Keep selected slot pointed to an available slot if the current one is booked on that date
+  useEffect(() => {
+    if (!bookedSlotsOnDate.has(slot)) return;
+    const allSlots = [...TIME_SLOTS.morning, ...TIME_SLOTS.evening];
+    const nextOpen = allSlots.find((s) => !bookedSlotsOnDate.has(s));
+    if (nextOpen) setSlot(nextOpen);
+  }, [bookedSlotsOnDate, slot]);
+
+  // Detect when user switches to WhatsApp and returns back to this webpage
+  useEffect(() => {
+    const handleReturn = () => {
+      if (
+        document.visibilityState === 'visible' &&
+        leftForWhatsAppRef.current &&
+        activeBooking
+      ) {
+        leftForWhatsAppRef.current = false;
+        setReturnedFromWhatsApp(true);
+      }
+    };
+    const handleBlur = () => {
+      if (activeBooking?.whatsappSharedAt) {
+        leftForWhatsAppRef.current = true;
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleReturn);
+    window.addEventListener('focus', handleReturn);
+    window.addEventListener('blur', handleBlur);
+    return () => {
+      document.removeEventListener('visibilitychange', handleReturn);
+      window.removeEventListener('focus', handleReturn);
+      window.removeEventListener('blur', handleBlur);
+    };
+  }, [activeBooking]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -104,11 +174,22 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       );
       return;
     }
+    if (bookedSlotsOnDate.has(slot)) {
+      setFormError(
+        lang === 'en'
+          ? 'This time slot is already booked. Please choose another available time slot.'
+          : lang === 'hi'
+            ? 'यह समय स्लॉट पहले से बुक है। कृपया कोई अन्य उपलब्ध समय चुनें।'
+            : 'આ સમય સ્લોટ પહેલેથી જ બુક થઈ ગયો છે. કૃપા કરીને બીજો ઉપલબ્ધ સમય પસંદ કરો.'
+      );
+      return;
+    }
 
     setFormError('');
     const matchedDoc = DOCTORS.find((d) => d.id === doctorId);
+    const now = Date.now();
     const record: AppointmentRecord = {
-      id: `apt-${Date.now()}`,
+      id: `apt-${now}`,
       refCode: generateRefCode(),
       name: cleanName,
       phone: cleanPhone,
@@ -122,12 +203,17 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       hasReports,
       doshaResult: attachedDosha || undefined,
       notes: notes.trim(),
-      createdAt: Date.now(),
-      status: 'pending',
+      createdAt: now,
+      whatsappSharedAt: now,
+      status: 'confirmed',
     };
 
+    // Single-click flow: save ticket + open WhatsApp share immediately
     onAddAppointment(record);
-    setConfirmedRecord(record);
+    leftForWhatsAppRef.current = true;
+    setReturnedFromWhatsApp(false);
+    const waUrl = buildWhatsAppBookingUrl(record, lang);
+    openWhatsAppUrl(waUrl);
   };
 
   return (
@@ -142,7 +228,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
             {pickText(UI_STRINGS.book.heading, lang)}
           </h2>
 
-          {/* Signature Doctor Paired Emblem Cards (from reference site) */}
+          {/* Signature Doctor Paired Emblem Cards */}
           <div className="mt-4 grid max-w-[420px] grid-cols-2 gap-3">
             <div className="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-1.5">
               <img
@@ -223,133 +309,233 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
           )}
         </div>
 
-        {/* Right Smart Booking Form OR Digital Confirmation Pass */}
+        {/* Right Smart Booking Form OR Confirmed Digital Ticket */}
         <div className="min-w-0 rounded-2xl border border-[#d6dfd2] bg-white p-4 sm:p-6">
-          {confirmedRecord ? (
+          {activeBooking && activeBooking.status !== 'cancelled' ? (
             <div className="space-y-4">
-              <div className="flex items-start justify-between gap-4 border-b border-[#e8e3d6] pb-4">
-                <div className="flex items-center gap-3">
-                  <CheckCircle2 className="h-8 w-8 shrink-0 text-[#155340]" aria-hidden="true" />
-                  <div>
-                    <h3 className="text-xl font-bold text-[#143f34]">
-                      {lang === 'en'
-                        ? 'Booking Pass Ready'
-                        : lang === 'hi'
-                          ? 'आपका बुकिंग पास तैयार है'
-                          : 'તમારી બુકિંગ સ્લિપ તૈયાર છે'}
-                    </h3>
-                    <p className="text-sm text-[#4f675b] tabular-nums">
-                      Ref: <strong className="text-[#a95512]">{confirmedRecord.refCode}</strong>
+              {/* Confirmed Slot Banner */}
+              <div className="rounded-xl border border-[#b8dac3] bg-[#edf8f0] p-4">
+                <div className="flex items-start gap-3">
+                  <CheckCircle2 className="mt-0.5 h-7 w-7 shrink-0 text-[#155340]" aria-hidden="true" />
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="text-lg font-bold text-[#143f34] sm:text-xl">
+                        {lang === 'en'
+                          ? 'Your Booking Slot Is Booked!'
+                          : lang === 'hi'
+                            ? 'आपका बुकिंग स्लॉट बुक हो गया है!'
+                            : 'તમારો બુકિંગ સ્લોટ બુક થઈ ગયો છે!'}
+                      </h3>
+                      <span className="rounded-md bg-[#155340] px-2.5 py-0.5 text-xs font-semibold text-white">
+                        {lang === 'en' ? 'Slot Booked' : lang === 'hi' ? 'स्लॉट बुक' : 'સ્લોટ બુક'}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-sm text-[#2c5243]">
+                      {returnedFromWhatsApp
+                        ? lang === 'en'
+                          ? `Welcome back! Ticket ${activeBooking.refCode} for ${formatDisplayDate(activeBooking.date)} (${format12Hour(activeBooking.slot)}) is saved and confirmed on this page.`
+                          : lang === 'hi'
+                            ? `वापस आने के लिए धन्यवाद! आपका टिकट ${activeBooking.refCode} (${formatDisplayDate(activeBooking.date)} · ${format12Hour(activeBooking.slot)}) सेव और बुक हो गया है।`
+                            : `પાછા આવવા બદલ આભાર! તમારી ટિકિટ ${activeBooking.refCode} (${formatDisplayDate(activeBooking.date)} · ${format12Hour(activeBooking.slot)}) આ પેજ પર સુરક્ષિત અને બુક થઈ ગઈ છે.`
+                        : lang === 'en'
+                          ? `Ticket ${activeBooking.refCode} is generated and shared to WhatsApp. Your booked slot stays saved here whenever you return.`
+                          : lang === 'hi'
+                            ? `टिकट ${activeBooking.refCode} बन गया है और WhatsApp पर शेयर किया गया है। जब भी आप इस पेज पर वापस आएंगे, आपका बुक किया हुआ स्लॉट यहाँ दिखाई देगा।`
+                            : `ટિકિટ ${activeBooking.refCode} બની ગઈ છે અને WhatsApp પર મેસેજ શેર થઈ ગયો છે. તમે જ્યારે પણ આ વેબપેજ પર પાછા આવશો ત્યારે તમારો બુક કરેલો સ્લોટ અહીં દેખાશે.`}
                     </p>
                   </div>
                 </div>
               </div>
 
-              <dl className="grid grid-cols-1 gap-3 rounded-xl border border-[#e6decb] bg-[#fbf8f0] p-4 text-sm sm:grid-cols-2">
-                <div>
-                  <dt className="text-xs text-[#64786c]">
-                    {lang === 'en' ? 'Patient Name' : lang === 'hi' ? 'रोगी का नाम' : 'દર્દીનું નામ'}
-                  </dt>
-                  <dd className="font-semibold text-[#143f34]">{confirmedRecord.name}</dd>
+              {/* Ticket Slip Details */}
+              <div className="rounded-xl border border-dashed border-[#c9b996] bg-[#fbf8f0] p-4">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#e6decb] pb-2.5 text-xs">
+                  <span className="font-semibold uppercase tracking-wide text-[#5a7165]">
+                    {lang === 'en' ? 'Appointment Ticket' : lang === 'hi' ? 'अपॉइंटमेंट टिकट' : 'એપોઇન્ટમેન્ટ ટિકિટ'}
+                  </span>
+                  <span className="font-bold text-[#a95512] tabular-nums">
+                    Ref: {activeBooking.refCode}
+                  </span>
                 </div>
-                <div>
-                  <dt className="text-xs text-[#64786c]">
-                    {lang === 'en' ? 'Mobile Number' : lang === 'hi' ? 'मोबाइल नंबर' : 'મોબાઇલ નંબર'}
-                  </dt>
-                  <dd className="font-semibold text-[#143f34] tabular-nums">{confirmedRecord.phone}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-[#64786c]">
-                    {lang === 'en' ? 'Date & Slot' : lang === 'hi' ? 'तारीख और समय' : 'તારીખ અને સમય'}
-                  </dt>
-                  <dd className="font-semibold text-[#143f34] tabular-nums">
-                    {confirmedRecord.date} · {format12Hour(confirmedRecord.slot)}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs text-[#64786c]">
-                    {lang === 'en' ? 'Consultation Mode' : lang === 'hi' ? 'परामर्श प्रकार' : 'મુલાકાતનો પ્રકાર'}
-                  </dt>
-                  <dd className="font-semibold text-[#143f34]">
-                    {getModeLabel(confirmedRecord.mode, lang)}
-                  </dd>
-                </div>
-                {confirmedRecord.doctorName && (
+
+                <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                   <div>
                     <dt className="text-xs text-[#64786c]">
-                      {lang === 'en' ? 'Doctor' : lang === 'hi' ? 'डॉक्टर' : 'ડૉક્ટર'}
+                      {lang === 'en' ? 'Patient Name' : lang === 'hi' ? 'रोगी का नाम' : 'દર્દીનું નામ'}
                     </dt>
-                    <dd className="font-semibold text-[#143f34]">{confirmedRecord.doctorName}</dd>
+                    <dd className="font-semibold text-[#143f34]">{activeBooking.name}</dd>
                   </div>
-                )}
-                {confirmedRecord.topic && (
                   <div>
                     <dt className="text-xs text-[#64786c]">
-                      {lang === 'en' ? 'Concern' : lang === 'hi' ? 'समस्या' : 'સલાહનો વિષય'}
+                      {lang === 'en' ? 'Mobile Number' : lang === 'hi' ? 'मोबाइल नंबर' : 'મોબાઇલ નંબર'}
                     </dt>
-                    <dd className="font-semibold text-[#143f34]">{confirmedRecord.topic}</dd>
+                    <dd className="font-semibold text-[#143f34] tabular-nums">{activeBooking.phone}</dd>
                   </div>
-                )}
-              </dl>
+                  <div>
+                    <dt className="text-xs text-[#64786c]">
+                      {lang === 'en' ? 'Booked Date & Time' : lang === 'hi' ? 'बुक तारीख और समय' : 'બુક કરેલ તારીખ અને સમય'}
+                    </dt>
+                    <dd className="font-semibold text-[#155340] tabular-nums">
+                      {formatDisplayDate(activeBooking.date)} · {format12Hour(activeBooking.slot)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs text-[#64786c]">
+                      {lang === 'en' ? 'Consultation Mode' : lang === 'hi' ? 'परामर्श प्रकार' : 'મુલાકાતનો પ્રકાર'}
+                    </dt>
+                    <dd className="font-semibold text-[#143f34]">
+                      {getModeLabel(activeBooking.mode, lang)}
+                    </dd>
+                  </div>
+                  {activeBooking.doctorName && (
+                    <div>
+                      <dt className="text-xs text-[#64786c]">
+                        {lang === 'en' ? 'Doctor' : lang === 'hi' ? 'डॉक्टर' : 'ડૉક્ટર'}
+                      </dt>
+                      <dd className="font-semibold text-[#143f34]">{activeBooking.doctorName}</dd>
+                    </div>
+                  )}
+                  {activeBooking.topic && (
+                    <div>
+                      <dt className="text-xs text-[#64786c]">
+                        {lang === 'en' ? 'Concern' : lang === 'hi' ? 'समस्या' : 'સલાહનો વિષય'}
+                      </dt>
+                      <dd className="font-semibold text-[#143f34]">{activeBooking.topic}</dd>
+                    </div>
+                  )}
+                  {activeBooking.notes && (
+                    <div className="sm:col-span-2">
+                      <dt className="text-xs text-[#64786c]">
+                        {lang === 'en' ? 'Notes' : lang === 'hi' ? 'विवरण' : 'નોંધ'}
+                      </dt>
+                      <dd className="text-sm text-[#355348]">{activeBooking.notes}</dd>
+                    </div>
+                  )}
+                </dl>
 
-              <p className="text-xs leading-relaxed text-[#4f675b]">
-                {lang === 'en'
-                  ? 'Tap below to send these details to the clinic WhatsApp. Your slot is finalized once the clinic replies to confirm.'
-                  : lang === 'hi'
-                    ? 'नीचे दिए बटन से यह विवरण क्लिनिक के WhatsApp पर भेजें। क्लिनिक से पुष्टि मिलते ही समय पक्का होगा।'
-                    : 'નીચેના બટનથી આ વિગતો ક્લિનિકના WhatsApp પર મોકલો. ક્લિનિક તરફથી સમયની પુષ્ટિ થયા પછી મુલાકાત નક્કી થશે.'}
-              </p>
-
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <a
-                  href={buildWhatsAppBookingUrl(confirmedRecord, lang)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#155340] px-5 py-3 text-sm font-semibold text-white hover:bg-[#103e32]"
-                >
+                <div className="mt-3 border-t border-[#e6decb] pt-2.5 text-xs text-[#5a7165]">
                   {lang === 'en'
-                    ? 'Send on WhatsApp'
+                    ? `Consultation Fee: ₹${config.fee} (Free Nadi Parikshan included)`
                     : lang === 'hi'
-                      ? 'WhatsApp पर भेजें'
-                      : 'WhatsApp પર વિનંતી મોકલો'}
-                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                </a>
-
-                <button
-                  type="button"
-                  onClick={() => downloadCalendarInvite(confirmedRecord, config.addressEn)}
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#c9d4cb] bg-white px-4 py-2.5 text-sm font-semibold text-[#143f34] hover:bg-[#f4efe2]"
-                >
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                  .ICS
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#c9d4cb] bg-white px-4 py-2.5 text-sm font-semibold text-[#143f34] hover:bg-[#f4efe2]"
-                >
-                  <Printer className="h-4 w-4" aria-hidden="true" />
-                </button>
+                      ? `परामर्श शुल्क: ₹${config.fee} (निःशुल्क नाड़ी परीक्षण शामिल)`
+                      : `કન્સલ્ટેશન ફી: ₹${config.fee} (નિઃશુલ્ક નાડી પરીક્ષણ સાથે)`}
+                </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  setConfirmedRecord(null);
-                  setNotes('');
-                }}
-                className="text-sm font-semibold text-[#8c440e] underline underline-offset-4 hover:text-[#5d2d09]"
-              >
-                {lang === 'en'
-                  ? 'Book another appointment'
-                  : lang === 'hi'
-                    ? 'दूसरी अपॉइंटमेंट बुक करें'
-                    : 'બીજી મુલાકાત બુક કરો'}
-              </button>
+              {/* Ticket Actions */}
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+                <button
+                  type="button"
+                  disabled={pdfDownloading}
+                  onClick={() => handleDownloadPdf(activeBooking)}
+                  className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#a95512] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#8c440e] disabled:opacity-60"
+                >
+                  <FileDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {pdfDownloading
+                    ? lang === 'en'
+                      ? 'Preparing PDF...'
+                      : lang === 'hi'
+                        ? 'PDF बन रही है...'
+                        : 'PDF બની રહી છે...'
+                    : lang === 'en'
+                      ? 'Download Ticket PDF'
+                      : lang === 'hi'
+                        ? 'टिकट PDF डाउनलोड करें'
+                        : 'ટિકિટ PDF ડાઉનલોડ કરો'}
+                </button>
+
+                <a
+                  href={buildWhatsAppBookingUrl(activeBooking, lang)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => {
+                    leftForWhatsAppRef.current = true;
+                  }}
+                  className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#155340] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#103e32]"
+                >
+                  <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  {lang === 'en'
+                    ? 'Resend on WhatsApp'
+                    : lang === 'hi'
+                      ? 'WhatsApp पर भेजें'
+                      : 'WhatsApp પર મોકલો'}
+                  <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </a>
+
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => downloadCalendarInvite(activeBooking, config.addressEn)}
+                    className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl border border-[#c9d4cb] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#143f34] hover:bg-[#f4efe2] sm:flex-none"
+                  >
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                    .ICS
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    aria-label="Print ticket"
+                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#c9d4cb] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#143f34] hover:bg-[#f4efe2]"
+                  >
+                    <Printer className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e8e3d6] pt-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectActiveBooking(null);
+                    setReturnedFromWhatsApp(false);
+                    setNotes('');
+                  }}
+                  className="text-sm font-semibold text-[#155340] underline underline-offset-4 hover:text-[#103e32]"
+                >
+                  {lang === 'en'
+                    ? '+ Book another time slot'
+                    : lang === 'hi'
+                      ? '+ दूसरा समय स्लॉट बुक करें'
+                      : '+ બીજો સ્લોટ બુક કરો'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onUpdateAppointmentStatus(activeBooking.id, 'cancelled');
+                    onSelectActiveBooking(null);
+                    setReturnedFromWhatsApp(false);
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#8f2d14] hover:underline"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  {lang === 'en' ? 'Cancel this booking' : lang === 'hi' ? 'यह बुकिंग रद्द करें' : 'આ બુકિંગ રદ કરો'}
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-3.5" noValidate>
+              {upcomingBooking && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#b8dac3] bg-[#edf8f0] px-3.5 py-2.5 text-xs text-[#143f34]">
+                  <span className="flex items-center gap-1.5 font-medium">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#155340]" aria-hidden="true" />
+                    {lang === 'en'
+                      ? `Booked slot: ${formatDisplayDate(upcomingBooking.date)} · ${format12Hour(upcomingBooking.slot)} (${upcomingBooking.refCode})`
+                      : lang === 'hi'
+                        ? `बुक स्लॉट: ${formatDisplayDate(upcomingBooking.date)} · ${format12Hour(upcomingBooking.slot)} (${upcomingBooking.refCode})`
+                        : `બુક થયેલ સ્લોટ: ${formatDisplayDate(upcomingBooking.date)} · ${format12Hour(upcomingBooking.slot)} (${upcomingBooking.refCode})`}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => onSelectActiveBooking(upcomingBooking.id)}
+                    className="font-semibold text-[#155340] underline underline-offset-4"
+                  >
+                    {lang === 'en' ? 'View Ticket' : lang === 'hi' ? 'टिकट देखें' : 'ટિકિટ જુઓ'}
+                  </button>
+                </div>
+              )}
+
               {attachedDosha && (
                 <div className="flex items-center justify-between gap-2 rounded-xl border border-[#d6dfd2] bg-[#f3f7f1] px-3.5 py-2.5 text-xs text-[#143f34]">
                   <span>
@@ -475,7 +661,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 </label>
               </div>
 
-              {/* Clickable OPD Time Slots */}
+              {/* Clickable OPD Time Slots with Booked Indicators */}
               <div>
                 <p className="flex items-center gap-1.5 text-sm font-medium text-[#143f34]">
                   <Clock className="h-4 w-4 text-[#a95512]" aria-hidden="true" />
@@ -492,20 +678,31 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                       {lang === 'en' ? 'Morning OPD' : lang === 'hi' ? 'सुबह की OPD' : 'સવારનો સમય'}
                     </p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      {TIME_SLOTS.morning.map((s) => (
-                        <button
-                          key={s}
-                          type="button"
-                          onClick={() => setSlot(s)}
-                          className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs font-semibold tabular-nums transition-colors ${
-                            slot === s
-                              ? 'border-[#155340] bg-[#155340] text-white'
-                              : 'border-[#d2ddd5] bg-[#fbfdf9] text-[#2d4a3f] hover:border-[#155340]'
-                          }`}
-                        >
-                          {format12Hour(s)}
-                        </button>
-                      ))}
+                      {TIME_SLOTS.morning.map((s) => {
+                        const isBooked = bookedSlotsOnDate.has(s);
+                        return (
+                          <button
+                            key={s}
+                            type="button"
+                            disabled={isBooked}
+                            onClick={() => setSlot(s)}
+                            className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs font-semibold tabular-nums transition-colors ${
+                              isBooked
+                                ? 'cursor-not-allowed border-[#c5dccb] bg-[#ebf6ee] text-[#155340]/75'
+                                : slot === s
+                                  ? 'border-[#155340] bg-[#155340] text-white'
+                                  : 'border-[#d2ddd5] bg-[#fbfdf9] text-[#2d4a3f] hover:border-[#155340]'
+                            }`}
+                          >
+                            {format12Hour(s)}
+                            {isBooked && (
+                              <span className="ml-1 text-[10px] font-bold">
+                                · {lang === 'en' ? 'Booked' : lang === 'hi' ? 'बुक' : 'બુક'}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 
@@ -514,20 +711,31 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                       {lang === 'en' ? 'Evening OPD' : lang === 'hi' ? 'शाम की OPD' : 'બપોર / સાંજનો સમય'}
                     </p>
                     <div className="mt-1.5 flex flex-wrap gap-1.5">
-                      {TIME_SLOTS.evening.map((s) => (
-                        <button
-                          key={s}
-                          type="button"
-                          onClick={() => setSlot(s)}
-                          className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs font-semibold tabular-nums transition-colors ${
-                            slot === s
-                              ? 'border-[#155340] bg-[#155340] text-white'
-                              : 'border-[#d2ddd5] bg-[#fbfdf9] text-[#2d4a3f] hover:border-[#155340]'
-                          }`}
-                        >
-                          {format12Hour(s)}
-                        </button>
-                      ))}
+                      {TIME_SLOTS.evening.map((s) => {
+                        const isBooked = bookedSlotsOnDate.has(s);
+                        return (
+                          <button
+                            key={s}
+                            type="button"
+                            disabled={isBooked}
+                            onClick={() => setSlot(s)}
+                            className={`min-h-[36px] rounded-lg border px-3 py-1 text-xs font-semibold tabular-nums transition-colors ${
+                              isBooked
+                                ? 'cursor-not-allowed border-[#c5dccb] bg-[#ebf6ee] text-[#155340]/75'
+                                : slot === s
+                                  ? 'border-[#155340] bg-[#155340] text-white'
+                                  : 'border-[#d2ddd5] bg-[#fbfdf9] text-[#2d4a3f] hover:border-[#155340]'
+                            }`}
+                          >
+                            {format12Hour(s)}
+                            {isBooked && (
+                              <span className="ml-1 text-[10px] font-bold">
+                                · {lang === 'en' ? 'Booked' : lang === 'hi' ? 'बुक' : 'બુક'}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
@@ -601,20 +809,20 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 type="submit"
                 className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#103e32]"
               >
-                <Calendar className="h-4 w-4" aria-hidden="true" />
+                <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {lang === 'en'
-                  ? 'Generate Booking Pass & Send to WhatsApp'
+                  ? 'Book Slot & Send on WhatsApp'
                   : lang === 'hi'
-                    ? 'बुकिंग पास बनाएं और WhatsApp पर भेजें'
-                    : 'બુકિંગ સ્લિપ બનાવો અને WhatsApp પર મોકલો'}
+                    ? 'स्लॉट बुक करें और WhatsApp पर भेजें'
+                    : 'સ્લોટ બુક કરો અને WhatsApp પર મોકલો'}
               </button>
 
               <p className="text-xs leading-relaxed text-[#52685a]">
                 {lang === 'en'
-                  ? 'Review details inside WhatsApp before pressing Send. Appointment is confirmed once the clinic replies.'
+                  ? 'One click generates your confirmed ticket, books your chosen slot, and opens WhatsApp with your details.'
                   : lang === 'hi'
-                    ? 'WhatsApp में विवरण जांचकर Send दबाएं। क्लिनिक से पुष्टि होने पर समय तय होगा।'
-                    : 'WhatsAppમાં વિગતો તપાસીને Send દબાવો. ક્લિનિક તરફથી સમયની પુષ્ટિ થયા પછી મુલાકાત નક્કી થશે.'}
+                    ? 'एक क्लिक करते ही आपका टिकट बन जाएगा, स्लॉट बुक हो जाएगा और WhatsApp में संदेश खुल जाएगा।'
+                    : 'એક ક્લિક કરતા જ તમારી ટિકિટ બની જશે, સ્લોટ બુક થઈ જશે અને WhatsAppમાં વિગતો સાથે મેસેજ ખૂલી જશે.'}
               </p>
             </form>
           )}
@@ -657,21 +865,47 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     <span className="font-bold text-[#143f34] tabular-nums">
                       {apt.refCode} · {apt.name}
                     </span>
-                    <span className="text-xs font-semibold text-[#8c440e]">
+                    <span
+                      className={`text-xs font-semibold ${
+                        apt.status === 'cancelled' ? 'text-[#8f2d14]' : 'text-[#155340]'
+                      }`}
+                    >
                       {apt.status === 'confirmed'
-                        ? lang === 'en' ? 'Confirmed' : lang === 'hi' ? 'पुष्ट' : 'નક્કી થયેલ'
+                        ? lang === 'en' ? 'Slot Booked' : lang === 'hi' ? 'स्लॉट बुक' : 'સ્લોટ બુક'
                         : apt.status === 'cancelled'
                           ? lang === 'en' ? 'Cancelled' : lang === 'hi' ? 'रद्द' : 'રદ'
                           : apt.status === 'completed'
                             ? lang === 'en' ? 'Completed' : lang === 'hi' ? 'पूर्ण' : 'પૂર્ણ'
-                            : lang === 'en' ? 'Pending Reply' : lang === 'hi' ? 'पुष्टि शेष' : 'પુષ્ટિ બાકી'}
+                            : lang === 'en' ? 'Booked' : lang === 'hi' ? 'बुक' : 'બુક'}
                     </span>
                   </div>
                   <p className="mt-1 text-xs text-[#4f675b] tabular-nums">
-                    {apt.date} · {format12Hour(apt.slot)} · {getModeLabel(apt.mode, lang)}
+                    {formatDisplayDate(apt.date)} · {format12Hour(apt.slot)} · {getModeLabel(apt.mode, lang)}
                     {apt.topic ? ` · ${apt.topic}` : ''}
                   </p>
-                  <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <div className="mt-3 flex flex-wrap items-center gap-4">
+                    {apt.status !== 'cancelled' && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onSelectActiveBooking(apt.id);
+                            setHistoryOpen(false);
+                          }}
+                          className="text-xs font-semibold text-[#8c440e] underline underline-offset-4"
+                        >
+                          {lang === 'en' ? 'View Ticket' : lang === 'hi' ? 'टिकट देखें' : 'ટિકિટ જુઓ'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDownloadPdf(apt)}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[#155340] underline underline-offset-4"
+                        >
+                          <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                          PDF
+                        </button>
+                      </>
+                    )}
                     <a
                       href={buildWhatsAppBookingUrl(apt, lang)}
                       target="_blank"
@@ -683,7 +917,12 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     {apt.status !== 'cancelled' && (
                       <button
                         type="button"
-                        onClick={() => onUpdateAppointmentStatus(apt.id, 'cancelled')}
+                        onClick={() => {
+                          onUpdateAppointmentStatus(apt.id, 'cancelled');
+                          if (activeBooking?.id === apt.id) {
+                            onSelectActiveBooking(null);
+                          }
+                        }}
                         className="inline-flex items-center gap-1 text-xs font-medium text-[#8f2d14] hover:underline"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />

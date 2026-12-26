@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   Check,
+  CheckCircle2,
   Copy,
   ExternalLink,
   MapPin,
@@ -10,14 +11,16 @@ import {
   X,
 } from 'lucide-react';
 import { CLINIC_ASSETS, UI_STRINGS, pickText } from '../data/clinicData';
-import type { ClinicConfig, Lang } from '../types';
-import { getClinicLiveStatus } from '../utils/clinicHelpers';
+import type { AppointmentRecord, ClinicConfig, Lang } from '../types';
+import { format12Hour, formatDisplayDate, getClinicLiveStatus } from '../utils/clinicHelpers';
 
 interface HeaderHeroProps {
   lang: Lang;
   onLangChange: (lang: Lang) => void;
   config: ClinicConfig;
   onOpenDosha: () => void;
+  upcomingBooking: AppointmentRecord | null;
+  onViewTicket: (id: string) => void;
 }
 
 export const HeaderHero: React.FC<HeaderHeroProps> = ({
@@ -25,9 +28,12 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
   onLangChange,
   config,
   onOpenDosha,
+  upcomingBooking,
+  onViewTicket,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [bannerDismissed, setBannerDismissed] = useState(false);
 
   const liveStatus = useMemo(() => getClinicLiveStatus(config), [config]);
 
@@ -54,6 +60,58 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
       {config.announcementEnabled && (
         <div className="bg-[#103e32] px-4 py-1.5 text-center text-[13px] font-medium text-[#ffedc8]">
           {pickText(config.announcement, lang)}
+        </div>
+      )}
+
+      {upcomingBooking && !bannerDismissed && (
+        <div
+          role="status"
+          className="border-b border-[#c5dccb] bg-[#ebf6ee] px-3.5 py-2 text-[#143f34]"
+        >
+          <div className="mx-auto flex max-w-[1220px] flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#155340]" aria-hidden="true" />
+              <p className="min-w-0 font-medium leading-snug">
+                {lang === 'en' ? (
+                  <>
+                    <strong>Slot Booked:</strong> {formatDisplayDate(upcomingBooking.date)} at{' '}
+                    <span className="tabular-nums">{format12Hour(upcomingBooking.slot)}</span> (Ticket:{' '}
+                    <strong className="text-[#8c440e] tabular-nums">{upcomingBooking.refCode}</strong>)
+                  </>
+                ) : lang === 'hi' ? (
+                  <>
+                    <strong>आपका स्लॉट बुक हो गया है:</strong> {formatDisplayDate(upcomingBooking.date)} ·{' '}
+                    <span className="tabular-nums">{format12Hour(upcomingBooking.slot)}</span> (टिकट:{' '}
+                    <strong className="text-[#8c440e] tabular-nums">{upcomingBooking.refCode}</strong>)
+                  </>
+                ) : (
+                  <>
+                    <strong>તમારો બુકિંગ સ્લોટ બુક થઈ ગયો છે:</strong>{' '}
+                    {formatDisplayDate(upcomingBooking.date)} ·{' '}
+                    <span className="tabular-nums">{format12Hour(upcomingBooking.slot)}</span> (ટિકિટ:{' '}
+                    <strong className="text-[#8c440e] tabular-nums">{upcomingBooking.refCode}</strong>)
+                  </>
+                )}
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onViewTicket(upcomingBooking.id)}
+                className="rounded-lg bg-[#155340] px-3 py-1 text-xs font-semibold text-white transition-colors hover:bg-[#103e32]"
+              >
+                {lang === 'en' ? 'View Ticket' : lang === 'hi' ? 'टिकट देखें' : 'ટિકિટ જુઓ'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setBannerDismissed(true)}
+                aria-label="Dismiss booking notice"
+                className="inline-flex h-6 w-6 items-center justify-center rounded-md text-[#355348] hover:bg-[#d9ecde]"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
         </div>
       )}
 

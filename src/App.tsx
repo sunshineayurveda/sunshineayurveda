@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { HeaderHero } from './components/HeaderHero';
 import { TeamSection } from './components/TeamSection';
 import { TreatmentsSection } from './components/TreatmentsSection';
@@ -21,13 +21,14 @@ import type {
   Lang,
   PatientReview,
 } from './types';
-import { loadFromStorage, saveToStorage } from './utils/clinicHelpers';
+import { getTodayISO, loadFromStorage, saveToStorage } from './utils/clinicHelpers';
 
 const STORAGE_KEYS = {
   lang: 'sunshine_ayurveda_lang_v1',
   config: 'sunshine_ayurveda_config_v1',
   reviews: 'sunshine_ayurveda_reviews_v1',
   appointments: 'sunshine_ayurveda_appointments_v1',
+  activeBooking: 'sunshine_ayurveda_active_booking_v1',
   gallery: 'sunshine_ayurveda_gallery_v1',
 };
 
@@ -41,6 +42,9 @@ export default function App() {
   );
   const [appointments, setAppointments] = useState<AppointmentRecord[]>(() =>
     loadFromStorage<AppointmentRecord[]>(STORAGE_KEYS.appointments, [])
+  );
+  const [activeBookingId, setActiveBookingId] = useState<string | null>(() =>
+    loadFromStorage<string | null>(STORAGE_KEYS.activeBooking, null)
   );
   const [gallery] = useState<GalleryPhoto[]>(() =>
     loadFromStorage<GalleryPhoto[]>(STORAGE_KEYS.gallery, INITIAL_GALLERY)
@@ -64,22 +68,42 @@ export default function App() {
     saveToStorage(STORAGE_KEYS.appointments, appointments);
   }, [appointments]);
 
+  useEffect(() => {
+    saveToStorage(STORAGE_KEYS.activeBooking, activeBookingId);
+  }, [activeBookingId]);
+
+  const activeBooking = useMemo(
+    () =>
+      appointments.find((a) => a.id === activeBookingId && a.status !== 'cancelled') ?? null,
+    [appointments, activeBookingId]
+  );
+
+  const upcomingBooking = useMemo(() => {
+    const today = getTodayISO();
+    return (
+      appointments.find((a) => a.status !== 'cancelled' && a.date >= today) ?? null
+    );
+  }, [appointments]);
+
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
   };
 
   const handleSelectDoctorToBook = (doctor: DoctorProfile) => {
     setSelectedDoctorId(doctor.id);
+    setActiveBookingId(null);
     scrollToSection('book');
   };
 
   const handleBookTopic = (topicTitle: string) => {
     setSelectedTopic(topicTitle);
+    setActiveBookingId(null);
     scrollToSection('book');
   };
 
   const handleAttachDoshaToBooking = (summaryText: string) => {
     setAttachedDosha(summaryText);
+    setActiveBookingId(null);
     scrollToSection('book');
   };
 
@@ -90,6 +114,7 @@ export default function App() {
         lang
       )
     );
+    setActiveBookingId(null);
     scrollToSection('book');
   };
 
@@ -100,6 +125,7 @@ export default function App() {
 
   const handleAddAppointment = (record: AppointmentRecord) => {
     setAppointments((prev) => [record, ...prev]);
+    setActiveBookingId(record.id);
   };
 
   const handleUpdateAppointmentStatus = (
@@ -109,6 +135,14 @@ export default function App() {
     setAppointments((prev) =>
       prev.map((a) => (a.id === id ? { ...a, status } : a))
     );
+    if (status === 'cancelled' && activeBookingId === id) {
+      setActiveBookingId(null);
+    }
+  };
+
+  const handleViewTicket = (id: string) => {
+    setActiveBookingId(id);
+    scrollToSection('book');
   };
 
   const handleSubmitReview = (review: PatientReview) => {
@@ -122,6 +156,8 @@ export default function App() {
         onLangChange={setLang}
         config={config}
         onOpenDosha={handleOpenDosha}
+        upcomingBooking={upcomingBooking}
+        onViewTicket={handleViewTicket}
       />
 
       <TeamSection
@@ -149,7 +185,10 @@ export default function App() {
         attachedDosha={attachedDosha}
         onClearDosha={() => setAttachedDosha('')}
         appointments={appointments}
+        activeBooking={activeBooking}
+        upcomingBooking={upcomingBooking}
         onAddAppointment={handleAddAppointment}
+        onSelectActiveBooking={setActiveBookingId}
         onUpdateAppointmentStatus={handleUpdateAppointmentStatus}
       />
 

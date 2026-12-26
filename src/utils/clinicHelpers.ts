@@ -148,6 +148,23 @@ export function buildWhatsAppBookingUrl(record: AppointmentRecord, lang: Lang): 
   return `https://wa.me/91${record.whatsappTarget}?text=${encodeURIComponent(lines.join('\n'))}`;
 }
 
+export function openWhatsAppUrl(url: string): void {
+  const link = document.createElement('a');
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+
+export function formatDisplayDate(isoDate: string): string {
+  if (!isoDate || !isoDate.includes('-')) return isoDate;
+  const [y, m, d] = isoDate.split('-');
+  return `${d}/${m}/${y}`;
+}
+
 export function downloadCalendarInvite(record: AppointmentRecord, address: string): void {
   const dateCompact = record.date.replace(/-/g, '');
   const [h, m] = (record.slot || '10:00').split(':').map(Number);

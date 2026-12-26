@@ -2367,6 +2367,7 @@
     if (!root) return;
     if (isAdminRoute()) {
       document.title = 'Admin Panel — Sunshine Ayurveda Clinic';
+      window.DhanvantariBot?.syncContext(state.lang, state.config);
       root.innerHTML = renderAdminPortal();
       bindDynamicListeners();
       return;
@@ -2385,6 +2386,7 @@
       renderModals();
 
     bindDynamicListeners();
+    window.DhanvantariBot?.syncContext(state.lang, state.config);
   }
 
   function bindDynamicListeners() {
@@ -3387,6 +3389,14 @@
   }
   window.addEventListener('hashchange', handleRouteChange);
   window.addEventListener('popstate', handleRouteChange);
+  window.addEventListener('dhanvantari-book-topic', (e) => {
+    const topic = e.detail?.topic || '';
+    if (topic) state.form.topic = topic;
+    state.activeBookingId = null;
+    persistAll();
+    render();
+    scrollToId('book');
+  });
 
   window.addEventListener('sunshine-firebase-ready', () => {
     startPublicFirebaseSync();

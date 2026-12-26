@@ -149,6 +149,56 @@
   }
 }
 
+.dhan-launcher {
+  position: fixed;
+  right: 14px;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+}
+
+.dhan-window {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  height: min(72vh, 560px);
+  height: min(72dvh, 560px);
+  max-height: calc(100vh - 108px);
+  max-height: calc(100dvh - 108px);
+}
+
+.dhan-title {
+  line-height: 1.48;
+  padding-top: 2px;
+  padding-bottom: 2px;
+  overflow: visible;
+}
+
+@media (min-width: 640px) {
+  .dhan-window {
+    left: auto;
+    right: 16px;
+    width: 400px;
+  }
+}
+
+@media (min-width: 768px) {
+  .dhan-launcher {
+    right: 24px;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  .dhan-window {
+    right: 24px;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    max-height: calc(100vh - 56px);
+    max-height: calc(100dvh - 56px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;

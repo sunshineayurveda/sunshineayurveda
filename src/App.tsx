@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { BookingSection } from './components/BookingSection';
+import { DhanvantariChatbot } from './components/DhanvantariChatbot';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { GalleryFaqFooter } from './components/GalleryFaqFooter';
 import { HeaderHero } from './components/HeaderHero';
@@ -269,6 +270,12 @@ export default function App() {
           lang={lang}
           config={config}
           gallery={gallery}
+        />
+
+        <DhanvantariChatbot
+          lang={lang}
+          config={config}
+          onBookTopic={handleBookTopic}
         />
       </div>
     </ErrorBoundary>

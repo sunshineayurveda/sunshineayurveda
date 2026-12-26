@@ -100,7 +100,7 @@
     msgCircle: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>',
     calEmpty: '<svg class="mx-auto h-9 w-9 text-[#8ca094]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>',
     verifiedBadge: '<svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
-    play: '<svg class="h-7 w-7 translate-x-0.5 fill-current" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
+    play: '<svg class="h-5 w-5 translate-x-0.5 fill-current" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
   };
 
   // Helpers
@@ -1506,8 +1506,8 @@
 
     return `
       <section id="reviews" class="section-cv px-4 py-9 md:px-8 md:py-11" style="background: linear-gradient(115deg, #f4eddc 0%, #ecf4eb 100%);">
-        <div class="mx-auto max-w-[1060px]">
-          <div class="grid grid-cols-1 items-center gap-5 rounded-[22px] border border-[#e3d3b2] bg-white p-4 sm:rounded-[26px] sm:gap-6 sm:p-6 lg:grid-cols-[0.95fr_1.15fr] lg:p-7">
+        <div class="mx-auto max-w-[940px]">
+          <div class="grid grid-cols-1 items-center gap-5 rounded-[22px] border border-[#e3d3b2] bg-white p-4 sm:rounded-[26px] sm:gap-6 sm:p-6 lg:grid-cols-2 lg:p-6">
             <div class="flex min-w-0 flex-col items-center text-center">
               <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda" loading="lazy" decoding="async" class="w-24 max-w-[136px] sm:w-32" />
               <h2 class="mt-2.5 text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-[#143f34]">${t(UI_STRINGS.reviews.heading, lang)}</h2>
@@ -1522,7 +1522,7 @@
             <div class="min-w-0">
               ${showcasePanel === 'videos' ? `
                 <div>
-                  <div class="mx-auto max-w-[300px] overflow-hidden rounded-2xl border border-[#e3d3b2]/70 ${curGuide.thumbPosition === 'center' ? 'bg-white' : 'bg-[#103e32]'}">
+                  <div class="mx-auto max-w-[205px] overflow-hidden rounded-2xl border border-[#e3d3b2]/70 sm:max-w-[225px] ${curGuide.thumbPosition === 'center' ? 'bg-white' : 'bg-[#103e32]'}">
                     ${state.videoErrors[curGuide.id] ? `
                       <div class="relative aspect-[9/16] w-full">
                         <img src="${curGuide.poster}" alt="${escapeHtml(t(curGuide.title, lang))}" loading="lazy" decoding="async" class="h-full w-full object-contain" />
@@ -1537,11 +1537,11 @@
                       <button type="button" data-action="play-guide-video" data-id="${curGuide.id}" aria-label="${lang === 'en' ? 'Play video' : lang === 'hi' ? 'वीडियो चलाएं' : 'વિડિયો જુઓ'}: ${escapeHtml(t(curGuide.title, lang))}" class="group relative block aspect-[9/16] w-full overflow-hidden text-left focus:outline-none">
                         <img src="${curGuide.poster}" alt="${escapeHtml(t(curGuide.title, lang))}" loading="lazy" decoding="async" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]" />
                         <div class="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors group-hover:bg-black/30">
-                          <span class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-[#103e32] shadow-lg transition-transform duration-200 group-hover:scale-105">${ICONS.play}</span>
+                          <span class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-[#103e32] shadow-lg transition-transform duration-200 group-hover:scale-105">${ICONS.play}</span>
                         </div>
-                        <div class="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/80 via-black/35 to-transparent px-4 pt-8 pb-3 text-xs font-semibold text-white">
+                        <div class="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3 pt-6 pb-2.5 text-[11px] font-semibold text-white">
                           <span>${lang === 'en' ? 'Tap to play' : lang === 'hi' ? 'चलाने के लिए दबाएं' : 'વિડિયો પ્લે કરો'}</span>
-                          <span class="rounded bg-black/55 px-2 py-0.5 tabular-nums">${escapeHtml(curGuide.duration)}</span>
+                          <span class="rounded bg-black/55 px-1.5 py-0.5 tabular-nums">${escapeHtml(curGuide.duration)}</span>
                         </div>
                       </button>
                     `}
@@ -1555,7 +1555,7 @@
                     <span class="text-sm font-semibold text-[#143f34] tabular-nums">${guideIndex + 1} / ${GUIDE_VIDEOS.length}</span>
                     <button type="button" data-action="guide-next" aria-label="Next video" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]">${ICONS.chevRight}</button>
                   </div>
-                  <div id="guide-thumb-strip" class="thumb-strip relative mx-auto mt-3 flex max-w-[360px] flex-nowrap gap-2 overflow-x-auto pb-1.5 scroll-smooth snap-x snap-mandatory">
+                  <div id="guide-thumb-strip" class="thumb-strip relative mx-auto mt-3 flex max-w-[300px] flex-nowrap gap-2 overflow-x-auto pb-1.5 scroll-smooth snap-x snap-mandatory sm:max-w-[320px]">
                     ${GUIDE_VIDEOS.map((g, i) => `<button type="button" data-action="guide-set" data-idx="${i}" data-thumb-idx="${i}" class="w-[calc((100%-2rem)/5)] shrink-0 snap-start overflow-hidden rounded-xl border-2 p-0.5 transition-colors ${i === guideIndex ? 'border-[#bd842f]' : 'border-transparent opacity-75 hover:opacity-100'}"><img src="${g.poster}" alt="" loading="lazy" decoding="async" class="aspect-square w-full rounded-lg object-cover ${g.thumbPosition === 'center' ? 'object-center' : 'object-top'}" /></button>`).join('')}
                   </div>
                 </div>

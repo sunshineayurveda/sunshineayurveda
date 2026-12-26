@@ -79,9 +79,9 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
         background: 'linear-gradient(115deg, #f4eddc 0%, #ecf4eb 100%)',
       }}
     >
-      <div className="mx-auto max-w-[1060px]">
+      <div className="mx-auto max-w-[940px]">
         {/* Reference Signature Split Showcase Card */}
-        <div className="grid grid-cols-1 items-center gap-5 rounded-[22px] border border-[#e3d3b2] bg-white p-4 sm:rounded-[26px] sm:gap-6 sm:p-6 lg:grid-cols-[0.95fr_1.15fr] lg:p-7">
+        <div className="grid grid-cols-1 items-center gap-5 rounded-[22px] border border-[#e3d3b2] bg-white p-4 sm:rounded-[26px] sm:gap-6 sm:p-6 lg:grid-cols-2 lg:p-6">
           {/* Intro Column */}
           <div className="flex min-w-0 flex-col items-center text-center">
             <img
@@ -166,7 +166,7 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                 }}
               >
                 <div
-                  className={`mx-auto max-w-[300px] overflow-hidden rounded-2xl border border-[#e3d3b2]/70 ${
+                  className={`mx-auto max-w-[205px] overflow-hidden rounded-2xl border border-[#e3d3b2]/70 sm:max-w-[225px] ${
                     currentGuide.thumbPosition === 'center' ? 'bg-white' : 'bg-[#103e32]'
                   }`}
                 >
@@ -222,13 +222,13 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                         className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
                       />
                       <div className="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors group-hover:bg-black/30">
-                        <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-[#103e32] shadow-lg transition-transform duration-200 group-hover:scale-105">
-                          <Play className="h-7 w-7 translate-x-0.5 fill-current" aria-hidden="true" />
+                        <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-[#103e32] shadow-lg transition-transform duration-200 group-hover:scale-105">
+                          <Play className="h-5 w-5 translate-x-0.5 fill-current" aria-hidden="true" />
                         </span>
                       </div>
-                      <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/80 via-black/35 to-transparent px-4 pt-8 pb-3 text-xs font-semibold text-white">
+                      <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3 pt-6 pb-2.5 text-[11px] font-semibold text-white">
                         <span>{lang === 'en' ? 'Tap to play' : lang === 'hi' ? 'चलाने के लिए दबाएं' : 'વિડિયો પ્લે કરો'}</span>
-                        <span className="rounded bg-black/55 px-2 py-0.5 tabular-nums">{currentGuide.duration}</span>
+                        <span className="rounded bg-black/55 px-1.5 py-0.5 tabular-nums">{currentGuide.duration}</span>
                       </div>
                     </button>
                   )}
@@ -276,7 +276,7 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                 {/* Single-line scrollable thumbnail strip (5 visible at a time) */}
                 <div
                   ref={thumbStripRef}
-                  className="thumb-strip relative mx-auto mt-3 flex max-w-[360px] flex-nowrap gap-2 overflow-x-auto pb-1.5 scroll-smooth snap-x snap-mandatory"
+                  className="thumb-strip relative mx-auto mt-3 flex max-w-[300px] flex-nowrap gap-2 overflow-x-auto pb-1.5 scroll-smooth snap-x snap-mandatory sm:max-w-[320px]"
                 >
                   {GUIDE_VIDEOS.map((g, i) => (
                     <button

@@ -1,0 +1,199 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedOwner() {
+      return isVerifiedEmail() && request.auth.token.email == 'sunshineayurveda04@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedOwner() || (
+        isVerifiedEmail() &&
+        exists(/databases/$(database)/documents/adminEmails/$(request.auth.token.email))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlotKey(slotKey) {
+      return slotKey is string &&
+        slotKey.size() == 16 &&
+        slotKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidAppointmentData(data) {
+      return data.keys().hasAll([
+        'refCode', 'name', 'phone', 'doctorId', 'doctorName', 'topic',
+        'mode', 'date', 'slot', 'slotKey', 'whatsappTarget', 'hasReports',
+        'notes', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'refCode', 'name', 'phone', 'doctorId', 'doctorName', 'topic',
+        'mode', 'date', 'slot', 'slotKey', 'whatsappTarget', 'hasReports',
+        'doshaResult', 'notes', 'status', 'createdAt', 'updatedAt'
+      ]) &&
+      data.refCode is string && data.refCode.size() >= 12 && data.refCode.size() <= 20 &&
+      data.refCode.matches('^SA-[0-9]{4}-[0-9]{4}$') &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+      data.phone is string && data.phone.size() == 10 && data.phone.matches('^[6-9][0-9]{9}$') &&
+      data.doctorId is string && data.doctorId.size() <= 40 &&
+      data.doctorName is string && data.doctorName.size() <= 80 &&
+      data.topic is string && data.topic.size() <= 100 &&
+      data.mode is string && data.mode in ['clinic', 'online', 'call'] &&
+      data.date is string && data.date.size() == 10 && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+      data.slot is string && data.slot.size() == 5 && data.slot.matches('^[0-9]{2}:[0-9]{2}$') &&
+      isValidSlotKey(data.slotKey) &&
+      data.slotKey == data.date + '_' + data.slot[0:2] + '-' + data.slot[3:5] &&
+      data.whatsappTarget is string && data.whatsappTarget in ['9537531791', '9429621753'] &&
+      data.hasReports is bool &&
+      (!('doshaResult' in data) || (data.doshaResult is string && data.doshaResult.size() <= 120)) &&
+      data.notes is string && data.notes.size() <= 300 &&
+      data.status is string && data.status in ['pending', 'confirmed', 'completed', 'cancelled'] &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidBookedSlotData(data, slotKey) {
+      return data.keys().hasAll(['date', 'slot', 'appointmentId', 'createdAt']) &&
+        data.keys().hasOnly(['date', 'slot', 'appointmentId', 'createdAt']) &&
+        data.date is string && data.date.size() == 10 && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+        data.slot is string && data.slot.size() == 5 && data.slot.matches('^[0-9]{2}:[0-9]{2}$') &&
+        isValidId(data.appointmentId) &&
+        isValidSlotKey(slotKey) &&
+        slotKey == data.date + '_' + data.slot[0:2] + '-' + data.slot[3:5] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidClinicConfig(data) {
+      return data.keys().hasAll([
+        'fee', 'announcementEnabled', 'announcementGu', 'announcementEn', 'announcementHi', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'fee', 'announcementEnabled', 'announcementGu', 'announcementEn', 'announcementHi', 'updatedAt'
+      ]) &&
+      (data.fee is int || data.fee is float) && data.fee >= 0 && data.fee <= 50000 &&
+      data.announcementEnabled is bool &&
+      data.announcementGu is string && data.announcementGu.size() <= 300 &&
+      data.announcementEn is string && data.announcementEn.size() <= 300 &&
+      data.announcementHi is string && data.announcementHi.size() <= 300 &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidReviewData(data) {
+      return data.keys().hasAll(['author', 'stars', 'body', 'approved', 'verifiedByClinic', 'createdAt']) &&
+        data.keys().hasOnly(['author', 'stars', 'body', 'topic', 'approved', 'verifiedByClinic', 'createdAt']) &&
+        data.author is string && data.author.size() >= 1 && data.author.size() <= 50 &&
+        data.stars is int && data.stars >= 1 && data.stars <= 5 &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 700 &&
+        (!('topic' in data) || (data.topic is string && data.topic.size() <= 80)) &&
+        data.approved is bool &&
+        data.verifiedByClinic is bool &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAdminEmailData(data, emailId) {
+      return data.keys().hasAll(['email', 'addedBy', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'addedBy', 'createdAt']) &&
+        emailId is string && emailId.size() >= 5 && emailId.size() <= 120 &&
+        data.email is string && data.email == emailId &&
+        data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+        data.addedBy is string && data.addedBy.size() >= 5 && data.addedBy.size() <= 120 &&
+        data.createdAt is timestamp;
+    }
+
+    match /appointments/{appointmentId} {
+      allow get: if isValidId(appointmentId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(appointmentId) &&
+        isValidAppointmentData(incoming()) &&
+        incoming().status == 'confirmed' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/bookedSlots/$(incoming().slotKey)) &&
+        getAfter(/databases/$(database)/documents/bookedSlots/$(incoming().slotKey)).data.appointmentId == appointmentId;
+      allow update: if isValidId(appointmentId) &&
+        isAdmin() &&
+        isValidAppointmentData(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'notes', 'updatedAt']) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(appointmentId) && isAdmin();
+    }
+
+    match /bookedSlots/{slotKey} {
+      allow get: if isValidSlotKey(slotKey);
+      allow list: if existing().date is string && existing().slot is string;
+      allow create: if isValidSlotKey(slotKey) &&
+        isValidBookedSlotData(incoming(), slotKey) &&
+        incoming().createdAt == request.time &&
+        existsAfter(/databases/$(database)/documents/appointments/$(incoming().appointmentId)) &&
+        getAfter(/databases/$(database)/documents/appointments/$(incoming().appointmentId)).data.slotKey == slotKey;
+      allow update: if false;
+      allow delete: if isValidSlotKey(slotKey) && isAdmin();
+    }
+
+    match /clinicConfig/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if false;
+      allow create: if isValidId(configId) &&
+        configId == 'main' &&
+        isAdmin() &&
+        isValidClinicConfig(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(configId) &&
+        configId == 'main' &&
+        isAdmin() &&
+        isValidClinicConfig(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId) && (existing().approved == true || isAdmin());
+      allow list: if existing().approved == true || isAdmin();
+      allow create: if isValidId(reviewId) &&
+        isValidReviewData(incoming()) &&
+        ((incoming().approved == true && incoming().verifiedByClinic == false) || isAdmin()) &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(reviewId) &&
+        isAdmin() &&
+        isValidReviewData(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['approved', 'verifiedByClinic']) &&
+        incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(reviewId) && isAdmin();
+    }
+
+    match /adminEmails/{emailId} {
+      allow get: if isVerifiedEmail() && (request.auth.token.email == emailId || isBootstrappedOwner());
+      allow list: if isBootstrappedOwner();
+      allow create: if isBootstrappedOwner() &&
+        isValidAdminEmailData(incoming(), emailId) &&
+        incoming().addedBy == request.auth.token.email &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isBootstrappedOwner();
+    }
+  }
+}

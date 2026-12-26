@@ -1,0 +1,270 @@
+{
+  "entities": {
+    "Appointment": {
+      "title": "Appointment",
+      "description": "Patient appointment booking record stored securely for clinic administrators.",
+      "type": "object",
+      "properties": {
+        "refCode": {
+          "type": "string",
+          "description": "Human-readable booking ticket code (SA-DDMM-XXXX).",
+          "minLength": 12,
+          "maxLength": 20,
+          "pattern": "^SA-[0-9]{4}-[0-9]{4}$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Patient full name.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "phone": {
+          "type": "string",
+          "description": "10-digit Indian mobile number.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[6-9][0-9]{9}$"
+        },
+        "doctorId": {
+          "type": "string",
+          "description": "Selected doctor identifier or empty string.",
+          "maxLength": 40
+        },
+        "doctorName": {
+          "type": "string",
+          "description": "Selected doctor display name or empty string.",
+          "maxLength": 80
+        },
+        "topic": {
+          "type": "string",
+          "description": "Health concern or consultation topic.",
+          "maxLength": 100
+        },
+        "mode": {
+          "type": "string",
+          "description": "Consultation mode.",
+          "enum": ["clinic", "online", "call"]
+        },
+        "date": {
+          "type": "string",
+          "description": "Appointment date in YYYY-MM-DD format.",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "slot": {
+          "type": "string",
+          "description": "Appointment time slot in HH:MM format.",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^[0-9]{2}:[0-9]{2}$"
+        },
+        "slotKey": {
+          "type": "string",
+          "description": "Unique slot lock key in YYYY-MM-DD_HH-MM format.",
+          "minLength": 16,
+          "maxLength": 16,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}$"
+        },
+        "whatsappTarget": {
+          "type": "string",
+          "description": "Clinic WhatsApp target number.",
+          "enum": ["9537531791", "9429621753"]
+        },
+        "hasReports": {
+          "type": "boolean",
+          "description": "Whether patient is bringing previous medical reports."
+        },
+        "doshaResult": {
+          "type": "string",
+          "description": "Optional attached Dosha Prakriti summary.",
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional patient notes.",
+          "maxLength": 300
+        },
+        "status": {
+          "type": "string",
+          "description": "Booking lifecycle status.",
+          "enum": ["pending", "confirmed", "completed", "cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of booking creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last status update."
+        }
+      },
+      "required": [
+        "refCode",
+        "name",
+        "phone",
+        "doctorId",
+        "doctorName",
+        "topic",
+        "mode",
+        "date",
+        "slot",
+        "slotKey",
+        "whatsappTarget",
+        "hasReports",
+        "notes",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookedSlot": {
+      "title": "BookedSlot",
+      "description": "PII-free slot lock preventing double-booking across devices.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "slot": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^[0-9]{2}:[0-9]{2}$"
+        },
+        "appointmentId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["date", "slot", "appointmentId", "createdAt"]
+    },
+    "ClinicSettings": {
+      "title": "ClinicSettings",
+      "description": "Publicly readable clinic configuration editable only by verified administrators.",
+      "type": "object",
+      "properties": {
+        "fee": {
+          "type": "number"
+        },
+        "announcementEnabled": {
+          "type": "boolean"
+        },
+        "announcementGu": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "announcementEn": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "announcementHi": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "fee",
+        "announcementEnabled",
+        "announcementGu",
+        "announcementEn",
+        "announcementHi",
+        "updatedAt"
+      ]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Patient review record moderated by clinic admins.",
+      "type": "object",
+      "properties": {
+        "author": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "stars": {
+          "type": "number"
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 700
+        },
+        "topic": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "approved": {
+          "type": "boolean"
+        },
+        "verifiedByClinic": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["author", "stars", "body", "approved", "verifiedByClinic", "createdAt"]
+    },
+    "AdminEmail": {
+      "title": "AdminEmail",
+      "description": "Authorized clinic staff admin emails managed by the primary clinic owner.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Patient appointment bookings with PII; public create-only with atomic slot lock, read/update/delete strictly restricted to verified clinic admins."
+    },
+    "/bookedSlots/{slotKey}": {
+      "schema": { "$ref": "#/entities/BookedSlot" },
+      "description": "PII-free booked slot markers keyed by YYYY-MM-DD_HH-MM; publicly readable for slot availability, atomically created with appointment, updated/deleted only by admins."
+    },
+    "/clinicConfig/{configId}": {
+      "schema": { "$ref": "#/entities/ClinicSettings" },
+      "description": "Clinic consultation fee and announcement banner configuration; publicly readable, admin-writable only."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Patient feedback; approved reviews publicly readable, public create allowed, moderation/deletion restricted to admins."
+    },
+    "/adminEmails/{emailId}": {
+      "schema": { "$ref": "#/entities/AdminEmail" },
+      "description": "Authorized clinic admin email registry managed exclusively by the bootstrapped owner email."
+    }
+  }
+}

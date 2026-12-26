@@ -1,12 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { AdminPanel } from './components/AdminPanel';
+import { BookingSection } from './components/BookingSection';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { GalleryFaqFooter } from './components/GalleryFaqFooter';
 import { HeaderHero } from './components/HeaderHero';
+import { NadiParikshanSection } from './components/NadiParikshanSection';
+import { ReviewsShowcaseSection } from './components/ReviewsShowcaseSection';
 import { TeamSection } from './components/TeamSection';
 import { TreatmentsSection } from './components/TreatmentsSection';
-import { NadiParikshanSection } from './components/NadiParikshanSection';
 import { WellnessToolsSection } from './components/WellnessToolsSection';
-import { BookingSection } from './components/BookingSection';
-import { ReviewsShowcaseSection } from './components/ReviewsShowcaseSection';
-import { GalleryFaqFooter } from './components/GalleryFaqFooter';
 import {
   DEFAULT_CLINIC_CONFIG,
   INITIAL_GALLERY,
@@ -21,22 +23,34 @@ import type {
   Lang,
   PatientReview,
 } from './types';
+import {
+  fetchApprovedReviews,
+  fetchPublicClinicConfig,
+  submitReviewToFirestore,
+} from './utils/clinicFirestore';
 import { getTodayISO, loadFromStorage, saveToStorage } from './utils/clinicHelpers';
 
 const STORAGE_KEYS = {
   lang: 'sunshine_ayurveda_lang_v1',
-  config: 'sunshine_ayurveda_config_v1',
   reviews: 'sunshine_ayurveda_reviews_v1',
   appointments: 'sunshine_ayurveda_appointments_v1',
   activeBooking: 'sunshine_ayurveda_active_booking_v1',
   gallery: 'sunshine_ayurveda_gallery_v1',
 };
 
+function checkIsAdminRoute(): boolean {
+  if (typeof window === 'undefined') return false;
+  const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  const hash = window.location.hash.toLowerCase();
+  return path === '/admin' || hash === '#/admin' || hash === '#admin';
+}
+
 export default function App() {
+  const [isAdminRoute, setIsAdminRoute] = useState<boolean>(checkIsAdminRoute);
   const [lang, setLang] = useState<Lang>(() =>
     loadFromStorage<Lang>(STORAGE_KEYS.lang, 'gu')
   );
-  const [config] = useState<ClinicConfig>(DEFAULT_CLINIC_CONFIG);
+  const [config, setConfig] = useState<ClinicConfig>(DEFAULT_CLINIC_CONFIG);
   const [reviews, setReviews] = useState<PatientReview[]>(() =>
     loadFromStorage<PatientReview[]>(STORAGE_KEYS.reviews, INITIAL_REVIEWS)
   );
@@ -54,6 +68,35 @@ export default function App() {
   const [selectedDoctorId, setSelectedDoctorId] = useState('');
   const [selectedTopic, setSelectedTopic] = useState('');
   const [attachedDosha, setAttachedDosha] = useState('');
+
+  useEffect(() => {
+    const syncRoute = () => setIsAdminRoute(checkIsAdminRoute());
+    window.addEventListener('popstate', syncRoute);
+    window.addEventListener('hashchange', syncRoute);
+    return () => {
+      window.removeEventListener('popstate', syncRoute);
+      window.removeEventListener('hashchange', syncRoute);
+    };
+  }, []);
+
+  // Load live clinic config & approved reviews from Firestore
+  useEffect(() => {
+    let active = true;
+    fetchPublicClinicConfig(DEFAULT_CLINIC_CONFIG).then((nextConfig) => {
+      if (active) setConfig(nextConfig);
+    });
+    fetchApprovedReviews().then((remoteReviews) => {
+      if (!active || remoteReviews.length === 0) return;
+      setReviews((prev) => {
+        const seen = new Set(remoteReviews.map((r) => r.id));
+        const seededAndLocal = prev.filter((r) => !seen.has(r.id));
+        return [...remoteReviews, ...seededAndLocal];
+      });
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -84,6 +127,28 @@ export default function App() {
       appointments.find((a) => a.status !== 'cancelled' && a.date >= today) ?? null
     );
   }, [appointments]);
+
+  const handleExitAdmin = () => {
+    if (window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/admin') {
+      window.history.pushState({}, '', '/');
+    } else if (window.location.hash) {
+      window.history.pushState({}, '', window.location.pathname || '/');
+    }
+    setIsAdminRoute(false);
+  };
+
+  if (isAdminRoute) {
+    return (
+      <ErrorBoundary>
+        <AdminPanel
+          config={config}
+          lang={lang}
+          onConfigSaved={setConfig}
+          onExitAdmin={handleExitAdmin}
+        />
+      </ErrorBoundary>
+    );
+  }
 
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -147,62 +212,67 @@ export default function App() {
 
   const handleSubmitReview = (review: PatientReview) => {
     setReviews((prev) => [review, ...prev]);
+    void submitReviewToFirestore(review).catch((err) => {
+      console.warn('Could not sync review to Firestore:', err);
+    });
   };
 
   return (
-    <div className="min-h-screen w-full overflow-x-clip bg-[#fffcf6] text-[#143f34]">
-      <HeaderHero
-        lang={lang}
-        onLangChange={setLang}
-        config={config}
-        onOpenDosha={handleOpenDosha}
-        upcomingBooking={upcomingBooking}
-        onViewTicket={handleViewTicket}
-      />
+    <ErrorBoundary>
+      <div className="min-h-screen w-full overflow-x-clip bg-[#fffcf6] text-[#143f34]">
+        <HeaderHero
+          lang={lang}
+          onLangChange={setLang}
+          config={config}
+          onOpenDosha={handleOpenDosha}
+          upcomingBooking={upcomingBooking}
+          onViewTicket={handleViewTicket}
+        />
 
-      <TeamSection
-        lang={lang}
-        onSelectDoctorToBook={handleSelectDoctorToBook}
-      />
+        <TeamSection
+          lang={lang}
+          onSelectDoctorToBook={handleSelectDoctorToBook}
+        />
 
-      <TreatmentsSection lang={lang} onBookTopic={handleBookTopic} />
+        <TreatmentsSection lang={lang} onBookTopic={handleBookTopic} />
 
-      <NadiParikshanSection lang={lang} />
+        <NadiParikshanSection lang={lang} />
 
-      <WellnessToolsSection
-        lang={lang}
-        activeTab={wellnessTab}
-        onTabChange={setWellnessTab}
-        onAttachDoshaToBooking={handleAttachDoshaToBooking}
-        onBookWeightConsult={handleBookWeightConsult}
-      />
+        <WellnessToolsSection
+          lang={lang}
+          activeTab={wellnessTab}
+          onTabChange={setWellnessTab}
+          onAttachDoshaToBooking={handleAttachDoshaToBooking}
+          onBookWeightConsult={handleBookWeightConsult}
+        />
 
-      <BookingSection
-        lang={lang}
-        config={config}
-        selectedDoctorId={selectedDoctorId}
-        selectedTopic={selectedTopic}
-        attachedDosha={attachedDosha}
-        onClearDosha={() => setAttachedDosha('')}
-        appointments={appointments}
-        activeBooking={activeBooking}
-        upcomingBooking={upcomingBooking}
-        onAddAppointment={handleAddAppointment}
-        onSelectActiveBooking={setActiveBookingId}
-        onUpdateAppointmentStatus={handleUpdateAppointmentStatus}
-      />
+        <BookingSection
+          lang={lang}
+          config={config}
+          selectedDoctorId={selectedDoctorId}
+          selectedTopic={selectedTopic}
+          attachedDosha={attachedDosha}
+          onClearDosha={() => setAttachedDosha('')}
+          appointments={appointments}
+          activeBooking={activeBooking}
+          upcomingBooking={upcomingBooking}
+          onAddAppointment={handleAddAppointment}
+          onSelectActiveBooking={setActiveBookingId}
+          onUpdateAppointmentStatus={handleUpdateAppointmentStatus}
+        />
 
-      <ReviewsShowcaseSection
-        lang={lang}
-        reviews={reviews}
-        onSubmitReview={handleSubmitReview}
-      />
+        <ReviewsShowcaseSection
+          lang={lang}
+          reviews={reviews}
+          onSubmitReview={handleSubmitReview}
+        />
 
-      <GalleryFaqFooter
-        lang={lang}
-        config={config}
-        gallery={gallery}
-      />
-    </div>
+        <GalleryFaqFooter
+          lang={lang}
+          config={config}
+          gallery={gallery}
+        />
+      </div>
+    </ErrorBoundary>
   );
 }

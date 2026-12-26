@@ -91,6 +91,15 @@
     phoneGreenSm: '<svg class="h-3.5 w-3.5 text-[#155340]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
     instagram: '<svg class="h-4 w-4 text-[#c13584]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg>',
     youtube: '<svg class="h-4 w-4 text-[#dc2626]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3v6Z"/></svg>',
+    lock: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>',
+    shieldCheck: '<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>',
+    shieldAlert: '<svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>',
+    logOut: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>',
+    arrowLeft: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>',
+    users: '<svg class="h-5 w-5 text-[#155340]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    msgCircle: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>',
+    calEmpty: '<svg class="mx-auto h-9 w-9 text-[#8ca094]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>',
+    verifiedBadge: '<svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
   };
 
   // Helpers
@@ -721,6 +730,8 @@
       doshaResult: '',
     },
     bookingError: '',
+    bookingSubmitting: false,
+    remoteBookedSlotsByDate: {},
     historyOpen: false,
 
     showcasePanel: 'videos',
@@ -738,7 +749,51 @@
     studioNotice: '',
     studioDraftPhotoTitle: '',
     studioDraftPhotoCaption: '',
+
+    admin: {
+      authReady: false,
+      user: null,
+      isAdmin: false,
+      isOwner: false,
+      authError: '',
+      signingIn: false,
+      tab: 'bookings',
+      appointments: [],
+      reviews: [],
+      adminEmails: [],
+      dataError: '',
+      searchQuery: '',
+      statusFilter: 'all',
+      dateFilterMode: 'all',
+      customDate: getTodayISO(),
+      confirmDeleteId: null,
+      busyAptId: null,
+      pdfDownloadingId: null,
+      settingsSavedMsg: '',
+      adminMsg: '',
+      newAdminEmail: '',
+    },
   };
+
+  function isAdminRoute() {
+    const h = (window.location.hash || '').replace(/\/+$/, '').toLowerCase();
+    const p = (window.location.pathname || '').replace(/\/+$/, '').toLowerCase();
+    return h === '#/admin' || h === '#admin' || p.endsWith('/admin');
+  }
+
+  function exitAdminRoute() {
+    try {
+      if (window.location.hash.toLowerCase().includes('admin')) {
+        window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#home`);
+      } else if (window.location.pathname.toLowerCase().endsWith('/admin')) {
+        window.history.replaceState(null, '', './');
+      }
+    } catch {
+      window.location.hash = '#home';
+    }
+    syncAdminPanelLifecycle();
+    render();
+  }
 
   function getActiveBooking() {
     return state.appointments.find((a) => a.id === state.activeBookingId && a.status !== 'cancelled') || null;
@@ -751,6 +806,10 @@
 
   function getBookedSlotsSet(isoDate) {
     const set = new Set();
+    const remote = state.remoteBookedSlotsByDate[isoDate];
+    if (remote && typeof remote.forEach === 'function') {
+      remote.forEach((s) => set.add(s));
+    }
     state.appointments.forEach((a) => {
       if (a.status !== 'cancelled' && a.date === isoDate) set.add(a.slot);
     });
@@ -1417,8 +1476,8 @@
                   <textarea name="notes" rows="2" maxlength="240" class="mt-1.5 w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 py-2.5 text-sm focus:border-[#155340] focus:outline-none">${escapeHtml(form.notes)}</textarea>
                 </label>
                 ${bookingError ? `<p role="alert" class="rounded-lg bg-[#fbece7] px-3.5 py-2.5 text-sm font-medium text-[#8f2d14]">${escapeHtml(bookingError)}</p>` : ''}
-                <button type="submit" class="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#103e32]">
-                  ${ICONS.calMd} ${lang === 'en' ? 'Book Slot & Send on WhatsApp' : lang === 'hi' ? 'स्लॉट बुक करें और WhatsApp पर भेजें' : 'સ્લોટ બુક કરો અને WhatsApp પર મોકલો'}
+                <button type="submit" ${state.bookingSubmitting ? 'disabled' : ''} class="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#103e32] disabled:opacity-60">
+                  ${ICONS.calMd} ${state.bookingSubmitting ? (lang === 'en' ? 'Booking Slot...' : lang === 'hi' ? 'स्लॉट बुक हो रहा है...' : 'સ્લોટ બુક થઈ રહ્યો છે...') : (lang === 'en' ? 'Book Slot & Send on WhatsApp' : lang === 'hi' ? 'स्लॉट बुक करें और WhatsApp पर भेजें' : 'સ્લોટ બુક કરો અને WhatsApp પર મોકલો')}
                 </button>
                 <p class="text-xs leading-relaxed text-[#52685a]">${lang === 'en' ? 'One click generates your confirmed ticket, books your chosen slot, and opens WhatsApp with your details.' : lang === 'hi' ? 'एक क्लिक करते ही आपका टिकट बन जाएगा, स्लॉट बुक हो जाएगा और WhatsApp में संदेश खुल जाएगा।' : 'એક ક્લિક કરતા જ તમારી ટિકિટ બની જશે, સ્લોટ બુક થઈ જશે અને WhatsAppમાં વિગતો સાથે મેસેજ ખૂલી જશે.'}</p>
               </form>
@@ -1861,9 +1920,339 @@
     return html;
   }
 
+  function renderAdminPortal() {
+    const ad = state.admin;
+    const config = state.config;
+    const primaryAdminEmail = window.SunshineFirebase?.PRIMARY_ADMIN_EMAIL || 'sunshineayurveda04@gmail.com';
+
+    if (!ad.authReady) {
+      return `
+        <div class="flex min-h-screen items-center justify-center bg-[#f4efe2] text-[#143f34]">
+          <div class="text-center">
+            <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda" class="mx-auto h-16 w-16 object-contain" />
+            <p class="mt-3 text-sm font-medium text-[#4f675b]">Verifying secure clinic session...</p>
+          </div>
+        </div>
+      `;
+    }
+
+    if (!ad.user) {
+      return `
+        <div class="flex min-h-screen flex-col items-center justify-center bg-[#f4efe2] px-4 py-10 text-[#143f34]">
+          <div class="w-full max-w-md rounded-2xl border border-[#dfd5be] bg-white p-6 text-center sm:p-8">
+            <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda Clinic" class="mx-auto h-20 w-20 object-contain" />
+            <div class="mt-4 inline-flex items-center gap-1.5 rounded-md bg-[#eef4eb] px-2.5 py-1 text-xs font-semibold text-[#155340]">
+              ${ICONS.lock} Private Clinic Portal
+            </div>
+            <h1 class="mt-3 font-display text-2xl font-bold text-[#143f34]">Sunshine Ayurveda Admin</h1>
+            <p class="mt-2 text-sm leading-relaxed text-[#4f675b]">
+              Sign in with your authorized clinic Google account to manage patient bookings, time slots, reviews, and clinic settings.
+            </p>
+            ${ad.authError ? `<p role="alert" class="mt-4 rounded-lg bg-[#fbece7] px-3.5 py-2.5 text-xs font-medium text-[#8f2d14]">${escapeHtml(ad.authError)}</p>` : ''}
+            <button type="button" ${ad.signingIn ? 'disabled' : ''} data-action="admin-google-signin" class="mt-6 inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl bg-[#155340] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#103e32] disabled:opacity-60">
+              ${ICONS.shieldCheck} ${ad.signingIn ? 'Opening Google Sign-In...' : 'Sign in with Google'}
+            </button>
+            <button type="button" data-action="admin-exit" class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#8c440e] underline underline-offset-4 hover:text-[#663109]">
+              ${ICONS.arrowLeft} Back to Public Clinic Website
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    if (!ad.isAdmin) {
+      return `
+        <div class="flex min-h-screen flex-col items-center justify-center bg-[#f4efe2] px-4 py-10 text-[#143f34]">
+          <div class="w-full max-w-md rounded-2xl border border-[#e5c2b9] bg-white p-6 text-center sm:p-8">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-[#fbece7] text-[#8f2d14]">
+              ${ICONS.shieldAlert}
+            </div>
+            <h1 class="mt-4 font-display text-2xl font-bold text-[#143f34]">Access Restricted</h1>
+            <p class="mt-2 text-sm leading-relaxed text-[#4f675b]">
+              Signed in as <strong class="text-[#143f34]">${escapeHtml(ad.user.email || '')}</strong>. This portal and patient booking records are strictly restricted to authorized Sunshine Ayurveda Clinic administrators.
+            </p>
+            <div class="mt-6 flex flex-col gap-2.5 sm:flex-row">
+              <button type="button" data-action="admin-signout" class="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#8f2d14] px-4 py-2 text-sm font-semibold text-white hover:bg-[#70220e]">
+                ${ICONS.logOut} Switch Account
+              </button>
+              <button type="button" data-action="admin-exit" class="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-[#c9d4cb] bg-white px-4 py-2 text-sm font-semibold text-[#143f34] hover:bg-[#f4efe2]">
+                ${ICONS.arrowLeft} Clinic Website
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const today = getTodayISO();
+    const apts = ad.appointments;
+    const totalCount = apts.length;
+    const todayCount = apts.filter((a) => a.date === today && a.status !== 'cancelled').length;
+    const confirmedCount = apts.filter((a) => a.status === 'confirmed' || a.status === 'pending').length;
+    const completedCount = apts.filter((a) => a.status === 'completed').length;
+
+    const q = ad.searchQuery.trim().toLowerCase();
+    const filtered = apts.filter((apt) => {
+      if (ad.statusFilter !== 'all' && apt.status !== ad.statusFilter) return false;
+      if (ad.dateFilterMode === 'today' && apt.date !== today) return false;
+      if (ad.dateFilterMode === 'upcoming' && apt.date < today) return false;
+      if (ad.dateFilterMode === 'custom' && apt.date !== ad.customDate) return false;
+      if (!q) return true;
+      return [apt.refCode, apt.name, apt.phone, apt.doctorName, apt.topic, apt.notes]
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+
+    const tabs = [
+      { id: 'bookings', label: `Patient Bookings (${apts.length})` },
+      { id: 'reviews', label: `Reviews (${ad.reviews.length})` },
+      { id: 'settings', label: 'Clinic Settings' },
+      ...(ad.isOwner ? [{ id: 'admins', label: 'Admin Access' }] : []),
+    ];
+
+    return `
+      <div class="min-h-screen bg-[#f6f3ea] text-[#143f34]">
+        <header class="border-b border-[#e2d6bc] bg-[#103e32] px-4 py-3.5 text-white md:px-8">
+          <div class="mx-auto flex max-w-[1220px] flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1">
+                <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda" class="h-full w-full object-contain" />
+              </div>
+              <div>
+                <h1 class="font-display text-lg font-bold leading-tight sm:text-xl">Sunshine Ayurveda · Admin Panel</h1>
+                <p class="text-xs text-[#e5cfa0]">${escapeHtml(ad.user.email || '')}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <button type="button" data-action="admin-exit" class="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20">
+                ${ICONS.arrowLeft} Website
+              </button>
+              <button type="button" data-action="admin-signout" class="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#a95512] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#8c440e]">
+                ${ICONS.logOut} Sign Out
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main class="mx-auto max-w-[1220px] px-4 py-6 md:px-8">
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+            <div class="rounded-xl border border-[#e3d9c3] bg-white p-4">
+              <p class="text-xs font-medium text-[#5a7165]">Total Bookings</p>
+              <p class="mt-1 font-display text-2xl font-bold text-[#143f34] tabular-nums">${totalCount}</p>
+            </div>
+            <div class="rounded-xl border border-[#b8dac3] bg-[#edf8f0] p-4">
+              <p class="text-xs font-medium text-[#155340]">Today's Appointments</p>
+              <p class="mt-1 font-display text-2xl font-bold text-[#155340] tabular-nums">${todayCount}</p>
+            </div>
+            <div class="rounded-xl border border-[#e3d9c3] bg-white p-4">
+              <p class="text-xs font-medium text-[#a95512]">Active / Confirmed</p>
+              <p class="mt-1 font-display text-2xl font-bold text-[#a95512] tabular-nums">${confirmedCount}</p>
+            </div>
+            <div class="rounded-xl border border-[#e3d9c3] bg-white p-4">
+              <p class="text-xs font-medium text-[#5a7165]">Completed Visits</p>
+              <p class="mt-1 font-display text-2xl font-bold text-[#143f34] tabular-nums">${completedCount}</p>
+            </div>
+          </div>
+
+          <div class="mt-5 flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-[#e2d6bc] bg-[#efe9da] p-1">
+            ${tabs.map((item) => `
+              <button type="button" data-action="admin-set-tab" data-tab="${item.id}" class="min-h-[40px] rounded-lg px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${ad.tab === item.id ? 'bg-white text-[#103e32] shadow-xs' : 'text-[#4c6256] hover:text-[#103e32]'}">
+                ${escapeHtml(item.label)}
+              </button>
+            `).join('')}
+          </div>
+
+          ${ad.dataError ? `<div role="alert" class="mt-4 rounded-xl border border-[#e5c2b9] bg-[#fbece7] px-4 py-3 text-sm font-medium text-[#8f2d14]">${escapeHtml(ad.dataError)}</div>` : ''}
+
+          ${ad.tab === 'bookings' ? `
+            <div class="mt-5 space-y-4">
+              <div class="flex flex-col gap-3 rounded-2xl border border-[#e3d9c3] bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
+                <div class="relative w-full lg:max-w-sm">
+                  ${ICONS.search}
+                  <input id="admin-search" type="search" value="${escapeHtml(ad.searchQuery)}" placeholder="Search ticket ref, patient name, phone..." class="min-h-[42px] w-full rounded-xl border border-[#d2ddd5] bg-[#fbfdf9] pl-10 pr-4 text-sm text-[#143f34] focus:border-[#155340] focus:outline-none" />
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  ${['all', 'today', 'upcoming', 'custom'].map((m) => `
+                    <button type="button" data-action="admin-set-date-mode" data-mode="${m}" class="min-h-[38px] rounded-lg border px-3 text-xs font-semibold capitalize transition-colors ${ad.dateFilterMode === m ? 'border-[#155340] bg-[#155340] text-white' : 'border-[#d2ddd5] bg-[#fbfdf9] text-[#355348] hover:border-[#155340]'}">
+                      ${m === 'custom' ? 'Pick Date' : m}
+                    </button>
+                  `).join('')}
+                  ${ad.dateFilterMode === 'custom' ? `<input id="admin-custom-date" type="date" value="${escapeHtml(ad.customDate)}" class="min-h-[38px] rounded-lg border border-[#d2ddd5] bg-white px-2.5 text-xs font-medium text-[#143f34]" />` : ''}
+                  <select id="admin-status-filter" aria-label="Filter by status" class="min-h-[38px] rounded-lg border border-[#d2ddd5] bg-[#fbfdf9] px-3 text-xs font-semibold text-[#143f34]">
+                    ${['all', 'confirmed', 'pending', 'completed', 'cancelled'].map((s) => `<option value="${s}" ${ad.statusFilter === s ? 'selected' : ''}>${s === 'all' ? 'All Statuses' : s.charAt(0).toUpperCase() + s.slice(1)}</option>`).join('')}
+                  </select>
+                </div>
+              </div>
+
+              ${filtered.length === 0 ? `
+                <div class="rounded-2xl border border-[#e3d9c3] bg-white p-10 text-center">
+                  ${ICONS.calEmpty}
+                  <p class="mt-3 text-sm font-semibold text-[#143f34]">No bookings match the current filter.</p>
+                  <p class="mt-1 text-xs text-[#5a7165]">New patient bookings submitted on the clinic website appear here automatically.</p>
+                </div>
+              ` : `
+                <div class="space-y-3">
+                  ${filtered.map((apt) => {
+                    const waReplyText = encodeURIComponent(`Namaste ${apt.name}, your appointment (${apt.refCode}) at Sunshine Ayurveda Clinic for ${formatDisplayDate(apt.date)} at ${format12Hour(apt.slot)} is confirmed.`);
+                    const statusBadgeClass = apt.status === 'cancelled'
+                      ? 'bg-[#fbece7] text-[#8f2d14]'
+                      : apt.status === 'completed'
+                        ? 'bg-[#edf2f7] text-[#2d4a3f]'
+                        : 'bg-[#edf8f0] text-[#155340]';
+                    return `
+                      <article class="rounded-2xl border border-[#e3d9c3] bg-white p-4 sm:p-5">
+                        <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+                          <div class="min-w-0 flex-1 space-y-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                              <span class="rounded-md bg-[#fbf8f0] px-2.5 py-1 text-xs font-bold text-[#a95512] tabular-nums border border-[#e5dac2]">${escapeHtml(apt.refCode)}</span>
+                              <span class="rounded-md px-2.5 py-1 text-xs font-semibold capitalize ${statusBadgeClass}">${escapeHtml(apt.status)}</span>
+                              <span class="text-xs font-semibold text-[#155340] tabular-nums">${escapeHtml(formatDisplayDate(apt.date))} · ${format12Hour(apt.slot)}</span>
+                              <span class="text-xs text-[#64786c]">(${getModeLabel(apt.mode, 'en')})</span>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+                              <p class="font-bold text-[#143f34]">${escapeHtml(apt.name)}</p>
+                              <a href="tel:+91${escapeHtml(apt.phone)}" class="inline-flex items-center gap-1 font-semibold text-[#155340] tabular-nums hover:underline">
+                                ${ICONS.phoneSm} +91 ${escapeHtml(apt.phone)}
+                              </a>
+                              <a href="https://wa.me/91${escapeHtml(apt.phone)}?text=${waReplyText}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-[#155340] underline underline-offset-4">
+                                ${ICONS.msgCircle} WhatsApp Patient
+                              </a>
+                            </div>
+                            <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#4f675b]">
+                              ${apt.doctorName ? `<span>Doctor: <strong class="text-[#143f34]">${escapeHtml(apt.doctorName)}</strong></span>` : ''}
+                              ${apt.topic ? `<span>Topic: <strong class="text-[#143f34]">${escapeHtml(apt.topic)}</strong></span>` : ''}
+                              <span>Reports: <strong class="text-[#143f34]">${apt.hasReports ? 'Yes' : 'No'}</strong></span>
+                              ${apt.doshaResult ? `<span>Dosha: <strong class="text-[#143f34]">${escapeHtml(apt.doshaResult)}</strong></span>` : ''}
+                            </div>
+                            ${apt.notes ? `<p class="rounded-lg bg-[#fbf8f0] px-3 py-2 text-xs text-[#355348]"><strong class="text-[#143f34]">Notes:</strong> ${escapeHtml(apt.notes)}</p>` : ''}
+                          </div>
+
+                          <div class="flex flex-wrap items-center gap-2 lg:shrink-0">
+                            <select data-action="admin-apt-status" data-id="${escapeHtml(apt.id)}" ${ad.busyAptId === apt.id ? 'disabled' : ''} aria-label="Update status for ${escapeHtml(apt.refCode)}" class="min-h-[38px] rounded-lg border border-[#c9d4cb] bg-[#fbfdf9] px-3 text-xs font-semibold text-[#143f34]">
+                              ${['pending', 'confirmed', 'completed', 'cancelled'].map((st) => `<option value="${st}" ${apt.status === st ? 'selected' : ''}>${st.charAt(0).toUpperCase() + st.slice(1)}</option>`).join('')}
+                            </select>
+                            <button type="button" data-action="admin-download-pdf" data-id="${escapeHtml(apt.id)}" ${ad.pdfDownloadingId === apt.id ? 'disabled' : ''} class="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#d6ccb4] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]">
+                              ${ICONS.fileDownSm} PDF
+                            </button>
+                            ${ad.confirmDeleteId === apt.id ? `
+                              <div class="flex items-center gap-1.5">
+                                <button type="button" data-action="admin-do-delete" data-id="${escapeHtml(apt.id)}" ${ad.busyAptId === apt.id ? 'disabled' : ''} class="min-h-[38px] rounded-lg bg-[#8f2d14] px-3 text-xs font-semibold text-white hover:bg-[#70220e]">Confirm Delete</button>
+                                <button type="button" data-action="admin-cancel-delete" class="min-h-[38px] rounded-lg border border-[#d2ddd5] px-2.5 text-xs font-semibold text-[#4f675b]">Keep</button>
+                              </div>
+                            ` : `
+                              <button type="button" data-action="admin-confirm-delete" data-id="${escapeHtml(apt.id)}" aria-label="Delete booking" class="inline-flex min-h-[38px] items-center rounded-lg border border-[#e5c2b9] px-2.5 text-xs text-[#8f2d14] hover:bg-[#fbece7]">
+                                ${ICONS.trash}
+                              </button>
+                            `}
+                          </div>
+                        </div>
+                      </article>
+                    `;
+                  }).join('')}
+                </div>
+              `}
+            </div>
+          ` : ad.tab === 'reviews' ? `
+            <div class="mt-5 space-y-3">
+              ${ad.reviews.length === 0 ? `
+                <div class="rounded-2xl border border-[#e3d9c3] bg-white p-8 text-center text-sm text-[#5a7165]">No patient reviews submitted to Firestore yet.</div>
+              ` : ad.reviews.map((r) => `
+                <div class="rounded-2xl border border-[#e3d9c3] bg-white p-4 text-sm">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-bold text-[#143f34]">
+                      ${escapeHtml(r.author)} · ${'★'.repeat(r.stars)}
+                      ${r.verifiedByClinic ? `<span class="ml-2 inline-flex items-center gap-1 rounded bg-[#edf8f0] px-2 py-0.5 text-[11px] font-semibold text-[#155340]">${ICONS.verifiedBadge} Verified</span>` : ''}
+                    </span>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button type="button" data-action="admin-rev-toggle" data-id="${escapeHtml(r.id)}" class="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#cfc6b2] px-3 text-xs font-semibold hover:bg-[#f4efe2]">
+                        ${r.approved ? `${ICONS.eyeOff} Hide` : `${ICONS.eye} Publish`}
+                      </button>
+                      <button type="button" data-action="admin-rev-verify" data-id="${escapeHtml(r.id)}" class="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#cfc6b2] px-3 text-xs font-semibold hover:bg-[#f4efe2]">
+                        ${r.verifiedByClinic ? 'Unverify' : 'Verify'}
+                      </button>
+                      <button type="button" data-action="admin-rev-del" data-id="${escapeHtml(r.id)}" aria-label="Delete review" class="inline-flex min-h-[34px] items-center rounded-lg border border-[#e5c2b9] px-2.5 text-xs text-[#8f2d14] hover:bg-[#fbece7]">
+                        ${ICONS.trash}
+                      </button>
+                    </div>
+                  </div>
+                  <p class="mt-2 text-[#435b50]">${escapeHtml(r.body)}</p>
+                </div>
+              `).join('')}
+            </div>
+          ` : ad.tab === 'settings' ? `
+            <form id="admin-settings-form" class="mt-5 max-w-2xl space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6">
+              <h2 class="font-display text-xl font-bold text-[#143f34]">Live Clinic Configuration</h2>
+              <label class="block text-sm font-medium text-[#143f34]">Consultation Fee (₹)
+                <input name="fee" type="number" min="0" max="50000" value="${escapeHtml(config.fee)}" class="mt-1.5 min-h-[42px] w-40 rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm tabular-nums" />
+              </label>
+              <label class="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#143f34]">
+                <input name="announcementEnabled" type="checkbox" ${config.announcementEnabled ? 'checked' : ''} class="h-4 w-4 accent-[#155340]" />
+                Show clinic announcement banner on public website
+              </label>
+              <label class="block text-sm font-medium text-[#143f34]">Announcement (Gujarati)
+                <input name="bannerGu" type="text" maxlength="300" value="${escapeHtml(config.announcement.gu)}" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
+              </label>
+              <label class="block text-sm font-medium text-[#143f34]">Announcement (English)
+                <input name="bannerEn" type="text" maxlength="300" value="${escapeHtml(config.announcement.en)}" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
+              </label>
+              <label class="block text-sm font-medium text-[#143f34]">Announcement (Hindi)
+                <input name="bannerHi" type="text" maxlength="300" value="${escapeHtml(config.announcement.hi)}" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
+              </label>
+              <div class="flex flex-wrap items-center gap-4">
+                <button type="submit" class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 text-sm font-semibold text-white hover:bg-[#103e32]">
+                  ${ICONS.checkWhite} Save Changes
+                </button>
+                ${ad.settingsSavedMsg ? `<span class="text-sm font-medium text-[#155340]">${escapeHtml(ad.settingsSavedMsg)}</span>` : ''}
+              </div>
+            </form>
+          ` : ad.isOwner ? `
+            <div class="mt-5 max-w-2xl space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6">
+              <div class="flex items-center gap-2">
+                ${ICONS.users}
+                <h2 class="font-display text-xl font-bold text-[#143f34]">Authorized Admin Accounts</h2>
+              </div>
+              <div class="rounded-xl border border-[#b8dac3] bg-[#edf8f0] p-3.5 text-sm">
+                <p class="font-bold text-[#143f34]">${escapeHtml(primaryAdminEmail)}</p>
+                <p class="text-xs text-[#2c5243]">Primary Clinic Owner (Permanent Access)</p>
+              </div>
+              <form id="admin-add-email-form" class="flex flex-col gap-2.5 sm:flex-row">
+                <input id="admin-new-email-input" name="email" type="email" required maxlength="120" value="${escapeHtml(ad.newAdminEmail)}" placeholder="Add staff Gmail (e.g. doctor@gmail.com)" class="min-h-[42px] flex-1 rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
+                <button type="submit" class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#155340] px-4 text-sm font-semibold text-white hover:bg-[#103e32]">
+                  ${ICONS.plus} Authorize Email
+                </button>
+              </form>
+              ${ad.adminMsg ? `<p class="text-xs font-medium text-[#155340]">${escapeHtml(ad.adminMsg)}</p>` : ''}
+              ${ad.adminEmails.length > 0 ? `
+                <div class="space-y-2 border-t border-[#ece5d5] pt-3">
+                  ${ad.adminEmails.map((entry) => `
+                    <div class="flex items-center justify-between gap-3 rounded-xl border border-[#e3d9c3] bg-[#fbf8f0] px-4 py-2.5 text-sm">
+                      <div>
+                        <p class="font-semibold text-[#143f34]">${escapeHtml(entry.email)}</p>
+                        <p class="text-xs text-[#5a7165]">Added by ${escapeHtml(entry.addedBy)}</p>
+                      </div>
+                      <button type="button" data-action="admin-revoke-email" data-email="${escapeHtml(entry.email)}" class="text-xs font-semibold text-[#8f2d14] hover:underline">Revoke</button>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          ` : ''}
+        </main>
+      </div>
+    `;
+  }
+
   function render() {
     const root = document.getElementById('app');
     if (!root) return;
+    if (isAdminRoute()) {
+      document.title = 'Admin Panel — Sunshine Ayurveda Clinic';
+      root.innerHTML = renderAdminPortal();
+      bindDynamicListeners();
+      return;
+    }
+    document.title = 'Sunshine Ayurveda Clinic — Surat';
     document.documentElement.lang = state.lang;
     root.innerHTML =
       renderHeaderHero() +
@@ -1894,6 +2283,123 @@
       });
     }
 
+    const adminSearch = document.getElementById('admin-search');
+    if (adminSearch) {
+      adminSearch.addEventListener('input', (e) => {
+        state.admin.searchQuery = e.target.value;
+        const pos = e.target.selectionStart;
+        render();
+        const nextInput = document.getElementById('admin-search');
+        if (nextInput) {
+          nextInput.focus();
+          try { nextInput.setSelectionRange(pos, pos); } catch {}
+        }
+      });
+    }
+
+    const adminCustomDate = document.getElementById('admin-custom-date');
+    if (adminCustomDate) {
+      adminCustomDate.addEventListener('change', (e) => {
+        state.admin.customDate = e.target.value;
+        render();
+      });
+    }
+
+    const adminStatusFilter = document.getElementById('admin-status-filter');
+    if (adminStatusFilter) {
+      adminStatusFilter.addEventListener('change', (e) => {
+        state.admin.statusFilter = e.target.value;
+        render();
+      });
+    }
+
+    document.querySelectorAll('select[data-action="admin-apt-status"]').forEach((sel) => {
+      sel.addEventListener('change', async (e) => {
+        const id = sel.getAttribute('data-id');
+        const apt = state.admin.appointments.find((a) => a.id === id);
+        if (!apt || !window.SunshineFirebase) return;
+        state.admin.busyAptId = apt.id;
+        render();
+        try {
+          await window.SunshineFirebase.updateAppointmentAdmin(apt, e.target.value);
+        } catch (err) {
+          console.error(err);
+          state.admin.dataError = 'Failed to update appointment status.';
+        } finally {
+          state.admin.busyAptId = null;
+          render();
+        }
+      });
+    });
+
+    const adminSettingsForm = document.getElementById('admin-settings-form');
+    if (adminSettingsForm) {
+      adminSettingsForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!window.SunshineFirebase) return;
+        const fd = new FormData(adminSettingsForm);
+        const nextConfig = {
+          ...state.config,
+          fee: Math.max(0, Number(fd.get('fee')) || 0),
+          announcementEnabled: Boolean(fd.get('announcementEnabled')),
+          announcement: {
+            gu: String(fd.get('bannerGu') || '').trim(),
+            en: String(fd.get('bannerEn') || '').trim(),
+            hi: String(fd.get('bannerHi') || '').trim(),
+          },
+        };
+        try {
+          await window.SunshineFirebase.saveClinicConfigAdmin(nextConfig);
+          state.config = nextConfig;
+          persistAll();
+          state.admin.settingsSavedMsg = 'Clinic settings saved to Firebase.';
+          render();
+          setTimeout(() => { state.admin.settingsSavedMsg = ''; render(); }, 3000);
+        } catch (err) {
+          console.error(err);
+          state.admin.settingsSavedMsg = 'Could not save settings.';
+          render();
+        }
+      });
+    }
+
+    const adminAddEmailForm = document.getElementById('admin-add-email-form');
+    if (adminAddEmailForm) {
+      const emailInput = document.getElementById('admin-new-email-input');
+      if (emailInput) {
+        emailInput.addEventListener('input', (e) => {
+          state.admin.newAdminEmail = e.target.value;
+        });
+      }
+      adminAddEmailForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!window.SunshineFirebase) return;
+        const primaryEmail = window.SunshineFirebase.PRIMARY_ADMIN_EMAIL;
+        const normalized = state.admin.newAdminEmail.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
+          state.admin.adminMsg = 'Please enter a valid Google email address.';
+          render();
+          return;
+        }
+        if (normalized === primaryEmail) {
+          state.admin.adminMsg = 'Primary owner email is already authorized.';
+          render();
+          return;
+        }
+        try {
+          await window.SunshineFirebase.addAdminEmail(normalized, state.admin.user?.email || primaryEmail);
+          state.admin.newAdminEmail = '';
+          state.admin.adminMsg = `Authorized ${normalized} for Admin Panel access.`;
+          render();
+          setTimeout(() => { state.admin.adminMsg = ''; render(); }, 3000);
+        } catch (err) {
+          console.error(err);
+          state.admin.adminMsg = 'Could not add admin email.';
+          render();
+        }
+      });
+    }
+
     const bmiH = document.getElementById('bmi-height');
     const bmiW = document.getElementById('bmi-weight');
     if (bmiH) bmiH.addEventListener('input', (e) => { state.bmiHeight = e.target.value; render(); document.getElementById('bmi-height')?.focus(); });
@@ -1912,13 +2418,15 @@
         } else if (name && name in state.form) {
           state.form[name] = value;
           if (name === 'date') {
+            resubscribeDateSlots();
             ensureAvailableSlot();
             render();
           }
         }
       });
-      bookingForm.addEventListener('submit', (e) => {
+      bookingForm.addEventListener('submit', async (e) => {
         e.preventDefault();
+        if (state.bookingSubmitting) return;
         const cleanName = state.form.name.trim();
         const cleanPhone = state.form.phone.replace(/\D/g, '');
         if (!cleanName) {
@@ -1943,8 +2451,9 @@
         state.bookingError = '';
         const matched = DOCTORS.find((d) => d.id === state.form.doctorId);
         const now = Date.now();
+        const rand = Math.floor(1000 + Math.random() * 9000);
         const rec = {
-          id: `apt-${now}`,
+          id: `apt_${now}_${rand}`,
           refCode: generateRefCode(),
           name: cleanName,
           phone: cleanPhone,
@@ -1962,14 +2471,32 @@
           whatsappSharedAt: now,
           status: 'confirmed',
         };
-        state.appointments = [rec, ...state.appointments];
-        state.activeBookingId = rec.id;
-        state.bannerDismissed = false;
-        state.leftForWhatsApp = true;
-        state.returnedFromWhatsApp = false;
-        persistAll();
+
+        state.bookingSubmitting = true;
         render();
-        openWhatsAppUrl(buildWhatsAppBookingUrl(rec, state.lang));
+        try {
+          if (window.SunshineFirebase) {
+            await window.SunshineFirebase.submitBookingToFirestore(rec);
+          }
+          state.appointments = [rec, ...state.appointments];
+          state.activeBookingId = rec.id;
+          state.bannerDismissed = false;
+          state.leftForWhatsApp = true;
+          state.returnedFromWhatsApp = false;
+          persistAll();
+          state.bookingSubmitting = false;
+          render();
+          openWhatsAppUrl(buildWhatsAppBookingUrl(rec, state.lang));
+        } catch (err) {
+          console.error(err);
+          state.bookingSubmitting = false;
+          state.bookingError = state.lang === 'en'
+            ? 'This slot was just booked or your connection failed. Please pick an open slot and try again.'
+            : state.lang === 'hi'
+              ? 'यह स्लॉट अभी बुक हो गया है या कनेक्शन त्रुटि हुई। कृपया दूसरा स्लॉट चुनें।'
+              : 'આ સમય સ્લોટ હમણાં જ બુક થઈ ગયો છે અથવા ઇન્ટરનેટ કનેક્શન તપાસીને ફરી પ્રયાસ કરો.';
+          render();
+        }
       });
     }
 
@@ -2002,8 +2529,8 @@
           render();
           return;
         }
-        state.reviews = [{
-          id: `rev-${Date.now()}`,
+        const newRev = {
+          id: `rev_${Date.now()}`,
           author: state.reviewDraft.author.trim() || 'Patient',
           stars: state.reviewDraft.stars,
           body: state.reviewDraft.body.trim(),
@@ -2011,7 +2538,11 @@
           createdAt: Date.now(),
           approved: true,
           verifiedByClinic: false,
-        }, ...state.reviews];
+        };
+        state.reviews = [newRev, ...state.reviews];
+        if (window.SunshineFirebase && newRev.body) {
+          window.SunshineFirebase.submitReviewToFirestore(newRev).catch(() => {});
+        }
         state.reviewDraft = {
           author: '', stars: 5, body: '', picture: '', consent: false,
           msg: state.lang === 'en' ? 'Thank you! Your review has been published.' : 'આભાર! તમારો રિવ્યૂ પ્રકાશિત થયો છે.',
@@ -2100,7 +2631,7 @@
   }
 
   // Global Delegated Click Handler
-  document.addEventListener('click', (e) => {
+  document.addEventListener('click', async (e) => {
     const target = e.target.closest('[data-action]');
     if (!target) return;
     const action = target.getAttribute('data-action');
@@ -2108,6 +2639,115 @@
     if (action === 'close-modals-bg' && e.target !== target) return;
 
     switch (action) {
+      case 'admin-google-signin':
+        if (!window.SunshineFirebase || state.admin.signingIn) break;
+        state.admin.authError = '';
+        state.admin.signingIn = true;
+        render();
+        try {
+          await window.SunshineFirebase.signInWithGoogle();
+        } catch (err) {
+          state.admin.authError = err instanceof Error && err.message.includes('popup-closed-by-user')
+            ? 'Sign-in window was closed. Please try again.'
+            : 'Google sign-in failed. Please check popup permissions and try again.';
+        } finally {
+          state.admin.signingIn = false;
+          render();
+        }
+        break;
+      case 'admin-signout':
+        if (window.SunshineFirebase) {
+          await window.SunshineFirebase.signOutUser().catch(() => {});
+        }
+        stopAdminDataListeners();
+        state.admin.user = null;
+        state.admin.isAdmin = false;
+        state.admin.isOwner = false;
+        state.admin.appointments = [];
+        state.admin.reviews = [];
+        state.admin.adminEmails = [];
+        render();
+        break;
+      case 'admin-exit':
+        exitAdminRoute();
+        break;
+      case 'admin-set-tab':
+        state.admin.tab = target.getAttribute('data-tab');
+        render();
+        break;
+      case 'admin-set-date-mode':
+        state.admin.dateFilterMode = target.getAttribute('data-mode');
+        render();
+        break;
+      case 'admin-download-pdf': {
+        if (state.admin.pdfDownloadingId) break;
+        const id = target.getAttribute('data-id');
+        const apt = state.admin.appointments.find((a) => a.id === id);
+        if (!apt) break;
+        state.admin.pdfDownloadingId = apt.id;
+        render();
+        downloadTicketPdf(apt, state.config, state.lang).finally(() => {
+          state.admin.pdfDownloadingId = null;
+          render();
+        });
+        break;
+      }
+      case 'admin-confirm-delete':
+        state.admin.confirmDeleteId = target.getAttribute('data-id');
+        render();
+        break;
+      case 'admin-cancel-delete':
+        state.admin.confirmDeleteId = null;
+        render();
+        break;
+      case 'admin-do-delete': {
+        const id = target.getAttribute('data-id');
+        const apt = state.admin.appointments.find((a) => a.id === id);
+        if (!apt || !window.SunshineFirebase) break;
+        state.admin.busyAptId = apt.id;
+        render();
+        try {
+          await window.SunshineFirebase.deleteAppointmentAdmin(apt);
+          state.admin.confirmDeleteId = null;
+        } catch (err) {
+          console.error(err);
+          state.admin.dataError = 'Failed to delete appointment.';
+        } finally {
+          state.admin.busyAptId = null;
+          render();
+        }
+        break;
+      }
+      case 'admin-rev-toggle': {
+        const id = target.getAttribute('data-id');
+        const r = state.admin.reviews.find((x) => x.id === id);
+        if (r && window.SunshineFirebase) {
+          window.SunshineFirebase.updateReviewAdmin(r.id, !r.approved, Boolean(r.verifiedByClinic)).catch(() => {});
+        }
+        break;
+      }
+      case 'admin-rev-verify': {
+        const id = target.getAttribute('data-id');
+        const r = state.admin.reviews.find((x) => x.id === id);
+        if (r && window.SunshineFirebase) {
+          window.SunshineFirebase.updateReviewAdmin(r.id, r.approved, !r.verifiedByClinic).catch(() => {});
+        }
+        break;
+      }
+      case 'admin-rev-del': {
+        const id = target.getAttribute('data-id');
+        if (id && window.SunshineFirebase) {
+          window.SunshineFirebase.deleteReviewAdmin(id).catch(() => {});
+        }
+        break;
+      }
+      case 'admin-revoke-email': {
+        const email = target.getAttribute('data-email');
+        if (email && window.SunshineFirebase) {
+          window.SunshineFirebase.removeAdminEmail(email).catch(() => {});
+        }
+        break;
+      }
       case 'toggle-menu':
         state.mobileMenuOpen = !state.mobileMenuOpen;
         render();
@@ -2359,6 +2999,138 @@
         break;
     }
   });
+
+  // --- FIREBASE PUBLIC & ADMIN LIFECYCLE SYNC ---
+  let slotsUnsub = null;
+  let adminAuthUnsub = null;
+  let adminAptsUnsub = null;
+  let adminReviewsUnsub = null;
+  let adminEmailsUnsub = null;
+
+  function resubscribeDateSlots() {
+    if (slotsUnsub) {
+      slotsUnsub();
+      slotsUnsub = null;
+    }
+    if (!window.SunshineFirebase) return;
+    const targetDate = state.form.date;
+    slotsUnsub = window.SunshineFirebase.subscribeBookedSlotsForDate(targetDate, (bookedSet) => {
+      state.remoteBookedSlotsByDate[targetDate] = bookedSet;
+      ensureAvailableSlot();
+      if (!isAdminRoute()) render();
+    });
+  }
+
+  function startPublicFirebaseSync() {
+    const fb = window.SunshineFirebase;
+    if (!fb) return;
+
+    resubscribeDateSlots();
+
+    fb.fetchPublicClinicConfig(state.config).then((remoteCfg) => {
+      state.config = remoteCfg;
+      if (!isAdminRoute()) render();
+    }).catch(() => {});
+
+    fb.fetchApprovedReviews().then((remoteReviews) => {
+      if (!remoteReviews || !remoteReviews.length) return;
+      const seen = new Set(remoteReviews.map((r) => r.id));
+      state.reviews = [...remoteReviews, ...state.reviews.filter((r) => !seen.has(r.id))];
+      if (!isAdminRoute()) render();
+    }).catch(() => {});
+  }
+
+  function stopAdminDataListeners() {
+    if (adminAptsUnsub) { adminAptsUnsub(); adminAptsUnsub = null; }
+    if (adminReviewsUnsub) { adminReviewsUnsub(); adminReviewsUnsub = null; }
+    if (adminEmailsUnsub) { adminEmailsUnsub(); adminEmailsUnsub = null; }
+  }
+
+  function startAdminDataListeners() {
+    stopAdminDataListeners();
+    const fb = window.SunshineFirebase;
+    if (!fb) return;
+    state.admin.dataError = '';
+    adminAptsUnsub = fb.subscribeAllAppointmentsAdmin(
+      (items) => {
+        state.admin.appointments = items;
+        if (isAdminRoute()) render();
+      },
+      (err) => {
+        console.error(err);
+        state.admin.dataError = 'Could not load bookings from Firestore.';
+        if (isAdminRoute()) render();
+      }
+    );
+    adminReviewsUnsub = fb.subscribeAllReviewsAdmin(
+      (items) => {
+        state.admin.reviews = items;
+        if (isAdminRoute()) render();
+      },
+      (err) => console.error(err)
+    );
+    if (state.admin.isOwner) {
+      adminEmailsUnsub = fb.subscribeAdminEmails(
+        (items) => {
+          state.admin.adminEmails = items;
+          if (isAdminRoute()) render();
+        },
+        (err) => console.error(err)
+      );
+    }
+  }
+
+  function syncAdminPanelLifecycle() {
+    if (!isAdminRoute()) {
+      stopAdminDataListeners();
+      if (adminAuthUnsub) {
+        adminAuthUnsub();
+        adminAuthUnsub = null;
+      }
+      return;
+    }
+    const fb = window.SunshineFirebase;
+    if (!fb) {
+      state.admin.authReady = false;
+      return;
+    }
+    if (!adminAuthUnsub) {
+      state.admin.authReady = false;
+      adminAuthUnsub = fb.onAuthChange(({ user, isAdmin, isOwner }) => {
+        state.admin.user = user;
+        state.admin.isAdmin = isAdmin;
+        state.admin.isOwner = isOwner;
+        state.admin.authReady = true;
+        if (user && isAdmin && isAdminRoute()) {
+          startAdminDataListeners();
+        } else {
+          stopAdminDataListeners();
+          state.admin.appointments = [];
+          state.admin.reviews = [];
+          state.admin.adminEmails = [];
+        }
+        if (isAdminRoute()) render();
+      });
+    }
+  }
+
+  function handleRouteChange() {
+    syncAdminPanelLifecycle();
+    render();
+  }
+  window.addEventListener('hashchange', handleRouteChange);
+  window.addEventListener('popstate', handleRouteChange);
+
+  window.addEventListener('sunshine-firebase-ready', () => {
+    startPublicFirebaseSync();
+    syncAdminPanelLifecycle();
+    if (isAdminRoute()) render();
+  });
+
+  if (window.SunshineFirebase) {
+    startPublicFirebaseSync();
+    syncAdminPanelLifecycle();
+  }
 
   function handleReturnFromWhatsApp() {
     if (document.visibilityState === 'visible' && state.leftForWhatsApp && getActiveBooking()) {

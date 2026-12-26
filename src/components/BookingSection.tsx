@@ -34,6 +34,10 @@ import {
   getTodayISO,
   openWhatsAppUrl,
 } from '../utils/clinicHelpers';
+import {
+  submitBookingToFirestore,
+  subscribeBookedSlotsForDate,
+} from '../utils/clinicFirestore';
 import { downloadTicketPdf } from '../utils/ticketPdf';
 
 interface BookingSectionProps {
@@ -76,9 +80,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const [hasReports, setHasReports] = useState(false);
   const [notes, setNotes] = useState('');
   const [formError, setFormError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [pdfDownloading, setPdfDownloading] = useState(false);
   const [returnedFromWhatsApp, setReturnedFromWhatsApp] = useState(false);
+  const [globalBookedSlots, setGlobalBookedSlots] = useState<Set<string>>(new Set());
   const leftForWhatsAppRef = useRef(false);
 
   const handleDownloadPdf = async (record: AppointmentRecord) => {
@@ -99,16 +105,25 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     if (selectedTopic) setTopic(selectedTopic);
   }, [selectedTopic]);
 
-  // Map of slots already actively booked on the currently chosen date
+  // Subscribe live to PII-free booked slot markers for the chosen date across all patients
+  useEffect(() => {
+    setGlobalBookedSlots(new Set());
+    const unsubscribe = subscribeBookedSlotsForDate(date, (slotsSet) => {
+      setGlobalBookedSlots(slotsSet);
+    });
+    return unsubscribe;
+  }, [date]);
+
+  // Combined set of slots already actively booked on the currently chosen date
   const bookedSlotsOnDate = useMemo(() => {
-    const map = new Map<string, AppointmentRecord>();
+    const set = new Set<string>(globalBookedSlots);
     appointments.forEach((apt) => {
       if (apt.status !== 'cancelled' && apt.date === date) {
-        map.set(apt.slot, apt);
+        set.add(apt.slot);
       }
     });
-    return map;
-  }, [appointments, date]);
+    return set;
+  }, [appointments, date, globalBookedSlots]);
 
   // Keep selected slot pointed to an available slot if the current one is booked on that date
   useEffect(() => {
@@ -146,8 +161,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     };
   }, [activeBooking]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
     const cleanName = name.trim();
     const cleanPhone = phone.replace(/\D/g, '');
 
@@ -183,10 +199,11 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     }
 
     setFormError('');
+    setSubmitting(true);
     const matchedDoc = DOCTORS.find((d) => d.id === doctorId);
     const now = Date.now();
     const record: AppointmentRecord = {
-      id: `apt-${now}`,
+      id: `apt_${now}_${Math.floor(1000 + Math.random() * 9000)}`,
       refCode: generateRefCode(),
       name: cleanName,
       phone: cleanPhone,
@@ -205,12 +222,25 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
       status: 'confirmed',
     };
 
-    // Single-click flow: save ticket + open WhatsApp share immediately
-    onAddAppointment(record);
-    leftForWhatsAppRef.current = true;
-    setReturnedFromWhatsApp(false);
-    const waUrl = buildWhatsAppBookingUrl(record, lang);
-    openWhatsAppUrl(waUrl);
+    try {
+      await submitBookingToFirestore(record);
+      // Single-click flow: save ticket + open WhatsApp share immediately
+      onAddAppointment(record);
+      leftForWhatsAppRef.current = true;
+      setReturnedFromWhatsApp(false);
+      const waUrl = buildWhatsAppBookingUrl(record, lang);
+      openWhatsAppUrl(waUrl);
+    } catch {
+      setFormError(
+        lang === 'en'
+          ? 'Could not reserve this slot (it may have just been booked). Please choose another slot and try again.'
+          : lang === 'hi'
+            ? 'यह स्लॉट बुक नहीं हो सका (संभवतः अभी बुक हो गया है)। कृपया दूसरा समय चुनकर पुनः प्रयास करें।'
+            : 'આ સમય સ્લોટ બુક થઈ શક્યો નથી (શક્ય છે કે હમણાં જ બુક થયો હોય). કૃપા કરીને બીજો સમય પસંદ કરીને ફરી પ્રયાસ કરો.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -784,14 +814,21 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
               <button
                 type="submit"
-                className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#103e32]"
+                disabled={submitting}
+                className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#103e32] disabled:opacity-60"
               >
                 <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {lang === 'en'
-                  ? 'Book Slot & Send on WhatsApp'
-                  : lang === 'hi'
-                    ? 'स्लॉट बुक करें और WhatsApp पर भेजें'
-                    : 'સ્લોટ બુક કરો અને WhatsApp પર મોકલો'}
+                {submitting
+                  ? lang === 'en'
+                    ? 'Booking Slot...'
+                    : lang === 'hi'
+                      ? 'स्लॉट बुक हो रहा है...'
+                      : 'સ્લોટ બુક થઈ રહ્યો છે...'
+                  : lang === 'en'
+                    ? 'Book Slot & Send on WhatsApp'
+                    : lang === 'hi'
+                      ? 'स्लॉट बुक करें और WhatsApp पर भेजें'
+                      : 'સ્લોટ બુક કરો અને WhatsApp પર મોકલો'}
               </button>
 
               <p className="text-xs leading-relaxed text-[#52685a]">

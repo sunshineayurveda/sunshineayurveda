@@ -1,0 +1,887 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
+import {
+  ArrowLeft,
+  Calendar,
+  Check,
+  CheckCircle2,
+  Eye,
+  EyeOff,
+  FileDown,
+  Lock,
+  LogOut,
+  MessageCircle,
+  Phone,
+  Plus,
+  Search,
+  ShieldAlert,
+  ShieldCheck,
+  Trash2,
+  Users,
+} from 'lucide-react';
+import { CLINIC_ASSETS } from '../data/clinicData';
+import { PRIMARY_ADMIN_EMAIL, auth, googleProvider } from '../firebase';
+import type { AppointmentRecord, ClinicConfig, Lang, PatientReview } from '../types';
+import {
+  type AdminEmailEntry,
+  addAdminEmail,
+  checkIsAuthorizedAdmin,
+  deleteAppointmentAdmin,
+  deleteReviewAdmin,
+  removeAdminEmail,
+  saveClinicConfigAdmin,
+  subscribeAdminEmails,
+  subscribeAllAppointmentsAdmin,
+  subscribeAllReviewsAdmin,
+  updateAppointmentAdmin,
+  updateReviewAdmin,
+} from '../utils/clinicFirestore';
+import {
+  format12Hour,
+  formatDisplayDate,
+  getModeLabel,
+  getTodayISO,
+} from '../utils/clinicHelpers';
+import { downloadTicketPdf } from '../utils/ticketPdf';
+
+interface AdminPanelProps {
+  config: ClinicConfig;
+  lang: Lang;
+  onConfigSaved: (next: ClinicConfig) => void;
+  onExitAdmin: () => void;
+}
+
+export const AdminPanel: React.FC<AdminPanelProps> = ({
+  config,
+  lang,
+  onConfigSaved,
+  onExitAdmin,
+}) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [signingIn, setSigningIn] = useState(false);
+
+  const [tab, setTab] = useState<'bookings' | 'reviews' | 'settings' | 'admins'>('bookings');
+  const [appointments, setAppointments] = useState<AppointmentRecord[]>([]);
+  const [reviews, setReviews] = useState<PatientReview[]>([]);
+  const [adminEmails, setAdminEmails] = useState<AdminEmailEntry[]>([]);
+  const [dataError, setDataError] = useState('');
+
+  // Filters for bookings
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'all' | AppointmentRecord['status']>('all');
+  const [dateFilterMode, setDateFilterMode] = useState<'all' | 'today' | 'upcoming' | 'custom'>('all');
+  const [customDate, setCustomDate] = useState(getTodayISO());
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [busyAptId, setBusyAptId] = useState<string | null>(null);
+  const [pdfDownloadingId, setPdfDownloadingId] = useState<string | null>(null);
+
+  // Settings form state
+  const [fee, setFee] = useState(String(config.fee));
+  const [bannerOn, setBannerOn] = useState(config.announcementEnabled);
+  const [bannerGu, setBannerGu] = useState(config.announcement.gu);
+  const [bannerEn, setBannerEn] = useState(config.announcement.en);
+  const [bannerHi, setBannerHi] = useState(config.announcement.hi);
+  const [settingsSavedMsg, setSettingsSavedMsg] = useState('');
+
+  // Admin access email input
+  const [newAdminEmail, setNewAdminEmail] = useState('');
+  const [adminMsg, setAdminMsg] = useState('');
+
+  useEffect(() => {
+    setFee(String(config.fee));
+    setBannerOn(config.announcementEnabled);
+    setBannerGu(config.announcement.gu);
+    setBannerEn(config.announcement.en);
+    setBannerHi(config.announcement.hi);
+  }, [config]);
+
+  useEffect(() => {
+    const unsub = onAuthStateChanged(auth, async (nextUser) => {
+      setUser(nextUser);
+      if (!nextUser) {
+        setIsAdmin(false);
+        setAuthReady(true);
+        return;
+      }
+      const allowed = await checkIsAuthorizedAdmin(nextUser.email, nextUser.emailVerified);
+      setIsAdmin(allowed);
+      setAuthReady(true);
+    });
+    return unsub;
+  }, []);
+
+  const isOwner = Boolean(
+    user?.emailVerified && user.email?.toLowerCase() === PRIMARY_ADMIN_EMAIL
+  );
+
+  // Attach real-time Firestore listeners ONLY after verified admin authorization
+  useEffect(() => {
+    if (!authReady || !user || !isAdmin) {
+      setAppointments([]);
+      setReviews([]);
+      setAdminEmails([]);
+      return;
+    }
+
+    setDataError('');
+    const unsubApts = subscribeAllAppointmentsAdmin(
+      (items) => setAppointments(items),
+      (err) => {
+        console.error(err);
+        setDataError('Could not load bookings from Firestore.');
+      }
+    );
+
+    const unsubReviews = subscribeAllReviewsAdmin(
+      (items) => setReviews(items),
+      (err) => {
+        console.error(err);
+      }
+    );
+
+    const unsubAdmins = isOwner
+      ? subscribeAdminEmails(
+          (items) => setAdminEmails(items),
+          (err) => {
+            console.error(err);
+          }
+        )
+      : () => {};
+
+    return () => {
+      unsubApts();
+      unsubReviews();
+      unsubAdmins();
+    };
+  }, [authReady, user, isAdmin, isOwner]);
+
+  const handleGoogleSignIn = async () => {
+    setAuthError('');
+    setSigningIn(true);
+    try {
+      await signInWithPopup(auth, googleProvider);
+    } catch (err) {
+      setAuthError(
+        err instanceof Error && err.message.includes('popup-closed-by-user')
+          ? 'Sign-in window was closed. Please try again.'
+          : 'Google sign-in failed. Please check popup permissions and try again.'
+      );
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    await signOut(auth);
+    setAppointments([]);
+    setReviews([]);
+    setAdminEmails([]);
+  };
+
+  const today = getTodayISO();
+
+  const kpiStats = useMemo(() => {
+    return {
+      total: appointments.length,
+      today: appointments.filter((a) => a.date === today && a.status !== 'cancelled').length,
+      confirmed: appointments.filter((a) => a.status === 'confirmed' || a.status === 'pending').length,
+      completed: appointments.filter((a) => a.status === 'completed').length,
+    };
+  }, [appointments, today]);
+
+  const filteredAppointments = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return appointments.filter((apt) => {
+      if (statusFilter !== 'all' && apt.status !== statusFilter) return false;
+      if (dateFilterMode === 'today' && apt.date !== today) return false;
+      if (dateFilterMode === 'upcoming' && apt.date < today) return false;
+      if (dateFilterMode === 'custom' && apt.date !== customDate) return false;
+      if (!q) return true;
+      return [apt.refCode, apt.name, apt.phone, apt.doctorName, apt.topic, apt.notes]
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [appointments, searchQuery, statusFilter, dateFilterMode, customDate, today]);
+
+  const handleStatusChange = async (
+    apt: AppointmentRecord,
+    nextStatus: AppointmentRecord['status']
+  ) => {
+    setBusyAptId(apt.id);
+    try {
+      await updateAppointmentAdmin(apt, nextStatus);
+    } catch (err) {
+      console.error(err);
+      setDataError('Failed to update appointment status.');
+    } finally {
+      setBusyAptId(null);
+    }
+  };
+
+  const handleDeleteApt = async (apt: AppointmentRecord) => {
+    setBusyAptId(apt.id);
+    try {
+      await deleteAppointmentAdmin(apt);
+      setConfirmDeleteId(null);
+    } catch (err) {
+      console.error(err);
+      setDataError('Failed to delete appointment.');
+    } finally {
+      setBusyAptId(null);
+    }
+  };
+
+  const handleDownloadPdf = async (apt: AppointmentRecord) => {
+    if (pdfDownloadingId) return;
+    setPdfDownloadingId(apt.id);
+    try {
+      await downloadTicketPdf(apt, config, lang);
+    } finally {
+      setPdfDownloadingId(null);
+    }
+  };
+
+  const handleSaveSettings = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const numericFee = Math.max(0, Number(fee) || 0);
+    const nextConfig: ClinicConfig = {
+      ...config,
+      fee: numericFee,
+      announcementEnabled: bannerOn,
+      announcement: {
+        gu: bannerGu.trim(),
+        en: bannerEn.trim(),
+        hi: bannerHi.trim(),
+      },
+    };
+    try {
+      await saveClinicConfigAdmin(nextConfig);
+      onConfigSaved(nextConfig);
+      setSettingsSavedMsg('Clinic settings saved to Firebase.');
+      window.setTimeout(() => setSettingsSavedMsg(''), 3000);
+    } catch (err) {
+      console.error(err);
+      setSettingsSavedMsg('Could not save settings.');
+    }
+  };
+
+  const handleAddAdmin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const normalized = newAdminEmail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) {
+      setAdminMsg('Please enter a valid Google email address.');
+      return;
+    }
+    if (normalized === PRIMARY_ADMIN_EMAIL) {
+      setAdminMsg('Primary owner email is already authorized.');
+      return;
+    }
+    try {
+      await addAdminEmail(normalized, user?.email || PRIMARY_ADMIN_EMAIL);
+      setNewAdminEmail('');
+      setAdminMsg(`Authorized ${normalized} for Admin Panel access.`);
+      window.setTimeout(() => setAdminMsg(''), 3000);
+    } catch (err) {
+      console.error(err);
+      setAdminMsg('Could not add admin email.');
+    }
+  };
+
+  // --- LOADING STATE ---
+  if (!authReady) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#f4efe2] text-[#143f34]">
+        <div className="text-center">
+          <img src={CLINIC_ASSETS.logoLight} alt="Sunshine Ayurveda" className="mx-auto h-16 w-16 object-contain" />
+          <p className="mt-3 text-sm font-medium text-[#4f675b]">Verifying secure clinic session...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // --- SIGN-IN GATE ---
+  if (!user) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#f4efe2] px-4 py-10 text-[#143f34]">
+        <div className="w-full max-w-md rounded-2xl border border-[#dfd5be] bg-white p-6 text-center sm:p-8">
+          <img
+            src={CLINIC_ASSETS.logoLight}
+            alt="Sunshine Ayurveda Clinic"
+            className="mx-auto h-20 w-20 object-contain"
+          />
+          <div className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-[#eef4eb] px-2.5 py-1 text-xs font-semibold text-[#155340]">
+            <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+            Private Clinic Portal
+          </div>
+          <h1 className="mt-3 font-display text-2xl font-bold text-[#143f34]">
+            Sunshine Ayurveda Admin
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#4f675b]">
+            Sign in with your authorized clinic Google account to manage patient bookings, time slots, reviews, and clinic settings.
+          </p>
+
+          {authError && (
+            <p role="alert" className="mt-4 rounded-lg bg-[#fbece7] px-3.5 py-2.5 text-xs font-medium text-[#8f2d14]">
+              {authError}
+            </p>
+          )}
+
+          <button
+            type="button"
+            disabled={signingIn}
+            onClick={handleGoogleSignIn}
+            className="mt-6 inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl bg-[#155340] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#103e32] disabled:opacity-60"
+          >
+            <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {signingIn ? 'Opening Google Sign-In...' : 'Sign in with Google'}
+          </button>
+
+          <button
+            type="button"
+            onClick={onExitAdmin}
+            className="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#8c440e] underline underline-offset-4 hover:text-[#663109]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            Back to Public Clinic Website
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // --- ACCESS DENIED FOR UNAUTHORIZED ACCOUNTS ---
+  if (!isAdmin) {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#f4efe2] px-4 py-10 text-[#143f34]">
+        <div className="w-full max-w-md rounded-2xl border border-[#e5c2b9] bg-white p-6 text-center sm:p-8">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-[#fbece7] text-[#8f2d14]">
+            <ShieldAlert className="h-7 w-7" aria-hidden="true" />
+          </div>
+          <h1 className="mt-4 font-display text-2xl font-bold text-[#143f34]">
+            Access Restricted
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#4f675b]">
+            Signed in as <strong className="text-[#143f34]">{user.email}</strong>. This portal and patient booking records are strictly restricted to authorized Sunshine Ayurveda Clinic administrators.
+          </p>
+          <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#8f2d14] px-4 py-2 text-sm font-semibold text-white hover:bg-[#70220e]"
+            >
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              Switch Account
+            </button>
+            <button
+              type="button"
+              onClick={onExitAdmin}
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-[#c9d4cb] bg-white px-4 py-2 text-sm font-semibold text-[#143f34] hover:bg-[#f4efe2]"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Clinic Website
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // --- AUTHORIZED ADMIN DASHBOARD ---
+  return (
+    <div className="min-h-screen bg-[#f6f3ea] text-[#143f34]">
+      {/* Top Admin Header */}
+      <header className="border-b border-[#e2d6bc] bg-[#103e32] px-4 py-3.5 text-white md:px-8">
+        <div className="mx-auto flex max-w-[1220px] flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1">
+              <img src={CLINIC_ASSETS.logoLight} alt="Sunshine Ayurveda" className="h-full w-full object-contain" />
+            </div>
+            <div>
+              <h1 className="font-display text-lg font-bold leading-tight sm:text-xl">
+                Sunshine Ayurveda · Admin Panel
+              </h1>
+              <p className="text-xs text-[#e5cfa0]">{user.email}</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={onExitAdmin}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              Website
+            </button>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#a95512] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#8c440e]"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              Sign Out
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-[1220px] px-4 py-6 md:px-8">
+        {/* KPI Overview */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+          <div className="rounded-xl border border-[#e3d9c3] bg-white p-4">
+            <p className="text-xs font-medium text-[#5a7165]">Total Bookings</p>
+            <p className="mt-1 font-display text-2xl font-bold text-[#143f34] tabular-nums">{kpiStats.total}</p>
+          </div>
+          <div className="rounded-xl border border-[#b8dac3] bg-[#edf8f0] p-4">
+            <p className="text-xs font-medium text-[#155340]">Today&apos;s Appointments</p>
+            <p className="mt-1 font-display text-2xl font-bold text-[#155340] tabular-nums">{kpiStats.today}</p>
+          </div>
+          <div className="rounded-xl border border-[#e3d9c3] bg-white p-4">
+            <p className="text-xs font-medium text-[#a95512]">Active / Confirmed</p>
+            <p className="mt-1 font-display text-2xl font-bold text-[#a95512] tabular-nums">{kpiStats.confirmed}</p>
+          </div>
+          <div className="rounded-xl border border-[#e3d9c3] bg-white p-4">
+            <p className="text-xs font-medium text-[#5a7165]">Completed Visits</p>
+            <p className="mt-1 font-display text-2xl font-bold text-[#143f34] tabular-nums">{kpiStats.completed}</p>
+          </div>
+        </div>
+
+        {/* Navigation Tabs */}
+        <div className="mt-5 flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-[#e2d6bc] bg-[#efe9da] p-1">
+          {(
+            [
+              { id: 'bookings', label: `Patient Bookings (${appointments.length})` },
+              { id: 'reviews', label: `Reviews (${reviews.length})` },
+              { id: 'settings', label: 'Clinic Settings' },
+              ...(isOwner ? [{ id: 'admins', label: 'Admin Access' }] : []),
+            ] as const
+          ).map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => setTab(item.id as typeof tab)}
+              className={`min-h-[40px] rounded-lg px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
+                tab === item.id
+                  ? 'bg-white text-[#103e32] shadow-xs'
+                  : 'text-[#4c6256] hover:text-[#103e32]'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        {dataError && (
+          <div role="alert" className="mt-4 rounded-xl border border-[#e5c2b9] bg-[#fbece7] px-4 py-3 text-sm font-medium text-[#8f2d14]">
+            {dataError}
+          </div>
+        )}
+
+        {/* BOOKINGS TAB */}
+        {tab === 'bookings' && (
+          <div className="mt-5 space-y-4">
+            <div className="flex flex-col gap-3 rounded-2xl border border-[#e3d9c3] bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
+              <div className="relative w-full lg:max-w-sm">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64786c]" />
+                <input
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search ticket ref, patient name, phone..."
+                  className="min-h-[42px] w-full rounded-xl border border-[#d2ddd5] bg-[#fbfdf9] pl-10 pr-4 text-sm text-[#143f34] focus:border-[#155340] focus:outline-none"
+                />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                {(['all', 'today', 'upcoming', 'custom'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setDateFilterMode(m)}
+                    className={`min-h-[38px] rounded-lg border px-3 text-xs font-semibold capitalize transition-colors ${
+                      dateFilterMode === m
+                        ? 'border-[#155340] bg-[#155340] text-white'
+                        : 'border-[#d2ddd5] bg-[#fbfdf9] text-[#355348] hover:border-[#155340]'
+                    }`}
+                  >
+                    {m === 'custom' ? 'Pick Date' : m}
+                  </button>
+                ))}
+                {dateFilterMode === 'custom' && (
+                  <input
+                    type="date"
+                    value={customDate}
+                    onChange={(e) => setCustomDate(e.target.value)}
+                    className="min-h-[38px] rounded-lg border border-[#d2ddd5] bg-white px-2.5 text-xs font-medium text-[#143f34]"
+                  />
+                )}
+                <select
+                  value={statusFilter}
+                  onChange={(e) =>
+                    setStatusFilter(e.target.value as 'all' | AppointmentRecord['status'])
+                  }
+                  aria-label="Filter by status"
+                  className="min-h-[38px] rounded-lg border border-[#d2ddd5] bg-[#fbfdf9] px-3 text-xs font-semibold text-[#143f34]"
+                >
+                  <option value="all">All Statuses</option>
+                  <option value="confirmed">Confirmed</option>
+                  <option value="pending">Pending</option>
+                  <option value="completed">Completed</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+              </div>
+            </div>
+
+            {filteredAppointments.length === 0 ? (
+              <div className="rounded-2xl border border-[#e3d9c3] bg-white p-10 text-center">
+                <Calendar className="mx-auto h-9 w-9 text-[#8ca094]" aria-hidden="true" />
+                <p className="mt-3 text-sm font-semibold text-[#143f34]">
+                  No bookings match the current filter.
+                </p>
+                <p className="mt-1 text-xs text-[#5a7165]">
+                  New patient bookings submitted on the clinic website appear here automatically.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {filteredAppointments.map((apt) => {
+                  const waReplyText = encodeURIComponent(
+                    `Namaste ${apt.name}, your appointment (${apt.refCode}) at Sunshine Ayurveda Clinic for ${formatDisplayDate(apt.date)} at ${format12Hour(apt.slot)} is confirmed.`
+                  );
+                  return (
+                    <article
+                      key={apt.id}
+                      className="rounded-2xl border border-[#e3d9c3] bg-white p-4 sm:p-5"
+                    >
+                      <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+                        <div className="min-w-0 flex-1 space-y-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-md bg-[#fbf8f0] px-2.5 py-1 text-xs font-bold text-[#a95512] tabular-nums border border-[#e5dac2]">
+                              {apt.refCode}
+                            </span>
+                            <span
+                              className={`rounded-md px-2.5 py-1 text-xs font-semibold capitalize ${
+                                apt.status === 'cancelled'
+                                  ? 'bg-[#fbece7] text-[#8f2d14]'
+                                  : apt.status === 'completed'
+                                    ? 'bg-[#edf2f7] text-[#2d4a3f]'
+                                    : 'bg-[#edf8f0] text-[#155340]'
+                              }`}
+                            >
+                              {apt.status}
+                            </span>
+                            <span className="text-xs font-semibold text-[#155340] tabular-nums">
+                              {formatDisplayDate(apt.date)} · {format12Hour(apt.slot)}
+                            </span>
+                            <span className="text-xs text-[#64786c]">
+                              ({getModeLabel(apt.mode, 'en')})
+                            </span>
+                          </div>
+
+                          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+                            <p className="font-bold text-[#143f34]">{apt.name}</p>
+                            <a
+                              href={`tel:+91${apt.phone}`}
+                              className="inline-flex items-center gap-1 font-semibold text-[#155340] tabular-nums hover:underline"
+                            >
+                              <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                              +91 {apt.phone}
+                            </a>
+                            <a
+                              href={`https://wa.me/91${apt.phone}?text=${waReplyText}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#155340] underline underline-offset-4"
+                            >
+                              <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                              WhatsApp Patient
+                            </a>
+                          </div>
+
+                          <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#4f675b]">
+                            {apt.doctorName && <span>Doctor: <strong className="text-[#143f34]">{apt.doctorName}</strong></span>}
+                            {apt.topic && <span>Topic: <strong className="text-[#143f34]">{apt.topic}</strong></span>}
+                            <span>Reports: <strong className="text-[#143f34]">{apt.hasReports ? 'Yes' : 'No'}</strong></span>
+                            {apt.doshaResult && <span>Dosha: <strong className="text-[#143f34]">{apt.doshaResult}</strong></span>}
+                          </div>
+
+                          {apt.notes && (
+                            <p className="rounded-lg bg-[#fbf8f0] px-3 py-2 text-xs text-[#355348]">
+                              <strong className="text-[#143f34]">Notes:</strong> {apt.notes}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
+                          <select
+                            disabled={busyAptId === apt.id}
+                            value={apt.status}
+                            onChange={(e) =>
+                              handleStatusChange(apt, e.target.value as AppointmentRecord['status'])
+                            }
+                            aria-label={`Update status for ${apt.refCode}`}
+                            className="min-h-[38px] rounded-lg border border-[#c9d4cb] bg-[#fbfdf9] px-3 text-xs font-semibold text-[#143f34]"
+                          >
+                            <option value="pending">Pending</option>
+                            <option value="confirmed">Confirmed</option>
+                            <option value="completed">Completed</option>
+                            <option value="cancelled">Cancelled</option>
+                          </select>
+
+                          <button
+                            type="button"
+                            disabled={pdfDownloadingId === apt.id}
+                            onClick={() => handleDownloadPdf(apt)}
+                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#d6ccb4] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]"
+                          >
+                            <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+                            PDF
+                          </button>
+
+                          {confirmDeleteId === apt.id ? (
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                disabled={busyAptId === apt.id}
+                                onClick={() => handleDeleteApt(apt)}
+                                className="min-h-[38px] rounded-lg bg-[#8f2d14] px-3 text-xs font-semibold text-white hover:bg-[#70220e]"
+                              >
+                                Confirm Delete
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(null)}
+                                className="min-h-[38px] rounded-lg border border-[#d2ddd5] px-2.5 text-xs font-semibold text-[#4f675b]"
+                              >
+                                Keep
+                              </button>
+                            </div>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(apt.id)}
+                              aria-label="Delete booking"
+                              className="inline-flex min-h-[38px] items-center rounded-lg border border-[#e5c2b9] px-2.5 text-xs text-[#8f2d14] hover:bg-[#fbece7]"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* REVIEWS TAB */}
+        {tab === 'reviews' && (
+          <div className="mt-5 space-y-3">
+            {reviews.length === 0 ? (
+              <div className="rounded-2xl border border-[#e3d9c3] bg-white p-8 text-center text-sm text-[#5a7165]">
+                No patient reviews submitted to Firestore yet.
+              </div>
+            ) : (
+              reviews.map((r) => (
+                <div
+                  key={r.id}
+                  className="rounded-2xl border border-[#e3d9c3] bg-white p-4 text-sm"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-[#143f34]">
+                      {r.author} · {'★'.repeat(r.stars)}
+                      {r.verifiedByClinic && (
+                        <span className="ml-2 inline-flex items-center gap-1 rounded bg-[#edf8f0] px-2 py-0.5 text-[11px] font-semibold text-[#155340]">
+                          <CheckCircle2 className="h-3 w-3" /> Verified
+                        </span>
+                      )}
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => updateReviewAdmin(r.id, !r.approved, Boolean(r.verifiedByClinic))}
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#cfc6b2] px-3 text-xs font-semibold hover:bg-[#f4efe2]"
+                      >
+                        {r.approved ? (
+                          <>
+                            <EyeOff className="h-3.5 w-3.5" /> Hide
+                          </>
+                        ) : (
+                          <>
+                            <Eye className="h-3.5 w-3.5" /> Publish
+                          </>
+                        )}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => updateReviewAdmin(r.id, r.approved, !r.verifiedByClinic)}
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#cfc6b2] px-3 text-xs font-semibold hover:bg-[#f4efe2]"
+                      >
+                        {r.verifiedByClinic ? 'Unverify' : 'Verify'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => deleteReviewAdmin(r.id)}
+                        aria-label="Delete review"
+                        className="inline-flex min-h-[34px] items-center rounded-lg border border-[#e5c2b9] px-2.5 text-xs text-[#8f2d14] hover:bg-[#fbece7]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                  <p className="mt-2 text-[#435b50]">{r.body}</p>
+                </div>
+              ))
+            )}
+          </div>
+        )}
+
+        {/* CLINIC SETTINGS TAB */}
+        {tab === 'settings' && (
+          <form
+            onSubmit={handleSaveSettings}
+            className="mt-5 max-w-2xl space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6"
+          >
+            <h2 className="font-display text-xl font-bold text-[#143f34]">
+              Live Clinic Configuration
+            </h2>
+            <label className="block text-sm font-medium text-[#143f34]">
+              Consultation Fee (₹)
+              <input
+                type="number"
+                min={0}
+                max={50000}
+                value={fee}
+                onChange={(e) => setFee(e.target.value)}
+                className="mt-1.5 min-h-[42px] w-40 rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm tabular-nums"
+              />
+            </label>
+
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#143f34]">
+              <input
+                type="checkbox"
+                checked={bannerOn}
+                onChange={(e) => setBannerOn(e.target.checked)}
+                className="h-4 w-4 accent-[#155340]"
+              />
+              Show clinic announcement banner on public website
+            </label>
+
+            <label className="block text-sm font-medium text-[#143f34]">
+              Announcement (Gujarati)
+              <input
+                type="text"
+                maxLength={300}
+                value={bannerGu}
+                onChange={(e) => setBannerGu(e.target.value)}
+                className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
+              />
+            </label>
+
+            <label className="block text-sm font-medium text-[#143f34]">
+              Announcement (English)
+              <input
+                type="text"
+                maxLength={300}
+                value={bannerEn}
+                onChange={(e) => setBannerEn(e.target.value)}
+                className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
+              />
+            </label>
+
+            <label className="block text-sm font-medium text-[#143f34]">
+              Announcement (Hindi)
+              <input
+                type="text"
+                maxLength={300}
+                value={bannerHi}
+                onChange={(e) => setBannerHi(e.target.value)}
+                className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
+              />
+            </label>
+
+            <div className="flex flex-wrap items-center gap-4">
+              <button
+                type="submit"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 text-sm font-semibold text-white hover:bg-[#103e32]"
+              >
+                <Check className="h-4 w-4" /> Save Changes
+              </button>
+              {settingsSavedMsg && (
+                <span className="text-sm font-medium text-[#155340]">{settingsSavedMsg}</span>
+              )}
+            </div>
+          </form>
+        )}
+
+        {/* ADMIN ACCESS TAB (OWNER ONLY) */}
+        {tab === 'admins' && isOwner && (
+          <div className="mt-5 max-w-2xl space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6">
+            <div className="flex items-center gap-2">
+              <Users className="h-5 w-5 text-[#155340]" aria-hidden="true" />
+              <h2 className="font-display text-xl font-bold text-[#143f34]">
+                Authorized Admin Accounts
+              </h2>
+            </div>
+
+            <div className="rounded-xl border border-[#b8dac3] bg-[#edf8f0] p-3.5 text-sm">
+              <p className="font-bold text-[#143f34]">{PRIMARY_ADMIN_EMAIL}</p>
+              <p className="text-xs text-[#2c5243]">Primary Clinic Owner (Permanent Access)</p>
+            </div>
+
+            <form onSubmit={handleAddAdmin} className="flex flex-col gap-2.5 sm:flex-row">
+              <input
+                type="email"
+                required
+                maxLength={120}
+                value={newAdminEmail}
+                onChange={(e) => setNewAdminEmail(e.target.value)}
+                placeholder="Add staff Gmail (e.g. doctor@gmail.com)"
+                className="min-h-[42px] flex-1 rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
+              />
+              <button
+                type="submit"
+                className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#155340] px-4 text-sm font-semibold text-white hover:bg-[#103e32]"
+              >
+                <Plus className="h-4 w-4" /> Authorize Email
+              </button>
+            </form>
+
+            {adminMsg && (
+              <p className="text-xs font-medium text-[#155340]">{adminMsg}</p>
+            )}
+
+            {adminEmails.length > 0 && (
+              <div className="space-y-2 border-t border-[#ece5d5] pt-3">
+                {adminEmails.map((entry) => (
+                  <div
+                    key={entry.email}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-[#e3d9c3] bg-[#fbf8f0] px-4 py-2.5 text-sm"
+                  >
+                    <div>
+                      <p className="font-semibold text-[#143f34]">{entry.email}</p>
+                      <p className="text-xs text-[#5a7165]">Added by {entry.addedBy}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeAdminEmail(entry.email)}
+                      className="text-xs font-semibold text-[#8f2d14] hover:underline"
+                    >
+                      Revoke
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+};

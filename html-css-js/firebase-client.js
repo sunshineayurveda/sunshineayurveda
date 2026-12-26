@@ -1,0 +1,596 @@
+// Sunshine Ayurveda Clinic — Firebase CDN ESM Bridge for Static GitHub Pages Edition
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  onAuthStateChanged,
+} from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  getDocFromServer,
+  getDocs,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  collection,
+  query,
+  where,
+  orderBy,
+  limit,
+  onSnapshot,
+  writeBatch,
+  serverTimestamp,
+  Timestamp,
+} from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+
+const PRIMARY_ADMIN_EMAIL = 'sunshineayurveda04@gmail.com';
+
+const OperationType = {
+  CREATE: 'create',
+  UPDATE: 'update',
+  DELETE: 'delete',
+  LIST: 'list',
+  GET: 'get',
+  WRITE: 'write',
+};
+
+let app = null;
+let auth = null;
+let db = null;
+let googleProvider = null;
+
+function buildSlotKey(date, slot) {
+  return `${date}_${String(slot || '').replace(/:/g, '-')}`;
+}
+
+function toMillis(val) {
+  if (val instanceof Timestamp) return val.toMillis();
+  if (typeof val === 'number') return val;
+  if (val && typeof val === 'object' && typeof val.toMillis === 'function') {
+    return val.toMillis();
+  }
+  return Date.now();
+}
+
+function handleFirestoreError(error, operationType, path) {
+  const errInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth?.currentUser?.uid,
+      email: auth?.currentUser?.email,
+      emailVerified: auth?.currentUser?.emailVerified,
+      isAnonymous: auth?.currentUser?.isAnonymous,
+      tenantId: auth?.currentUser?.tenantId,
+      providerInfo:
+        auth?.currentUser?.providerData.map((provider) => ({
+          providerId: provider.providerId,
+          displayName: provider.displayName,
+          email: provider.email,
+          photoUrl: provider.photoURL,
+        })) || [],
+    },
+    operationType,
+    path,
+  };
+  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  throw new Error(JSON.stringify(errInfo));
+}
+
+async function initFirebase() {
+  const resp = await fetch('./firebase-applet-config.json', { cache: 'no-store' });
+  if (!resp.ok) {
+    throw new Error(`Unable to load Firebase configuration (${resp.status})`);
+  }
+  const firebaseConfig = await resp.json();
+  app = initializeApp(firebaseConfig);
+  auth = getAuth(app);
+  googleProvider = new GoogleAuthProvider();
+  googleProvider.setCustomParameters({ prompt: 'select_account' });
+  db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+
+  try {
+    await getDocFromServer(doc(db, 'test', 'connection'));
+  } catch (error) {
+    if (error instanceof Error && error.message.includes('the client is offline')) {
+      console.error('Please check your Firebase configuration.');
+    }
+  }
+  return { app, auth, db, googleProvider };
+}
+
+const readyPromise = initFirebase().catch((err) => {
+  console.error('Firebase initialization failed:', err);
+  throw err;
+});
+
+async function ensureReady() {
+  await readyPromise;
+  return { app, auth, db, googleProvider };
+}
+
+async function checkIsAuthorizedAdmin(email, emailVerified) {
+  await ensureReady();
+  if (!email || !emailVerified) return false;
+  const normalized = email.trim().toLowerCase();
+  if (normalized === PRIMARY_ADMIN_EMAIL) return true;
+  const path = `adminEmails/${normalized}`;
+  try {
+    const snap = await getDoc(doc(db, 'adminEmails', normalized));
+    return snap.exists();
+  } catch {
+    console.warn(`Admin email check rejected for ${path}`);
+    return false;
+  }
+}
+
+async function submitBookingToFirestore(record) {
+  await ensureReady();
+  const slotKey = buildSlotKey(record.date, record.slot);
+  const appointmentRef = doc(db, 'appointments', record.id);
+  const slotRef = doc(db, 'bookedSlots', slotKey);
+
+  const payload = {
+    refCode: String(record.refCode || '').slice(0, 20),
+    name: String(record.name || '').trim().slice(0, 80),
+    phone: String(record.phone || '').replace(/\D/g, '').slice(0, 10),
+    doctorId: String(record.doctorId || '').slice(0, 40),
+    doctorName: String(record.doctorName || '').slice(0, 80),
+    topic: String(record.topic || '').slice(0, 100),
+    mode: record.mode || 'clinic',
+    date: record.date,
+    slot: record.slot,
+    slotKey,
+    whatsappTarget: record.whatsappTarget === '9429621753' ? '9429621753' : '9537531791',
+    hasReports: Boolean(record.hasReports),
+    notes: String(record.notes || '').trim().slice(0, 300),
+    status: 'confirmed',
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  if (record.doshaResult && String(record.doshaResult).trim()) {
+    payload.doshaResult = String(record.doshaResult).trim().slice(0, 120);
+  }
+
+  const batch = writeBatch(db);
+  batch.set(appointmentRef, payload);
+  batch.set(slotRef, {
+    date: record.date,
+    slot: record.slot,
+    appointmentId: record.id,
+    createdAt: serverTimestamp(),
+  });
+
+  try {
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, `appointments/${record.id}`);
+  }
+}
+
+function subscribeBookedSlotsForDate(date, onData) {
+  let active = true;
+  let unsub = null;
+  ensureReady()
+    .then(() => {
+      if (!active) return;
+      const q = query(collection(db, 'bookedSlots'), where('date', '==', date), limit(30));
+      unsub = onSnapshot(
+        q,
+        (snapshot) => {
+          const next = new Set();
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (typeof data.slot === 'string') {
+              next.add(data.slot);
+            }
+          });
+          onData(next);
+        },
+        (error) => {
+          console.warn('Booked slots listener error:', error);
+        }
+      );
+    })
+    .catch(() => {});
+
+  return () => {
+    active = false;
+    if (unsub) unsub();
+  };
+}
+
+async function fetchPublicClinicConfig(baseConfig) {
+  await ensureReady();
+  try {
+    const snap = await getDoc(doc(db, 'clinicConfig', 'main'));
+    if (!snap.exists()) return baseConfig;
+    const data = snap.data();
+    return {
+      ...baseConfig,
+      fee: typeof data.fee === 'number' ? data.fee : baseConfig.fee,
+      announcementEnabled:
+        typeof data.announcementEnabled === 'boolean'
+          ? data.announcementEnabled
+          : baseConfig.announcementEnabled,
+      announcement: {
+        gu:
+          typeof data.announcementGu === 'string' && data.announcementGu
+            ? data.announcementGu
+            : baseConfig.announcement.gu,
+        en:
+          typeof data.announcementEn === 'string' && data.announcementEn
+            ? data.announcementEn
+            : baseConfig.announcement.en,
+        hi:
+          typeof data.announcementHi === 'string' && data.announcementHi
+            ? data.announcementHi
+            : baseConfig.announcement.hi,
+      },
+    };
+  } catch {
+    return baseConfig;
+  }
+}
+
+async function fetchApprovedReviews() {
+  await ensureReady();
+  try {
+    const q = query(collection(db, 'reviews'), where('approved', '==', true), limit(40));
+    const snap = await getDocs(q);
+    const items = [];
+    snap.forEach((docSnap) => {
+      const d = docSnap.data();
+      items.push({
+        id: docSnap.id,
+        author: String(d.author || 'Patient'),
+        stars: typeof d.stars === 'number' ? d.stars : 5,
+        body: String(d.body || ''),
+        topic: typeof d.topic === 'string' ? d.topic : undefined,
+        createdAt: toMillis(d.createdAt),
+        approved: Boolean(d.approved),
+        verifiedByClinic: Boolean(d.verifiedByClinic),
+      });
+    });
+    return items.sort((a, b) => b.createdAt - a.createdAt);
+  } catch {
+    return [];
+  }
+}
+
+async function submitReviewToFirestore(review) {
+  await ensureReady();
+  const path = `reviews/${review.id}`;
+  const payload = {
+    author: String(review.author || '').trim().slice(0, 50) || 'Patient',
+    stars: Math.min(5, Math.max(1, Math.round(review.stars || 5))),
+    body: String(review.body || '').trim().slice(0, 700),
+    approved: true,
+    verifiedByClinic: false,
+    createdAt: serverTimestamp(),
+  };
+  if (review.topic) {
+    payload.topic = String(review.topic).slice(0, 80);
+  }
+  try {
+    await setDoc(doc(db, 'reviews', review.id), payload);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+// --- AUTH & ADMIN-ONLY OPERATIONS ---
+
+function onAuthChange(cb) {
+  let active = true;
+  let unsub = null;
+  ensureReady()
+    .then(() => {
+      if (!active) return;
+      unsub = onAuthStateChanged(auth, async (nextUser) => {
+        if (!nextUser) {
+          cb({ user: null, isAdmin: false, isOwner: false });
+          return;
+        }
+        const allowed = await checkIsAuthorizedAdmin(nextUser.email, nextUser.emailVerified);
+        const owner = Boolean(
+          nextUser.emailVerified && nextUser.email?.toLowerCase() === PRIMARY_ADMIN_EMAIL
+        );
+        cb({ user: nextUser, isAdmin: allowed, isOwner: owner });
+      });
+    })
+    .catch(() => {
+      if (active) cb({ user: null, isAdmin: false, isOwner: false, error: true });
+    });
+
+  return () => {
+    active = false;
+    if (unsub) unsub();
+  };
+}
+
+async function signInWithGoogle() {
+  await ensureReady();
+  return signInWithPopup(auth, googleProvider);
+}
+
+async function signOutUser() {
+  await ensureReady();
+  return signOut(auth);
+}
+
+function subscribeAllAppointmentsAdmin(onData, onError) {
+  let active = true;
+  let unsub = null;
+  ensureReady()
+    .then(() => {
+      if (!active) return;
+      const path = 'appointments';
+      const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(200));
+      unsub = onSnapshot(
+        q,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            const d = docSnap.data();
+            list.push({
+              id: docSnap.id,
+              refCode: String(d.refCode || ''),
+              name: String(d.name || ''),
+              phone: String(d.phone || ''),
+              doctorId: String(d.doctorId || ''),
+              doctorName: String(d.doctorName || ''),
+              topic: String(d.topic || ''),
+              mode: d.mode || 'clinic',
+              date: String(d.date || ''),
+              slot: String(d.slot || ''),
+              whatsappTarget: d.whatsappTarget === '9429621753' ? '9429621753' : '9537531791',
+              hasReports: Boolean(d.hasReports),
+              doshaResult: typeof d.doshaResult === 'string' ? d.doshaResult : undefined,
+              notes: String(d.notes || ''),
+              createdAt: toMillis(d.createdAt),
+              status: d.status || 'confirmed',
+            });
+          });
+          onData(list);
+        },
+        (error) => {
+          try {
+            handleFirestoreError(error, OperationType.LIST, path);
+          } catch (wrapped) {
+            onError(wrapped);
+          }
+        }
+      );
+    })
+    .catch((err) => onError(err));
+
+  return () => {
+    active = false;
+    if (unsub) unsub();
+  };
+}
+
+async function updateAppointmentAdmin(apt, nextStatus, nextNotes) {
+  await ensureReady();
+  const path = `appointments/${apt.id}`;
+  const slotKey = buildSlotKey(apt.date, apt.slot);
+  const aptRef = doc(db, 'appointments', apt.id);
+  const slotRef = doc(db, 'bookedSlots', slotKey);
+
+  const batch = writeBatch(db);
+  batch.update(aptRef, {
+    status: nextStatus,
+    notes: String(nextNotes !== undefined ? nextNotes : apt.notes || '').trim().slice(0, 300),
+    updatedAt: serverTimestamp(),
+  });
+
+  if (nextStatus === 'cancelled') {
+    batch.delete(slotRef);
+  } else if (apt.status === 'cancelled') {
+    batch.set(slotRef, {
+      date: apt.date,
+      slot: apt.slot,
+      appointmentId: apt.id,
+      createdAt: serverTimestamp(),
+    });
+  }
+
+  try {
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+async function deleteAppointmentAdmin(apt) {
+  await ensureReady();
+  const path = `appointments/${apt.id}`;
+  const slotKey = buildSlotKey(apt.date, apt.slot);
+  const batch = writeBatch(db);
+  batch.delete(doc(db, 'appointments', apt.id));
+  batch.delete(doc(db, 'bookedSlots', slotKey));
+  try {
+    await batch.commit();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+function subscribeAllReviewsAdmin(onData, onError) {
+  let active = true;
+  let unsub = null;
+  ensureReady()
+    .then(() => {
+      if (!active) return;
+      const path = 'reviews';
+      const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(100));
+      unsub = onSnapshot(
+        q,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            const d = docSnap.data();
+            list.push({
+              id: docSnap.id,
+              author: String(d.author || 'Patient'),
+              stars: typeof d.stars === 'number' ? d.stars : 5,
+              body: String(d.body || ''),
+              topic: typeof d.topic === 'string' ? d.topic : undefined,
+              createdAt: toMillis(d.createdAt),
+              approved: Boolean(d.approved),
+              verifiedByClinic: Boolean(d.verifiedByClinic),
+            });
+          });
+          onData(list);
+        },
+        (error) => {
+          try {
+            handleFirestoreError(error, OperationType.LIST, path);
+          } catch (wrapped) {
+            onError(wrapped);
+          }
+        }
+      );
+    })
+    .catch((err) => onError(err));
+
+  return () => {
+    active = false;
+    if (unsub) unsub();
+  };
+}
+
+async function updateReviewAdmin(id, approved, verifiedByClinic) {
+  await ensureReady();
+  const path = `reviews/${id}`;
+  try {
+    await updateDoc(doc(db, 'reviews', id), { approved, verifiedByClinic });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+async function deleteReviewAdmin(id) {
+  await ensureReady();
+  const path = `reviews/${id}`;
+  try {
+    await deleteDoc(doc(db, 'reviews', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+async function saveClinicConfigAdmin(config) {
+  await ensureReady();
+  const path = 'clinicConfig/main';
+  try {
+    await setDoc(doc(db, 'clinicConfig', 'main'), {
+      fee: Math.max(0, Math.min(50000, Number(config.fee) || 0)),
+      announcementEnabled: Boolean(config.announcementEnabled),
+      announcementGu: String(config.announcement?.gu || '').slice(0, 300),
+      announcementEn: String(config.announcement?.en || '').slice(0, 300),
+      announcementHi: String(config.announcement?.hi || '').slice(0, 300),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+function subscribeAdminEmails(onData, onError) {
+  let active = true;
+  let unsub = null;
+  ensureReady()
+    .then(() => {
+      if (!active) return;
+      const path = 'adminEmails';
+      const q = query(collection(db, path), limit(30));
+      unsub = onSnapshot(
+        q,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            const d = docSnap.data();
+            list.push({
+              email: String(d.email || docSnap.id),
+              addedBy: String(d.addedBy || PRIMARY_ADMIN_EMAIL),
+              createdAt: toMillis(d.createdAt),
+            });
+          });
+          onData(list);
+        },
+        (error) => {
+          try {
+            handleFirestoreError(error, OperationType.LIST, path);
+          } catch (wrapped) {
+            onError(wrapped);
+          }
+        }
+      );
+    })
+    .catch((err) => onError(err));
+
+  return () => {
+    active = false;
+    if (unsub) unsub();
+  };
+}
+
+async function addAdminEmail(email, addedBy) {
+  await ensureReady();
+  const normalized = email.trim().toLowerCase().slice(0, 120);
+  const path = `adminEmails/${normalized}`;
+  try {
+    await setDoc(doc(db, 'adminEmails', normalized), {
+      email: normalized,
+      addedBy: addedBy.trim().toLowerCase(),
+      createdAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+async function removeAdminEmail(email) {
+  await ensureReady();
+  const normalized = email.trim().toLowerCase();
+  const path = `adminEmails/${normalized}`;
+  try {
+    await deleteDoc(doc(db, 'adminEmails', normalized));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+window.SunshineFirebase = {
+  PRIMARY_ADMIN_EMAIL,
+  ready: () => readyPromise,
+  checkIsAuthorizedAdmin,
+  submitBookingToFirestore,
+  subscribeBookedSlotsForDate,
+  fetchPublicClinicConfig,
+  fetchApprovedReviews,
+  submitReviewToFirestore,
+  onAuthChange,
+  signInWithGoogle,
+  signOutUser,
+  subscribeAllAppointmentsAdmin,
+  updateAppointmentAdmin,
+  deleteAppointmentAdmin,
+  subscribeAllReviewsAdmin,
+  updateReviewAdmin,
+  deleteReviewAdmin,
+  saveClinicConfigAdmin,
+  subscribeAdminEmails,
+  addAdminEmail,
+  removeAdminEmail,
+};
+
+readyPromise.then(() => {
+  window.dispatchEvent(new CustomEvent('sunshine-firebase-ready'));
+}).catch(() => {});

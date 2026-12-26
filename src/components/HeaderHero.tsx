@@ -234,6 +234,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
           src={CLINIC_ASSETS.herbsHero}
           alt=""
           aria-hidden="true"
+          decoding="async"
           referrerPolicy="no-referrer"
           className="pointer-events-none absolute right-0 top-0 -z-10 h-full w-full object-cover opacity-[0.13] md:w-[62%]"
           style={{
@@ -411,6 +412,8 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
               <img
                 src={CLINIC_ASSETS.logoLight}
                 alt="Sunshine Ayurveda Clinic emblem"
+                fetchPriority="high"
+                decoding="async"
                 className="h-full w-full object-contain"
                 referrerPolicy="no-referrer"
               />

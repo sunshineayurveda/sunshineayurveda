@@ -1,33 +1,42 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Star, Upload } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Play, Star } from 'lucide-react';
 import { CLINIC_ASSETS, GUIDE_VIDEOS, UI_STRINGS, pickText } from '../data/clinicData';
 import type { Lang, PatientReview } from '../types';
 
 interface ReviewsShowcaseSectionProps {
   lang: Lang;
   reviews: PatientReview[];
-  onSubmitReview: (review: PatientReview) => void;
 }
 
 export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
   lang,
   reviews,
-  onSubmitReview,
 }) => {
   const [panel, setPanel] = useState<'videos' | 'reviews'>('videos');
   const [guideIndex, setGuideIndex] = useState(0);
+  const [playingGuideId, setPlayingGuideId] = useState<string | null>(null);
   const [reviewIndex, setReviewIndex] = useState(0);
   const [videoErrorMap, setVideoErrorMap] = useState<Record<string, boolean>>({});
-  const [showForm, setShowForm] = useState(false);
-
-  const [author, setAuthor] = useState('');
-  const [stars, setStars] = useState(5);
-  const [body, setBody] = useState('');
-  const [pictureData, setPictureData] = useState('');
-  const [consent, setConsent] = useState(false);
-  const [formMsg, setFormMsg] = useState('');
 
   const touchStartX = useRef<number | null>(null);
+  const thumbStripRef = useRef<HTMLDivElement | null>(null);
+  const thumbItemRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  useEffect(() => {
+    if (panel !== 'videos') return;
+    const container = thumbStripRef.current;
+    const activeBtn = thumbItemRefs.current[guideIndex];
+    if (!container || !activeBtn) return;
+    const elLeft = activeBtn.offsetLeft;
+    const elRight = elLeft + activeBtn.offsetWidth;
+    const viewLeft = container.scrollLeft;
+    const viewRight = viewLeft + container.clientWidth;
+    if (elLeft < viewLeft) {
+      container.scrollTo({ left: elLeft, behavior: 'smooth' });
+    } else if (elRight > viewRight) {
+      container.scrollTo({ left: elRight - container.clientWidth, behavior: 'smooth' });
+    }
+  }, [guideIndex, panel]);
 
   const visibleReviews = useMemo(
     () => reviews.filter((r) => r.approved),
@@ -47,80 +56,10 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
     : 0;
   const currentReview = visibleReviews[safeReviewIdx];
 
-  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > 3 * 1024 * 1024) {
-      setFormMsg(
-        lang === 'en'
-          ? 'Please select an image smaller than 3 MB.'
-          : lang === 'hi'
-            ? 'कृपया 3 MB से छोटी फोटो चुनें।'
-            : 'કૃપા કરીને 3 MB થી નાનો ફોટો પસંદ કરો.'
-      );
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') setPictureData(reader.result);
-    };
-    reader.readAsDataURL(file);
-  };
-
-  const handleReviewSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!body.trim() && !pictureData) {
-      setFormMsg(
-        lang === 'en'
-          ? 'Please write your experience or attach a photo.'
-          : lang === 'hi'
-            ? 'कृपया अपना अनुभव लिखें या फोटो जोड़ें।'
-            : 'કૃપા કરીને તમારો અનુભવ લખો અથવા ફોટો જોડો.'
-      );
-      return;
-    }
-    if (!consent) {
-      setFormMsg(
-        lang === 'en'
-          ? 'Please confirm consent to publish this review.'
-          : lang === 'hi'
-            ? 'कृपया समीक्षा प्रकाशित करने की सहमति दें।'
-            : 'કૃપા કરીને રિવ્યૂ પ્રકાશિત કરવાની સંમતિ આપો.'
-      );
-      return;
-    }
-
-    const newReview: PatientReview = {
-      id: `rev-${Date.now()}`,
-      author: author.trim() || 'Patient',
-      stars,
-      body: body.trim(),
-      picture: pictureData || undefined,
-      createdAt: Date.now(),
-      approved: true,
-      verifiedByClinic: false,
-    };
-
-    onSubmitReview(newReview);
-    setAuthor('');
-    setStars(5);
-    setBody('');
-    setPictureData('');
-    setConsent(false);
-    setFormMsg(
-      lang === 'en'
-        ? 'Thank you! Your review has been published.'
-        : lang === 'hi'
-          ? 'धन्यवाद! आपका रिव्यू प्रकाशित हो गया है।'
-          : 'આભાર! તમારો રિવ્યૂ પ્રકાશિત થયો છે.'
-    );
-    setPanel('reviews');
-    setReviewIndex(0);
-  };
-
   const handleSwipe = (deltaX: number, type: 'guide' | 'review') => {
     if (Math.abs(deltaX) < 48) return;
     if (type === 'guide') {
+      setPlayingGuideId(null);
       setGuideIndex((prev) =>
         (prev + (deltaX < 0 ? 1 : -1) + GUIDE_VIDEOS.length) % GUIDE_VIDEOS.length
       );
@@ -135,7 +74,7 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
   return (
     <section
       id="reviews"
-      className="px-4 py-9 md:px-8 md:py-11"
+      className="section-cv px-4 py-9 md:px-8 md:py-11"
       style={{
         background: 'linear-gradient(115deg, #f4eddc 0%, #ecf4eb 100%)',
       }}
@@ -174,7 +113,10 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
               <button
                 type="button"
                 aria-pressed={panel === 'videos'}
-                onClick={() => setPanel('videos')}
+                onClick={() => {
+                  setPlayingGuideId(null);
+                  setPanel('videos');
+                }}
                 className={`min-h-[38px] rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:min-h-[40px] sm:px-4 sm:text-sm ${
                   panel === 'videos'
                     ? 'bg-[#155340] text-white'
@@ -186,7 +128,10 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
               <button
                 type="button"
                 aria-pressed={panel === 'reviews'}
-                onClick={() => setPanel('reviews')}
+                onClick={() => {
+                  setPlayingGuideId(null);
+                  setPanel('reviews');
+                }}
                 className={`min-h-[38px] rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:min-h-[40px] sm:px-4 sm:text-sm ${
                   panel === 'reviews'
                     ? 'bg-[#155340] text-white'
@@ -199,26 +144,11 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
 
             <p className="mt-3 max-w-xs text-sm leading-relaxed text-[#4f675b]">
               {lang === 'en'
-                ? 'Watch short guidance clips from our doctors or read real patient experiences.'
+                ? 'Watch real patient recovery videos or read verified clinic reviews.'
                 : lang === 'hi'
-                  ? 'डॉक्टर के संक्षिप्त वीडियो देखें या मरीज़ों के वास्तविक अनुभव पढ़ें।'
-                  : 'ક્લિનિકની મુલાકાતનો તમારો અનુભવ ફોટા કે લખાણમાં શેર કરો.'}
+                  ? 'मरीज़ों के वास्तविक अनुभव वीडियो देखें या सत्यापित क्लिनिक रिव्यू पढ़ें।'
+                  : 'દર્દીઓના સાચા અનુભવના વિડિયો જુઓ અથવા ક્લિનિકના ચકાસાયેલા રિવ્યૂ વાંચો.'}
             </p>
-
-            <button
-              type="button"
-              aria-expanded={showForm}
-              onClick={() => {
-                setPanel('reviews');
-                setShowForm((v) => !v);
-                setFormMsg('');
-              }}
-              className="mt-4 inline-flex min-h-[42px] max-w-full items-center justify-center rounded-xl border border-[#d3b270] bg-[#fff9e9] px-4 py-2 text-center text-sm font-semibold text-[#164030] transition-colors hover:bg-[#f7eccd] sm:px-5"
-            >
-              {showForm
-                ? lang === 'en' ? 'Close Form ×' : lang === 'hi' ? 'फ़ॉर्म बंद करें ×' : 'ફોર્મ બંધ કરો ×'
-                : pickText(UI_STRINGS.reviews.addReviewBtn, lang)}
-            </button>
           </div>
 
           {/* Interactive Viewer Column */}
@@ -235,14 +165,20 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                   }
                 }}
               >
-                <div className="mx-auto max-w-[390px] overflow-hidden rounded-2xl bg-[#103e32]">
+                <div
+                  className={`mx-auto max-w-[300px] overflow-hidden rounded-2xl border border-[#e3d3b2]/70 ${
+                    currentGuide.thumbPosition === 'center' ? 'bg-white' : 'bg-[#103e32]'
+                  }`}
+                >
                   {videoErrorMap[currentGuide.id] ? (
-                    <div className="relative aspect-square w-full">
+                    <div className="relative aspect-[9/16] w-full">
                       <img
                         src={currentGuide.poster}
                         alt={pickText(currentGuide.title, lang)}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-contain"
                       />
                       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-5 text-white">
                         <p className="text-base font-bold">
@@ -253,20 +189,48 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                         </p>
                       </div>
                     </div>
-                  ) : (
+                  ) : playingGuideId === currentGuide.id ? (
                     <video
                       key={currentGuide.id}
+                      autoPlay
                       controls
                       playsInline
-                      preload="none"
+                      preload="auto"
                       poster={currentGuide.poster}
                       src={currentGuide.videoUrl}
                       aria-label={pickText(currentGuide.title, lang)}
                       onError={() =>
                         setVideoErrorMap((prev) => ({ ...prev, [currentGuide.id]: true }))
                       }
-                      className="block aspect-square w-full bg-[#103e32] object-contain"
+                      className={`block aspect-[9/16] w-full object-contain ${
+                        currentGuide.thumbPosition === 'center' ? 'bg-white' : 'bg-[#103e32]'
+                      }`}
                     />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setPlayingGuideId(currentGuide.id)}
+                      aria-label={`${lang === 'en' ? 'Play video' : lang === 'hi' ? 'वीडियो चलाएं' : 'વિડિયો જુઓ'}: ${pickText(currentGuide.title, lang)}`}
+                      className="group relative block aspect-[9/16] w-full overflow-hidden text-left focus:outline-none"
+                    >
+                      <img
+                        src={currentGuide.poster}
+                        alt={pickText(currentGuide.title, lang)}
+                        loading="lazy"
+                        decoding="async"
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+                      />
+                      <div className="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors group-hover:bg-black/30">
+                        <span className="inline-flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-[#103e32] shadow-lg transition-transform duration-200 group-hover:scale-105">
+                          <Play className="h-7 w-7 translate-x-0.5 fill-current" aria-hidden="true" />
+                        </span>
+                      </div>
+                      <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/80 via-black/35 to-transparent px-4 pt-8 pb-3 text-xs font-semibold text-white">
+                        <span>{lang === 'en' ? 'Tap to play' : lang === 'hi' ? 'चलाने के लिए दबाएं' : 'વિડિયો પ્લે કરો'}</span>
+                        <span className="rounded bg-black/55 px-2 py-0.5 tabular-nums">{currentGuide.duration}</span>
+                      </div>
+                    </button>
                   )}
                 </div>
 
@@ -283,11 +247,12 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                   <button
                     type="button"
                     aria-label="Previous video"
-                    onClick={() =>
+                    onClick={() => {
+                      setPlayingGuideId(null);
                       setGuideIndex(
                         (prev) => (prev - 1 + GUIDE_VIDEOS.length) % GUIDE_VIDEOS.length
-                      )
-                    }
+                      );
+                    }}
                     className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]"
                   >
                     <ChevronLeft className="h-5 w-5" />
@@ -298,25 +263,35 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                   <button
                     type="button"
                     aria-label="Next video"
-                    onClick={() =>
-                      setGuideIndex((prev) => (prev + 1) % GUIDE_VIDEOS.length)
-                    }
+                    onClick={() => {
+                      setPlayingGuideId(null);
+                      setGuideIndex((prev) => (prev + 1) % GUIDE_VIDEOS.length);
+                    }}
                     className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>
                 </div>
 
-                {/* Real 5-thumbnail strip */}
-                <div className="mx-auto mt-3 grid max-w-[390px] grid-cols-5 gap-2">
+                {/* Single-line scrollable thumbnail strip (5 visible at a time) */}
+                <div
+                  ref={thumbStripRef}
+                  className="thumb-strip relative mx-auto mt-3 flex max-w-[360px] flex-nowrap gap-2 overflow-x-auto pb-1.5 scroll-smooth snap-x snap-mandatory"
+                >
                   {GUIDE_VIDEOS.map((g, i) => (
                     <button
                       key={g.id}
+                      ref={(el) => {
+                        thumbItemRefs.current[i] = el;
+                      }}
                       type="button"
                       aria-label={pickText(g.title, lang)}
                       aria-pressed={i === guideIndex}
-                      onClick={() => setGuideIndex(i)}
-                      className={`overflow-hidden rounded-xl border-2 p-0.5 transition-colors ${
+                      onClick={() => {
+                        setPlayingGuideId(null);
+                        setGuideIndex(i);
+                      }}
+                      className={`w-[calc((100%-2rem)/5)] shrink-0 snap-start overflow-hidden rounded-xl border-2 p-0.5 transition-colors ${
                         i === guideIndex
                           ? 'border-[#bd842f]'
                           : 'border-transparent opacity-75 hover:opacity-100'
@@ -325,8 +300,12 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                       <img
                         src={g.poster}
                         alt=""
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
-                        className="aspect-square w-full rounded-lg object-cover"
+                        className={`aspect-square w-full rounded-lg object-cover ${
+                          g.thumbPosition === 'center' ? 'object-center' : 'object-top'
+                        }`}
                       />
                     </button>
                   ))}
@@ -440,147 +419,6 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
             )}
           </div>
         </div>
-
-        {/* Expandable Submit Review Form */}
-        {showForm && (
-          <form
-            onSubmit={handleReviewSubmit}
-            className="modal-enter mx-auto mt-5 max-w-2xl space-y-3.5 rounded-2xl border border-[#dfd5be] bg-white p-5 text-left sm:p-6"
-          >
-            <h3 className="text-lg font-bold text-[#143f34]">
-              {lang === 'en'
-                ? 'Share Your Experience'
-                : lang === 'hi'
-                  ? 'अपना अनुभव साझा करें'
-                  : 'તમારો અનુભવ લખો'}
-            </h3>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <label className="block text-sm font-medium text-[#143f34]">
-                {lang === 'en'
-                  ? 'Your Name (optional)'
-                  : lang === 'hi'
-                    ? 'नाम (वैकल्पिक)'
-                    : 'દર્દીનું નામ (વૈકલ્પિક)'}
-                <input
-                  type="text"
-                  maxLength={45}
-                  value={author}
-                  onChange={(e) => setAuthor(e.target.value)}
-                  placeholder={
-                    lang === 'en'
-                      ? 'Leave blank for anonymous'
-                      : lang === 'hi'
-                        ? 'गोपनीय रखने हेतु खाली छोड़ें'
-                        : 'નામ ગુપ્ત રાખવા ખાલી છોડો'
-                  }
-                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdcec3] px-3.5 text-sm focus:border-[#155340] focus:outline-none"
-                />
-              </label>
-
-              <label className="block text-sm font-medium text-[#143f34]">
-                {lang === 'en' ? 'Rating' : lang === 'hi' ? 'रेटिंग' : 'રેટિંગ'}
-                <select
-                  value={stars}
-                  onChange={(e) => setStars(Number(e.target.value))}
-                  className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdcec3] px-3 text-sm focus:border-[#155340] focus:outline-none"
-                >
-                  <option value={5}>★★★★★ (5)</option>
-                  <option value={4}>★★★★☆ (4)</option>
-                  <option value={3}>★★★☆☆ (3)</option>
-                  <option value={2}>★★☆☆☆ (2)</option>
-                  <option value={1}>★☆☆☆☆ (1)</option>
-                </select>
-              </label>
-            </div>
-
-            <label className="block text-sm font-medium text-[#143f34]">
-              {lang === 'en'
-                ? 'How was your consultation?'
-                : lang === 'hi'
-                  ? 'डॉक्टर के साथ आपका अनुभव कैसा रहा?'
-                  : 'ડૉક્ટર સાથે તમારી મુલાકાત કેવી રહી?'}
-              <textarea
-                rows={3}
-                maxLength={700}
-                value={body}
-                onChange={(e) => setBody(e.target.value)}
-                placeholder={
-                  lang === 'en'
-                    ? 'Write your feedback...'
-                    : lang === 'hi'
-                      ? 'अपना अनुभव लिखें...'
-                      : 'તમારો અનુભવ લખો...'
-                }
-                className="mt-1.5 w-full rounded-xl border border-[#bdcec3] px-3.5 py-2.5 text-sm focus:border-[#155340] focus:outline-none"
-              />
-            </label>
-
-            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-[#337a5e] bg-[#edf6f0] px-4 py-2.5 text-sm font-semibold text-[#124332]">
-              <Upload className="h-4 w-4" aria-hidden="true" />
-              <span>
-                {lang === 'en'
-                  ? 'Attach Photo (optional)'
-                  : lang === 'hi'
-                    ? 'फोटो जोड़ें (वैकल्पिक)'
-                    : 'ફોટો જોડો (વૈકલ્પિક)'}
-              </span>
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={handlePhotoChange}
-                className="sr-only"
-              />
-            </label>
-
-            {pictureData && (
-              <div className="flex items-center gap-3 rounded-xl bg-[#f6f6ed] p-2.5">
-                <img
-                  src={pictureData}
-                  alt="Preview"
-                  className="h-16 w-16 rounded-lg object-cover"
-                />
-                <button
-                  type="button"
-                  onClick={() => setPictureData('')}
-                  className="text-xs font-semibold text-[#8f2d14] underline"
-                >
-                  {lang === 'en' ? 'Remove photo' : lang === 'hi' ? 'हटाएं' : 'દૂર કરો'}
-                </button>
-              </div>
-            )}
-
-            <label className="flex cursor-pointer items-start gap-2.5 text-xs text-[#4a6256]">
-              <input
-                type="checkbox"
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-[#155340]"
-              />
-              <span>
-                {lang === 'en'
-                  ? 'I confirm consent to publish this review on the clinic website (please remove private medical numbers or IDs).'
-                  : lang === 'hi'
-                    ? 'मैं इस रिव्यू को वेबसाइट पर प्रकाशित करने की सहमति देता/देती हूँ।'
-                    : 'આ વિગતો અને ફોટો વેબસાઇટ પર મૂકવા માટે દર્દીની સંમતિ છે.'}
-              </span>
-            </label>
-
-            <div className="flex flex-wrap items-center gap-4">
-              <button
-                type="submit"
-                className="min-h-[44px] rounded-xl bg-[#155340] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#103e32]"
-              >
-                {lang === 'en' ? 'Publish Review' : lang === 'hi' ? 'रिव्यू भेजें' : 'રિવ્યૂ મોકલો'}
-              </button>
-              {formMsg && (
-                <p role="status" className="text-sm font-medium text-[#155340]">
-                  {formMsg}
-                </p>
-              )}
-            </div>
-          </form>
-        )}
       </div>
     </section>
   );

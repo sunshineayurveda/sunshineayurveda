@@ -38,7 +38,6 @@ import {
   submitBookingToFirestore,
   subscribeBookedSlotsForDate,
 } from '../utils/clinicFirestore';
-import { downloadTicketPdf } from '../utils/ticketPdf';
 
 interface BookingSectionProps {
   lang: Lang;
@@ -91,6 +90,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     if (pdfDownloading) return;
     setPdfDownloading(true);
     try {
+      const { downloadTicketPdf } = await import('../utils/ticketPdf');
       await downloadTicketPdf(record, config, lang);
     } finally {
       setPdfDownloading(false);
@@ -261,6 +261,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               <img
                 src={CLINIC_ASSETS.chandrikaCard}
                 alt="Dr. Chandrika Ladumor"
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="aspect-square w-full object-contain"
               />
@@ -269,6 +271,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               <img
                 src={CLINIC_ASSETS.feniCard}
                 alt="Dr. Feni Mavani"
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 className="aspect-square w-full object-contain"
               />

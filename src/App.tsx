@@ -1,5 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { AdminPanel } from './components/AdminPanel';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { BookingSection } from './components/BookingSection';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { GalleryFaqFooter } from './components/GalleryFaqFooter';
@@ -24,18 +23,20 @@ import type {
   PatientReview,
 } from './types';
 import {
-  fetchApprovedReviews,
   fetchPublicClinicConfig,
-  submitReviewToFirestore,
+  subscribeApprovedReviews,
 } from './utils/clinicFirestore';
 import { getTodayISO, loadFromStorage, saveToStorage } from './utils/clinicHelpers';
+
+const AdminPanel = lazy(() =>
+  import('./components/AdminPanel').then((mod) => ({ default: mod.AdminPanel }))
+);
 
 const STORAGE_KEYS = {
   lang: 'sunshine_ayurveda_lang_v1',
   reviews: 'sunshine_ayurveda_reviews_v1',
   appointments: 'sunshine_ayurveda_appointments_v1',
   activeBooking: 'sunshine_ayurveda_active_booking_v1',
-  gallery: 'sunshine_ayurveda_gallery_v1',
 };
 
 function checkIsAdminRoute(): boolean {
@@ -60,9 +61,7 @@ export default function App() {
   const [activeBookingId, setActiveBookingId] = useState<string | null>(() =>
     loadFromStorage<string | null>(STORAGE_KEYS.activeBooking, null)
   );
-  const [gallery] = useState<GalleryPhoto[]>(() =>
-    loadFromStorage<GalleryPhoto[]>(STORAGE_KEYS.gallery, INITIAL_GALLERY)
-  );
+  const gallery: GalleryPhoto[] = INITIAL_GALLERY;
 
   const [wellnessTab, setWellnessTab] = useState<'dosha' | 'bmi'>('dosha');
   const [selectedDoctorId, setSelectedDoctorId] = useState('');
@@ -79,22 +78,21 @@ export default function App() {
     };
   }, []);
 
-  // Load live clinic config & approved reviews from Firestore
+  // Load live clinic config & subscribe to approved reviews from Firestore
   useEffect(() => {
     let active = true;
     fetchPublicClinicConfig(DEFAULT_CLINIC_CONFIG).then((nextConfig) => {
       if (active) setConfig(nextConfig);
     });
-    fetchApprovedReviews().then((remoteReviews) => {
-      if (!active || remoteReviews.length === 0) return;
-      setReviews((prev) => {
-        const seen = new Set(remoteReviews.map((r) => r.id));
-        const seededAndLocal = prev.filter((r) => !seen.has(r.id));
-        return [...remoteReviews, ...seededAndLocal];
-      });
+    const unsubReviews = subscribeApprovedReviews((remoteReviews) => {
+      if (!active) return;
+      const seen = new Set(remoteReviews.map((r) => r.id));
+      const seededOnly = INITIAL_REVIEWS.filter((r) => !seen.has(r.id));
+      setReviews([...remoteReviews, ...seededOnly]);
     });
     return () => {
       active = false;
+      unsubReviews();
     };
   }, []);
 
@@ -140,12 +138,20 @@ export default function App() {
   if (isAdminRoute) {
     return (
       <ErrorBoundary>
-        <AdminPanel
-          config={config}
-          lang={lang}
-          onConfigSaved={setConfig}
-          onExitAdmin={handleExitAdmin}
-        />
+        <Suspense
+          fallback={
+            <div className="flex min-h-screen items-center justify-center bg-[#f4f7f5] text-sm font-semibold text-[#143f34]">
+              Loading Admin Panel...
+            </div>
+          }
+        >
+          <AdminPanel
+            config={config}
+            lang={lang}
+            onConfigSaved={setConfig}
+            onExitAdmin={handleExitAdmin}
+          />
+        </Suspense>
       </ErrorBoundary>
     );
   }
@@ -210,13 +216,6 @@ export default function App() {
     scrollToSection('book');
   };
 
-  const handleSubmitReview = (review: PatientReview) => {
-    setReviews((prev) => [review, ...prev]);
-    void submitReviewToFirestore(review).catch((err) => {
-      console.warn('Could not sync review to Firestore:', err);
-    });
-  };
-
   return (
     <ErrorBoundary>
       <div className="min-h-screen w-full overflow-x-clip bg-[#fffcf6] text-[#143f34]">
@@ -264,7 +263,6 @@ export default function App() {
         <ReviewsShowcaseSection
           lang={lang}
           reviews={reviews}
-          onSubmitReview={handleSubmitReview}
         />
 
         <GalleryFaqFooter

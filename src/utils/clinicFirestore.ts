@@ -196,21 +196,59 @@ export async function fetchApprovedReviews(): Promise<PatientReview[]> {
   }
 }
 
-export async function submitReviewToFirestore(review: PatientReview): Promise<void> {
-  const path = `reviews/${review.id}`;
-  const payload: Record<string, unknown> = {
-    author: review.author.trim().slice(0, 50) || 'Patient',
-    stars: Math.min(5, Math.max(1, Math.round(review.stars || 5))),
-    body: review.body.trim().slice(0, 700),
-    approved: true,
-    verifiedByClinic: false,
-    createdAt: serverTimestamp(),
-  };
-  if (review.topic) {
-    payload.topic = review.topic.slice(0, 80);
-  }
+export function subscribeApprovedReviews(
+  onData: (items: PatientReview[]) => void
+): Unsubscribe {
+  const q = query(
+    collection(db, 'reviews'),
+    where('approved', '==', true),
+    limit(40)
+  );
+  return onSnapshot(
+    q,
+    (snap) => {
+      const items: PatientReview[] = [];
+      snap.forEach((docSnap) => {
+        const d = docSnap.data();
+        items.push({
+          id: docSnap.id,
+          author: String(d.author || 'Patient'),
+          stars: typeof d.stars === 'number' ? d.stars : 5,
+          body: String(d.body || ''),
+          topic: typeof d.topic === 'string' ? d.topic : undefined,
+          createdAt: toMillis(d.createdAt),
+          approved: Boolean(d.approved),
+          verifiedByClinic: Boolean(d.verifiedByClinic),
+        });
+      });
+      onData(items.sort((a, b) => b.createdAt - a.createdAt));
+    },
+    (error) => {
+      console.warn('Approved reviews listener error:', error);
+    }
+  );
+}
+
+export async function createReviewAdmin(input: {
+  author: string;
+  stars: number;
+  body: string;
+}): Promise<void> {
+  const reviewId = `rev-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const path = `reviews/${reviewId}`;
+  const cleanAuthor = input.author.trim().slice(0, 50);
+  const cleanBody = input.body.trim().slice(0, 700);
+  const cleanStars = Math.min(5, Math.max(1, Math.round(input.stars || 5)));
+
   try {
-    await setDoc(doc(db, 'reviews', review.id), payload);
+    await setDoc(doc(db, 'reviews', reviewId), {
+      author: cleanAuthor,
+      stars: cleanStars,
+      body: cleanBody,
+      approved: true,
+      verifiedByClinic: true,
+      createdAt: serverTimestamp(),
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
   }

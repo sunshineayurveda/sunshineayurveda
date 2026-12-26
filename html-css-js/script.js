@@ -11,7 +11,7 @@
     reviews: 'sunshine_ayurveda_reviews_v1',
     appointments: 'sunshine_ayurveda_appointments_v1',
     activeBooking: 'sunshine_ayurveda_active_booking_v1',
-    gallery: 'sunshine_ayurveda_gallery_v1',
+    gallery: 'sunshine_ayurveda_gallery_v2',
   };
 
   function loadStorage(key, fallback) {
@@ -100,6 +100,7 @@
     msgCircle: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>',
     calEmpty: '<svg class="mx-auto h-9 w-9 text-[#8ca094]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>',
     verifiedBadge: '<svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+    play: '<svg class="h-7 w-7 translate-x-0.5 fill-current" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
   };
 
   // Helpers
@@ -736,10 +737,11 @@
 
     showcasePanel: 'videos',
     guideIndex: 0,
+    playingGuideId: null,
+    guideThumbScrollLeft: 0,
+    shouldScrollGuideThumb: false,
     videoErrors: {},
     reviewIndex: 0,
-    reviewFormOpen: false,
-    reviewDraft: { author: '', stars: 5, body: '', picture: '', consent: false, msg: '' },
 
     openFaqId: FAQS[0].id,
     lightboxId: null,
@@ -772,6 +774,12 @@
       settingsSavedMsg: '',
       adminMsg: '',
       newAdminEmail: '',
+      reviewAuthor: '',
+      reviewStars: 5,
+      reviewBody: '',
+      reviewSaving: false,
+      reviewMsg: '',
+      reviewError: '',
     },
   };
 
@@ -1020,7 +1028,7 @@
             ${DOCTORS.map((doc) => `
               <article class="group flex flex-row items-center gap-3 rounded-2xl bg-white p-3 text-left text-[#143f34] sm:flex-col sm:gap-3 sm:p-3.5 sm:text-center">
                 <div class="aspect-square w-20 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e8] min-[380px]:w-24 sm:w-full">
-                  <img src="${doc.teamPhoto}" alt="${doc.displayName}" class="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.03]" />
+                  <img src="${doc.teamPhoto}" alt="${doc.displayName}" loading="lazy" decoding="async" class="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.03]" />
                 </div>
                 <div class="flex min-w-0 flex-1 flex-col sm:items-center sm:pt-2 sm:pb-1">
                   <h3 class="font-display text-base font-bold leading-snug break-words text-[#143f34] min-[380px]:text-lg sm:text-2xl">${doc.firstName} <span class="italic font-semibold">${doc.lastName}</span></h3>
@@ -1129,7 +1137,7 @@
       <section id="pulse" class="border-y border-[#eadfca] bg-[#f7f3e8] px-4 py-9 md:px-8 md:py-11">
         <div class="mx-auto grid max-w-[1220px] grid-cols-1 items-stretch gap-6 lg:grid-cols-2 lg:gap-9">
           <div class="overflow-hidden rounded-2xl border border-[#e3d9c3] bg-white">
-            <img src="${CLINIC_ASSETS.pulseImg}" alt="Traditional Ayurvedic Nadi Parikshan" class="h-full w-full object-cover aspect-[3/2] lg:aspect-auto" />
+            <img src="${CLINIC_ASSETS.pulseImg}" alt="Traditional Ayurvedic Nadi Parikshan" loading="lazy" decoding="async" class="h-full w-full object-cover aspect-[3/2] lg:aspect-auto" />
           </div>
           <div class="flex flex-col justify-center">
             <p class="text-sm font-semibold text-[#a95512]">${t(UI_STRINGS.pulse.eyebrow, lang)}</p>
@@ -1291,8 +1299,8 @@
           <div class="min-w-0">
             <h2 class="text-[clamp(1.65rem,3vw,2.45rem)] font-bold leading-tight text-[#143f34]">${t(UI_STRINGS.book.heading, lang)}</h2>
             <div class="mt-4 grid max-w-[420px] grid-cols-2 gap-3">
-              <div class="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-1.5"><img src="${CLINIC_ASSETS.chandrikaCard}" alt="Dr. Chandrika Ladumor" class="aspect-square w-full object-contain" /></div>
-              <div class="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-1.5"><img src="${CLINIC_ASSETS.feniCard}" alt="Dr. Feni Mavani" class="aspect-square w-full object-contain" /></div>
+              <div class="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-1.5"><img src="${CLINIC_ASSETS.chandrikaCard}" alt="Dr. Chandrika Ladumor" loading="lazy" decoding="async" class="aspect-square w-full object-contain" /></div>
+              <div class="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-1.5"><img src="${CLINIC_ASSETS.feniCard}" alt="Dr. Feni Mavani" loading="lazy" decoding="async" class="aspect-square w-full object-contain" /></div>
             </div>
             <p class="mt-3.5 max-w-md text-[15px] leading-relaxed text-[#39554a]">${t(UI_STRINGS.book.sub, lang)}</p>
             <div class="mt-4 space-y-2.5 rounded-2xl border border-[#d2dccf] bg-white/75 p-4">
@@ -1489,7 +1497,7 @@
   }
 
   function renderReviewsShowcase() {
-    const { lang, showcasePanel, guideIndex, reviewIndex, reviewFormOpen, reviewDraft } = state;
+    const { lang, showcasePanel, guideIndex, reviewIndex } = state;
     const visible = state.reviews.filter((r) => r.approved);
     const avg = visible.length ? (visible.reduce((s, r) => s + (r.stars || 5), 0) / visible.length).toFixed(1) : '0';
     const curGuide = GUIDE_VIDEOS[guideIndex];
@@ -1497,36 +1505,46 @@
     const curRev = visible[safeIdx];
 
     return `
-      <section id="reviews" class="px-4 py-9 md:px-8 md:py-11" style="background: linear-gradient(115deg, #f4eddc 0%, #ecf4eb 100%);">
+      <section id="reviews" class="section-cv px-4 py-9 md:px-8 md:py-11" style="background: linear-gradient(115deg, #f4eddc 0%, #ecf4eb 100%);">
         <div class="mx-auto max-w-[1060px]">
           <div class="grid grid-cols-1 items-center gap-5 rounded-[22px] border border-[#e3d3b2] bg-white p-4 sm:rounded-[26px] sm:gap-6 sm:p-6 lg:grid-cols-[0.95fr_1.15fr] lg:p-7">
             <div class="flex min-w-0 flex-col items-center text-center">
-              <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda" class="w-24 max-w-[136px] sm:w-32" />
+              <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda" loading="lazy" decoding="async" class="w-24 max-w-[136px] sm:w-32" />
               <h2 class="mt-2.5 text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-[#143f34]">${t(UI_STRINGS.reviews.heading, lang)}</h2>
               ${visible.length ? `<div class="mt-1.5 flex items-center gap-2 text-sm text-[#4f675b] tabular-nums"><span class="inline-flex items-center gap-1 font-bold text-[#a95512]">${ICONS.starFill} ${avg} / 5</span><span>·</span><span>${visible.length} ${lang === 'en' ? 'reviews' : lang === 'hi' ? 'रिव्यू' : 'રિવ્યૂ'}</span></div>` : ''}
               <div class="mt-4 inline-flex max-w-full flex-wrap items-center justify-center gap-1 rounded-2xl bg-[#edf3ef] p-1 sm:rounded-full sm:flex-nowrap">
                 <button type="button" data-action="set-showcase" data-panel="videos" class="min-h-[38px] rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:min-h-[40px] sm:px-4 sm:text-sm ${showcasePanel === 'videos' ? 'bg-[#155340] text-white' : 'text-[#174638] hover:bg-white/60'}">${t(UI_STRINGS.reviews.videosTab, lang)}</button>
                 <button type="button" data-action="set-showcase" data-panel="reviews" class="min-h-[38px] rounded-full px-3 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:min-h-[40px] sm:px-4 sm:text-sm ${showcasePanel === 'reviews' ? 'bg-[#155340] text-white' : 'text-[#174638] hover:bg-white/60'}">${t(UI_STRINGS.reviews.reviewsTab, lang)}</button>
               </div>
-              <p class="mt-3 max-w-xs text-sm leading-relaxed text-[#4f675b]">${lang === 'en' ? 'Watch short guidance clips from our doctors or read real patient experiences.' : lang === 'hi' ? 'डॉक्टर के संक्षिप्त वीडियो देखें या मरीज़ों के वास्तविक अनुभव पढ़ें।' : 'ક્લિનિકની મુલાકાતનો તમારો અનુભવ ફોટા કે લખાણમાં શેર કરો.'}</p>
-              <button type="button" data-action="toggle-review-form" class="mt-4 inline-flex min-h-[42px] max-w-full items-center justify-center rounded-xl border border-[#d3b270] bg-[#fff9e9] px-4 py-2 text-center text-sm font-semibold text-[#164030] transition-colors hover:bg-[#f7eccd] sm:px-5">
-                ${reviewFormOpen ? (lang === 'en' ? 'Close Form ×' : lang === 'hi' ? 'फ़ॉर्म बंद करें ×' : 'ફોર્મ બંધ કરો ×') : t(UI_STRINGS.reviews.addReviewBtn, lang)}
-              </button>
+              <p class="mt-3 max-w-xs text-sm leading-relaxed text-[#4f675b]">${lang === 'en' ? 'Watch real patient recovery videos or read verified clinic reviews.' : lang === 'hi' ? 'मरीज़ों के वास्तविक अनुभव वीडियो देखें या सत्यापित क्लिनिक रिव्यू पढ़ें।' : 'દર્દીઓના સાચા અનુભવના વિડિયો જુઓ અથવા ક્લિનિકના ચકાસાયેલા રિવ્યૂ વાંચો.'}</p>
             </div>
 
             <div class="min-w-0">
               ${showcasePanel === 'videos' ? `
                 <div>
-                  <div class="mx-auto max-w-[390px] overflow-hidden rounded-2xl bg-[#103e32]">
+                  <div class="mx-auto max-w-[300px] overflow-hidden rounded-2xl border border-[#e3d3b2]/70 ${curGuide.thumbPosition === 'center' ? 'bg-white' : 'bg-[#103e32]'}">
                     ${state.videoErrors[curGuide.id] ? `
-                      <div class="relative aspect-square w-full">
-                        <img src="${curGuide.poster}" alt="${escapeHtml(t(curGuide.title, lang))}" class="h-full w-full object-cover" />
+                      <div class="relative aspect-[9/16] w-full">
+                        <img src="${curGuide.poster}" alt="${escapeHtml(t(curGuide.title, lang))}" loading="lazy" decoding="async" class="h-full w-full object-contain" />
                         <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-5 text-white">
                           <p class="text-base font-bold">${t(curGuide.title, lang)}</p>
                           <p class="mt-1 text-xs text-white/85">${t(curGuide.summary, lang)}</p>
                         </div>
                       </div>
-                    ` : `<video id="guide-video" controls playsinline preload="none" poster="${curGuide.poster}" src="${curGuide.videoUrl}" class="block aspect-square w-full bg-[#103e32] object-contain"></video>`}
+                    ` : state.playingGuideId === curGuide.id ? `
+                      <video id="guide-video" autoplay controls playsinline preload="auto" poster="${curGuide.poster}" src="${curGuide.videoUrl}" class="block aspect-[9/16] w-full ${curGuide.thumbPosition === 'center' ? 'bg-white' : 'bg-[#103e32]'} object-contain"></video>
+                    ` : `
+                      <button type="button" data-action="play-guide-video" data-id="${curGuide.id}" aria-label="${lang === 'en' ? 'Play video' : lang === 'hi' ? 'वीडियो चलाएं' : 'વિડિયો જુઓ'}: ${escapeHtml(t(curGuide.title, lang))}" class="group relative block aspect-[9/16] w-full overflow-hidden text-left focus:outline-none">
+                        <img src="${curGuide.poster}" alt="${escapeHtml(t(curGuide.title, lang))}" loading="lazy" decoding="async" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]" />
+                        <div class="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors group-hover:bg-black/30">
+                          <span class="inline-flex h-16 w-16 items-center justify-center rounded-full bg-white/95 text-[#103e32] shadow-lg transition-transform duration-200 group-hover:scale-105">${ICONS.play}</span>
+                        </div>
+                        <div class="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/80 via-black/35 to-transparent px-4 pt-8 pb-3 text-xs font-semibold text-white">
+                          <span>${lang === 'en' ? 'Tap to play' : lang === 'hi' ? 'चलाने के लिए दबाएं' : 'વિડિયો પ્લે કરો'}</span>
+                          <span class="rounded bg-black/55 px-2 py-0.5 tabular-nums">${escapeHtml(curGuide.duration)}</span>
+                        </div>
+                      </button>
+                    `}
                   </div>
                   <div class="mt-3 text-center">
                     <p class="text-sm font-bold text-[#143f34]">${t(curGuide.title, lang)}</p>
@@ -1537,8 +1555,8 @@
                     <span class="text-sm font-semibold text-[#143f34] tabular-nums">${guideIndex + 1} / ${GUIDE_VIDEOS.length}</span>
                     <button type="button" data-action="guide-next" aria-label="Next video" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]">${ICONS.chevRight}</button>
                   </div>
-                  <div class="mx-auto mt-3 grid max-w-[390px] grid-cols-5 gap-2">
-                    ${GUIDE_VIDEOS.map((g, i) => `<button type="button" data-action="guide-set" data-idx="${i}" class="overflow-hidden rounded-xl border-2 p-0.5 transition-colors ${i === guideIndex ? 'border-[#bd842f]' : 'border-transparent opacity-75 hover:opacity-100'}"><img src="${g.poster}" alt="" class="aspect-square w-full rounded-lg object-cover" /></button>`).join('')}
+                  <div id="guide-thumb-strip" class="thumb-strip relative mx-auto mt-3 flex max-w-[360px] flex-nowrap gap-2 overflow-x-auto pb-1.5 scroll-smooth snap-x snap-mandatory">
+                    ${GUIDE_VIDEOS.map((g, i) => `<button type="button" data-action="guide-set" data-idx="${i}" data-thumb-idx="${i}" class="w-[calc((100%-2rem)/5)] shrink-0 snap-start overflow-hidden rounded-xl border-2 p-0.5 transition-colors ${i === guideIndex ? 'border-[#bd842f]' : 'border-transparent opacity-75 hover:opacity-100'}"><img src="${g.poster}" alt="" loading="lazy" decoding="async" class="aspect-square w-full rounded-lg object-cover ${g.thumbPosition === 'center' ? 'object-center' : 'object-top'}" /></button>`).join('')}
                   </div>
                 </div>
               ` : `
@@ -1567,38 +1585,6 @@
               `}
             </div>
           </div>
-
-          ${reviewFormOpen ? `
-            <form id="review-form" class="modal-enter mx-auto mt-5 max-w-2xl space-y-3.5 rounded-2xl border border-[#dfd5be] bg-white p-5 text-left sm:p-6">
-              <h3 class="text-lg font-bold text-[#143f34]">${lang === 'en' ? 'Share Your Experience' : lang === 'hi' ? 'अपना अनुभव साझा करें' : 'તમારો અનુભવ લખો'}</h3>
-              <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <label class="block text-sm font-medium text-[#143f34]">${lang === 'en' ? 'Your Name (optional)' : lang === 'hi' ? 'नाम (वैकल्पिक)' : 'દર્દીનું નામ (વૈકલ્પિક)'}
-                  <input name="author" type="text" maxlength="45" value="${escapeHtml(reviewDraft.author)}" placeholder="${lang === 'en' ? 'Leave blank for anonymous' : 'નામ ગુપ્ત રાખવા ખાલી છોડો'}" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdcec3] px-3.5 text-sm" />
-                </label>
-                <label class="block text-sm font-medium text-[#143f34]">${lang === 'en' ? 'Rating' : lang === 'hi' ? 'रेटिंग' : 'રેટિંગ'}
-                  <select name="stars" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdcec3] px-3 text-sm">
-                    ${[5, 4, 3, 2, 1].map((s) => `<option value="${s}" ${reviewDraft.stars === s ? 'selected' : ''}>${'★'.repeat(s)}${'☆'.repeat(5 - s)} (${s})</option>`).join('')}
-                  </select>
-                </label>
-              </div>
-              <label class="block text-sm font-medium text-[#143f34]">${lang === 'en' ? 'How was your consultation?' : lang === 'hi' ? 'डॉक्टर के साथ आपका अनुभव कैसा रहा?' : 'ડૉક્ટર સાથે તમારી મુલાકાત કેવી રહી?'}
-                <textarea name="body" rows="3" maxlength="700" class="mt-1.5 w-full rounded-xl border border-[#bdcec3] px-3.5 py-2.5 text-sm">${escapeHtml(reviewDraft.body)}</textarea>
-              </label>
-              <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-[#337a5e] bg-[#edf6f0] px-4 py-2.5 text-sm font-semibold text-[#124332]">
-                ${ICONS.upload} <span>${lang === 'en' ? 'Attach Photo (optional)' : 'ફોટો જોડો (વૈકલ્પિક)'}</span>
-                <input id="review-photo-input" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" />
-              </label>
-              ${reviewDraft.picture ? `<div class="flex items-center gap-3 rounded-xl bg-[#f6f6ed] p-2.5"><img src="${reviewDraft.picture}" alt="Preview" class="h-16 w-16 rounded-lg object-cover" /><button type="button" data-action="remove-rev-pic" class="text-xs font-semibold text-[#8f2d14] underline">Remove</button></div>` : ''}
-              <label class="flex cursor-pointer items-start gap-2.5 text-xs text-[#4a6256]">
-                <input name="consent" type="checkbox" ${reviewDraft.consent ? 'checked' : ''} class="mt-0.5 h-4 w-4 accent-[#155340]" />
-                <span>${lang === 'en' ? 'I confirm consent to publish this review on the clinic website.' : lang === 'hi' ? 'मैं इस रिव्यू को वेबसाइट पर प्रकाशित करने की सहमति देता/देती हूँ।' : 'આ વિગતો અને ફોટો વેબસાઇટ પર મૂકવા માટે દર્દીની સંમતિ છે.'}</span>
-              </label>
-              <div class="flex flex-wrap items-center gap-4">
-                <button type="submit" class="min-h-[44px] rounded-xl bg-[#155340] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#103e32]">${lang === 'en' ? 'Publish Review' : lang === 'hi' ? 'रिव्यू भेजें' : 'રિવ્યૂ મોકલો'}</button>
-                ${reviewDraft.msg ? `<p role="status" class="text-sm font-medium text-[#155340]">${escapeHtml(reviewDraft.msg)}</p>` : ''}
-              </div>
-            </form>
-          ` : ''}
         </div>
       </section>
     `;
@@ -1607,24 +1593,64 @@
   function renderGalleryFaqFooter() {
     const { lang, config, gallery, openFaqId } = state;
     const waUrl = `https://wa.me/91${config.primaryPhone}?text=${encodeURIComponent('નમસ્તે, સનશાઇન આયુર્વેદા ક્લિનિકમાં મુલાકાત માટે માહિતી જોઈએ છે.')}`;
+    const rowOneIds = [
+      'gal-exhibition-team',
+      'gal-exterior',
+      'gal-doctor-desk',
+      'gal-treatments-banner',
+      'gal-reception',
+    ];
+    const rowTwoIds = [
+      'gal-nadi-pariksha-camp',
+      'gal-team-desk',
+      'gal-exhibition-guests',
+      'gal-consultation-office',
+    ];
+    const byId = new Map(gallery.map((p) => [p.id, p]));
+    const rowOne = rowOneIds.map((id) => byId.get(id)).filter(Boolean);
+    const rowTwoRaw = rowTwoIds.map((id) => byId.get(id)).filter(Boolean);
+    gallery.forEach((p, idx) => {
+      if (!rowOneIds.includes(p.id) && !rowTwoIds.includes(p.id)) {
+        if (idx % 2 === 0) rowOne.push(p);
+        else rowTwoRaw.push(p);
+      }
+    });
+    const rowTwoHalf = rowTwoRaw.length ? [...rowTwoRaw, ...rowTwoRaw] : [];
+    const renderCard = (p) => `
+      <button type="button" data-action="open-lightbox" data-id="${p.id}" aria-label="${escapeHtml(p.title)}" class="group block h-[190px] shrink-0 overflow-hidden rounded-2xl border border-[#e3d9c3] bg-white p-1.5 transition-colors hover:border-[#cb8d36] sm:h-[235px] sm:p-2 md:h-[265px]">
+        <div class="h-full ${p.aspectClass || 'aspect-[4/5]'} overflow-hidden rounded-xl bg-[#f3efe5]">
+          <img src="${p.src}" alt="${escapeHtml(p.title)}" loading="lazy" decoding="async" class="h-full w-full object-cover ${p.objectPositionClass || 'object-center'} transition-transform duration-300 group-hover:scale-[1.04]" />
+        </div>
+      </button>
+    `;
     return `
-      <section id="gallery" class="bg-[#f7f3e8] px-4 py-9 md:px-8 md:py-11">
-        <div class="mx-auto max-w-[1220px]">
+      <section id="gallery" class="section-cv overflow-x-clip bg-[#f7f3e8] py-9 md:py-11">
+        <div class="mx-auto max-w-[1220px] px-4 md:px-8">
           <h2 class="text-center text-[clamp(1.7rem,3vw,2.35rem)] font-bold text-[#143f34]">${t(UI_STRINGS.gallery.heading, lang)}</h2>
-          <div class="mt-5 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
-            ${gallery.map((p) => `
-              <button type="button" data-action="open-lightbox" data-id="${p.id}" class="group overflow-hidden rounded-2xl border border-[#e3d9c3] bg-white p-2 text-left transition-colors hover:border-[#cb8d36]">
-                <div class="aspect-[4/3] overflow-hidden rounded-xl bg-[#f3efe5]">
-                  <img src="${p.src}" alt="${escapeHtml(p.title)}" class="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.03]" />
-                </div>
-                <p class="mt-2.5 truncate px-1 text-sm font-semibold text-[#143f34]">${escapeHtml(p.title)}</p>
-              </button>
-            `).join('')}
-          </div>
+        </div>
+        <div class="relative mt-5 space-y-3 sm:space-y-4">
+          <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#f7f3e8] to-transparent sm:w-16 md:w-24"></div>
+          <div aria-hidden="true" class="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#f7f3e8] to-transparent sm:w-16 md:w-24"></div>
+          ${rowOne.length ? `
+            <div class="gallery-marquee-row overflow-hidden">
+              <div class="gallery-marquee-track gallery-marquee-left">
+                <div class="flex shrink-0 items-stretch gap-3 pr-3 sm:gap-4 sm:pr-4">${rowOne.map(renderCard).join('')}</div>
+                <div aria-hidden="true" class="flex shrink-0 items-stretch gap-3 pr-3 sm:gap-4 sm:pr-4">${rowOne.map(renderCard).join('')}</div>
+              </div>
+            </div>
+          ` : ''}
+          ${rowTwoHalf.length ? `
+            <div class="gallery-marquee-row overflow-hidden">
+              <div class="gallery-marquee-track gallery-marquee-right">
+                <div class="flex shrink-0 items-stretch gap-3 pr-3 sm:gap-4 sm:pr-4">${rowTwoHalf.map(renderCard).join('')}</div>
+                <div aria-hidden="true" class="flex shrink-0 items-stretch gap-3 pr-3 sm:gap-4 sm:pr-4">${rowTwoHalf.map(renderCard).join('')}</div>
+              </div>
+            </div>
+          ` : ''}
         </div>
       </section>
 
-      <section id="faq" class="bg-[#fffcf6] px-4 py-9 md:px-8 md:py-11">
+      <section id="faq" class="section-cv bg-[#fffcf6] px-4 py-9 md:px-8 md:py-11">
         <div class="mx-auto max-w-[820px]">
           <h2 class="text-center text-[clamp(1.7rem,3vw,2.35rem)] font-bold text-[#143f34]">${t(UI_STRINGS.faq.heading, lang)}</h2>
           <div class="mt-5 divide-y divide-[#e5dac2] rounded-2xl border border-[#e5dac2] bg-white">
@@ -1649,7 +1675,7 @@
           <div class="grid grid-cols-1 gap-7 md:grid-cols-[1.25fr_0.9fr_1fr] md:gap-8">
             <div class="min-w-0">
               <div class="flex items-center gap-2.5">
-                <img src="${CLINIC_ASSETS.logoLight}" alt="${escapeHtml(config.clinicName)}" class="h-10 w-12 shrink-0 object-contain" />
+                <img src="${CLINIC_ASSETS.logoLight}" alt="${escapeHtml(config.clinicName)}" loading="lazy" decoding="async" class="h-10 w-12 shrink-0 object-contain" />
                 <div>
                   <p class="font-display text-lg font-bold leading-snug text-[#143f34] sm:text-xl">${escapeHtml(config.clinicName)}</p>
                   <p class="text-xs font-medium text-[#8c440e]">${lang === 'en' ? 'Sarthana Jakatnaka, Surat' : lang === 'hi' ? 'सरथाणा जकातनाका, सूरत' : 'સરથાણા જકાતનાકા, સુરત'}</p>
@@ -1811,14 +1837,23 @@
 
     // Lightbox Modal
     if (state.lightboxId) {
-      const p = state.gallery.find((g) => g.id === state.lightboxId);
+      const idx = state.gallery.findIndex((g) => g.id === state.lightboxId);
+      const p = idx >= 0 ? state.gallery[idx] : null;
       if (p) {
         html += `
-          <div data-action="close-modals-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4" role="dialog" aria-modal="true">
-            <div class="modal-enter relative max-w-3xl overflow-hidden rounded-2xl bg-white p-3">
-              <button type="button" data-action="close-modals" aria-label="Close" class="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#143f34] hover:bg-white">${ICONS.x}</button>
-              <img src="${p.src}" alt="${escapeHtml(p.title)}" class="max-h-[74vh] w-full rounded-xl object-contain" />
-              <div class="px-2 pt-3 pb-1 text-center"><p class="font-bold text-[#143f34]">${escapeHtml(p.title)}</p><p class="text-xs text-[#546b5f]">${escapeHtml(p.caption)}</p></div>
+          <div data-action="close-modals-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-6" role="dialog" aria-modal="true">
+            <div class="modal-enter relative w-full max-w-4xl overflow-hidden rounded-2xl bg-white p-3 sm:p-4">
+              <button type="button" data-action="close-modals" aria-label="Close" class="absolute right-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-[#143f34] shadow-sm hover:bg-white">${ICONS.x}</button>
+              <div class="relative flex items-center justify-center overflow-hidden rounded-xl bg-[#f7f3e8]">
+                ${state.gallery.length > 1 ? `<button type="button" data-action="lightbox-prev" aria-label="Previous photo" class="absolute left-2.5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#143f34] shadow-sm transition-colors hover:bg-white">${ICONS.chevLeft}</button>` : ''}
+                <img src="${p.src}" alt="${escapeHtml(p.title)}" class="max-h-[72vh] w-full rounded-xl object-contain" />
+                ${state.gallery.length > 1 ? `<button type="button" data-action="lightbox-next" aria-label="Next photo" class="absolute right-2.5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#143f34] shadow-sm transition-colors hover:bg-white">${ICONS.chevRight}</button>` : ''}
+              </div>
+              <div class="px-2 pt-3 pb-1 text-center">
+                <p class="font-bold text-[#143f34]">${escapeHtml(p.title)}</p>
+                <p class="mt-0.5 text-xs text-[#546b5f]">${escapeHtml(p.caption)}</p>
+                <p class="mt-1 text-[11px] font-medium text-[#8c440e] tabular-nums">${idx + 1} / ${state.gallery.length}</p>
+              </div>
             </div>
           </div>
         `;
@@ -2154,31 +2189,67 @@
               `}
             </div>
           ` : ad.tab === 'reviews' ? `
-            <div class="mt-5 space-y-3">
-              ${ad.reviews.length === 0 ? `
-                <div class="rounded-2xl border border-[#e3d9c3] bg-white p-8 text-center text-sm text-[#5a7165]">No patient reviews submitted to Firestore yet.</div>
-              ` : ad.reviews.map((r) => `
-                <div class="rounded-2xl border border-[#e3d9c3] bg-white p-4 text-sm">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="font-bold text-[#143f34]">
-                      ${escapeHtml(r.author)} · ${'★'.repeat(r.stars)}
-                      ${r.verifiedByClinic ? `<span class="ml-2 inline-flex items-center gap-1 rounded bg-[#edf8f0] px-2 py-0.5 text-[11px] font-semibold text-[#155340]">${ICONS.verifiedBadge} Verified</span>` : ''}
-                    </span>
-                    <div class="flex flex-wrap items-center gap-2">
-                      <button type="button" data-action="admin-rev-toggle" data-id="${escapeHtml(r.id)}" class="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#cfc6b2] px-3 text-xs font-semibold hover:bg-[#f4efe2]">
-                        ${r.approved ? `${ICONS.eyeOff} Hide` : `${ICONS.eye} Publish`}
-                      </button>
-                      <button type="button" data-action="admin-rev-verify" data-id="${escapeHtml(r.id)}" class="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#cfc6b2] px-3 text-xs font-semibold hover:bg-[#f4efe2]">
-                        ${r.verifiedByClinic ? 'Unverify' : 'Verify'}
-                      </button>
-                      <button type="button" data-action="admin-rev-del" data-id="${escapeHtml(r.id)}" aria-label="Delete review" class="inline-flex min-h-[34px] items-center rounded-lg border border-[#e5c2b9] px-2.5 text-xs text-[#8f2d14] hover:bg-[#fbece7]">
-                        ${ICONS.trash}
-                      </button>
+            <div class="mt-5 space-y-5">
+              <form id="admin-add-review-form" class="max-w-2xl space-y-4 rounded-2xl border border-[#d7cbb1] bg-white p-5 sm:p-6">
+                <div>
+                  <h2 class="font-display text-xl font-bold text-[#143f34]">Add Patient Review</h2>
+                  <p class="mt-1 text-xs text-[#5a7165]">Published reviews appear immediately on the public clinic website. Only admins can add reviews.</p>
+                </div>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto]">
+                  <label class="block text-sm font-medium text-[#143f34]">Patient Name
+                    <input id="admin-review-author" name="author" type="text" required maxlength="50" value="${escapeHtml(ad.reviewAuthor)}" placeholder="e.g. Rameshbhai Patel" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm text-[#143f34] focus:border-[#155340] focus:outline-none" />
+                  </label>
+                  <div class="text-sm font-medium text-[#143f34]">
+                    <span>Star Rating</span>
+                    <div role="radiogroup" aria-label="Star rating" class="mt-1.5 flex min-h-[42px] items-center gap-1 rounded-xl border border-[#bdcec3] bg-[#fbfdf9] px-2.5">
+                      ${[1, 2, 3, 4, 5].map((value) => `
+                        <button type="button" data-action="admin-rev-star" data-star="${value}" role="radio" aria-checked="${ad.reviewStars === value}" aria-label="${value} star${value > 1 ? 's' : ''}" class="rounded-md p-1 transition-transform hover:scale-110">
+                          ${value <= ad.reviewStars ? ICONS.starLgFill : ICONS.starLgEmpty}
+                        </button>
+                      `).join('')}
+                      <span class="ml-1 text-xs font-bold text-[#a95512] tabular-nums">${ad.reviewStars}/5</span>
                     </div>
                   </div>
-                  <p class="mt-2 text-[#435b50]">${escapeHtml(r.body)}</p>
                 </div>
-              `).join('')}
+                <label class="block text-sm font-medium text-[#143f34]">Review
+                  <textarea id="admin-review-body" name="body" required rows="3" maxlength="700" placeholder="Write patient feedback here..." class="mt-1.5 w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 py-2.5 text-sm text-[#143f34] focus:border-[#155340] focus:outline-none">${escapeHtml(ad.reviewBody)}</textarea>
+                </label>
+                <div class="flex flex-wrap items-center gap-3">
+                  <button type="submit" ${ad.reviewSaving ? 'disabled' : ''} class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 text-sm font-semibold text-white hover:bg-[#103e32] disabled:opacity-60">
+                    ${ICONS.plus}
+                    <span>${ad.reviewSaving ? 'Publishing...' : 'Publish Review'}</span>
+                  </button>
+                  ${ad.reviewMsg ? `<span role="status" class="text-sm font-medium text-[#155340]">${escapeHtml(ad.reviewMsg)}</span>` : ''}
+                  ${ad.reviewError ? `<span role="alert" class="text-sm font-medium text-[#8f2d14]">${escapeHtml(ad.reviewError)}</span>` : ''}
+                </div>
+              </form>
+
+              <div class="space-y-3">
+                ${ad.reviews.length === 0 ? `
+                  <div class="rounded-2xl border border-[#e3d9c3] bg-white p-8 text-center text-sm text-[#5a7165]">No reviews added yet. Use the form above to publish a patient review.</div>
+                ` : ad.reviews.map((r) => `
+                  <div class="rounded-2xl border border-[#e3d9c3] bg-white p-4 text-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <span class="font-bold text-[#143f34]">
+                        ${escapeHtml(r.author)} · ${'★'.repeat(r.stars)}
+                        ${r.verifiedByClinic ? `<span class="ml-2 inline-flex items-center gap-1 rounded bg-[#edf8f0] px-2 py-0.5 text-[11px] font-semibold text-[#155340]">${ICONS.verifiedBadge} Verified</span>` : ''}
+                      </span>
+                      <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" data-action="admin-rev-toggle" data-id="${escapeHtml(r.id)}" class="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#cfc6b2] px-3 text-xs font-semibold hover:bg-[#f4efe2]">
+                          ${r.approved ? `${ICONS.eyeOff} Hide` : `${ICONS.eye} Publish`}
+                        </button>
+                        <button type="button" data-action="admin-rev-verify" data-id="${escapeHtml(r.id)}" class="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#cfc6b2] px-3 text-xs font-semibold hover:bg-[#f4efe2]">
+                          ${r.verifiedByClinic ? 'Unverify' : 'Verify'}
+                        </button>
+                        <button type="button" data-action="admin-rev-del" data-id="${escapeHtml(r.id)}" aria-label="Delete review" class="inline-flex min-h-[34px] items-center rounded-lg border border-[#e5c2b9] px-2.5 text-xs text-[#8f2d14] hover:bg-[#fbece7]">
+                          ${ICONS.trash}
+                        </button>
+                      </div>
+                    </div>
+                    <p class="mt-2 text-[#435b50]">${escapeHtml(r.body)}</p>
+                  </div>
+                `).join('')}
+              </div>
             </div>
           ` : ad.tab === 'settings' ? `
             <form id="admin-settings-form" class="mt-5 max-w-2xl space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6">
@@ -2331,6 +2402,55 @@
         }
       });
     });
+
+    const adminAddReviewForm = document.getElementById('admin-add-review-form');
+    if (adminAddReviewForm) {
+      const authorInput = document.getElementById('admin-review-author');
+      const bodyInput = document.getElementById('admin-review-body');
+      if (authorInput) {
+        authorInput.addEventListener('input', (e) => {
+          state.admin.reviewAuthor = e.target.value;
+        });
+      }
+      if (bodyInput) {
+        bodyInput.addEventListener('input', (e) => {
+          state.admin.reviewBody = e.target.value;
+        });
+      }
+      adminAddReviewForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!window.SunshineFirebase) return;
+        const author = state.admin.reviewAuthor.trim();
+        const body = state.admin.reviewBody.trim();
+        state.admin.reviewError = '';
+        state.admin.reviewMsg = '';
+        if (!author || !body) {
+          state.admin.reviewError = 'Please enter both patient name and review text.';
+          render();
+          return;
+        }
+        state.admin.reviewSaving = true;
+        render();
+        try {
+          await window.SunshineFirebase.createReviewAdmin({
+            author,
+            stars: state.admin.reviewStars,
+            body,
+          });
+          state.admin.reviewAuthor = '';
+          state.admin.reviewStars = 5;
+          state.admin.reviewBody = '';
+          state.admin.reviewMsg = 'Review published live on the website.';
+          setTimeout(() => { state.admin.reviewMsg = ''; if (isAdminRoute()) render(); }, 3500);
+        } catch (err) {
+          console.error(err);
+          state.admin.reviewError = 'Could not publish review. Please check your connection and try again.';
+        } finally {
+          state.admin.reviewSaving = false;
+          render();
+        }
+      });
+    }
 
     const adminSettingsForm = document.getElementById('admin-settings-form');
     if (adminSettingsForm) {
@@ -2509,65 +2629,30 @@
       });
     }
 
-    const revForm = document.getElementById('review-form');
-    if (revForm) {
-      revForm.addEventListener('input', (e) => {
-        const { name, type, value, checked } = e.target;
-        if (name === 'stars') state.reviewDraft.stars = Number(value);
-        else if (type === 'checkbox') state.reviewDraft[name] = checked;
-        else if (name && name in state.reviewDraft) state.reviewDraft[name] = value;
-      });
-      revForm.addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (!state.reviewDraft.body.trim() && !state.reviewDraft.picture) {
-          state.reviewDraft.msg = state.lang === 'en' ? 'Please write your experience or attach a photo.' : 'કૃપા કરીને તમારો અનુભવ લખો અથવા ફોટો જોડો.';
-          render();
-          return;
-        }
-        if (!state.reviewDraft.consent) {
-          state.reviewDraft.msg = state.lang === 'en' ? 'Please confirm consent to publish this review.' : 'કૃપા કરીને રિવ્યૂ પ્રકાશિત કરવાની સંમતિ આપો.';
-          render();
-          return;
-        }
-        const newRev = {
-          id: `rev_${Date.now()}`,
-          author: state.reviewDraft.author.trim() || 'Patient',
-          stars: state.reviewDraft.stars,
-          body: state.reviewDraft.body.trim(),
-          picture: state.reviewDraft.picture || undefined,
-          createdAt: Date.now(),
-          approved: true,
-          verifiedByClinic: false,
-        };
-        state.reviews = [newRev, ...state.reviews];
-        if (window.SunshineFirebase && newRev.body) {
-          window.SunshineFirebase.submitReviewToFirestore(newRev).catch(() => {});
-        }
-        state.reviewDraft = {
-          author: '', stars: 5, body: '', picture: '', consent: false,
-          msg: state.lang === 'en' ? 'Thank you! Your review has been published.' : 'આભાર! તમારો રિવ્યૂ પ્રકાશિત થયો છે.',
-        };
-        state.showcasePanel = 'reviews';
-        state.reviewIndex = 0;
-        persistAll();
-        render();
-      });
-    }
-
-    const revPicInput = document.getElementById('review-photo-input');
-    if (revPicInput) {
-      revPicInput.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file || file.size > 3 * 1024 * 1024) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          if (typeof reader.result === 'string') {
-            state.reviewDraft.picture = reader.result;
-            render();
+    const guideThumbStrip = document.getElementById('guide-thumb-strip');
+    if (guideThumbStrip) {
+      guideThumbStrip.scrollLeft = state.guideThumbScrollLeft || 0;
+      if (state.shouldScrollGuideThumb) {
+        const activeBtn = guideThumbStrip.querySelector(`[data-thumb-idx="${state.guideIndex}"]`);
+        if (activeBtn) {
+          const elLeft = activeBtn.offsetLeft;
+          const elRight = elLeft + activeBtn.offsetWidth;
+          const viewLeft = guideThumbStrip.scrollLeft;
+          const viewRight = viewLeft + guideThumbStrip.clientWidth;
+          if (elLeft < viewLeft) {
+            guideThumbStrip.scrollTo({ left: elLeft, behavior: 'smooth' });
+            state.guideThumbScrollLeft = elLeft;
+          } else if (elRight > viewRight) {
+            const nextLeft = elRight - guideThumbStrip.clientWidth;
+            guideThumbStrip.scrollTo({ left: nextLeft, behavior: 'smooth' });
+            state.guideThumbScrollLeft = nextLeft;
           }
-        };
-        reader.readAsDataURL(file);
-      });
+        }
+        state.shouldScrollGuideThumb = false;
+      }
+      guideThumbStrip.addEventListener('scroll', () => {
+        state.guideThumbScrollLeft = guideThumbStrip.scrollLeft;
+      }, { passive: true });
     }
 
     const spTitle = document.getElementById('studio-photo-title');
@@ -2714,6 +2799,14 @@
           state.admin.dataError = 'Failed to delete appointment.';
         } finally {
           state.admin.busyAptId = null;
+          render();
+        }
+        break;
+      }
+      case 'admin-rev-star': {
+        const starVal = Number(target.getAttribute('data-star'));
+        if (starVal >= 1 && starVal <= 5) {
+          state.admin.reviewStars = starVal;
           render();
         }
         break;
@@ -2912,29 +3005,30 @@
         break;
       }
       case 'set-showcase':
+        state.playingGuideId = null;
         state.showcasePanel = target.getAttribute('data-panel');
         render();
         break;
-      case 'toggle-review-form':
-        state.showcasePanel = 'reviews';
-        state.reviewFormOpen = !state.reviewFormOpen;
-        state.reviewDraft.msg = '';
-        render();
-        break;
-      case 'remove-rev-pic':
-        state.reviewDraft.picture = '';
+      case 'play-guide-video':
+        state.playingGuideId = target.getAttribute('data-id');
         render();
         break;
       case 'guide-prev':
+        state.playingGuideId = null;
         state.guideIndex = (state.guideIndex - 1 + GUIDE_VIDEOS.length) % GUIDE_VIDEOS.length;
+        state.shouldScrollGuideThumb = true;
         render();
         break;
       case 'guide-next':
+        state.playingGuideId = null;
         state.guideIndex = (state.guideIndex + 1) % GUIDE_VIDEOS.length;
+        state.shouldScrollGuideThumb = true;
         render();
         break;
       case 'guide-set':
+        state.playingGuideId = null;
         state.guideIndex = Number(target.getAttribute('data-idx'));
+        state.shouldScrollGuideThumb = true;
         render();
         break;
       case 'rev-prev': {
@@ -2959,6 +3053,24 @@
         state.lightboxId = target.getAttribute('data-id');
         render();
         break;
+      case 'lightbox-prev': {
+        const len = state.gallery.length;
+        const idx = state.gallery.findIndex((g) => g.id === state.lightboxId);
+        if (len && idx >= 0) {
+          state.lightboxId = state.gallery[(idx - 1 + len) % len].id;
+          render();
+        }
+        break;
+      }
+      case 'lightbox-next': {
+        const len = state.gallery.length;
+        const idx = state.gallery.findIndex((g) => g.id === state.lightboxId);
+        if (len && idx >= 0) {
+          state.lightboxId = state.gallery[(idx + 1) % len].id;
+          render();
+        }
+        break;
+      }
       case 'open-studio':
         state.studioOpen = true;
         render();
@@ -3002,6 +3114,7 @@
 
   // --- FIREBASE PUBLIC & ADMIN LIFECYCLE SYNC ---
   let slotsUnsub = null;
+  let publicReviewsUnsub = null;
   let adminAuthUnsub = null;
   let adminAptsUnsub = null;
   let adminReviewsUnsub = null;
@@ -3032,12 +3145,16 @@
       if (!isAdminRoute()) render();
     }).catch(() => {});
 
-    fb.fetchApprovedReviews().then((remoteReviews) => {
-      if (!remoteReviews || !remoteReviews.length) return;
+    if (publicReviewsUnsub) {
+      publicReviewsUnsub();
+      publicReviewsUnsub = null;
+    }
+    publicReviewsUnsub = fb.subscribeApprovedReviews((remoteReviews) => {
       const seen = new Set(remoteReviews.map((r) => r.id));
-      state.reviews = [...remoteReviews, ...state.reviews.filter((r) => !seen.has(r.id))];
+      const seededOnly = INITIAL_REVIEWS.filter((r) => !seen.has(r.id));
+      state.reviews = [...remoteReviews, ...seededOnly];
       if (!isAdminRoute()) render();
-    }).catch(() => {});
+    });
   }
 
   function stopAdminDataListeners() {
@@ -3144,6 +3261,22 @@
   window.addEventListener('blur', () => {
     const active = getActiveBooking();
     if (active && active.whatsappSharedAt) state.leftForWhatsApp = true;
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (!state.lightboxId) return;
+    const len = state.gallery.length;
+    const idx = state.gallery.findIndex((g) => g.id === state.lightboxId);
+    if (e.key === 'Escape') {
+      state.lightboxId = null;
+      render();
+    } else if (e.key === 'ArrowRight' && len && idx >= 0) {
+      state.lightboxId = state.gallery[(idx + 1) % len].id;
+      render();
+    } else if (e.key === 'ArrowLeft' && len && idx >= 0) {
+      state.lightboxId = state.gallery[(idx - 1 + len) % len].id;
+      render();
+    }
   });
 
   // Initial render

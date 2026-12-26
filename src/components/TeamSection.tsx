@@ -63,6 +63,8 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
                 <img
                   src={doc.teamPhoto}
                   alt={doc.displayName}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.03]"
                 />
@@ -130,6 +132,8 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
                 <img
                   src={activeDoctor.cardPhoto}
                   alt={activeDoctor.displayName}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="mx-auto max-h-64 w-full object-contain sm:max-h-full"
                 />

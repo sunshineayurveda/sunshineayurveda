@@ -15,6 +15,8 @@ export const NadiParikshanSection: React.FC<NadiParikshanSectionProps> = ({ lang
           <img
             src={CLINIC_ASSETS.pulseImg}
             alt="Traditional Ayurvedic Nadi Parikshan wrist pulse examination"
+            loading="lazy"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="h-full w-full object-cover aspect-[3/2] lg:aspect-auto"
           />

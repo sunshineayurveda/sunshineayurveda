@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ArrowUp,
   Calendar,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ExternalLink,
   Instagram,
   MapPin,
@@ -26,7 +28,83 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
   gallery,
 }) => {
   const [openFaqId, setOpenFaqId] = useState<string>(FAQS[0].id);
-  const [lightboxPhoto, setLightboxPhoto] = useState<GalleryPhoto | null>(null);
+  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+
+  const lightboxPhoto = lightboxIndex !== null ? gallery[lightboxIndex] ?? null : null;
+
+  useEffect(() => {
+    if (lightboxIndex === null) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLightboxIndex(null);
+      } else if (e.key === 'ArrowRight') {
+        setLightboxIndex((prev) => (prev === null ? null : (prev + 1) % gallery.length));
+      } else if (e.key === 'ArrowLeft') {
+        setLightboxIndex((prev) =>
+          prev === null ? null : (prev - 1 + gallery.length) % gallery.length
+        );
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [lightboxIndex, gallery.length]);
+
+  const rowOneIds = [
+    'gal-exhibition-team',
+    'gal-exterior',
+    'gal-doctor-desk',
+    'gal-treatments-banner',
+    'gal-reception',
+  ];
+  const rowTwoIds = [
+    'gal-nadi-pariksha-camp',
+    'gal-team-desk',
+    'gal-exhibition-guests',
+    'gal-consultation-office',
+  ];
+
+  const byId = new Map(gallery.map((p) => [p.id, p]));
+  const rowOne = rowOneIds.map((id) => byId.get(id)).filter((p): p is GalleryPhoto => Boolean(p));
+  const rowTwoRaw = rowTwoIds.map((id) => byId.get(id)).filter((p): p is GalleryPhoto => Boolean(p));
+  const extraPhotos = gallery.filter(
+    (p) => !rowOneIds.includes(p.id) && !rowTwoIds.includes(p.id)
+  );
+  extraPhotos.forEach((photo, idx) => {
+    if (idx % 2 === 0) rowOne.push(photo);
+    else rowTwoRaw.push(photo);
+  });
+
+  // Duplicate rowTwo inside each half so even ultra-wide monitors stay gapless
+  const rowOneHalf = rowOne;
+  const rowTwoHalf = rowTwoRaw.length ? [...rowTwoRaw, ...rowTwoRaw] : [];
+
+  const openLightbox = (photoId: string) => {
+    const idx = gallery.findIndex((p) => p.id === photoId);
+    if (idx !== -1) setLightboxIndex(idx);
+  };
+
+  const renderMarqueeCard = (photo: GalleryPhoto, keySuffix: string) => (
+    <button
+      key={`${photo.id}-${keySuffix}`}
+      type="button"
+      onClick={() => openLightbox(photo.id)}
+      aria-label={photo.title}
+      className="group block h-[190px] shrink-0 overflow-hidden rounded-2xl border border-[#e3d9c3] bg-white p-1.5 transition-colors hover:border-[#cb8d36] sm:h-[235px] sm:p-2 md:h-[265px]"
+    >
+      <div
+        className={`h-full ${photo.aspectClass ?? 'aspect-[4/5]'} overflow-hidden rounded-xl bg-[#f3efe5]`}
+      >
+        <img
+          src={photo.src}
+          alt={photo.title}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          className={`h-full w-full object-cover ${photo.objectPositionClass ?? 'object-center'} transition-transform duration-300 group-hover:scale-[1.04]`}
+        />
+      </div>
+    </button>
+  );
 
   const whatsappUrl = `https://wa.me/91${config.primaryPhone}?text=${encodeURIComponent(
     'નમસ્તે, સનશાઇન આયુર્વેદા ક્લિનિકમાં મુલાકાત માટે માહિતી જોઈએ છે.'
@@ -34,40 +112,60 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
 
   return (
     <>
-      {/* Clinic Gallery */}
-      <section id="gallery" className="bg-[#f7f3e8] px-4 py-9 md:px-8 md:py-11">
-        <div className="mx-auto max-w-[1220px]">
+      {/* Clinic Gallery — 2-Row Auto Horizontal Scroll */}
+      <section id="gallery" className="section-cv overflow-x-clip bg-[#f7f3e8] py-9 md:py-11">
+        <div className="mx-auto max-w-[1220px] px-4 md:px-8">
           <h2 className="text-center text-[clamp(1.7rem,3vw,2.35rem)] font-bold text-[#143f34]">
             {pickText(UI_STRINGS.gallery.heading, lang)}
           </h2>
+        </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
-            {gallery.map((photo) => (
-              <button
-                key={photo.id}
-                type="button"
-                onClick={() => setLightboxPhoto(photo)}
-                className="group overflow-hidden rounded-2xl border border-[#e3d9c3] bg-white p-2 text-left transition-colors hover:border-[#cb8d36]"
-              >
-                <div className="aspect-[4/3] overflow-hidden rounded-xl bg-[#f3efe5]">
-                  <img
-                    src={photo.src}
-                    alt={photo.title}
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.03]"
-                  />
+        <div className="relative mt-5 space-y-3 sm:space-y-4">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-[#f7f3e8] to-transparent sm:w-16 md:w-24"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-[#f7f3e8] to-transparent sm:w-16 md:w-24"
+          />
+
+          {rowOneHalf.length > 0 && (
+            <div className="gallery-marquee-row overflow-hidden">
+              <div className="gallery-marquee-track gallery-marquee-left">
+                <div className="flex shrink-0 items-stretch gap-3 pr-3 sm:gap-4 sm:pr-4">
+                  {rowOneHalf.map((photo, idx) => renderMarqueeCard(photo, `r1a-${idx}`))}
                 </div>
-                <p className="mt-2.5 truncate px-1 text-sm font-semibold text-[#143f34]">
-                  {photo.title}
-                </p>
-              </button>
-            ))}
-          </div>
+                <div
+                  aria-hidden="true"
+                  className="flex shrink-0 items-stretch gap-3 pr-3 sm:gap-4 sm:pr-4"
+                >
+                  {rowOneHalf.map((photo, idx) => renderMarqueeCard(photo, `r1b-${idx}`))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {rowTwoHalf.length > 0 && (
+            <div className="gallery-marquee-row overflow-hidden">
+              <div className="gallery-marquee-track gallery-marquee-right">
+                <div className="flex shrink-0 items-stretch gap-3 pr-3 sm:gap-4 sm:pr-4">
+                  {rowTwoHalf.map((photo, idx) => renderMarqueeCard(photo, `r2a-${idx}`))}
+                </div>
+                <div
+                  aria-hidden="true"
+                  className="flex shrink-0 items-stretch gap-3 pr-3 sm:gap-4 sm:pr-4"
+                >
+                  {rowTwoHalf.map((photo, idx) => renderMarqueeCard(photo, `r2b-${idx}`))}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </section>
 
       {/* FAQ Accordion */}
-      <section id="faq" className="bg-[#fffcf6] px-4 py-9 md:px-8 md:py-11">
+      <section id="faq" className="section-cv bg-[#fffcf6] px-4 py-9 md:px-8 md:py-11">
         <div className="mx-auto max-w-[820px]">
           <h2 className="text-center text-[clamp(1.7rem,3vw,2.35rem)] font-bold text-[#143f34]">
             {pickText(UI_STRINGS.faq.heading, lang)}
@@ -114,6 +212,8 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
                 <img
                   src={CLINIC_ASSETS.logoLight}
                   alt={config.clinicName}
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   className="h-10 w-12 shrink-0 object-contain"
                 />
@@ -281,34 +381,61 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
       </div>
 
       {/* Gallery Lightbox Modal */}
-      {lightboxPhoto && (
+      {lightboxPhoto && lightboxIndex !== null && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-6"
           role="dialog"
           aria-modal="true"
-          onClick={() => setLightboxPhoto(null)}
+          onClick={() => setLightboxIndex(null)}
         >
           <div
-            className="modal-enter relative max-w-3xl overflow-hidden rounded-2xl bg-white p-3"
+            className="modal-enter relative w-full max-w-4xl overflow-hidden rounded-2xl bg-white p-3 sm:p-4"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
-              onClick={() => setLightboxPhoto(null)}
+              onClick={() => setLightboxIndex(null)}
               aria-label="Close"
-              className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#143f34] hover:bg-white"
+              className="absolute right-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-[#143f34] shadow-sm hover:bg-white"
             >
               <X className="h-5 w-5" />
             </button>
-            <img
-              src={lightboxPhoto.src}
-              alt={lightboxPhoto.title}
-              referrerPolicy="no-referrer"
-              className="max-h-[74vh] w-full rounded-xl object-contain"
-            />
+            <div className="relative flex items-center justify-center overflow-hidden rounded-xl bg-[#f7f3e8]">
+              {gallery.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setLightboxIndex((lightboxIndex - 1 + gallery.length) % gallery.length)
+                  }
+                  aria-label="Previous photo"
+                  className="absolute left-2.5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#143f34] shadow-sm transition-colors hover:bg-white"
+                >
+                  <ChevronLeft className="h-5 w-5" />
+                </button>
+              )}
+              <img
+                src={lightboxPhoto.src}
+                alt={lightboxPhoto.title}
+                referrerPolicy="no-referrer"
+                className="max-h-[72vh] w-full rounded-xl object-contain"
+              />
+              {gallery.length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => setLightboxIndex((lightboxIndex + 1) % gallery.length)}
+                  aria-label="Next photo"
+                  className="absolute right-2.5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#143f34] shadow-sm transition-colors hover:bg-white"
+                >
+                  <ChevronRight className="h-5 w-5" />
+                </button>
+              )}
+            </div>
             <div className="px-2 pt-3 pb-1 text-center">
               <p className="font-bold text-[#143f34]">{lightboxPhoto.title}</p>
-              <p className="text-xs text-[#546b5f]">{lightboxPhoto.caption}</p>
+              <p className="mt-0.5 text-xs text-[#546b5f]">{lightboxPhoto.caption}</p>
+              <p className="mt-1 text-[11px] font-medium text-[#8c440e] tabular-nums">
+                {lightboxIndex + 1} / {gallery.length}
+              </p>
             </div>
           </div>
         </div>

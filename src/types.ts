@@ -52,6 +52,7 @@ export interface GuideVideo {
   poster: string;
   videoUrl: string;
   relatedTopicId: string;
+  thumbPosition?: 'top' | 'center';
 }
 
 export interface PatientReview {
@@ -93,6 +94,10 @@ export interface GalleryPhoto {
   caption: string;
   src: string;
   addedAt: number;
+  featured?: boolean;
+  aspectClass?: string;
+  objectPositionClass?: string;
+  column?: 0 | 1 | 2 | 3;
 }
 
 export interface DoshaQuestion {

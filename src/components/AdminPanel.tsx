@@ -16,6 +16,7 @@ import {
   Search,
   ShieldAlert,
   ShieldCheck,
+  Star,
   Trash2,
   Users,
 } from 'lucide-react';
@@ -26,6 +27,7 @@ import {
   type AdminEmailEntry,
   addAdminEmail,
   checkIsAuthorizedAdmin,
+  createReviewAdmin,
   deleteAppointmentAdmin,
   deleteReviewAdmin,
   removeAdminEmail,
@@ -89,6 +91,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   // Admin access email input
   const [newAdminEmail, setNewAdminEmail] = useState('');
   const [adminMsg, setAdminMsg] = useState('');
+
+  // Admin add-review form state
+  const [reviewAuthor, setReviewAuthor] = useState('');
+  const [reviewStars, setReviewStars] = useState(5);
+  const [reviewBody, setReviewBody] = useState('');
+  const [reviewSaving, setReviewSaving] = useState(false);
+  const [reviewMsg, setReviewMsg] = useState('');
+  const [reviewError, setReviewError] = useState('');
 
   useEffect(() => {
     setFee(String(config.fee));
@@ -288,6 +298,36 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     } catch (err) {
       console.error(err);
       setAdminMsg('Could not add admin email.');
+    }
+  };
+
+  const handleAddReview = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setReviewMsg('');
+    setReviewError('');
+    const name = reviewAuthor.trim();
+    const text = reviewBody.trim();
+    if (!name) {
+      setReviewError('Please enter the patient name.');
+      return;
+    }
+    if (!text) {
+      setReviewError('Please write the review message.');
+      return;
+    }
+    setReviewSaving(true);
+    try {
+      await createReviewAdmin({ author: name, stars: reviewStars, body: text });
+      setReviewAuthor('');
+      setReviewStars(5);
+      setReviewBody('');
+      setReviewMsg('Review published directly to the website!');
+      window.setTimeout(() => setReviewMsg(''), 3500);
+    } catch (err) {
+      console.error(err);
+      setReviewError('Could not publish review. Please try again.');
+    } finally {
+      setReviewSaving(false);
     }
   };
 
@@ -682,12 +722,108 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
         {/* REVIEWS TAB */}
         {tab === 'reviews' && (
-          <div className="mt-5 space-y-3">
-            {reviews.length === 0 ? (
-              <div className="rounded-2xl border border-[#e3d9c3] bg-white p-8 text-center text-sm text-[#5a7165]">
-                No patient reviews submitted to Firestore yet.
+          <div className="mt-5 space-y-5">
+            <form
+              onSubmit={handleAddReview}
+              className="max-w-2xl space-y-4 rounded-2xl border border-[#d7cbb1] bg-white p-5 sm:p-6"
+            >
+              <div>
+                <h2 className="font-display text-xl font-bold text-[#143f34]">
+                  Add Patient Review
+                </h2>
+                <p className="mt-1 text-xs text-[#5a7165]">
+                  Published reviews appear immediately on the public clinic website. Only admins can add reviews.
+                </p>
               </div>
-            ) : (
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto]">
+                <label className="block text-sm font-medium text-[#143f34]">
+                  Patient Name
+                  <input
+                    type="text"
+                    required
+                    maxLength={50}
+                    value={reviewAuthor}
+                    onChange={(e) => setReviewAuthor(e.target.value)}
+                    placeholder="e.g. Rameshbhai Patel"
+                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm text-[#143f34] focus:border-[#155340] focus:outline-none"
+                  />
+                </label>
+
+                <div className="text-sm font-medium text-[#143f34]">
+                  <span>Star Rating</span>
+                  <div
+                    role="radiogroup"
+                    aria-label="Star rating"
+                    className="mt-1.5 flex min-h-[42px] items-center gap-1 rounded-xl border border-[#bdcec3] bg-[#fbfdf9] px-2.5"
+                  >
+                    {[1, 2, 3, 4, 5].map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        role="radio"
+                        aria-checked={reviewStars === value}
+                        aria-label={`${value} star${value > 1 ? 's' : ''}`}
+                        onClick={() => setReviewStars(value)}
+                        className="rounded-md p-1 transition-transform hover:scale-110"
+                      >
+                        <Star
+                          className={`h-5 w-5 ${
+                            value <= reviewStars
+                              ? 'fill-[#cb8d36] text-[#cb8d36]'
+                              : 'text-[#d8d0be]'
+                          }`}
+                        />
+                      </button>
+                    ))}
+                    <span className="ml-1 text-xs font-bold text-[#a95512] tabular-nums">
+                      {reviewStars}/5
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <label className="block text-sm font-medium text-[#143f34]">
+                Review
+                <textarea
+                  required
+                  rows={3}
+                  maxLength={700}
+                  value={reviewBody}
+                  onChange={(e) => setReviewBody(e.target.value)}
+                  placeholder="Write patient feedback here..."
+                  className="mt-1.5 w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 py-2.5 text-sm text-[#143f34] focus:border-[#155340] focus:outline-none"
+                />
+              </label>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={reviewSaving}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 text-sm font-semibold text-white hover:bg-[#103e32] disabled:opacity-60"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  {reviewSaving ? 'Publishing...' : 'Publish Review'}
+                </button>
+                {reviewMsg && (
+                  <span role="status" className="text-sm font-medium text-[#155340]">
+                    {reviewMsg}
+                  </span>
+                )}
+                {reviewError && (
+                  <span role="alert" className="text-sm font-medium text-[#8f2d14]">
+                    {reviewError}
+                  </span>
+                )}
+              </div>
+            </form>
+
+            <div className="space-y-3">
+              {reviews.length === 0 ? (
+                <div className="rounded-2xl border border-[#e3d9c3] bg-white p-8 text-center text-sm text-[#5a7165]">
+                  No reviews added yet. Use the form above to publish a patient review.
+                </div>
+              ) : (
               reviews.map((r) => (
                 <div
                   key={r.id}
@@ -739,6 +875,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 </div>
               ))
             )}
+            </div>
           </div>
         )}
 

@@ -174,8 +174,8 @@ service cloud.firestore {
       allow get: if isValidId(reviewId) && (existing().approved == true || isAdmin());
       allow list: if existing().approved == true || isAdmin();
       allow create: if isValidId(reviewId) &&
+        isAdmin() &&
         isValidReviewData(incoming()) &&
-        ((incoming().approved == true && incoming().verifiedByClinic == false) || isAdmin()) &&
         incoming().createdAt == request.time;
       allow update: if isValidId(reviewId) &&
         isAdmin() &&

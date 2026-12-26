@@ -260,7 +260,7 @@
     },
     "/reviews/{reviewId}": {
       "schema": { "$ref": "#/entities/Review" },
-      "description": "Patient feedback; approved reviews publicly readable, public create allowed, moderation/deletion restricted to admins."
+      "description": "Patient reviews; approved reviews publicly readable, creation/moderation/deletion strictly restricted to verified clinic admins."
     },
     "/adminEmails/{emailId}": {
       "schema": { "$ref": "#/entities/AdminEmail" },

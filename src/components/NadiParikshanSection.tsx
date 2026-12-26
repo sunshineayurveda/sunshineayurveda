@@ -44,7 +44,7 @@ export const NadiParikshanSection: React.FC<NadiParikshanSectionProps> = ({ lang
             <div className="min-w-0">
               <p className="font-display text-xl font-bold text-[#143f34] tabular-nums sm:text-2xl">02.</p>
               <p className="mt-1 text-xs font-medium leading-snug text-[#4a6256] break-words sm:text-[13px]">
-                {lang === 'en' ? 'Free Nadi Check' : lang === 'hi' ? 'निःशुल्क नाड़ी जांच' : 'નિઃશુલ્ક નાડી પરીક્ષણ'}
+                {lang === 'en' ? 'Nadi Check' : lang === 'hi' ? 'नाड़ी जांच' : 'નાડી પરીક્ષણ'}
               </p>
             </div>
             <div className="min-w-0">

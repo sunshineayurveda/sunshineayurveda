@@ -186,10 +186,10 @@ export async function downloadTicketPdf(
           : 'કન્ફર્મ થયેલ ડિજિટલ એપોઇન્ટમેન્ટ ટિકિટ · મુલાકાત સમયે રિસેપ્શન પર આ ટિકિટ બતાવો.',
     feeBadge:
       lang === 'en'
-        ? `Fee ₹${config.fee} · Free Nadi Parikshan`
+        ? `Consultation Fee: ₹${config.fee}`
         : lang === 'hi'
-          ? `शुल्क ₹${config.fee} · निःशुल्क नाड़ी परीक्षण`
-          : `ફી ₹${config.fee} · નિઃશુલ્ક નાડી પરીક્ષણ`,
+          ? `परामर्श शुल्क: ₹${config.fee}`
+          : `કન્સલ્ટેશન ફી: ₹${config.fee}`,
     bookingSection:
       lang === 'en'
         ? 'PATIENT & APPOINTMENT DETAILS'
@@ -258,18 +258,18 @@ export async function downloadTicketPdf(
     tips:
       lang === 'en'
         ? [
-            '1. Please arrive 10 minutes before your slot for smooth registration and Free Nadi Parikshan.',
+            '1. Please arrive 10 minutes before your slot for smooth registration and consultation.',
             '2. Bring recent blood reports, sonography, or current medicine list if available.',
             '3. Need to reschedule? Message us on WhatsApp (+91 95375 31791) with your Ticket Ref.',
           ]
         : lang === 'hi'
           ? [
-              '1. सुगम पंजीकरण और निःशुल्क नाड़ी परीक्षण के लिए समय से 10 मिनट पहले पधारें।',
+              '1. सुगम पंजीकरण और परामर्श के लिए समय से 10 मिनट पहले पधारें।',
               '2. यदि उपलब्ध हो तो पुरानी जांच रिपोर्ट या वर्तमान दवाइयों की सूची साथ लाएं।',
               '3. समय बदलने के लिए टिकट रेफरेंस के साथ WhatsApp (+91 95375 31791) पर संदेश भेजें।',
             ]
           : [
-              '1. નિઃશુલ્ક નાડી પરીક્ષણ અને રજિસ્ટ્રેશન માટે સમયથી 10 મિનિટ વહેલા આવવા વિનંતી.',
+              '1. રજિસ્ટ્રેશન અને મુલાકાત માટે સમયથી 10 મિનિટ વહેલા આવવા વિનંતી.',
               '2. જો કોઈ જૂના રિપોર્ટ, સોનોગ્રાફી કે ચાલુ દવાઓ હોય તો સાથે અવશ્ય લાવશો.',
               '3. સમય બદલવો હોય તો ટિકિટ નંબર સાથે +91 95375 31791 પર WhatsApp કરશો.',
             ],

@@ -3,13 +3,11 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
-  Download,
   ExternalLink,
   FileDown,
   History,
   MapPin,
   MessageCircle,
-  Printer,
   Trash2,
   X,
 } from 'lucide-react';
@@ -29,7 +27,6 @@ import type {
 } from '../types';
 import {
   buildWhatsAppBookingUrl,
-  downloadCalendarInvite,
   format12Hour,
   formatDisplayDate,
   generateRefCode,
@@ -413,17 +410,17 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   )}
                 </dl>
 
-                <div className="mt-3 border-t border-[#e6decb] pt-2.5 text-xs text-[#5a7165]">
+                <div className="mt-3 border-t border-[#e6decb] pt-2.5 text-xs font-medium text-[#5a7165]">
                   {lang === 'en'
-                    ? `Consultation Fee: ₹${config.fee} (Free Nadi Parikshan included)`
+                    ? `Consultation Fee: ₹${config.fee}`
                     : lang === 'hi'
-                      ? `परामर्श शुल्क: ₹${config.fee} (निःशुल्क नाड़ी परीक्षण शामिल)`
-                      : `કન્સલ્ટેશન ફી: ₹${config.fee} (નિઃશુલ્ક નાડી પરીક્ષણ સાથે)`}
+                      ? `परामर्श शुल्क: ₹${config.fee}`
+                      : `કન્સલ્ટેશન ફી: ₹${config.fee}`}
                 </div>
               </div>
 
               {/* Ticket Actions */}
-              <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+              <div className="flex flex-col gap-2.5 sm:flex-row">
                 <button
                   type="button"
                   disabled={pdfDownloading}
@@ -461,26 +458,6 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                       : 'WhatsApp પર મોકલો'}
                   <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 </a>
-
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => downloadCalendarInvite(activeBooking, config.addressEn)}
-                    className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl border border-[#c9d4cb] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#143f34] hover:bg-[#f4efe2] sm:flex-none"
-                  >
-                    <Download className="h-4 w-4" aria-hidden="true" />
-                    .ICS
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => window.print()}
-                    aria-label="Print ticket"
-                    className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#c9d4cb] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#143f34] hover:bg-[#f4efe2]"
-                  >
-                    <Printer className="h-4 w-4" aria-hidden="true" />
-                  </button>
-                </div>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#e8e3d6] pt-3">

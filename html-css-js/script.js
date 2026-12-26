@@ -71,10 +71,8 @@
     leaf: '<svg class="mr-1.5 inline h-4 w-4 text-[#155340]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
     rotate: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
     clock: '<svg class="h-4 w-4 text-[#a95512]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
-    download: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>',
     fileDown: '<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>',
     fileDownSm: '<svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 18v-6"/><path d="m9 15 3 3 3-3"/></svg>',
-    printer: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>',
     history: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>',
     trash: '<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
     starFill: '<svg class="h-4 w-4 fill-[#cb8d36] text-[#cb8d36]" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
@@ -231,38 +229,6 @@
     return `${d}/${m}/${y}`;
   }
 
-  function downloadICS(rec, address) {
-    const dateCompact = rec.date.replace(/-/g, '');
-    const [h, m] = (rec.slot || '10:00').split(':').map(Number);
-    const startStr = `${dateCompact}T${String(h).padStart(2, '0')}${String(m).padStart(2, '0')}00`;
-    const endDate = new Date(`${rec.date}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00`);
-    endDate.setMinutes(endDate.getMinutes() + 30);
-    const endStr = `${dateCompact}T${String(endDate.getHours()).padStart(2, '0')}${String(endDate.getMinutes()).padStart(2, '0')}00`;
-    const ics = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//Sunshine Ayurveda Clinic//Appointment//EN',
-      'BEGIN:VEVENT',
-      `UID:${rec.refCode}@sunshineayurvedaclinic.local`,
-      `DTSTART;TZID=Asia/Kolkata:${startStr}`,
-      `DTEND;TZID=Asia/Kolkata:${endStr}`,
-      `SUMMARY:Sunshine Ayurveda Appointment (${rec.refCode})`,
-      `DESCRIPTION:Patient: ${rec.name}\\nDoctor: ${rec.doctorName || 'Any Available Doctor'}\\nTopic: ${rec.topic || 'General Consultation'}\\nFee: ₹100 (Free Nadi Parikshan)`,
-      `LOCATION:${address}`,
-      'END:VEVENT',
-      'END:VCALENDAR',
-    ].join('\r\n');
-    const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `sunshine-ayurveda-${rec.refCode}.ics`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }
-
   function loadImgForPdf(src) {
     return new Promise((resolve) => {
       const img = new Image();
@@ -373,7 +339,7 @@
       ticketTag: lang === 'en' ? 'APPOINTMENT TICKET' : lang === 'hi' ? 'अपॉइंटमेंट टिकट' : 'એપોઇન્ટમેન્ટ ટિકિટ',
       confirmedTitle: lang === 'en' ? 'Your Appointment Slot Is Booked!' : lang === 'hi' ? 'आपका अपॉइंटमेंट स्लॉट बुक हो गया है!' : 'તમારો બુકિંગ સ્લોટ બુક થઈ ગયો છે!',
       confirmedSub: lang === 'en' ? 'Confirmed digital appointment slip · Present this ticket at reception or keep ready for your call.' : lang === 'hi' ? 'पुष्ट डिजिटल अपॉइंटमेंट स्लिप · क्लिनिक आगमन या ऑनलाइन परामर्श पर यह टिकट साथ रखें।' : 'કન્ફર્મ થયેલ ડિજિટલ એપોઇન્ટમેન્ટ ટિકિટ · મુલાકાત સમયે રિસેપ્શન પર આ ટિકિટ બતાવો.',
-      feeBadge: lang === 'en' ? `Fee ₹${config.fee} · Free Nadi Parikshan` : lang === 'hi' ? `शुल्क ₹${config.fee} · निःशुल्क नाड़ी परीक्षण` : `ફી ₹${config.fee} · નિઃશુલ્ક નાડી પરીક્ષણ`,
+      feeBadge: lang === 'en' ? `Consultation Fee: ₹${config.fee}` : lang === 'hi' ? `परामर्श शुल्क: ₹${config.fee}` : `કન્સલ્ટેશન ફી: ₹${config.fee}`,
       bookingSection: lang === 'en' ? 'PATIENT & APPOINTMENT DETAILS' : lang === 'hi' ? 'रोगी एवं अपॉइंटमेंट विवरण' : 'દર્દી અને એપોઇન્ટમેન્ટની સંપૂર્ણ વિગતો',
       patientName: lang === 'en' ? 'Patient Name' : lang === 'hi' ? 'रोगी का नाम' : 'દર્દીનું નામ',
       mobile: lang === 'en' ? 'Mobile Number' : lang === 'hi' ? 'मोबाइल नंबर' : 'મોબાઇલ નંબર',
@@ -395,18 +361,18 @@
       tipsTitle: lang === 'en' ? 'Helpful Guidelines for Your Consultation' : lang === 'hi' ? 'परामर्श के लिए उपयोगी सुझाव' : 'મુલાકાત માટે ઉપયોગી સૂચનાઓ',
       tips: lang === 'en'
         ? [
-            '1. Please arrive 10 minutes before your slot for smooth registration and Free Nadi Parikshan.',
+            '1. Please arrive 10 minutes before your slot for smooth registration and Nadi Parikshan.',
             '2. Bring recent blood reports, sonography, or current medicine list if available.',
             '3. Need to reschedule? Message us on WhatsApp (+91 95375 31791) with your Ticket Ref.',
           ]
         : lang === 'hi'
           ? [
-              '1. सुगम पंजीकरण और निःशुल्क नाड़ी परीक्षण के लिए समय से 10 मिनट पहले पधारें।',
+              '1. सुगम पंजीकरण और नाड़ी परीक्षण के लिए समय से 10 मिनट पहले पधारें।',
               '2. यदि उपलब्ध हो तो पुरानी जांच रिपोर्ट या वर्तमान दवाइयों की सूची साथ लाएं।',
               '3. समय बदलने के लिए टिकट रेफरेंस के साथ WhatsApp (+91 95375 31791) पर संदेश भेजें।',
             ]
           : [
-              '1. નિઃશુલ્ક નાડી પરીક્ષણ અને રજિસ્ટ્રેશન માટે સમયથી 10 મિનિટ વહેલા આવવા વિનંતી.',
+              '1. નાડી પરીક્ષણ અને રજિસ્ટ્રેશન માટે સમયથી 10 મિનિટ વહેલા આવવા વિનંતી.',
               '2. જો કોઈ જૂના રિપોર્ટ, સોનોગ્રાફી કે ચાલુ દવાઓ હોય તો સાથે અવશ્ય લાવશો.',
               '3. સમય બદલવો હોય તો ટિકિટ નંબર સાથે +91 95375 31791 પર WhatsApp કરશો.',
             ],
@@ -957,8 +923,6 @@
 
             <div class="mt-4 flex flex-wrap items-center gap-2.5 text-[15px] text-[#355348] tabular-nums">
               <span>${t(UI_STRINGS.hero.feeLine, lang)} <strong class="text-[19px] font-bold text-[#a95512]">₹${config.fee}</strong></span>
-              <span aria-hidden="true" class="text-[#b39d76]">·</span>
-              <span class="font-medium text-[#143f34]">${t(UI_STRINGS.hero.freePulse, lang)}</span>
             </div>
           </div>
 
@@ -1115,7 +1079,7 @@
             <p class="mt-2.5 text-[15px] leading-[1.7] text-[#3f594e] sm:text-[16px]">${t(UI_STRINGS.pulse.p2, lang)}</p>
             <div class="mt-4 grid grid-cols-3 gap-2 border-t border-[#e0d6be] pt-4 text-left sm:gap-4">
               <div class="min-w-0"><p class="font-display text-xl font-bold text-[#143f34] tabular-nums sm:text-2xl">01.</p><p class="mt-1 text-xs font-medium leading-snug text-[#4a6256] break-words sm:text-[13px]">${lang === 'en' ? 'Symptoms & Habits' : lang === 'hi' ? 'लक्षण व दिनचर्या' : 'તકલીફ અને આદતો'}</p></div>
-              <div class="min-w-0"><p class="font-display text-xl font-bold text-[#143f34] tabular-nums sm:text-2xl">02.</p><p class="mt-1 text-xs font-medium leading-snug text-[#4a6256] break-words sm:text-[13px]">${lang === 'en' ? 'Free Nadi Check' : lang === 'hi' ? 'निःशुल्क नाड़ी जांच' : 'નિઃશુલ્ક નાડી પરીક્ષણ'}</p></div>
+              <div class="min-w-0"><p class="font-display text-xl font-bold text-[#143f34] tabular-nums sm:text-2xl">02.</p><p class="mt-1 text-xs font-medium leading-snug text-[#4a6256] break-words sm:text-[13px]">${lang === 'en' ? 'Nadi Check' : lang === 'hi' ? 'नाड़ी जांच' : 'નાડી પરીક્ષણ'}</p></div>
               <div class="min-w-0"><p class="font-display text-xl font-bold text-[#143f34] tabular-nums sm:text-2xl">03.</p><p class="mt-1 text-xs font-medium leading-snug text-[#4a6256] break-words sm:text-[13px]">${lang === 'en' ? 'Diet & Care Plan' : lang === 'hi' ? 'आहार-उपचार योजना' : 'આહાર અને સારવાર'}</p></div>
             </div>
             <div class="mt-4">
@@ -1215,7 +1179,7 @@
                         return `<div><div class="flex items-center justify-between text-sm"><span class="font-semibold text-[#143f34]">${t(info.name, lang)}</span><span class="font-semibold text-[#496157] tabular-nums">${r.pct}%</span></div><div class="mt-1.5 h-2.5 w-full overflow-hidden rounded-full bg-[#e9e1cf]"><div class="h-full rounded-full transition-all duration-300" style="width:${r.pct}%;background-color:${info.color}"></div></div></div>`;
                       }).join('')}
                     </div>
-                    <p class="mt-5 text-xs leading-relaxed text-[#5c7166]">${lang === 'en' ? 'Your exact Prakriti is confirmed during free Nadi Parikshan at the clinic.' : lang === 'hi' ? 'सटीक प्रकृति की पुष्टि क्लिनिक में निःशुल्क नाड़ी परीक्षण से होती है।' : 'ચોક્કસ પ્રકૃતિની ખાતરી ક્લિનિકમાં નિઃશુલ્ક નાડી પરીક્ષણ દ્વારા થાય છે.'}</p>
+                    <p class="mt-5 text-xs leading-relaxed text-[#5c7166]">${lang === 'en' ? 'Your exact Prakriti is confirmed during Nadi Parikshan at the clinic.' : lang === 'hi' ? 'सटीक प्रकृति की पुष्टि क्लिनिक में नाड़ी परीक्षण से होती है।' : 'ચોક્કસ પ્રકૃતિની ખાતરી ક્લિનિકમાં નાડી પરીક્ષણ દ્વારા થાય છે.'}</p>
                   </div>
                 </div>
               `}
@@ -1337,7 +1301,7 @@
                     ${activeBooking.notes ? `<div class="sm:col-span-2"><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Notes' : lang === 'hi' ? 'विवरण' : 'નોંધ'}</dt><dd class="text-sm text-[#355348]">${escapeHtml(activeBooking.notes)}</dd></div>` : ''}
                   </dl>
                   <div class="mt-3 border-t border-[#e6decb] pt-2.5 text-xs text-[#5a7165]">
-                    ${lang === 'en' ? `Consultation Fee: ₹${config.fee} (Free Nadi Parikshan included)` : lang === 'hi' ? `परामर्श शुल्क: ₹${config.fee} (निःशुल्क नाड़ी परीक्षण शामिल)` : `કન્સલ્ટેશન ફી: ₹${config.fee} (નિઃશુલ્ક નાડી પરીક્ષણ સાથે)`}
+                    ${lang === 'en' ? `Consultation Fee: ₹${config.fee}` : lang === 'hi' ? `परामर्श शुल्क: ₹${config.fee}` : `કન્સલ્ટેશન ફી: ₹${config.fee}`}
                   </div>
                 </div>
 
@@ -1348,10 +1312,6 @@
                   <a href="${buildWhatsAppBookingUrl(activeBooking, lang)}" target="_blank" rel="noopener noreferrer" data-action="mark-wa-sent" class="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#155340] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#103e32]">
                     ${ICONS.wa} ${lang === 'en' ? 'Resend on WhatsApp' : lang === 'hi' ? 'WhatsApp पर भेजें' : 'WhatsApp પર મોકલો'} ${ICONS.ext}
                   </a>
-                  <div class="flex gap-2">
-                    <button type="button" data-action="download-ics" class="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl border border-[#c9d4cb] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#143f34] hover:bg-[#f4efe2] sm:flex-none">${ICONS.download} .ICS</button>
-                    <button type="button" data-action="print-pass" aria-label="Print ticket" class="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#c9d4cb] bg-white px-3.5 py-2.5 text-sm font-semibold text-[#143f34] hover:bg-[#f4efe2]">${ICONS.printer}</button>
-                  </div>
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#e8e3d6] pt-3">
@@ -2262,11 +2222,6 @@
         state.form.slot = target.getAttribute('data-slot');
         render();
         break;
-      case 'download-ics': {
-        const active = getActiveBooking();
-        if (active) downloadICS(active, state.config.addressEn);
-        break;
-      }
       case 'download-pdf': {
         if (state.pdfDownloading) break;
         const id = target.getAttribute('data-id');
@@ -2280,9 +2235,6 @@
         });
         break;
       }
-      case 'print-pass':
-        window.print();
-        break;
       case 'mark-wa-sent':
         state.leftForWhatsApp = true;
         break;

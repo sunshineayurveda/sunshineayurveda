@@ -394,19 +394,13 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
               </button>
             </div>
 
-            {/* Quiet Unboxed Fee & Nadi Parikshan Metadata Line */}
+            {/* Quiet Unboxed Fee Line */}
             <div className="mt-4 flex flex-wrap items-center gap-2.5 text-[15px] text-[#355348] tabular-nums">
               <span>
                 {pickText(UI_STRINGS.hero.feeLine, lang)}{' '}
                 <strong className="text-[19px] font-bold text-[#a95512]">
                   ₹{config.fee}
                 </strong>
-              </span>
-              <span aria-hidden="true" className="text-[#b39d76]">
-                ·
-              </span>
-              <span className="font-medium text-[#143f34]">
-                {pickText(UI_STRINGS.hero.freePulse, lang)}
               </span>
             </div>
           </div>

@@ -165,40 +165,6 @@ export function formatDisplayDate(isoDate: string): string {
   return `${d}/${m}/${y}`;
 }
 
-export function downloadCalendarInvite(record: AppointmentRecord, address: string): void {
-  const dateCompact = record.date.replace(/-/g, '');
-  const [h, m] = (record.slot || '10:00').split(':').map(Number);
-  const startStr = `${dateCompact}T${String(h).padStart(2, '0')}${String(m).padStart(2, '0')}00`;
-  const endDate = new Date(`${record.date}T${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:00`);
-  endDate.setMinutes(endDate.getMinutes() + 30);
-  const endStr = `${dateCompact}T${String(endDate.getHours()).padStart(2, '0')}${String(endDate.getMinutes()).padStart(2, '0')}00`;
-
-  const ics = [
-    'BEGIN:VCALENDAR',
-    'VERSION:2.0',
-    'PRODID:-//Sunshine Ayurveda Clinic//Appointment//EN',
-    'BEGIN:VEVENT',
-    `UID:${record.refCode}@sunshineayurvedaclinic.local`,
-    `DTSTART;TZID=Asia/Kolkata:${startStr}`,
-    `DTEND;TZID=Asia/Kolkata:${endStr}`,
-    `SUMMARY:Sunshine Ayurveda Appointment (${record.refCode})`,
-    `DESCRIPTION:Patient: ${record.name}\\nDoctor: ${record.doctorName || 'Any Available Doctor'}\\nTopic: ${record.topic || 'General Consultation'}\\nFee: ₹100 (Free Nadi Parikshan)`,
-    `LOCATION:${address}`,
-    'END:VEVENT',
-    'END:VCALENDAR',
-  ].join('\r\n');
-
-  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `sunshine-ayurveda-${record.refCode}.ics`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
-
 export interface BmiResult {
   bmi: number;
   categoryKey: 'under' | 'ideal' | 'over' | 'obese';

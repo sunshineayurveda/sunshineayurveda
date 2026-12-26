@@ -1,6 +1,6 @@
 {
   "name": "Sunshine Ayurveda Clinic",
-  "description": "Authentic Ayurvedic consultation, free Nadi Parikshan, holistic treatments, Dosha assessment, and smart appointment booking in Sarthana Jakatnaka, Surat.",
+  "description": "Authentic Ayurvedic consultation (₹100), Nadi Parikshan, holistic treatments, Dosha assessment, and smart appointment booking in Sarthana Jakatnaka, Surat.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

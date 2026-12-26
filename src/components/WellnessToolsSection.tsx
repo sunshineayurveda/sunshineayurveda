@@ -322,10 +322,10 @@ export const WellnessToolsSection: React.FC<WellnessToolsSectionProps> = ({
                   </div>
                   <p className="mt-5 text-xs leading-relaxed text-[#5c7166]">
                     {lang === 'en'
-                      ? 'Your exact Prakriti is confirmed during free Nadi Parikshan at the clinic.'
+                      ? 'Your exact Prakriti is confirmed during Nadi Parikshan at the clinic.'
                       : lang === 'hi'
-                        ? 'सटीक प्रकृति की पुष्टि क्लिनिक में निःशुल्क नाड़ी परीक्षण से होती है।'
-                        : 'ચોક્કસ પ્રકૃતિની ખાતરી ક્લિનિકમાં નિઃશુલ્ક નાડી પરીક્ષણ દ્વારા થાય છે.'}
+                        ? 'सटीक प्रकृति की पुष्टि क्लिनिक में नाड़ी परीक्षण से होती है।'
+                        : 'ચોક્કસ પ્રકૃતિની ખાતરી ક્લિનિકમાં નાડી પરીક્ષણ દ્વારા થાય છે.'}
                   </p>
                 </div>
               </div>

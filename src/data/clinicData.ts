@@ -622,8 +622,8 @@ export const GUIDE_VIDEOS: GuideVideo[] = [
     id: 'g4',
     title: {
       gu: 'નાડી પરીક્ષણ',
-      en: 'Free Nadi Parikshan',
-      hi: 'निःशुल्क नाड़ी परीक्षण',
+      en: 'Nadi Parikshan',
+      hi: 'नाड़ी परीक्षण',
     },
     summary: {
       gu: 'કાંડા પર નાડી પરીક્ષણ કેવી રીતે થાય છે અને તેનાથી શું સમજાય છે.',
@@ -687,8 +687,8 @@ export const INITIAL_REVIEWS: PatientReview[] = [
 export const INITIAL_GALLERY: GalleryPhoto[] = [
   {
     id: 'gal-1',
-    title: 'Free Nadi Parikshan',
-    caption: 'Traditional pulse examination during your first consultation',
+    title: 'Nadi Parikshan',
+    caption: 'Traditional pulse examination during your consultation',
     src: pulseImg,
     addedAt: 1797700000000,
   },
@@ -983,14 +983,14 @@ export const FAQS: FaqItem[] = [
   {
     id: 'f1',
     question: {
-      gu: 'કન્સલ્ટેશન ફી કેટલી છે અને નાડી પરીક્ષણ માટે અલગ ચાર્જ છે?',
-      en: 'What is the consultation fee and is Nadi Parikshan charged separately?',
-      hi: 'परामर्श शुल्क कितना है और क्या नाड़ी परीक्षण का अलग चार्ज है?',
+      gu: 'કન્સલ્ટેશન ફી કેટલી છે?',
+      en: 'What is the consultation fee at the clinic?',
+      hi: 'क्लि‍निक में परामर्श शुल्क कितना है?',
     },
     answer: {
-      gu: 'સનશાઇન આયુર્વેદા ક્લિનિકમાં ડૉક્ટર કન્સલ્ટેશન ફી માત્ર ₹100 છે અને તેની સાથે નાડી પરીક્ષણ સંપૂર્ણપણે નિઃશુલ્ક (₹0) છે.',
-      en: 'Doctor consultation is just ₹100, and traditional Nadi Parikshan (pulse assessment) is completely free with your consultation.',
-      hi: 'क्लि‍निक में डॉक्टर परामर्श शुल्क केवल ₹100 है और नाड़ी परीक्षण पूरी तरह निःशुल्क है।',
+      gu: 'સનશાઇન આયુર્વેદા ક્લિનિકમાં ડૉક્ટર કન્સલ્ટેશન ફી માત્ર ₹100 છે, જેમાં વિગતવાર તપાસ અને આહાર-દિનચર્યા માર્ગદર્શનનો સમાવેશ થાય છે.',
+      en: 'Doctor consultation fee at Sunshine Ayurveda Clinic is ₹100, which covers detailed health assessment, Nadi Parikshan, and diet-routine guidance.',
+      hi: 'सनशाइन आयुर्वेद क्लि‍निक में डॉक्टर परामर्श शुल्क ₹100 है, जिसमें विस्तृत स्वास्थ्य जाँच, नाड़ी परीक्षण और आहार-दिनचर्या मार्गदर्शन शामिल है।',
     },
   },
   {
@@ -1069,8 +1069,7 @@ export const UI_STRINGS = {
     hoursTitle: { gu: 'ડૉક્ટરને મળવાનો સમય', en: 'Clinic OPD Hours', hi: 'डॉक्टर से मिलने का समय' },
     morning: { gu: 'સવારે 10:00 થી 12:30', en: 'Morning 10:00 – 12:30', hi: 'सुबह 10:00 से 12:30' },
     evening: { gu: 'બપોરે 3:30 થી સાંજે 7:00', en: 'Evening 3:30 – 7:00', hi: 'दोपहर 3:30 से शाम 7:00' },
-    feeLine: { gu: 'કન્સલ્ટેશન માત્ર', en: 'Consultation only', hi: 'परामर्श मात्र' },
-    freePulse: { gu: 'નિઃશુલ્ક નાડી પરીક્ષણ', en: 'Free Nadi Parikshan', hi: 'निःशुल्क नाड़ी परीक्षण' },
+    feeLine: { gu: 'કન્સલ્ટેશન ફી', en: 'Consultation fee', hi: 'परामर्श शुल्क' },
     mapLink: { gu: 'લોકેશન જુઓ', en: 'View Map', hi: 'लोकेशन देखें' },
     copiedAddress: { gu: 'સરનામું કૉપી થયું', en: 'Address copied', hi: 'पता कॉपी हो गया' },
   },
@@ -1099,12 +1098,12 @@ export const UI_STRINGS = {
     bookForTopic: { gu: 'આ તકલીફ માટે બુક કરો', en: 'Book For This Condition', hi: 'इस समस्या के लिए बुक करें' },
   },
   pulse: {
-    eyebrow: { gu: 'નિઃશુલ્ક નાડી પરીક્ષણ', en: 'Free Nadi Parikshan', hi: 'निःशुल्क नाड़ी परीक्षण' },
+    eyebrow: { gu: 'નાડી પરીક્ષણ', en: 'Nadi Parikshan', hi: 'नाड़ी परीक्षण' },
     heading: { gu: 'મુલાકાત વખતે શું થશે?', en: 'What Happens During Your Visit?', hi: 'परामर्श के दौरान क्या होता है?' },
     p1: {
       gu: 'ડૉક્ટર તમારી તકલીફ, ઊંઘ, આહાર અને રોજિંદી આદતો વિશે પૂછશે. નાડી પરીક્ષણ દરમિયાન ડૉક્ટર તમારા કાંડા પર આંગળીઓ રાખીને નાડી તપાસશે.',
       en: 'Our physician listens carefully to your symptoms, sleep, diet, and daily habits, then gently examines your radial wrist pulse (Nadi Parikshan).',
-      hi: 'डॉक्टर आपकी समस्या, नींद, आहार और दिनचर्या के बारे में पूछती हैं और आपकी कलाई की नाड़ी का निःशुल्क परीक्षण करती हैं।',
+      hi: 'डॉक्टर आपकी समस्या, नींद, आहार और दिनचर्या के बारे में पूछती हैं और आपकी कलाई की नाड़ी का परीक्षण करती हैं।',
     },
     p2: {
       gu: 'તમારી જરૂરિયાત પ્રમાણે આહાર અને દિનચર્યા અંગે સલાહ મેળવો. અગાઉના રિપોર્ટ હોય તો સાથે લાવશો.',

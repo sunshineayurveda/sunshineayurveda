@@ -29,6 +29,7 @@ const DEFAULT_CLINIC_CONFIG = {
     '3rd Floor, Prime Shoppers, Near Rajpat Party Plot, Opp. Infinity Baug, Sarthana Jakatnaka, Surat - 395013',
   mapsUrl: 'https://maps.app.goo.gl/mN8NNS1zcH54LvQd7',
   announcementEnabled: false,
+  festivalTheme: 'default',
   announcement: {
     gu: 'રવિવાર અને જાહેર રજાના દિવસે ક્લિનિકમાં આવતા પહેલા ફોન કરીને સમય જાણી લેવો.',
     en: 'Please call before visiting on Sundays or public holidays to confirm OPD timings.',
@@ -1058,3 +1059,208 @@ const UI_STRINGS = {
     heading: { gu: 'ક્લિનિક ગેલેરી', en: 'Clinic Gallery', hi: 'क्लि‍निक गैलरी' },
   },
 };
+
+const FESTIVAL_THEMES = [
+  {
+    id: 'default',
+    label: {
+      gu: 'સામાન્ય (Default)',
+      en: 'Default Clinic',
+      hi: 'सामान्य (Default)',
+    },
+    greeting: { gu: '', en: '', hi: '' },
+    bannerBg: '#103e32',
+    bannerText: '#ffedc8',
+    accentColor: '#a95512',
+    headerBorder: '#eadfca',
+    heroBackground:
+      'radial-gradient(ellipse at 78% 58%, rgba(232,226,191,0.85), transparent 56%), linear-gradient(112deg, #fffdf7 0%, #f8f0dc 100%)',
+    orbBorder: '#e3cd99',
+    swatchTop: '#155340',
+    swatchBottom: '#f8f0dc',
+  },
+  {
+    id: 'christmas',
+    label: {
+      gu: 'ક્રિસમસ (Christmas)',
+      en: 'Christmas',
+      hi: 'क्रिसमस (Christmas)',
+    },
+    greeting: {
+      gu: 'મેરી ક્રિસમસ! સનશાઇન આયુર્વેદા ક્લિનિક તરફથી આપ સૌને સુખ, શાંતિ અને ઉત્તમ સ્વાસ્થ્યની શુભેચ્છાઓ.',
+      en: 'Merry Christmas! Wishing you warmth, peace, and holistic wellness from Sunshine Ayurveda Clinic.',
+      hi: 'मेरी क्रिसमस! सनशाइन आयुर्वेद क्लिनिक की ओर से आप सभी को सुख, शांति और उत्तम स्वास्थ्य की शुभकामनाएं।',
+    },
+    bannerBg: '#7f1d1d',
+    bannerText: '#fef3c7',
+    accentColor: '#991b1b',
+    headerBorder: '#d7e4da',
+    heroBackground:
+      'radial-gradient(ellipse at 78% 56%, rgba(212,235,220,0.9), transparent 56%), linear-gradient(112deg, #fffdf9 0%, #eef5ef 100%)',
+    orbBorder: '#c9a66b',
+    swatchTop: '#8f1d1d',
+    swatchBottom: '#e5f1e7',
+  },
+  {
+    id: 'new-year',
+    label: {
+      gu: 'નવું વર્ષ (New Year)',
+      en: 'New Year',
+      hi: 'नया साल (New Year)',
+    },
+    greeting: {
+      gu: 'નવા વર્ષની હાર્દિક શુભેચ્છાઓ! નવું વર્ષ આપના જીવનમાં નિરામય આરોગ્ય અને નવી ઊર્જા લાવે એવી પ્રાર્થના.',
+      en: 'Happy New Year! Wishing you a healthy, vibrant, and balanced year ahead at Sunshine Ayurveda Clinic.',
+      hi: 'नए साल की हार्दिक शुभकामनाएं! यह नववर्ष आपके जीवन में उत्तम स्वास्थ्य और नई ऊर्जा लेकर आए।',
+    },
+    bannerBg: '#0f342d',
+    bannerText: '#fde68a',
+    accentColor: '#9a6510',
+    headerBorder: '#e2d3a8',
+    heroBackground:
+      'radial-gradient(ellipse at 78% 56%, rgba(242,226,181,0.9), transparent 56%), linear-gradient(112deg, #fffef8 0%, #f6eed6 100%)',
+    orbBorder: '#d6b15e',
+    swatchTop: '#0f342d',
+    swatchBottom: '#f4e7c3',
+  },
+  {
+    id: 'uttarayan',
+    label: {
+      gu: 'ઉત્તરાયણ (Uttarayan)',
+      en: 'Uttarayan',
+      hi: 'उत्तरायण / मकर संक्रांति',
+    },
+    greeting: {
+      gu: 'ઉત્તરાયણ પર્વની શુભકામનાઓ! સૂર્યના તેજ જેવું નિરોગી અને ઊર્જાવાન સ્વાસ્થ્ય પ્રાપ્ત થાય એવી શુભેચ્છા.',
+      en: 'Happy Uttarayan! Wishing you bright energy, seasonal wellness, and joyful celebrations.',
+      hi: 'मकर संक्रांति व उत्तरायण की शुभकामनाएं! सूर्य की तरह तेजस्वी और स्वस्थ जीवन की कामना।',
+    },
+    bannerBg: '#0c4a6e',
+    bannerText: '#fef08a',
+    accentColor: '#b45309',
+    headerBorder: '#cfe2ef',
+    heroBackground:
+      'radial-gradient(ellipse at 78% 54%, rgba(209,233,249,0.92), transparent 56%), linear-gradient(112deg, #fdfeff 0%, #eaf4fb 100%)',
+    orbBorder: '#d89b44',
+    swatchTop: '#0c4a6e',
+    swatchBottom: '#e3f1fb',
+  },
+  {
+    id: 'holi',
+    label: {
+      gu: 'હોળી · ધુળેટી (Holi)',
+      en: 'Holi',
+      hi: 'होली (Holi)',
+    },
+    greeting: {
+      gu: 'હોળી અને ધુળેટીના રંગોત્સવની શુભેચ્છાઓ! આનંદ, સ્નેહ અને સ્વસ્થ જીવનના રંગોથી જીવન ખીલી ઉઠે.',
+      en: 'Happy Holi! May this festival of colors fill your life with health, joy, and natural vitality.',
+      hi: 'होली की हार्दिक शुभकामनाएं! रंगों का यह पर्व आपके जीवन में खुशियां और उत्तम स्वास्थ्य लेकर आए।',
+    },
+    bannerBg: '#6b1d4a',
+    bannerText: '#fde68a',
+    accentColor: '#9d174d',
+    headerBorder: '#ecd3df',
+    heroBackground:
+      'radial-gradient(ellipse at 80% 56%, rgba(247,219,233,0.88), transparent 54%), radial-gradient(ellipse at 24% 85%, rgba(254,239,205,0.75), transparent 50%), linear-gradient(112deg, #fffcfd 0%, #fcedf3 100%)',
+    orbBorder: '#d889ad',
+    swatchTop: '#7a1f54',
+    swatchBottom: '#fbe7f0',
+  },
+  {
+    id: 'rakshabandhan',
+    label: {
+      gu: 'રક્ષાબંધન (Rakshabandhan)',
+      en: 'Rakshabandhan',
+      hi: 'रक्षाबंधन (Rakshabandhan)',
+    },
+    greeting: {
+      gu: 'રક્ષાબંધનના પવિત્ર પર્વની શુભેચ્છાઓ! પરિવારમાં સ્નેહ, સુરક્ષા અને દીર્ઘાયુ સ્વાસ્થ્ય સદા જળવાઈ રહે.',
+      en: 'Happy Rakshabandhan! Celebrating bonds of care, protection, and family well-being.',
+      hi: 'रक्षाबंधन के पावन पर्व की शुभकामनाएं! आपके परिवार में स्नेह और उत्तम स्वास्थ्य सदा बना रहे।',
+    },
+    bannerBg: '#6c1d2c',
+    bannerText: '#fde8c8',
+    accentColor: '#9b2c2c',
+    headerBorder: '#ebd2cb',
+    heroBackground:
+      'radial-gradient(ellipse at 78% 58%, rgba(247,223,217,0.9), transparent 56%), linear-gradient(112deg, #fffdfb 0%, #fbefec 100%)',
+    orbBorder: '#d89b72',
+    swatchTop: '#7a2030',
+    swatchBottom: '#fae8e3',
+  },
+  {
+    id: 'janmashtami',
+    label: {
+      gu: 'જન્માષ્ટમી (Janmashtami)',
+      en: 'Janmashtami',
+      hi: 'जन्माष्टमी (Janmashtami)',
+    },
+    greeting: {
+      gu: 'શ્રી કૃષ્ણ જન્માષ્ટમીની હાર્દિક શુભેચ્છાઓ! ભગવાન શ્રીકૃષ્ણ સૌને સુખ, શાંતિ અને નિરોગી જીવન અર્પે.',
+      en: 'Happy Janmashtami! Wishing everyone peace, devotion, and radiant health.',
+      hi: 'श्री कृष्ण जन्माष्टमी की हार्दिक शुभकामनाएं! भगवान श्रीकृष्ण सभी को सुख, शांति और स्वस्थ जीवन प्रदान करें।',
+    },
+    bannerBg: '#173558',
+    bannerText: '#fde68a',
+    accentColor: '#1d4e6b',
+    headerBorder: '#cbdce6',
+    heroBackground:
+      'radial-gradient(ellipse at 78% 58%, rgba(213,235,240,0.9), transparent 56%), linear-gradient(112deg, #fcfefe 0%, #ecf4f6 100%)',
+    orbBorder: '#cbb05e',
+    swatchTop: '#173558',
+    swatchBottom: '#e5f1f4',
+  },
+  {
+    id: 'navratri',
+    label: {
+      gu: 'નવરાત્રી (Navratri)',
+      en: 'Navratri',
+      hi: 'नवरात्रि (Navratri)',
+    },
+    greeting: {
+      gu: 'શુભ નવરાત્રી! મા અંબાની કૃપાથી આપ સૌને શક્તિ, ભક્તિ અને તંદુરસ્ત જીવનની પ્રાપ્તિ થાય.',
+      en: 'Shubh Navratri! Wishing you vibrant energy, strength, and blessed wellness through the nine nights.',
+      hi: 'शुभ नवरात्रि! माँ दुर्गा की कृपा से आप सभी को शक्ति, भक्ति और स्वस्थ जीवन का आशीर्वाद मिले।',
+    },
+    bannerBg: '#7c2214',
+    bannerText: '#ffedd5',
+    accentColor: '#b44012',
+    headerBorder: '#edd3bd',
+    heroBackground:
+      'radial-gradient(ellipse at 78% 58%, rgba(251,222,199,0.9), transparent 56%), linear-gradient(112deg, #fffcf8 0%, #fcf0e4 100%)',
+    orbBorder: '#dc9348',
+    swatchTop: '#8c2818',
+    swatchBottom: '#fbe8d4',
+  },
+  {
+    id: 'diwali',
+    label: {
+      gu: 'દિવાળી (Diwali)',
+      en: 'Diwali',
+      hi: 'दीपावली (Diwali)',
+    },
+    greeting: {
+      gu: 'શુભ દીપાવલી! સનશાઇન આયુર્વેદા ક્લિનિક પરિવાર તરફથી આપ સૌને સુખ, સમૃદ્ધિ અને નિરોગી જીવનની શુભેચ્છાઓ.',
+      en: 'Happy Diwali! May the festival of lights illuminate your home with health, harmony, and prosperity.',
+      hi: 'शुभ दीपावली! सनशाइन आयुर्वेद क्लिनिक की ओर से आप सभी को सुख, समृद्धि और उत्तम स्वास्थ्य की शुभकामनाएं।',
+    },
+    bannerBg: '#5c240c',
+    bannerText: '#fde68a',
+    accentColor: '#a95512',
+    headerBorder: '#ebd5a7',
+    heroBackground:
+      'radial-gradient(ellipse at 78% 58%, rgba(252,231,182,0.92), transparent 56%), linear-gradient(112deg, #fffdf5 0%, #fbf0d6 100%)',
+    orbBorder: '#d9a441',
+    swatchTop: '#6b2a0e',
+    swatchBottom: '#faebc4',
+  },
+];
+
+function isValidFestivalThemeId(value) {
+  return typeof value === 'string' && FESTIVAL_THEMES.some((theme) => theme.id === value);
+}
+
+function getFestivalTheme(themeId) {
+  return FESTIVAL_THEMES.find((theme) => theme.id === themeId) || FESTIVAL_THEMES[0];
+}

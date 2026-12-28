@@ -180,6 +180,17 @@ async function fetchPublicClinicConfig(baseConfig) {
     const snap = await getDoc(doc(db, 'clinicConfig', 'main'));
     if (!snap.exists()) return baseConfig;
     const data = snap.data();
+    const validThemes = [
+      'default',
+      'christmas',
+      'new-year',
+      'uttarayan',
+      'holi',
+      'rakshabandhan',
+      'janmashtami',
+      'navratri',
+      'diwali',
+    ];
     return {
       ...baseConfig,
       fee: typeof data.fee === 'number' ? data.fee : baseConfig.fee,
@@ -187,6 +198,10 @@ async function fetchPublicClinicConfig(baseConfig) {
         typeof data.announcementEnabled === 'boolean'
           ? data.announcementEnabled
           : baseConfig.announcementEnabled,
+      festivalTheme:
+        typeof data.festivalTheme === 'string' && validThemes.includes(data.festivalTheme)
+          ? data.festivalTheme
+          : baseConfig.festivalTheme || 'default',
       announcement: {
         gu:
           typeof data.announcementGu === 'string' && data.announcementGu
@@ -530,6 +545,18 @@ async function deleteReviewAdmin(id) {
 async function saveClinicConfigAdmin(config) {
   await ensureReady();
   const path = 'clinicConfig/main';
+  const validThemes = [
+    'default',
+    'christmas',
+    'new-year',
+    'uttarayan',
+    'holi',
+    'rakshabandhan',
+    'janmashtami',
+    'navratri',
+    'diwali',
+  ];
+  const festivalTheme = validThemes.includes(config.festivalTheme) ? config.festivalTheme : 'default';
   try {
     await setDoc(doc(db, 'clinicConfig', 'main'), {
       fee: Math.max(0, Math.min(50000, Number(config.fee) || 0)),
@@ -537,6 +564,7 @@ async function saveClinicConfigAdmin(config) {
       announcementGu: String(config.announcement?.gu || '').slice(0, 300),
       announcementEn: String(config.announcement?.en || '').slice(0, 300),
       announcementHi: String(config.announcement?.hi || '').slice(0, 300),
+      festivalTheme,
       updatedAt: serverTimestamp(),
     });
   } catch (error) {

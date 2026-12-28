@@ -13,9 +13,10 @@ import {
   X,
   Youtube,
 } from 'lucide-react';
-import { CLINIC_ASSETS, FAQS, UI_STRINGS, pickText } from '../data/clinicData';
+import { CLINIC_ASSETS, FAQS, UI_STRINGS, getFestivalTheme, pickText } from '../data/clinicData';
 import { useBackButtonModal } from '../utils/useBackButtonModal';
 import type { ClinicConfig, GalleryPhoto, Lang } from '../types';
+import { FestivalMotif } from './FestivalMotif';
 
 interface GalleryFaqFooterProps {
   lang: Lang;
@@ -31,6 +32,8 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
   const [openFaqId, setOpenFaqId] = useState<string>(FAQS[0].id);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   useBackButtonModal(lightboxIndex !== null, () => setLightboxIndex(null));
+  const festivalTheme = getFestivalTheme(config.festivalTheme);
+  const isFestivalActive = festivalTheme.id !== 'default';
 
   const lightboxPhoto = lightboxIndex !== null ? gallery[lightboxIndex] ?? null : null;
 
@@ -205,7 +208,10 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
       </section>
 
       {/* Proper Editorial Footer with Clinic Info, Quick Links, Phone & Social Platforms */}
-      <footer className="border-t border-[#eadfca] bg-[#fffdf8] px-4 pt-9 pb-20 text-[#143f34] md:px-8 md:pt-10 md:pb-8">
+      <footer
+        className="border-t bg-[#fffdf8] px-4 pt-9 pb-20 text-[#143f34] md:px-8 md:pt-10 md:pb-8"
+        style={{ borderColor: festivalTheme.headerBorder }}
+      >
         <div className="mx-auto max-w-[1220px]">
           <div className="grid grid-cols-1 gap-7 md:grid-cols-[1.25fr_0.9fr_1fr] md:gap-8">
             {/* Brand & Location */}
@@ -334,14 +340,25 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
           </div>
 
           <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#ece3cf] pt-4 text-xs text-[#546b5f]">
-            <p>
-              © {new Date().getFullYear()} {config.clinicName}.{' '}
-              {lang === 'en'
-                ? 'All rights reserved.'
-                : lang === 'hi'
-                  ? 'सर्वाधिकार सुरक्षित।'
-                  : 'સર્વાધિકાર સુરક્ષિત.'}
-            </p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <p>
+                © {new Date().getFullYear()} {config.clinicName}.{' '}
+                {lang === 'en'
+                  ? 'All rights reserved.'
+                  : lang === 'hi'
+                    ? 'सर्वाधिकार सुरक्षित।'
+                    : 'સર્વાધિકાર સુરક્ષિત.'}
+              </p>
+              {isFestivalActive && (
+                <span
+                  className="inline-flex items-center gap-1.5 font-semibold"
+                  style={{ color: festivalTheme.accentColor }}
+                >
+                  <FestivalMotif themeId={festivalTheme.id} className="h-3.5 w-3.5 shrink-0" />
+                  {pickText(festivalTheme.label, lang)}
+                </span>
+              )}
+            </div>
             <a
               href="#home"
               className="inline-flex items-center gap-1 font-semibold text-[#155340] hover:text-[#a95512]"

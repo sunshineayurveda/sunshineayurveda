@@ -104,6 +104,21 @@ export async function fetchPublicClinicConfig(
         typeof data.announcementEnabled === 'boolean'
           ? data.announcementEnabled
           : baseConfig.announcementEnabled,
+      festivalTheme:
+        typeof data.festivalTheme === 'string' &&
+        [
+          'default',
+          'christmas',
+          'new-year',
+          'uttarayan',
+          'holi',
+          'rakshabandhan',
+          'janmashtami',
+          'navratri',
+          'diwali',
+        ].includes(data.festivalTheme)
+          ? (data.festivalTheme as ClinicConfig['festivalTheme'])
+          : baseConfig.festivalTheme ?? 'default',
       announcement: {
         gu:
           typeof data.announcementGu === 'string' && data.announcementGu
@@ -368,6 +383,20 @@ export async function deleteReviewAdmin(id: string): Promise<void> {
 
 export async function saveClinicConfigAdmin(config: ClinicConfig): Promise<void> {
   const path = 'clinicConfig/main';
+  const validThemes = [
+    'default',
+    'christmas',
+    'new-year',
+    'uttarayan',
+    'holi',
+    'rakshabandhan',
+    'janmashtami',
+    'navratri',
+    'diwali',
+  ];
+  const festivalTheme = validThemes.includes(config.festivalTheme || '')
+    ? config.festivalTheme
+    : 'default';
   try {
     await setDoc(doc(db, 'clinicConfig', 'main'), {
       fee: Math.max(0, Math.min(50000, Number(config.fee) || 0)),
@@ -375,6 +404,7 @@ export async function saveClinicConfigAdmin(config: ClinicConfig): Promise<void>
       announcementGu: config.announcement.gu.slice(0, 300),
       announcementEn: config.announcement.en.slice(0, 300),
       announcementHi: config.announcement.hi.slice(0, 300),
+      festivalTheme,
       updatedAt: serverTimestamp(),
     });
   } catch (error) {

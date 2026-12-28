@@ -94,13 +94,20 @@ service cloud.firestore {
         'fee', 'announcementEnabled', 'announcementGu', 'announcementEn', 'announcementHi', 'updatedAt'
       ]) &&
       data.keys().hasOnly([
-        'fee', 'announcementEnabled', 'announcementGu', 'announcementEn', 'announcementHi', 'updatedAt'
+        'fee', 'announcementEnabled', 'announcementGu', 'announcementEn', 'announcementHi', 'festivalTheme', 'updatedAt'
       ]) &&
       (data.fee is int || data.fee is float) && data.fee >= 0 && data.fee <= 50000 &&
       data.announcementEnabled is bool &&
       data.announcementGu is string && data.announcementGu.size() <= 300 &&
       data.announcementEn is string && data.announcementEn.size() <= 300 &&
       data.announcementHi is string && data.announcementHi.size() <= 300 &&
+      (!('festivalTheme' in data) || (
+        data.festivalTheme is string &&
+        data.festivalTheme in [
+          'default', 'christmas', 'new-year', 'uttarayan',
+          'holi', 'rakshabandhan', 'janmashtami', 'navratri', 'diwali'
+        ]
+      )) &&
       data.updatedAt is timestamp;
     }
 

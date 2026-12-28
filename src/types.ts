@@ -116,6 +116,31 @@ export interface FaqItem {
   answer: LocalizedText;
 }
 
+export type FestivalThemeId =
+  | 'default'
+  | 'christmas'
+  | 'new-year'
+  | 'uttarayan'
+  | 'holi'
+  | 'rakshabandhan'
+  | 'janmashtami'
+  | 'navratri'
+  | 'diwali';
+
+export interface FestivalThemeMeta {
+  id: FestivalThemeId;
+  label: LocalizedText;
+  greeting: LocalizedText;
+  bannerBg: string;
+  bannerText: string;
+  accentColor: string;
+  headerBorder: string;
+  heroBackground: string;
+  orbBorder: string;
+  swatchTop: string;
+  swatchBottom: string;
+}
+
 export interface ClinicConfig {
   clinicName: string;
   fee: number;
@@ -129,4 +154,5 @@ export interface ClinicConfig {
   mapsUrl: string;
   announcement: LocalizedText;
   announcementEnabled: boolean;
+  festivalTheme?: FestivalThemeId;
 }

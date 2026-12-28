@@ -29,9 +29,16 @@ import {
   Trash2,
   Users,
 } from 'lucide-react';
-import { CLINIC_ASSETS } from '../data/clinicData';
+import { CLINIC_ASSETS, FESTIVAL_THEMES, getFestivalTheme } from '../data/clinicData';
 import { PRIMARY_ADMIN_EMAIL, auth, googleProvider } from '../firebase';
-import type { AppointmentRecord, ClinicConfig, Lang, PatientReview } from '../types';
+import type {
+  AppointmentRecord,
+  ClinicConfig,
+  FestivalThemeId,
+  Lang,
+  PatientReview,
+} from '../types';
+import { FestivalMotif } from './FestivalMotif';
 import {
   type AdminEmailEntry,
   addAdminEmail,
@@ -101,6 +108,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [bannerGu, setBannerGu] = useState(config.announcement.gu);
   const [bannerEn, setBannerEn] = useState(config.announcement.en);
   const [bannerHi, setBannerHi] = useState(config.announcement.hi);
+  const [festivalTheme, setFestivalTheme] = useState<FestivalThemeId>(
+    config.festivalTheme || 'default'
+  );
   const [settingsSavedMsg, setSettingsSavedMsg] = useState('');
 
   // Admin access email input
@@ -121,6 +131,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setBannerGu(config.announcement.gu);
     setBannerEn(config.announcement.en);
     setBannerHi(config.announcement.hi);
+    setFestivalTheme(config.festivalTheme || 'default');
   }, [config]);
 
   useEffect(() => {
@@ -370,6 +381,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       ...config,
       fee: numericFee,
       announcementEnabled: bannerOn,
+      festivalTheme,
       announcement: {
         gu: bannerGu.trim(),
         en: bannerEn.trim(),
@@ -1152,7 +1164,72 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               />
             </label>
 
-            <div className="flex flex-wrap items-center gap-4">
+            <div className="border-t border-[#ece5d5] pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-bold text-[#143f34]">
+                    Festival Website Theme (તહેવાર મુજબ વેબસાઇટ થીમ)
+                  </h3>
+                  <p className="mt-0.5 text-xs text-[#5a7165]">
+                    Choose a festival to apply matching colors, greeting banner, and decorative motif across the public website.
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                {FESTIVAL_THEMES.map((themeOption) => {
+                  const selected = festivalTheme === themeOption.id;
+                  return (
+                    <button
+                      key={themeOption.id}
+                      type="button"
+                      onClick={() => setFestivalTheme(themeOption.id)}
+                      aria-pressed={selected}
+                      className={`flex items-center gap-3 rounded-xl border p-3 text-left transition-all ${
+                        selected
+                          ? 'border-[#155340] bg-[#eef7f1] ring-2 ring-[#155340]/20'
+                          : 'border-[#dfd5be] bg-[#fffdf8] hover:border-[#b7c8bc] hover:bg-white'
+                      }`}
+                    >
+                      <span
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-black/10 text-white shadow-xs"
+                        style={{
+                          background: `linear-gradient(135deg, ${themeOption.swatchTop} 55%, ${themeOption.swatchBottom} 100%)`,
+                        }}
+                      >
+                        <FestivalMotif themeId={themeOption.id} className="h-4 w-4" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-xs font-bold text-[#143f34]">
+                          {themeOption.label.en}
+                        </span>
+                        <span className="block truncate text-[11px] text-[#5a7165]">
+                          {themeOption.label.gu}
+                        </span>
+                      </span>
+                      {selected && (
+                        <Check className="h-4 w-4 shrink-0 text-[#155340]" aria-hidden="true" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+
+              {festivalTheme !== 'default' && (
+                <div
+                  className="mt-3 flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-medium"
+                  style={{
+                    backgroundColor: getFestivalTheme(festivalTheme).bannerBg,
+                    color: getFestivalTheme(festivalTheme).bannerText,
+                  }}
+                >
+                  <FestivalMotif themeId={festivalTheme} className="h-4 w-4 shrink-0" />
+                  <span>{getFestivalTheme(festivalTheme).greeting.gu}</span>
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4 border-t border-[#ece5d5] pt-4">
               <button
                 type="submit"
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 text-sm font-semibold text-white hover:bg-[#103e32]"

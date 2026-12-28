@@ -190,7 +190,12 @@ async function fetchPublicClinicConfig(baseConfig) {
       'janmashtami',
       'navratri',
       'diwali',
+      'custom',
     ];
+    const cleanCustom =
+      data.customTheme && typeof data.customTheme === 'object' && typeof sanitizeCustomTheme === 'function'
+        ? sanitizeCustomTheme(data.customTheme)
+        : baseConfig.customTheme;
     return {
       ...baseConfig,
       fee: typeof data.fee === 'number' ? data.fee : baseConfig.fee,
@@ -208,6 +213,7 @@ async function fetchPublicClinicConfig(baseConfig) {
           : baseConfig.festivalElements !== undefined
             ? baseConfig.festivalElements
             : true,
+      ...(cleanCustom ? { customTheme: cleanCustom } : {}),
       announcement: {
         gu:
           typeof data.announcementGu === 'string' && data.announcementGu
@@ -561,19 +567,27 @@ async function saveClinicConfigAdmin(config) {
     'janmashtami',
     'navratri',
     'diwali',
+    'custom',
   ];
   const festivalTheme = validThemes.includes(config.festivalTheme) ? config.festivalTheme : 'default';
+  const payload = {
+    fee: Math.max(0, Math.min(50000, Number(config.fee) || 0)),
+    announcementEnabled: Boolean(config.announcementEnabled),
+    announcementGu: String(config.announcement?.gu || '').slice(0, 300),
+    announcementEn: String(config.announcement?.en || '').slice(0, 300),
+    announcementHi: String(config.announcement?.hi || '').slice(0, 300),
+    festivalTheme,
+    festivalElements: config.festivalElements !== undefined ? Boolean(config.festivalElements) : true,
+    updatedAt: serverTimestamp(),
+  };
+  if (config.customTheme || festivalTheme === 'custom') {
+    payload.customTheme =
+      typeof sanitizeCustomTheme === 'function'
+        ? sanitizeCustomTheme(config.customTheme)
+        : config.customTheme;
+  }
   try {
-    await setDoc(doc(db, 'clinicConfig', 'main'), {
-      fee: Math.max(0, Math.min(50000, Number(config.fee) || 0)),
-      announcementEnabled: Boolean(config.announcementEnabled),
-      announcementGu: String(config.announcement?.gu || '').slice(0, 300),
-      announcementEn: String(config.announcement?.en || '').slice(0, 300),
-      announcementHi: String(config.announcement?.hi || '').slice(0, 300),
-      festivalTheme,
-      festivalElements: config.festivalElements !== undefined ? Boolean(config.festivalElements) : true,
-      updatedAt: serverTimestamp(),
-    });
+    await setDoc(doc(db, 'clinicConfig', 'main'), payload);
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }

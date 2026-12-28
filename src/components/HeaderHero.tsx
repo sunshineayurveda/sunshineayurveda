@@ -47,10 +47,14 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
 
   const liveStatus = useMemo(() => getClinicLiveStatus(config), [config]);
   const festivalTheme = useMemo(
-    () => getFestivalTheme(config.festivalTheme),
-    [config.festivalTheme]
+    () => getFestivalTheme(config.festivalTheme, config.customTheme),
+    [config.festivalTheme, config.customTheme]
   );
   const isFestivalActive = festivalTheme.id !== 'default';
+  const motifThemeId =
+    festivalTheme.id === 'custom'
+      ? config.customTheme?.motifStyle || 'diwali'
+      : festivalTheme.id;
   const showFestElements = isFestivalActive && config.festivalElements !== false;
 
   const handleCopyAddress = async () => {
@@ -84,14 +88,14 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
         >
           <div className="mx-auto flex max-w-[1220px] items-center justify-center gap-2.5">
             <FestivalMotif
-              themeId={festivalTheme.id}
+              themeId={motifThemeId}
               className="h-4 w-4 shrink-0 opacity-95"
             />
             <span className="leading-snug">
               {pickText(festivalTheme.greeting, lang)}
             </span>
             <FestivalMotif
-              themeId={festivalTheme.id}
+              themeId={motifThemeId}
               className="hidden h-4 w-4 shrink-0 opacity-95 sm:inline-block"
             />
           </div>
@@ -225,7 +229,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
             >
               {isFestivalActive && (
                 <FestivalMotif
-                  themeId={festivalTheme.id}
+                  themeId={motifThemeId}
                   className="h-3.5 w-3.5 shrink-0 text-[#fde68a]"
                 />
               )}
@@ -287,24 +291,25 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
         }}
       >
         <FestivalHeroBackdrop
+          key={festivalTheme.heroImage || festivalTheme.id}
           festivalTheme={festivalTheme}
           isFestivalActive={isFestivalActive}
         />
-        {showFestElements && <FestivalTopGarland themeId={festivalTheme.id} />}
+        {showFestElements && <FestivalTopGarland themeId={motifThemeId} />}
         {showFestElements && (
           <>
             <div
               aria-hidden="true"
               className="fest-float pointer-events-none absolute right-6 top-10 -z-10 opacity-[0.28] md:right-12 md:opacity-[0.38]"
             >
-              <FestivalRichElement themeId={festivalTheme.id} variant={0} className="h-16 w-16 md:h-24 md:w-24" />
+              <FestivalRichElement themeId={motifThemeId} variant={0} className="h-16 w-16 md:h-24 md:w-24" />
             </div>
             <div
               aria-hidden="true"
               className="fest-sway pointer-events-none absolute bottom-5 right-[42%] -z-10 hidden opacity-[0.28] lg:block"
               style={{ animationDelay: '0.9s' }}
             >
-              <FestivalRichElement themeId={festivalTheme.id} variant={1} className="h-14 w-14" />
+              <FestivalRichElement themeId={motifThemeId} variant={1} className="h-14 w-14" />
             </div>
           </>
         )}
@@ -355,7 +360,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
               className="relative mx-auto mb-5 mt-1 flex h-32 w-32 items-center justify-center rounded-full border bg-white p-3.5 hero-orb-ring lg:hidden"
               style={{ borderColor: festivalTheme.orbBorder }}
             >
-              {showFestElements && <FestivalOrbFrame themeId={festivalTheme.id} />}
+              {showFestElements && <FestivalOrbFrame themeId={motifThemeId} />}
               <img
                 src={CLINIC_ASSETS.logoLight}
                 alt="Sunshine Ayurveda Clinic"
@@ -373,7 +378,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
                   className="inline-flex items-center gap-1.5 text-xs font-semibold sm:text-sm"
                   style={{ color: festivalTheme.accentColor }}
                 >
-                  <FestivalMotif themeId={festivalTheme.id} className="h-4 w-4 shrink-0" />
+                  <FestivalMotif themeId={motifThemeId} className="h-4 w-4 shrink-0" />
                   {pickText(festivalTheme.label, lang)}
                 </span>
               )}
@@ -455,7 +460,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
               >
                 {isFestivalActive && (
                   <FestivalMotif
-                    themeId={festivalTheme.id}
+                    themeId={motifThemeId}
                     className="h-4 w-4 shrink-0 text-[#fde68a]"
                   />
                 )}
@@ -502,7 +507,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
               className="relative flex aspect-square w-full max-w-[340px] items-center justify-center rounded-full border bg-white/95 p-7 hero-orb-ring"
               style={{ borderColor: festivalTheme.orbBorder }}
             >
-              {showFestElements && <FestivalOrbFrame themeId={festivalTheme.id} />}
+              {showFestElements && <FestivalOrbFrame themeId={motifThemeId} />}
               <img
                 src={CLINIC_ASSETS.logoLight}
                 alt="Sunshine Ayurveda Clinic emblem"

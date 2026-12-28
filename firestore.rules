@@ -89,12 +89,44 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
+    function isValidHexColor(val) {
+      return val is string && val.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function isValidCustomTheme(ct) {
+      return ct is map &&
+        ct.keys().hasAll([
+          'label', 'greeting', 'primaryColor', 'accentColor', 'bgPage', 'motifStyle', 'useHeroImage'
+        ]) &&
+        ct.keys().hasOnly([
+          'label', 'greeting', 'primaryColor', 'accentColor', 'bgPage',
+          'motifStyle', 'useHeroImage', 'heroImageDataUrl'
+        ]) &&
+        ct.label is string && ct.label.size() <= 60 &&
+        ct.greeting is string && ct.greeting.size() <= 260 &&
+        isValidHexColor(ct.primaryColor) &&
+        isValidHexColor(ct.accentColor) &&
+        isValidHexColor(ct.bgPage) &&
+        ct.motifStyle is string &&
+        ct.motifStyle in [
+          'christmas', 'new-year', 'uttarayan',
+          'holi', 'rakshabandhan', 'janmashtami', 'navratri', 'diwali'
+        ] &&
+        ct.useHeroImage is bool &&
+        (!('heroImageDataUrl' in ct) || (
+          ct.heroImageDataUrl is string &&
+          ct.heroImageDataUrl.size() <= 350000 &&
+          ct.heroImageDataUrl.matches('^data:image/(jpeg|jpg|png|webp);base64,.*')
+        ));
+    }
+
     function isValidClinicConfig(data) {
       return data.keys().hasAll([
         'fee', 'announcementEnabled', 'announcementGu', 'announcementEn', 'announcementHi', 'updatedAt'
       ]) &&
       data.keys().hasOnly([
-        'fee', 'announcementEnabled', 'announcementGu', 'announcementEn', 'announcementHi', 'festivalTheme', 'festivalElements', 'updatedAt'
+        'fee', 'announcementEnabled', 'announcementGu', 'announcementEn', 'announcementHi',
+        'festivalTheme', 'festivalElements', 'customTheme', 'updatedAt'
       ]) &&
       (data.fee is int || data.fee is float) && data.fee >= 0 && data.fee <= 50000 &&
       data.announcementEnabled is bool &&
@@ -105,10 +137,11 @@ service cloud.firestore {
         data.festivalTheme is string &&
         data.festivalTheme in [
           'default', 'christmas', 'new-year', 'uttarayan',
-          'holi', 'rakshabandhan', 'janmashtami', 'navratri', 'diwali'
+          'holi', 'rakshabandhan', 'janmashtami', 'navratri', 'diwali', 'custom'
         ]
       )) &&
       (!('festivalElements' in data) || data.festivalElements is bool) &&
+      (!('customTheme' in data) || isValidCustomTheme(data.customTheme)) &&
       data.updatedAt is timestamp;
     }
 

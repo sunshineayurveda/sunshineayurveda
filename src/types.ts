@@ -116,8 +116,7 @@ export interface FaqItem {
   answer: LocalizedText;
 }
 
-export type FestivalThemeId =
-  | 'default'
+export type FestivalMotifId =
   | 'christmas'
   | 'new-year'
   | 'uttarayan'
@@ -126,6 +125,19 @@ export type FestivalThemeId =
   | 'janmashtami'
   | 'navratri'
   | 'diwali';
+
+export type FestivalThemeId = 'default' | FestivalMotifId | 'custom';
+
+export interface CustomFestivalTheme {
+  label: string;
+  greeting: string;
+  primaryColor: string;
+  accentColor: string;
+  bgPage: string;
+  motifStyle: FestivalMotifId;
+  useHeroImage: boolean;
+  heroImageDataUrl?: string;
+}
 
 export interface FestivalThemeMeta {
   id: FestivalThemeId;
@@ -157,4 +169,5 @@ export interface ClinicConfig {
   announcementEnabled: boolean;
   festivalTheme?: FestivalThemeId;
   festivalElements?: boolean;
+  customTheme?: CustomFestivalTheme;
 }

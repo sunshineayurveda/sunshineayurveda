@@ -1519,6 +1519,10 @@
     border-color: #c9d4cb;
   }
 
+  .border-\[\#cfc4aa\] {
+    border-color: #cfc4aa;
+  }
+
   .border-\[\#cfc6b2\] {
     border-color: #cfc6b2;
   }
@@ -1577,6 +1581,10 @@
 
   .border-\[\#e2d6bc\] {
     border-color: #e2d6bc;
+  }
+
+  .border-\[\#e3c8c2\] {
+    border-color: #e3c8c2;
   }
 
   .border-\[\#e3cd99\] {
@@ -1815,8 +1823,16 @@
     background-color: #fbfdf9;
   }
 
+  .bg-\[\#fcf9f2\] {
+    background-color: #fcf9f2;
+  }
+
   .bg-\[\#fdf0ec\] {
     background-color: #fdf0ec;
+  }
+
+  .bg-\[\#fff5f2\] {
+    background-color: #fff5f2;
   }
 
   .bg-\[\#fff7eb\] {
@@ -1883,6 +1899,10 @@
 
   .bg-current {
     background-color: currentColor;
+  }
+
+  .bg-transparent {
+    background-color: #0000;
   }
 
   .bg-white {
@@ -2078,6 +2098,10 @@
 
   .object-top {
     object-position: top;
+  }
+
+  .p-0 {
+    padding: 0;
   }
 
   .p-0\.5 {
@@ -3063,6 +3087,10 @@
       background-color: #e1efe3;
     }
 
+    .hover\:bg-\[\#e1f1e6\]:hover {
+      background-color: #e1f1e6;
+    }
+
     .hover\:bg-\[\#eef4eb\]:hover {
       background-color: #eef4eb;
     }
@@ -3089,6 +3117,10 @@
 
     .hover\:bg-\[\#fbece7\]:hover {
       background-color: #fbece7;
+    }
+
+    .hover\:bg-\[\#fcebe6\]:hover {
+      background-color: #fcebe6;
     }
 
     .hover\:bg-\[\#fcf9f2\]:hover {

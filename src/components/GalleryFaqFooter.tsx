@@ -32,8 +32,12 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
   const [openFaqId, setOpenFaqId] = useState<string>(FAQS[0].id);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   useBackButtonModal(lightboxIndex !== null, () => setLightboxIndex(null));
-  const festivalTheme = getFestivalTheme(config.festivalTheme);
+  const festivalTheme = getFestivalTheme(config.festivalTheme, config.customTheme);
   const isFestivalActive = festivalTheme.id !== 'default';
+  const motifThemeId =
+    festivalTheme.id === 'custom'
+      ? config.customTheme?.motifStyle || 'diwali'
+      : festivalTheme.id;
 
   const lightboxPhoto = lightboxIndex !== null ? gallery[lightboxIndex] ?? null : null;
 
@@ -354,7 +358,7 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
                   className="inline-flex items-center gap-1.5 font-semibold"
                   style={{ color: festivalTheme.accentColor }}
                 >
-                  <FestivalMotif themeId={festivalTheme.id} className="h-3.5 w-3.5 shrink-0" />
+                  <FestivalMotif themeId={motifThemeId} className="h-3.5 w-3.5 shrink-0" />
                   {pickText(festivalTheme.label, lang)}
                 </span>
               )}

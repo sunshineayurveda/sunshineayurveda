@@ -198,8 +198,12 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     }
   };
 
-  const activeThemeId = config.festivalTheme || 'default';
-  const isFestivalActive = activeThemeId !== 'default';
+  const rawThemeId = config.festivalTheme || 'default';
+  const activeThemeId =
+    rawThemeId === 'custom'
+      ? config.customTheme?.motifStyle || 'diwali'
+      : rawThemeId;
+  const isFestivalActive = rawThemeId !== 'default';
 
   return (
     <section

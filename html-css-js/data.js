@@ -1264,12 +1264,372 @@ const FESTIVAL_THEMES = [
     swatchBottom: '#faebc4',
     heroImage: './assets/fest-diwali.jpg',
   },
+  {
+    id: 'custom',
+    label: {
+      gu: 'કસ્ટમ રેફરન્સ થીમ',
+      en: 'Custom Reference Theme',
+      hi: 'कस्टम रेफ़रेंस थीम',
+    },
+    greeting: {
+      gu: 'સનશાઇન આયુર્વેદા ક્લિનિક તરફથી આપ સૌને સુખ, શાંતિ અને ઉત્તમ સ્વાસ્થ્યની હાર્દિક શુભેચ્છાઓ.',
+      en: 'Warm festive wishes for good health, harmony, and wellness from Sunshine Ayurveda Clinic.',
+      hi: 'सनशाइन आयुर्वेद क्लिनिक की ओर से आप सभी को सुख, शांति और उत्तम स्वास्थ्य की शुभकामनाएं।',
+    },
+    bannerBg: '#1f4e5f',
+    bannerText: '#fef3c7',
+    accentColor: '#b45309',
+    headerBorder: '#d8cbb4',
+    heroBackground:
+      'radial-gradient(ellipse at 78% 58%, rgba(230,213,184,0.85), transparent 56%), linear-gradient(112deg, #fffdf9 0%, #f4ede1 100%)',
+    orbBorder: '#b45309',
+    swatchTop: '#1f4e5f',
+    swatchBottom: '#e6b979',
+  },
 ];
+
+const VALID_FESTIVAL_MOTIFS = [
+  'christmas',
+  'new-year',
+  'uttarayan',
+  'holi',
+  'rakshabandhan',
+  'janmashtami',
+  'navratri',
+  'diwali',
+];
+
+const DEFAULT_CUSTOM_THEME = {
+  label: 'Custom Theme',
+  greeting: 'સનશાઇન આયુર્વેદા ક્લિનિક તરફથી આપ સૌને સુખ, શાંતિ અને ઉત્તમ સ્વાસ્થ્યની હાર્દિક શુભેચ્છાઓ.',
+  primaryColor: '#1f4e5f',
+  accentColor: '#b45309',
+  bgPage: '#fbf8f2',
+  motifStyle: 'diwali',
+  useHeroImage: true,
+};
+
+const FEST_CSS_VARS = [
+  '--fest-bg-page',
+  '--fest-bg-soft',
+  '--fest-bg-tint',
+  '--fest-surface',
+  '--fest-primary',
+  '--fest-primary-dark',
+  '--fest-primary-hover',
+  '--fest-heading',
+  '--fest-accent',
+  '--fest-border',
+  '--fest-team-bg',
+  '--fest-team-gold',
+  '--fest-reviews-bg',
+  '--fest-badge-bg',
+  '--fest-btn-grad',
+  '--fest-btn-grad-hover',
+  '--fest-btn-border',
+  '--fest-btn-glow',
+  '--fest-pattern-bg',
+];
+
+function _ctClamp(n, min, max) {
+  return Math.min(max, Math.max(min, n));
+}
+
+function normalizeHex(raw, fallback) {
+  if (typeof raw !== 'string') return fallback;
+  const cleaned = raw.trim().replace(/^#/, '');
+  if (/^[0-9a-fA-F]{3}$/.test(cleaned)) {
+    return '#' + cleaned.split('').map((c) => c + c).join('').toLowerCase();
+  }
+  if (/^[0-9a-fA-F]{6}$/.test(cleaned)) return '#' + cleaned.toLowerCase();
+  return fallback;
+}
+
+function _ctHexToRgb(hex) {
+  const safe = normalizeHex(hex, '#155340').slice(1);
+  return [
+    parseInt(safe.slice(0, 2), 16),
+    parseInt(safe.slice(2, 4), 16),
+    parseInt(safe.slice(4, 6), 16),
+  ];
+}
+
+function _ctRgbToHex(r, g, b) {
+  const h = (v) => _ctClamp(Math.round(v), 0, 255).toString(16).padStart(2, '0');
+  return `#${h(r)}${h(g)}${h(b)}`;
+}
+
+function _ctMixHex(a, b, ratioB) {
+  const [r1, g1, b1] = _ctHexToRgb(a);
+  const [r2, g2, b2] = _ctHexToRgb(b);
+  const t = _ctClamp(ratioB, 0, 1);
+  return _ctRgbToHex(r1 + (r2 - r1) * t, g1 + (g2 - g1) * t, b1 + (b2 - b1) * t);
+}
+
+function _ctLuminance(r, g, b) {
+  const lin = (c) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+function _ctEnsureDark(hex, maxLum = 0.2) {
+  let cur = normalizeHex(hex, '#155340');
+  for (let i = 0; i < 10; i++) {
+    const [r, g, b] = _ctHexToRgb(cur);
+    if (_ctLuminance(r, g, b) <= maxLum) return cur;
+    cur = _ctMixHex(cur, '#0b0b0c', 0.22);
+  }
+  return cur;
+}
+
+function _ctEnsureLightPage(hex) {
+  const safe = normalizeHex(hex, '#fbf8f2');
+  const [r, g, b] = _ctHexToRgb(safe);
+  return _ctLuminance(r, g, b) >= 0.9 ? safe : _ctMixHex(safe, '#ffffff', 0.92);
+}
+
+function _ctRgbToHsl(r, g, b) {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const l = (max + min) / 2;
+  if (max === min) return [0, 0, l];
+  const d = max - min;
+  const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+  let h = 0;
+  if (max === rn) h = (gn - bn) / d + (gn < bn ? 6 : 0);
+  else if (max === gn) h = (bn - rn) / d + 2;
+  else h = (rn - gn) / d + 4;
+  return [h * 60, s, l];
+}
+
+function _ctHueDist(h1, h2) {
+  const diff = Math.abs(h1 - h2) % 360;
+  return Math.min(diff, 360 - diff);
+}
+
+function sanitizeCustomTheme(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const motifStyle = VALID_FESTIVAL_MOTIFS.includes(src.motifStyle)
+    ? src.motifStyle
+    : DEFAULT_CUSTOM_THEME.motifStyle;
+  const dataUrl =
+    typeof src.heroImageDataUrl === 'string' &&
+    src.heroImageDataUrl.length <= 350000 &&
+    /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(src.heroImageDataUrl)
+      ? src.heroImageDataUrl
+      : undefined;
+  const out = {
+    label:
+      (typeof src.label === 'string' ? src.label.trim() : DEFAULT_CUSTOM_THEME.label).slice(0, 60) ||
+      'Custom Theme',
+    greeting: (typeof src.greeting === 'string'
+      ? src.greeting.trim()
+      : DEFAULT_CUSTOM_THEME.greeting
+    ).slice(0, 260),
+    primaryColor: normalizeHex(src.primaryColor, DEFAULT_CUSTOM_THEME.primaryColor),
+    accentColor: normalizeHex(src.accentColor, DEFAULT_CUSTOM_THEME.accentColor),
+    bgPage: normalizeHex(src.bgPage, DEFAULT_CUSTOM_THEME.bgPage),
+    motifStyle,
+    useHeroImage: typeof src.useHeroImage === 'boolean' ? src.useHeroImage : true,
+  };
+  if (dataUrl) out.heroImageDataUrl = dataUrl;
+  return out;
+}
+
+function applyCustomFestivalCssVars(custom) {
+  if (typeof document === 'undefined') return;
+  const rootStyle = document.documentElement.style;
+  if (!custom) {
+    FEST_CSS_VARS.forEach((key) => rootStyle.removeProperty(key));
+    return;
+  }
+  const ct = sanitizeCustomTheme(custom);
+  const primary = _ctEnsureDark(ct.primaryColor, 0.22);
+  const primaryDark = _ctMixHex(primary, '#070a0d', 0.32);
+  const heading = _ctMixHex(primary, '#08100d', 0.24);
+  const accent = _ctEnsureDark(ct.accentColor, 0.28);
+  const bgPage = _ctEnsureLightPage(ct.bgPage);
+  const [pr, pg, pb] = _ctHexToRgb(primary);
+  const patternStroke = encodeURIComponent(accent);
+  const patternDot = encodeURIComponent(primary);
+  const vars = {
+    '--fest-bg-page': bgPage,
+    '--fest-bg-soft': _ctMixHex(bgPage, primary, 0.06),
+    '--fest-bg-tint': _ctMixHex(bgPage, primary, 0.12),
+    '--fest-surface': '#ffffff',
+    '--fest-primary': primary,
+    '--fest-primary-dark': primaryDark,
+    '--fest-primary-hover': primaryDark,
+    '--fest-heading': heading,
+    '--fest-accent': accent,
+    '--fest-border': _ctMixHex(bgPage, primary, 0.24),
+    '--fest-team-bg': `radial-gradient(ellipse at 50% 0%, ${_ctMixHex(primary, '#ffffff', 0.1)} 0%, ${_ctMixHex(primaryDark, '#05080b', 0.35)} 74%)`,
+    '--fest-team-gold': _ctMixHex(accent, '#fef0c7', 0.68),
+    '--fest-reviews-bg': `linear-gradient(115deg, ${_ctMixHex(bgPage, accent, 0.1)} 0%, ${_ctMixHex(bgPage, primary, 0.09)} 100%)`,
+    '--fest-badge-bg': _ctMixHex(bgPage, accent, 0.18),
+    '--fest-btn-grad': `linear-gradient(135deg, ${_ctMixHex(primary, '#ffffff', 0.08)} 0%, ${primary} 56%, ${_ctMixHex(accent, primaryDark, 0.25)} 100%)`,
+    '--fest-btn-grad-hover': `linear-gradient(135deg, ${primary} 0%, ${primaryDark} 58%, ${accent} 100%)`,
+    '--fest-btn-border': _ctMixHex(accent, '#f5d98a', 0.45),
+    '--fest-btn-glow': `rgba(${pr}, ${pg}, ${pb}, 0.28)`,
+    '--fest-pattern-bg': `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cg fill='none' stroke='${patternStroke}' stroke-opacity='0.075' stroke-width='1.3'%3E%3Cpath d='M34 14l4 16 16 4-16 4-4 16-4-16-16-4 16-4z'/%3E%3Ccircle cx='12' cy='12' r='2.5' fill='${patternDot}' fill-opacity='0.065' stroke='none'/%3E%3C/g%3E%3C/svg%3E")`,
+  };
+  Object.entries(vars).forEach(([k, v]) => rootStyle.setProperty(k, v));
+}
+
+function parsePaletteInput(input) {
+  const text = String(input || '').trim();
+  if (!text) return null;
+  let hexes = [];
+  const coolorsMatch = text.match(/coolors\.co\/(?:palette\/)?([0-9a-fA-F]{6}(?:-[0-9a-fA-F]{6}){1,9})/);
+  if (coolorsMatch) {
+    hexes = coolorsMatch[1].split('-').map((c) => `#${c.toLowerCase()}`);
+  } else {
+    const matches = text.match(/#?[0-9a-fA-F]{6}\b/g);
+    if (matches && matches.length >= 2) {
+      hexes = matches.map((c) => normalizeHex(c, '#155340'));
+    }
+  }
+  if (hexes.length < 2) return null;
+  const scored = hexes.map((hex) => {
+    const [r, g, b] = _ctHexToRgb(hex);
+    const [, s, l] = _ctRgbToHsl(r, g, b);
+    return { hex, s, l, lum: _ctLuminance(r, g, b) };
+  });
+  const sortedByDark = [...scored].sort((a, b) => a.lum - b.lum);
+  const primaryColor = _ctEnsureDark(sortedByDark[0].hex, 0.22);
+  const accentCandidates = scored.filter((c) => c.hex !== sortedByDark[0].hex);
+  const bestAccent = accentCandidates.sort((a, b) => b.s - a.s || a.lum - b.lum)[0] || sortedByDark[1];
+  const accentColor = _ctEnsureDark(bestAccent.hex, 0.3);
+  const lightest = [...scored].sort((a, b) => b.lum - a.lum)[0];
+  const bgPage = lightest.lum > 0.65 ? _ctEnsureLightPage(lightest.hex) : _ctMixHex(primaryColor, '#ffffff', 0.94);
+  return { primaryColor, accentColor, bgPage };
+}
+
+function extractPaletteFromImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read image.'));
+    reader.onload = () => {
+      if (typeof reader.result !== 'string') {
+        reject(new Error('Invalid image file.'));
+        return;
+      }
+      const img = new Image();
+      img.onerror = () => reject(new Error('Could not decode image.'));
+      img.onload = () => {
+        try {
+          const sampleSize = 64;
+          const sc = document.createElement('canvas');
+          sc.width = sampleSize;
+          sc.height = sampleSize;
+          const sCtx = sc.getContext('2d');
+          if (!sCtx) throw new Error('Canvas unavailable.');
+          sCtx.drawImage(img, 0, 0, sampleSize, sampleSize);
+          const pixels = sCtx.getImageData(0, 0, sampleSize, sampleSize).data;
+          const buckets = new Map();
+          for (let i = 0; i < pixels.length; i += 4) {
+            if (pixels[i + 3] < 180) continue;
+            const r = pixels[i];
+            const g = pixels[i + 1];
+            const b = pixels[i + 2];
+            const [, s, l] = _ctRgbToHsl(r, g, b);
+            if (l > 0.94 || l < 0.06) continue;
+            const key = `${Math.round(r / 32) * 32},${Math.round(g / 32) * 32},${Math.round(b / 32) * 32}`;
+            const cur = buckets.get(key) || { count: 0, r: 0, g: 0, b: 0 };
+            cur.count += 1;
+            cur.r += r;
+            cur.g += g;
+            cur.b += b;
+            buckets.set(key, cur);
+          }
+          const ranked = Array.from(buckets.values())
+            .map((bk) => {
+              const r = bk.r / bk.count;
+              const g = bk.g / bk.count;
+              const b = bk.b / bk.count;
+              const [h, s, l] = _ctRgbToHsl(r, g, b);
+              return { hex: _ctRgbToHex(r, g, b), h, s, l, score: bk.count * (0.4 + s * 1.4) };
+            })
+            .sort((a, b) => b.score - a.score);
+          const primaryCandidate =
+            ranked.find((c) => c.l >= 0.14 && c.l <= 0.65 && c.s >= 0.18) ||
+            ranked[0] ||
+            { hex: '#1f4e5f', h: 196, s: 0.5, l: 0.25 };
+          const accentCandidate =
+            ranked.find((c) => _ctHueDist(c.h, primaryCandidate.h) >= 28 && c.s >= 0.24) ||
+            ranked.find((c) => c.hex !== primaryCandidate.hex && c.s >= 0.2) ||
+            { hex: _ctMixHex(primaryCandidate.hex, '#d97706', 0.65) };
+          const primaryColor = _ctEnsureDark(primaryCandidate.hex, 0.22);
+          const accentColor = _ctEnsureDark(accentCandidate.hex, 0.28);
+          const bgPage = _ctMixHex(primaryColor, '#fffdf9', 0.94);
+
+          const scale = Math.min(1, 960 / Math.max(1, img.width));
+          const outW = Math.max(1, Math.round(img.width * scale));
+          const outH = Math.max(1, Math.round(img.height * scale));
+          const oc = document.createElement('canvas');
+          oc.width = outW;
+          oc.height = outH;
+          const oCtx = oc.getContext('2d');
+          if (!oCtx) throw new Error('Canvas unavailable.');
+          oCtx.fillStyle = '#fffdf9';
+          oCtx.fillRect(0, 0, outW, outH);
+          oCtx.drawImage(img, 0, 0, outW, outH);
+          let heroImageDataUrl = oc.toDataURL('image/jpeg', 0.72);
+          if (heroImageDataUrl.length > 290000) heroImageDataUrl = oc.toDataURL('image/jpeg', 0.55);
+          if (heroImageDataUrl.length > 320000) {
+            const s2 = document.createElement('canvas');
+            s2.width = Math.max(1, Math.round(outW * 0.72));
+            s2.height = Math.max(1, Math.round(outH * 0.72));
+            const ctx2 = s2.getContext('2d');
+            if (ctx2) {
+              ctx2.fillStyle = '#fffdf9';
+              ctx2.fillRect(0, 0, s2.width, s2.height);
+              ctx2.drawImage(oc, 0, 0, s2.width, s2.height);
+              heroImageDataUrl = s2.toDataURL('image/jpeg', 0.58);
+            }
+          }
+          resolve({ primaryColor, accentColor, bgPage, heroImageDataUrl });
+        } catch (err) {
+          reject(err);
+        }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 function isValidFestivalThemeId(value) {
   return typeof value === 'string' && FESTIVAL_THEMES.some((theme) => theme.id === value);
 }
 
-function getFestivalTheme(themeId) {
+function getFestivalTheme(themeId, customTheme) {
+  if (themeId === 'custom') {
+    const ct = sanitizeCustomTheme(customTheme);
+    const labelText = ct.label || 'Custom Theme';
+    const greetingText =
+      ct.greeting ||
+      'સનશાઇન આયુર્વેદા ક્લિનિક તરફથી આપ સૌને સુખ, શાંતિ અને ઉત્તમ સ્વાસ્થ્યની હાર્દિક શુભેચ્છાઓ.';
+    const meta = {
+      id: 'custom',
+      label: { gu: labelText, en: labelText, hi: labelText },
+      greeting: { gu: greetingText, en: greetingText, hi: greetingText },
+      bannerBg: ct.primaryColor,
+      bannerText: '#fef3c7',
+      accentColor: ct.accentColor,
+      headerBorder: ct.accentColor,
+      heroBackground: `radial-gradient(ellipse at 78% 58%, ${ct.bgPage}, transparent 58%), linear-gradient(112deg, #ffffff 0%, ${ct.bgPage} 100%)`,
+      orbBorder: ct.accentColor,
+      swatchTop: ct.primaryColor,
+      swatchBottom: ct.accentColor,
+    };
+    if (ct.useHeroImage && ct.heroImageDataUrl) meta.heroImage = ct.heroImageDataUrl;
+    return meta;
+  }
   return FESTIVAL_THEMES.find((theme) => theme.id === themeId) || FESTIVAL_THEMES[0];
 }

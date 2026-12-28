@@ -233,7 +233,7 @@ export const FestivalHeroBackdrop: React.FC<{
 }> = ({ festivalTheme, isFestivalActive }) => {
   const [imgError, setImgError] = useState(false);
 
-  if (!isFestivalActive) {
+  if (!isFestivalActive || (festivalTheme.id === 'custom' && !festivalTheme.heroImage)) {
     return (
       <img
         src={CLINIC_ASSETS.herbsHero}

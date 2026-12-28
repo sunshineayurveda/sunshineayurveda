@@ -33,6 +33,10 @@ import {
   subscribeApprovedReviews,
 } from './utils/clinicFirestore';
 import { getTodayISO, loadFromStorage, saveToStorage } from './utils/clinicHelpers';
+import {
+  DEFAULT_CUSTOM_THEME,
+  applyCustomFestivalCssVars,
+} from './utils/customThemeHelper';
 
 const AdminPanel = lazy(() =>
   import('./components/AdminPanel').then((mod) => ({ default: mod.AdminPanel }))
@@ -112,7 +116,12 @@ export default function App() {
       ? 'default'
       : config.festivalTheme || 'default';
     document.documentElement.dataset.festival = activeTheme;
-  }, [config.festivalTheme, isAdminRoute]);
+    applyCustomFestivalCssVars(
+      !isAdminRoute && activeTheme === 'custom'
+        ? config.customTheme || DEFAULT_CUSTOM_THEME
+        : null
+    );
+  }, [config.festivalTheme, config.customTheme, isAdminRoute]);
 
   useEffect(() => {
     saveToStorage(STORAGE_KEYS.reviews, reviews);
@@ -230,6 +239,10 @@ export default function App() {
   };
 
   const activeFestivalTheme = config.festivalTheme || 'default';
+  const effectiveMotifTheme =
+    activeFestivalTheme === 'custom'
+      ? config.customTheme?.motifStyle || 'diwali'
+      : activeFestivalTheme;
   const showFestElements =
     activeFestivalTheme !== 'default' && config.festivalElements !== false;
 
@@ -237,7 +250,7 @@ export default function App() {
     <ErrorBoundary>
       <div className="relative min-h-screen w-full overflow-x-clip bg-[#fffcf6] text-[#143f34]">
         {showFestElements && (
-          <FestivalAmbientLayer themeId={activeFestivalTheme} />
+          <FestivalAmbientLayer themeId={effectiveMotifTheme} />
         )}
 
         <HeaderHero
@@ -251,23 +264,23 @@ export default function App() {
 
         <TeamSection
           lang={lang}
-          festivalThemeId={activeFestivalTheme}
+          festivalThemeId={effectiveMotifTheme}
           showFestElements={showFestElements}
           onSelectDoctorToBook={handleSelectDoctorToBook}
         />
 
         {showFestElements && (
-          <FestivalSectionDivider themeId={activeFestivalTheme} />
+          <FestivalSectionDivider themeId={effectiveMotifTheme} />
         )}
 
         <TreatmentsSection
           lang={lang}
-          festivalThemeId={activeFestivalTheme}
+          festivalThemeId={effectiveMotifTheme}
           onBookTopic={handleBookTopic}
         />
 
         {showFestElements && (
-          <FestivalSectionDivider themeId={activeFestivalTheme} />
+          <FestivalSectionDivider themeId={effectiveMotifTheme} />
         )}
 
         <BookingSection
@@ -287,17 +300,17 @@ export default function App() {
 
         <NadiParikshanSection
           lang={lang}
-          festivalThemeId={activeFestivalTheme}
+          festivalThemeId={effectiveMotifTheme}
           showFestElements={showFestElements}
         />
 
         {showFestElements && (
-          <FestivalSectionDivider themeId={activeFestivalTheme} />
+          <FestivalSectionDivider themeId={effectiveMotifTheme} />
         )}
 
         <WellnessToolsSection
           lang={lang}
-          festivalThemeId={activeFestivalTheme}
+          festivalThemeId={effectiveMotifTheme}
           activeTab={wellnessTab}
           onTabChange={setWellnessTab}
           onAttachDoshaToBooking={handleAttachDoshaToBooking}

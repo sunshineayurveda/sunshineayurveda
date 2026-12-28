@@ -1,5 +1,6 @@
 import type {
   ClinicConfig,
+  CustomFestivalTheme,
   DoctorProfile,
   DoshaKey,
   DoshaQuestion,
@@ -13,6 +14,7 @@ import type {
   PatientReview,
   TreatmentGuide,
 } from '../types';
+import { sanitizeCustomTheme } from '../utils/customThemeHelper';
 
 import logoLight from '../assets/clinic/logo-light.webp';
 import herbsHero from '../assets/clinic/herbs.webp';
@@ -24,12 +26,12 @@ import chandrikaTeam from '../assets/clinic/chandrika-team.webp';
 import feniTeam from '../assets/clinic/feni-team.webp';
 import chandrikaCard from '../assets/clinic/chandrika-card.webp';
 import feniCard from '../assets/clinic/feni-mavani-card.webp';
-import festDiwaliHero from '../assets/images/fest_diwali_hero_1798456398043.jpg';
-import festUttarayanHero from '../assets/images/fest_uttarayan_hero_1798456399402.jpg';
-import festHoliHero from '../assets/images/fest_holi_hero_1798456398116.jpg';
-import festNavratriHero from '../assets/images/fest_navratri_hero_1798456400096.jpg';
-import festChristmasHero from '../assets/images/fest_christmas_hero_1798456398636.jpg';
-import festJanmashtamiHero from '../assets/images/fest_janmashtami_hero_1798456400338.jpg';
+import festDiwaliHero from '../assets/images/fest_diwali_hero_1798459179701.jpg';
+import festUttarayanHero from '../assets/images/fest_uttarayan_hero_1798459177136.jpg';
+import festHoliHero from '../assets/images/fest_holi_hero_1798459178662.jpg';
+import festNavratriHero from '../assets/images/fest_navratri_hero_1798459180397.jpg';
+import festChristmasHero from '../assets/images/fest_christmas_hero_1798459181064.jpg';
+import festJanmashtamiHero from '../assets/images/fest_janmashtami_hero_1798459182997.jpg';
 import festNewYearHero from '../assets/images/fest_new_year_hero_1798456911575.jpg';
 import festRakshabandhanHero from '../assets/images/fest_rakshabandhan_hero_1798456911512.jpg';
 
@@ -1507,6 +1509,28 @@ export const FESTIVAL_THEMES: FestivalThemeMeta[] = [
     swatchBottom: '#faebc4',
     heroImage: festDiwaliHero,
   },
+  {
+    id: 'custom',
+    label: {
+      gu: 'કસ્ટમ રેફરન્સ થીમ',
+      en: 'Custom Reference Theme',
+      hi: 'कस्टम रेफ़रेंस थीम',
+    },
+    greeting: {
+      gu: 'સનશાઇન આયુર્વેદા ક્લિનિક તરફથી આપ સૌને સુખ, શાંતિ અને ઉત્તમ સ્વાસ્થ્યની હાર્દિક શુભેચ્છાઓ.',
+      en: 'Warm festive wishes for good health, harmony, and wellness from Sunshine Ayurveda Clinic.',
+      hi: 'सनशाइन आयुर्वेद क्लिनिक की ओर से आप सभी को सुख, शांति और उत्तम स्वास्थ्य की शुभकामनाएं।',
+    },
+    bannerBg: '#1f4e5f',
+    bannerText: '#fef3c7',
+    accentColor: '#b45309',
+    headerBorder: '#d8cbb4',
+    heroBackground:
+      'radial-gradient(ellipse at 78% 58%, rgba(230,213,184,0.85), transparent 56%), linear-gradient(112deg, #fffdf9 0%, #f4ede1 100%)',
+    orbBorder: '#b45309',
+    swatchTop: '#1f4e5f',
+    swatchBottom: '#e6b979',
+  },
 ];
 
 export function isValidFestivalThemeId(value: unknown): value is FestivalThemeId {
@@ -1516,7 +1540,41 @@ export function isValidFestivalThemeId(value: unknown): value is FestivalThemeId
   );
 }
 
-export function getFestivalTheme(themeId?: FestivalThemeId | string): FestivalThemeMeta {
+export function getFestivalTheme(
+  themeId?: FestivalThemeId | string,
+  customTheme?: CustomFestivalTheme
+): FestivalThemeMeta {
+  if (themeId === 'custom') {
+    const ct = sanitizeCustomTheme(customTheme);
+    const labelText = ct.label || 'Custom Theme';
+    const greetingText =
+      ct.greeting ||
+      'સનશાઇન આયુર્વેદા ક્લિનિક તરફથી આપ સૌને સુખ, શાંતિ અને ઉત્તમ સ્વાસ્થ્યની હાર્દિક શુભેચ્છાઓ.';
+    return {
+      id: 'custom',
+      label: {
+        gu: labelText,
+        en: labelText,
+        hi: labelText,
+      },
+      greeting: {
+        gu: greetingText,
+        en: greetingText,
+        hi: greetingText,
+      },
+      bannerBg: ct.primaryColor,
+      bannerText: '#fef3c7',
+      accentColor: ct.accentColor,
+      headerBorder: ct.accentColor,
+      heroBackground: `radial-gradient(ellipse at 78% 58%, ${ct.bgPage}, transparent 58%), linear-gradient(112deg, #ffffff 0%, ${ct.bgPage} 100%)`,
+      orbBorder: ct.accentColor,
+      swatchTop: ct.primaryColor,
+      swatchBottom: ct.accentColor,
+      ...(ct.useHeroImage && ct.heroImageDataUrl
+        ? { heroImage: ct.heroImageDataUrl }
+        : {}),
+    };
+  }
   return (
     FESTIVAL_THEMES.find((theme) => theme.id === themeId) || FESTIVAL_THEMES[0]
   );

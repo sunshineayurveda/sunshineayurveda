@@ -24,6 +24,7 @@ import {
   handleFirestoreError,
 } from '../firebase';
 import type { AppointmentRecord, ClinicConfig, PatientReview } from '../types';
+import { sanitizeCustomTheme } from './customThemeHelper';
 
 export interface AdminEmailEntry {
   email: string;
@@ -116,6 +117,7 @@ export async function fetchPublicClinicConfig(
           'janmashtami',
           'navratri',
           'diwali',
+          'custom',
         ].includes(data.festivalTheme)
           ? (data.festivalTheme as ClinicConfig['festivalTheme'])
           : baseConfig.festivalTheme ?? 'default',
@@ -123,6 +125,11 @@ export async function fetchPublicClinicConfig(
         typeof data.festivalElements === 'boolean'
           ? data.festivalElements
           : baseConfig.festivalElements ?? true,
+      ...(data.customTheme && typeof data.customTheme === 'object'
+        ? { customTheme: sanitizeCustomTheme(data.customTheme) }
+        : baseConfig.customTheme
+          ? { customTheme: sanitizeCustomTheme(baseConfig.customTheme) }
+          : {}),
       announcement: {
         gu:
           typeof data.announcementGu === 'string' && data.announcementGu
@@ -397,21 +404,26 @@ export async function saveClinicConfigAdmin(config: ClinicConfig): Promise<void>
     'janmashtami',
     'navratri',
     'diwali',
+    'custom',
   ];
   const festivalTheme = validThemes.includes(config.festivalTheme || '')
     ? config.festivalTheme
     : 'default';
+  const payload: Record<string, unknown> = {
+    fee: Math.max(0, Math.min(50000, Number(config.fee) || 0)),
+    announcementEnabled: Boolean(config.announcementEnabled),
+    announcementGu: config.announcement.gu.slice(0, 300),
+    announcementEn: config.announcement.en.slice(0, 300),
+    announcementHi: config.announcement.hi.slice(0, 300),
+    festivalTheme,
+    festivalElements: config.festivalElements ?? true,
+    updatedAt: serverTimestamp(),
+  };
+  if (config.customTheme || festivalTheme === 'custom') {
+    payload.customTheme = sanitizeCustomTheme(config.customTheme);
+  }
   try {
-    await setDoc(doc(db, 'clinicConfig', 'main'), {
-      fee: Math.max(0, Math.min(50000, Number(config.fee) || 0)),
-      announcementEnabled: Boolean(config.announcementEnabled),
-      announcementGu: config.announcement.gu.slice(0, 300),
-      announcementEn: config.announcement.en.slice(0, 300),
-      announcementHi: config.announcement.hi.slice(0, 300),
-      festivalTheme,
-      festivalElements: config.festivalElements ?? true,
-      updatedAt: serverTimestamp(),
-    });
+    await setDoc(doc(db, 'clinicConfig', 'main'), payload);
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }

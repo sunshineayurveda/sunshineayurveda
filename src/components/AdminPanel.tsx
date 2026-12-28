@@ -27,17 +27,27 @@ import {
   ShieldCheck,
   Star,
   Trash2,
+  Upload,
   Users,
+  X,
 } from 'lucide-react';
 import { CLINIC_ASSETS, FESTIVAL_THEMES, getFestivalTheme } from '../data/clinicData';
 import { PRIMARY_ADMIN_EMAIL, auth, googleProvider } from '../firebase';
 import type {
   AppointmentRecord,
   ClinicConfig,
+  CustomFestivalTheme,
+  FestivalMotifId,
   FestivalThemeId,
   Lang,
   PatientReview,
 } from '../types';
+import {
+  VALID_FESTIVAL_MOTIFS,
+  extractPaletteFromImageFile,
+  parsePaletteInput,
+  sanitizeCustomTheme,
+} from '../utils/customThemeHelper';
 import { FestivalMotif } from './FestivalMotif';
 import {
   type AdminEmailEntry,
@@ -114,6 +124,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [festivalElements, setFestivalElements] = useState<boolean>(
     config.festivalElements ?? true
   );
+  const [customTheme, setCustomTheme] = useState<CustomFestivalTheme>(() =>
+    sanitizeCustomTheme(config.customTheme)
+  );
+  const [paletteInput, setPaletteInput] = useState('');
+  const [refImgBusy, setRefImgBusy] = useState(false);
+  const [refImgMsg, setRefImgMsg] = useState('');
   const [settingsSavedMsg, setSettingsSavedMsg] = useState('');
 
   // Admin access email input
@@ -136,6 +152,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setBannerHi(config.announcement.hi);
     setFestivalTheme(config.festivalTheme || 'default');
     setFestivalElements(config.festivalElements ?? true);
+    setCustomTheme(sanitizeCustomTheme(config.customTheme));
   }, [config]);
 
   useEffect(() => {
@@ -378,15 +395,69 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     }
   };
 
+  const handleRefImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!/^image\/(jpeg|jpg|png|webp)$/i.test(file.type)) {
+      setRefImgMsg('Please choose a JPG, PNG, or WebP image.');
+      return;
+    }
+    setRefImgBusy(true);
+    setRefImgMsg('Extracting colors from reference image...');
+    try {
+      const extracted = await extractPaletteFromImageFile(file);
+      setCustomTheme((prev) => ({
+        ...prev,
+        primaryColor: extracted.primaryColor,
+        accentColor: extracted.accentColor,
+        bgPage: extracted.bgPage,
+        heroImageDataUrl: extracted.heroImageDataUrl,
+        useHeroImage: true,
+      }));
+      setRefImgMsg('Colors & hero background extracted! Click "Save Changes" to publish.');
+    } catch {
+      setRefImgMsg('Could not process this image. Please try another photo or screenshot.');
+    } finally {
+      setRefImgBusy(false);
+    }
+  };
+
+  const handleApplyPaletteInput = () => {
+    const parsed = parsePaletteInput(paletteInput);
+    if (!parsed) {
+      setRefImgMsg('Paste a Coolors link or at least 2 hex colors (e.g. #1a4d2e #d97706 #fff8e7).');
+      return;
+    }
+    setCustomTheme((prev) => ({
+      ...prev,
+      primaryColor: parsed.primaryColor,
+      accentColor: parsed.accentColor,
+      bgPage: parsed.bgPage,
+    }));
+    setRefImgMsg('Palette colors applied! Adjust if needed and click "Save Changes".');
+  };
+
+  const handleClearRefImage = () => {
+    setCustomTheme((prev) => {
+      const next = { ...prev };
+      delete next.heroImageDataUrl;
+      return next;
+    });
+    setRefImgMsg('Reference background image removed.');
+  };
+
   const handleSaveSettings = async (e: React.FormEvent) => {
     e.preventDefault();
     const numericFee = Math.max(0, Number(fee) || 0);
+    const sanitizedCustom = sanitizeCustomTheme(customTheme);
     const nextConfig: ClinicConfig = {
       ...config,
       fee: numericFee,
       announcementEnabled: bannerOn,
       festivalTheme,
       festivalElements,
+      customTheme: sanitizedCustom,
       announcement: {
         gu: bannerGu.trim(),
         en: bannerEn.trim(),
@@ -1220,6 +1291,174 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 })}
               </div>
 
+              {festivalTheme === 'custom' && (
+                <div className="mt-3 space-y-4 rounded-2xl border border-[#cfc4aa] bg-[#fcf9f2] p-4">
+                  <div>
+                    <h4 className="text-sm font-bold text-[#143f34]">
+                      Reference Theme Builder (રેફરન્સ થીમ બિલ્ડર)
+                    </h4>
+                    <p className="mt-0.5 text-xs text-[#5a7165]">
+                      Upload any poster, photo, or screenshot to auto-extract its theme colors (and optionally use it as the hero backdrop), or paste a Coolors link / hex codes.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="rounded-xl border border-[#dfd5be] bg-white p-3">
+                      <p className="text-xs font-bold text-[#143f34]">1. Upload Reference Image / Screenshot</p>
+                      <label className="mt-2 inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-lg border border-[#155340] bg-[#eef7f1] px-3 text-xs font-semibold text-[#155340] hover:bg-[#e1f1e6]">
+                        <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                        {refImgBusy ? 'Extracting...' : 'Choose Image'}
+                        <input
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          onChange={handleRefImageUpload}
+                          disabled={refImgBusy}
+                          className="sr-only"
+                        />
+                      </label>
+                      {customTheme.heroImageDataUrl && (
+                        <div className="mt-2.5 flex items-center gap-2.5">
+                          <img
+                            src={customTheme.heroImageDataUrl}
+                            alt="Uploaded reference preview"
+                            className="h-12 w-20 rounded-lg border border-[#dfd5be] object-cover"
+                          />
+                          <button
+                            type="button"
+                            onClick={handleClearRefImage}
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#e3c8c2] bg-[#fff5f2] px-2.5 py-1.5 text-[11px] font-semibold text-[#8f2d14] hover:bg-[#fcebe6]"
+                          >
+                            <X className="h-3 w-3" aria-hidden="true" /> Remove
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="rounded-xl border border-[#dfd5be] bg-white p-3">
+                      <p className="text-xs font-bold text-[#143f34]">2. Or Paste Coolors Link / Hex Colors</p>
+                      <div className="mt-2 flex gap-2">
+                        <input
+                          type="text"
+                          value={paletteInput}
+                          onChange={(e) => setPaletteInput(e.target.value)}
+                          placeholder="coolors.co/... or #1a4d2e #d97706"
+                          className="min-h-[38px] min-w-0 flex-1 rounded-lg border border-[#bdcec3] bg-white px-2.5 text-xs"
+                        />
+                        <button
+                          type="button"
+                          onClick={handleApplyPaletteInput}
+                          className="min-h-[38px] shrink-0 rounded-lg bg-[#155340] px-3 text-xs font-semibold text-white hover:bg-[#103e32]"
+                        >
+                          Apply
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  {refImgMsg && (
+                    <p className="text-xs font-medium text-[#155340]">{refImgMsg}</p>
+                  )}
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <label className="block text-xs font-semibold text-[#143f34]">
+                      Theme Label
+                      <input
+                        type="text"
+                        maxLength={60}
+                        value={customTheme.label}
+                        onChange={(e) =>
+                          setCustomTheme((prev) => ({ ...prev, label: e.target.value }))
+                        }
+                        className="mt-1 min-h-[38px] w-full rounded-lg border border-[#bdcec3] bg-white px-3 text-xs font-normal"
+                      />
+                    </label>
+                    <label className="block text-xs font-semibold text-[#143f34]">
+                      Decorative Element Style
+                      <select
+                        value={customTheme.motifStyle}
+                        onChange={(e) =>
+                          setCustomTheme((prev) => ({
+                            ...prev,
+                            motifStyle: e.target.value as FestivalMotifId,
+                          }))
+                        }
+                        className="mt-1 min-h-[38px] w-full rounded-lg border border-[#bdcec3] bg-white px-3 text-xs font-normal"
+                      >
+                        {VALID_FESTIVAL_MOTIFS.map((motifId) => {
+                          const meta = getFestivalTheme(motifId);
+                          return (
+                            <option key={motifId} value={motifId}>
+                              {meta.label.en} ({meta.label.gu})
+                            </option>
+                          );
+                        })}
+                      </select>
+                    </label>
+                  </div>
+
+                  <label className="block text-xs font-semibold text-[#143f34]">
+                    Greeting Banner Message
+                    <input
+                      type="text"
+                      maxLength={260}
+                      value={customTheme.greeting}
+                      onChange={(e) =>
+                        setCustomTheme((prev) => ({ ...prev, greeting: e.target.value }))
+                      }
+                      className="mt-1 min-h-[38px] w-full rounded-lg border border-[#bdcec3] bg-white px-3 text-xs font-normal"
+                    />
+                  </label>
+
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <label className="flex items-center gap-2 rounded-lg border border-[#dfd5be] bg-white px-2.5 py-2 text-[11px] font-semibold text-[#143f34]">
+                      <input
+                        type="color"
+                        value={customTheme.primaryColor}
+                        onChange={(e) =>
+                          setCustomTheme((prev) => ({ ...prev, primaryColor: e.target.value }))
+                        }
+                        className="h-7 w-8 cursor-pointer rounded border border-[#dfd5be] bg-transparent p-0"
+                      />
+                      <span className="truncate">Primary</span>
+                    </label>
+                    <label className="flex items-center gap-2 rounded-lg border border-[#dfd5be] bg-white px-2.5 py-2 text-[11px] font-semibold text-[#143f34]">
+                      <input
+                        type="color"
+                        value={customTheme.accentColor}
+                        onChange={(e) =>
+                          setCustomTheme((prev) => ({ ...prev, accentColor: e.target.value }))
+                        }
+                        className="h-7 w-8 cursor-pointer rounded border border-[#dfd5be] bg-transparent p-0"
+                      />
+                      <span className="truncate">Accent</span>
+                    </label>
+                    <label className="flex items-center gap-2 rounded-lg border border-[#dfd5be] bg-white px-2.5 py-2 text-[11px] font-semibold text-[#143f34]">
+                      <input
+                        type="color"
+                        value={customTheme.bgPage}
+                        onChange={(e) =>
+                          setCustomTheme((prev) => ({ ...prev, bgPage: e.target.value }))
+                        }
+                        className="h-7 w-8 cursor-pointer rounded border border-[#dfd5be] bg-transparent p-0"
+                      />
+                      <span className="truncate">Background</span>
+                    </label>
+                  </div>
+
+                  <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[#143f34]">
+                    <input
+                      type="checkbox"
+                      checked={customTheme.useHeroImage}
+                      onChange={(e) =>
+                        setCustomTheme((prev) => ({ ...prev, useHeroImage: e.target.checked }))
+                      }
+                      className="h-4 w-4 accent-[#155340]"
+                    />
+                    Use uploaded reference image as Hero background
+                  </label>
+                </div>
+              )}
+
               <label className="mt-3 flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#dfd5be] bg-[#fffdf8] px-3.5 py-2.5 text-xs font-semibold text-[#143f34] sm:text-sm">
                 <input
                   type="checkbox"
@@ -1234,12 +1473,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <div
                   className="mt-3 flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-medium"
                   style={{
-                    backgroundColor: getFestivalTheme(festivalTheme).bannerBg,
-                    color: getFestivalTheme(festivalTheme).bannerText,
+                    backgroundColor: getFestivalTheme(festivalTheme, customTheme).bannerBg,
+                    color: getFestivalTheme(festivalTheme, customTheme).bannerText,
                   }}
                 >
-                  <FestivalMotif themeId={festivalTheme} className="h-4 w-4 shrink-0" />
-                  <span>{getFestivalTheme(festivalTheme).greeting.gu}</span>
+                  <FestivalMotif
+                    themeId={festivalTheme === 'custom' ? customTheme.motifStyle : festivalTheme}
+                    className="h-4 w-4 shrink-0"
+                  />
+                  <span>{getFestivalTheme(festivalTheme, customTheme).greeting.gu}</span>
                 </div>
               )}
             </div>

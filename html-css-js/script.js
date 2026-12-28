@@ -125,9 +125,88 @@
         return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="${cls}" aria-hidden="true"><path d="M5 19L19 5M5 5l14 14"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3"/></svg>`;
       case 'diwali':
         return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="${cls}" aria-hidden="true"><path d="M12 3c1.8 2.2 2.5 3.8 2.5 5.2a2.5 2.5 0 0 1-5 0C9.5 6.8 10.2 5.2 12 3z"/><path d="M4 13c0 4.4 3.6 7 8 7s8-2.6 8-7H4z"/><path d="M7 13h10"/></svg>`;
+      case 'custom':
+        return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="${cls}" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16z"/></svg>`;
       default:
         return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="${cls}" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`;
     }
+  }
+
+  function getMotifThemeId(config) {
+    const raw = (config && config.festivalTheme) || 'default';
+    if (raw === 'custom') {
+      return (config && config.customTheme && config.customTheme.motifStyle) || 'diwali';
+    }
+    return raw;
+  }
+
+  function renderCustomThemeBuilder(ct, prefix, paletteInput, msg) {
+    const safeCt = sanitizeCustomTheme(ct);
+    return `
+      <div id="${prefix}-custom-builder" class="mt-3 space-y-3 rounded-2xl border border-[#cfc4aa] bg-[#fcf9f2] p-4">
+        <div>
+          <h4 class="text-sm font-bold text-[#143f34]">Reference Theme Builder (રેફરન્સ થીમ બિલ્ડર)</h4>
+          <p class="mt-0.5 text-xs text-[#5a7165]">Upload any poster, photo, or screenshot to auto-extract colors (and optionally set as hero background), or paste a Coolors link / hex codes.</p>
+        </div>
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div class="rounded-xl border border-[#dfd5be] bg-white p-3">
+            <p class="text-xs font-bold text-[#143f34]">1. Upload Reference Image / Screenshot</p>
+            <label class="mt-2 inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-lg border border-[#155340] bg-[#eef7f1] px-3 text-xs font-semibold text-[#155340] hover:bg-[#e1f1e6]">
+              ${ICONS.upload} Choose Image
+              <input id="${prefix}-ref-image-input" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+            </label>
+            ${safeCt.heroImageDataUrl ? `
+              <div class="mt-2.5 flex items-center gap-2.5">
+                <img src="${safeCt.heroImageDataUrl}" alt="Reference preview" class="h-12 w-20 rounded-lg border border-[#dfd5be] object-cover" />
+                <button type="button" id="${prefix}-clear-ref-img" class="inline-flex items-center gap-1 rounded-lg border border-[#e3c8c2] bg-[#fff5f2] px-2.5 py-1.5 text-[11px] font-semibold text-[#8f2d14] hover:bg-[#fcebe6]">${ICONS.xSm} Remove</button>
+              </div>
+            ` : ''}
+          </div>
+          <div class="rounded-xl border border-[#dfd5be] bg-white p-3">
+            <p class="text-xs font-bold text-[#143f34]">2. Or Paste Coolors Link / Hex Colors</p>
+            <div class="mt-2 flex gap-2">
+              <input id="${prefix}-palette-input" type="text" value="${escapeHtml(paletteInput || '')}" placeholder="coolors.co/... or #1a4d2e #d97706" class="min-h-[38px] min-w-0 flex-1 rounded-lg border border-[#bdcec3] bg-white px-2.5 text-xs" />
+              <button type="button" id="${prefix}-apply-palette-btn" class="min-h-[38px] shrink-0 rounded-lg bg-[#155340] px-3 text-xs font-semibold text-white hover:bg-[#103e32]">Apply</button>
+            </div>
+          </div>
+        </div>
+        ${msg ? `<p class="text-xs font-medium text-[#155340]">${escapeHtml(msg)}</p>` : ''}
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <label class="block text-xs font-semibold text-[#143f34]">Theme Label
+            <input name="customLabel" type="text" maxlength="60" value="${escapeHtml(safeCt.label)}" class="mt-1 min-h-[38px] w-full rounded-lg border border-[#bdcec3] bg-white px-3 text-xs font-normal" />
+          </label>
+          <label class="block text-xs font-semibold text-[#143f34]">Decorative Element Style
+            <select name="customMotifStyle" class="mt-1 min-h-[38px] w-full rounded-lg border border-[#bdcec3] bg-white px-3 text-xs font-normal">
+              ${VALID_FESTIVAL_MOTIFS.map((mId) => {
+                const m = getFestivalTheme(mId);
+                return `<option value="${mId}" ${safeCt.motifStyle === mId ? 'selected' : ''}>${escapeHtml(m.label.en)} (${escapeHtml(m.label.gu)})</option>`;
+              }).join('')}
+            </select>
+          </label>
+        </div>
+        <label class="block text-xs font-semibold text-[#143f34]">Greeting Banner Message
+          <input name="customGreeting" type="text" maxlength="260" value="${escapeHtml(safeCt.greeting)}" class="mt-1 min-h-[38px] w-full rounded-lg border border-[#bdcec3] bg-white px-3 text-xs font-normal" />
+        </label>
+        <div class="grid grid-cols-3 gap-2.5">
+          <label class="flex items-center gap-2 rounded-lg border border-[#dfd5be] bg-white px-2.5 py-2 text-[11px] font-semibold text-[#143f34]">
+            <input name="customPrimaryColor" type="color" value="${safeCt.primaryColor}" class="h-7 w-8 cursor-pointer rounded border border-[#dfd5be] bg-transparent p-0" />
+            <span class="truncate">Primary</span>
+          </label>
+          <label class="flex items-center gap-2 rounded-lg border border-[#dfd5be] bg-white px-2.5 py-2 text-[11px] font-semibold text-[#143f34]">
+            <input name="customAccentColor" type="color" value="${safeCt.accentColor}" class="h-7 w-8 cursor-pointer rounded border border-[#dfd5be] bg-transparent p-0" />
+            <span class="truncate">Accent</span>
+          </label>
+          <label class="flex items-center gap-2 rounded-lg border border-[#dfd5be] bg-white px-2.5 py-2 text-[11px] font-semibold text-[#143f34]">
+            <input name="customBgPage" type="color" value="${safeCt.bgPage}" class="h-7 w-8 cursor-pointer rounded border border-[#dfd5be] bg-transparent p-0" />
+            <span class="truncate">Background</span>
+          </label>
+        </div>
+        <label class="flex cursor-pointer items-center gap-2 text-xs font-medium text-[#143f34]">
+          <input name="customUseHeroImage" type="checkbox" ${safeCt.useHeroImage ? 'checked' : ''} class="h-4 w-4 accent-[#155340]" />
+          Use uploaded reference image as Hero background
+        </label>
+      </div>
+    `;
   }
 
   function renderFestivalRichElement(themeId, variant = 0, className = 'h-12 w-12') {
@@ -891,6 +970,10 @@
     studioNotice: '',
     studioDraftPhotoTitle: '',
     studioDraftPhotoCaption: '',
+    studioDraftTheme: null,
+    studioDraftCustomTheme: null,
+    studioCustomPaletteInput: '',
+    studioRefImgMsg: '',
 
     pwa: {
       deferredPrompt: null,
@@ -930,6 +1013,10 @@
       busyAptId: null,
       pdfDownloadingId: null,
       settingsSavedMsg: '',
+      draftFestivalTheme: null,
+      draftCustomTheme: null,
+      customPaletteInput: '',
+      refImgMsg: '',
       adminMsg: '',
       newAdminEmail: '',
       reviewAuthor: '',
@@ -1008,16 +1095,17 @@
           : `<strong>તમારી એપોઇન્ટમેન્ટ બુક થઈ ગઈ છે:</strong> ${escapeHtml(formatDisplayDate(upcomingBooking.date))} (ટિકિટ: <strong class="text-[#8c440e] tabular-nums">${escapeHtml(upcomingBooking.refCode)}</strong>)`
       : '';
 
-    const festivalTheme = getFestivalTheme(config.festivalTheme);
+    const festivalTheme = getFestivalTheme(config.festivalTheme, config.customTheme);
+    const motifThemeId = getMotifThemeId(config);
     const isFestivalActive = festivalTheme.id !== 'default';
 
     return `
       ${isFestivalActive ? `
         <div class="px-4 py-2 text-center text-[13px] font-medium" style="background-color: ${festivalTheme.bannerBg}; color: ${festivalTheme.bannerText};">
           <div class="mx-auto flex max-w-[1220px] items-center justify-center gap-2.5">
-            ${renderFestivalMotif(festivalTheme.id, 'h-4 w-4 shrink-0 opacity-95')}
+            ${renderFestivalMotif(motifThemeId, 'h-4 w-4 shrink-0 opacity-95')}
             <span class="leading-snug">${escapeHtml(t(festivalTheme.greeting, lang))}</span>
-            ${renderFestivalMotif(festivalTheme.id, 'hidden h-4 w-4 shrink-0 opacity-95 sm:inline-block')}
+            ${renderFestivalMotif(motifThemeId, 'hidden h-4 w-4 shrink-0 opacity-95 sm:inline-block')}
           </div>
         </div>
       ` : ''}
@@ -1052,7 +1140,7 @@
           <div class="flex shrink-0 items-center gap-2 sm:gap-2.5">
             ${renderPWAInstallBtn('header')}
             <a href="tel:+91${config.primaryPhone}" aria-label="${escapeHtml(t(UI_STRINGS.nav.call, lang))}" class="fest-cta-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#155340] px-3 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:min-h-[42px] sm:gap-2 sm:px-4 sm:text-sm">
-              ${isFestivalActive ? renderFestivalMotif(festivalTheme.id, 'h-3.5 w-3.5 shrink-0 text-[#fde68a]') : ''}${ICONS.phone}<span class="hidden min-[380px]:inline">${t(UI_STRINGS.nav.call, lang)}</span>
+              ${isFestivalActive ? renderFestivalMotif(motifThemeId, 'h-3.5 w-3.5 shrink-0 text-[#fde68a]') : ''}${ICONS.phone}<span class="hidden min-[380px]:inline">${t(UI_STRINGS.nav.call, lang)}</span>
             </a>
             <button type="button" data-action="toggle-menu" aria-label="Toggle menu" class="inline-flex h-[40px] w-[40px] items-center justify-center rounded-xl border border-[#d6ccb4] bg-[#fffcf6] text-[#143f34] sm:h-[42px] sm:w-[42px] lg:hidden">
               ${state.mobileMenuOpen ? ICONS.x : ICONS.menu}
@@ -1078,12 +1166,12 @@
       <main id="home" class="relative isolate overflow-hidden border-b" style="background: ${festivalTheme.heroBackground}; border-color: ${festivalTheme.headerBorder};">
         ${renderFestivalHeroBackdrop(festivalTheme, isFestivalActive)}
         ${isFestivalActive && config.festivalElements !== false ? `
-          ${renderFestivalTopGarland(festivalTheme.id)}
+          ${renderFestivalTopGarland(motifThemeId)}
           <div aria-hidden="true" class="fest-float pointer-events-none absolute right-6 top-10 -z-10 opacity-[0.28] md:right-12 md:opacity-[0.38]">
-            ${renderFestivalRichElement(festivalTheme.id, 0, 'h-16 w-16 md:h-24 md:w-24')}
+            ${renderFestivalRichElement(motifThemeId, 0, 'h-16 w-16 md:h-24 md:w-24')}
           </div>
           <div aria-hidden="true" class="fest-sway pointer-events-none absolute bottom-5 right-[42%] -z-10 hidden opacity-[0.28] lg:block" style="animation-delay: 0.9s;">
-            ${renderFestivalRichElement(festivalTheme.id, 1, 'h-14 w-14')}
+            ${renderFestivalRichElement(motifThemeId, 1, 'h-14 w-14')}
           </div>
         ` : ''}
         <div class="mx-auto grid max-w-[1220px] grid-cols-1 items-center gap-6 px-4 py-6 sm:px-5 sm:py-7 md:px-8 md:py-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-10 lg:py-10">
@@ -1102,7 +1190,7 @@
             </div>
 
             <div class="relative mx-auto mb-5 mt-1 flex h-32 w-32 items-center justify-center rounded-full border bg-white p-3.5 hero-orb-ring lg:hidden" style="border-color: ${festivalTheme.orbBorder};">
-              ${isFestivalActive && config.festivalElements !== false ? renderFestivalOrbFrame(festivalTheme.id) : ''}
+              ${isFestivalActive && config.festivalElements !== false ? renderFestivalOrbFrame(motifThemeId) : ''}
               <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda Clinic" class="relative z-10 h-full w-full object-contain" />
             </div>
 
@@ -1110,7 +1198,7 @@
               <p class="font-display text-xl font-semibold text-[#143f34] sm:text-2xl">${escapeHtml(config.clinicName)}</p>
               ${isFestivalActive ? `
                 <span class="inline-flex items-center gap-1.5 text-xs font-semibold sm:text-sm" style="color: ${festivalTheme.accentColor};">
-                  ${renderFestivalMotif(festivalTheme.id, 'h-4 w-4 shrink-0')}
+                  ${renderFestivalMotif(motifThemeId, 'h-4 w-4 shrink-0')}
                   ${escapeHtml(t(festivalTheme.label, lang))}
                 </span>
               ` : ''}
@@ -1148,7 +1236,7 @@
 
             <div class="mt-4 flex flex-wrap items-center gap-2.5 sm:gap-3">
               <a href="#book" class="fest-cta-btn inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:min-h-[48px] sm:px-6 sm:text-[15px]">
-                ${isFestivalActive ? renderFestivalMotif(festivalTheme.id, 'h-4 w-4 shrink-0 text-[#fde68a]') : ''}${t(UI_STRINGS.hero.bookBtn, lang)} ${ICONS.extMd}
+                ${isFestivalActive ? renderFestivalMotif(motifThemeId, 'h-4 w-4 shrink-0 text-[#fde68a]') : ''}${t(UI_STRINGS.hero.bookBtn, lang)} ${ICONS.extMd}
               </a>
               <a href="${waDirect}" target="_blank" rel="noopener noreferrer" class="fest-outline-btn inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#b7c8bc] bg-white/90 px-4 py-3 text-sm font-semibold text-[#155340] whitespace-nowrap shrink-0 transition-colors hover:border-[#155340] hover:bg-white sm:min-h-[48px] sm:px-5 sm:text-[15px]">
                 ${ICONS.wa} WhatsApp
@@ -1165,7 +1253,7 @@
 
           <div class="hidden items-center justify-center lg:flex">
             <div class="relative flex aspect-square w-full max-w-[340px] items-center justify-center rounded-full border bg-white/95 p-7 hero-orb-ring" style="border-color: ${festivalTheme.orbBorder};">
-              ${isFestivalActive && config.festivalElements !== false ? renderFestivalOrbFrame(festivalTheme.id) : ''}
+              ${isFestivalActive && config.festivalElements !== false ? renderFestivalOrbFrame(motifThemeId) : ''}
               <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda Clinic emblem" class="relative z-10 h-full w-full object-contain" />
             </div>
           </div>
@@ -1176,7 +1264,8 @@
 
   function renderTeam() {
     const { lang, config } = state;
-    const festivalTheme = getFestivalTheme(config.festivalTheme);
+    const festivalTheme = getFestivalTheme(config.festivalTheme, config.customTheme);
+    const motifThemeId = getMotifThemeId(config);
     const isFestivalActive = festivalTheme.id !== 'default';
     const showFestElements = isFestivalActive && config.festivalElements !== false;
     return `
@@ -1191,7 +1280,7 @@
             </div>
             <div class="mt-3.5 flex items-center justify-center gap-3" style="color: var(--fest-team-gold, #e2bf7b);" aria-hidden="true">
               <span class="h-px w-[38%] bg-gradient-to-r from-transparent to-current opacity-65"></span>
-              ${showFestElements ? renderFestivalRichElement(festivalTheme.id, 0, 'h-6 w-6 shrink-0') : '<span class="h-2 w-2 rotate-45 bg-current"></span>'}
+              ${showFestElements ? renderFestivalRichElement(motifThemeId, 0, 'h-6 w-6 shrink-0') : '<span class="h-2 w-2 rotate-45 bg-current"></span>'}
               <span class="h-px w-[38%] bg-gradient-to-l from-transparent to-current opacity-65"></span>
             </div>
           </div>
@@ -1201,7 +1290,7 @@
           <div class="mx-auto mt-5 grid max-w-[820px] grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
             ${DOCTORS.map((doc, idx) => `
               <article class="fest-card relative group flex h-full flex-row items-center gap-3.5 rounded-2xl bg-white p-3.5 text-left text-[#143f34] sm:flex-col sm:gap-3 sm:p-4 sm:text-center">
-                ${showFestElements ? `<div aria-hidden="true" class="pointer-events-none absolute right-2.5 top-2.5 opacity-80 sm:right-3 sm:top-3">${renderFestivalRichElement(festivalTheme.id, idx, 'h-6 w-6')}</div>` : ''}
+                ${showFestElements ? `<div aria-hidden="true" class="pointer-events-none absolute right-2.5 top-2.5 opacity-80 sm:right-3 sm:top-3">${renderFestivalRichElement(motifThemeId, idx, 'h-6 w-6')}</div>` : ''}
                 <div class="fest-photo-frame aspect-square w-20 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e8] min-[380px]:w-24 sm:w-full">
                   <img src="${doc.teamPhoto}" alt="${doc.displayName}" loading="lazy" decoding="async" class="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.03]" />
                 </div>
@@ -1210,7 +1299,7 @@
                   <p class="mt-1 text-xs font-medium break-words text-[#52685a] tabular-nums sm:text-sm">${doc.degree} · <span class="text-[#924811]">${doc.registration}</span></p>
                   <div class="mt-3 flex items-center sm:mt-4 sm:w-full sm:justify-center">
                     <button type="button" data-action="book-doctor" data-id="${doc.id}" class="fest-cta-btn inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:w-full sm:max-w-[230px] sm:px-5 sm:text-sm">
-                      ${isFestivalActive ? renderFestivalMotif(festivalTheme.id, 'h-3.5 w-3.5 shrink-0 text-[#fde68a]') : ''}${ICONS.cal} ${t(UI_STRINGS.team.bookWith, lang)}
+                      ${isFestivalActive ? renderFestivalMotif(motifThemeId, 'h-3.5 w-3.5 shrink-0 text-[#fde68a]') : ''}${ICONS.cal} ${t(UI_STRINGS.team.bookWith, lang)}
                     </button>
                   </div>
                 </div>
@@ -1372,7 +1461,7 @@
                     </div>
                     <div class="mt-4 flex flex-wrap items-center gap-3">
                       <button type="button" data-action="attach-dosha" class="fest-cta-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#103e32]">
-                        ${(state.config.festivalTheme || 'default') !== 'default' ? renderFestivalMotif(state.config.festivalTheme, 'h-4 w-4 shrink-0 text-[#fde68a]') : ''}${lang === 'en' ? 'Attach Result to Booking' : lang === 'hi' ? 'परिणाम बुकिंग में जोड़ें' : 'પરિણામ બુકિંગમાં જોડો'} ${ICONS.arrowRight}
+                        ${(state.config.festivalTheme || 'default') !== 'default' ? renderFestivalMotif(getMotifThemeId(state.config), 'h-4 w-4 shrink-0 text-[#fde68a]') : ''}${lang === 'en' ? 'Attach Result to Booking' : lang === 'hi' ? 'परिणाम बुकिंग में जोड़ें' : 'પરિણામ બુકિંગમાં જોડો'} ${ICONS.arrowRight}
                       </button>
                       <button type="button" data-action="reset-dosha" class="fest-outline-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#d6ccb4] px-4 py-2 text-sm font-medium text-[#355348] hover:bg-[#f4efe2]">
                         ${ICONS.rotate} ${lang === 'en' ? 'Retake Quiz' : lang === 'hi' ? 'फिर से जांचें' : 'ફરીથી કરો'}
@@ -1415,7 +1504,7 @@
                     <p class="mt-1.5 text-sm leading-relaxed text-[#496157]">${bmiMap[bmi.categoryKey][lang][1]}</p>
                   </div>
                   <button type="button" data-action="book-weight" class="fest-cta-btn mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#103e32]">
-                    ${(state.config.festivalTheme || 'default') !== 'default' ? renderFestivalMotif(state.config.festivalTheme, 'h-4 w-4 shrink-0 text-[#fde68a]') : ''}${lang === 'en' ? 'Consult for Healthy Weight Plan' : lang === 'hi' ? 'स्वस्थ वजन योजना हेतु परामर्श लें' : 'વજન નિયંત્રણ માટે સલાહ બુક કરો'} ${ICONS.arrowRight}
+                    ${(state.config.festivalTheme || 'default') !== 'default' ? renderFestivalMotif(getMotifThemeId(state.config), 'h-4 w-4 shrink-0 text-[#fde68a]') : ''}${lang === 'en' ? 'Consult for Healthy Weight Plan' : lang === 'hi' ? 'स्वस्थ वजन योजना हेतु परामर्श लें' : 'વજન નિયંત્રણ માટે સલાહ બુક કરો'} ${ICONS.arrowRight}
                   </button>
                 ` : `<p class="text-sm text-[#5d7367]">Enter valid height (80–240 cm) and weight (15–250 kg).</p>`}
               </div>
@@ -1601,7 +1690,7 @@
                 </label>
                 ${bookingError ? `<p role="alert" class="rounded-lg bg-[#fbece7] px-3.5 py-2.5 text-sm font-medium text-[#8f2d14]">${escapeHtml(bookingError)}</p>` : ''}
                 <button type="submit" ${state.bookingSubmitting ? 'disabled' : ''} class="fest-cta-btn inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#103e32] disabled:opacity-60">
-                  ${(config.festivalTheme || 'default') !== 'default' ? renderFestivalMotif(config.festivalTheme, 'h-4 w-4 shrink-0 text-[#fde68a]') : ''}${ICONS.calMd} ${state.bookingSubmitting ? (lang === 'en' ? 'Booking...' : lang === 'hi' ? 'बुक हो रहा है...' : 'બુક થઈ રહ્યું છે...') : (lang === 'en' ? 'Book Appointment & Send on WhatsApp' : lang === 'hi' ? 'बुक करें और WhatsApp पर भेजें' : 'બુક કરો અને WhatsApp પર મોકલો')}
+                  ${(config.festivalTheme || 'default') !== 'default' ? renderFestivalMotif(getMotifThemeId(config), 'h-4 w-4 shrink-0 text-[#fde68a]') : ''}${ICONS.calMd} ${state.bookingSubmitting ? (lang === 'en' ? 'Booking...' : lang === 'hi' ? 'बुक हो रहा है...' : 'બુક થઈ રહ્યું છે...') : (lang === 'en' ? 'Book Appointment & Send on WhatsApp' : lang === 'hi' ? 'बुक करें और WhatsApp पर भेजें' : 'બુક કરો અને WhatsApp પર મોકલો')}
                 </button>
                 <p class="text-xs leading-relaxed text-[#52685a]">${lang === 'en' ? 'Our clinic team will confirm your exact consultation time on WhatsApp or call after you submit.' : lang === 'hi' ? 'बुकिंग के बाद हमारी क्लिनिक टीम WhatsApp या कॉल पर आपका सटीक समय कन्फर्म करेगी।' : 'બુકિંગ પછી અમારી ક્લિનિક ટીમ WhatsApp અથવા કૉલ દ્વારા તમારો ચોક્કસ મુલાકાત સમય કન્ફર્મ કરશે.'}</p>
               </form>
@@ -1786,7 +1875,7 @@
         </div>
       </section>
 
-      <footer class="border-t bg-[#fffdf8] px-4 pt-9 pb-20 text-[#143f34] md:px-8 md:pt-10 md:pb-8" style="border-color: ${getFestivalTheme(config.festivalTheme).headerBorder};">
+      <footer class="border-t bg-[#fffdf8] px-4 pt-9 pb-20 text-[#143f34] md:px-8 md:pt-10 md:pb-8" style="border-color: ${getFestivalTheme(config.festivalTheme, config.customTheme).headerBorder};">
         <div class="mx-auto max-w-[1220px]">
           <div class="grid grid-cols-1 gap-7 md:grid-cols-[1.25fr_0.9fr_1fr] md:gap-8">
             <div class="min-w-0">
@@ -1836,10 +1925,10 @@
           <div class="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[#ece3cf] pt-4 text-xs text-[#546b5f]">
             <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
               <p>© ${new Date().getFullYear()} ${escapeHtml(config.clinicName)}. ${lang === 'en' ? 'All rights reserved.' : lang === 'hi' ? 'सर्वाधिकार सुरक्षित।' : 'સર્વાધિકાર સુરક્ષિત.'}</p>
-              ${getFestivalTheme(config.festivalTheme).id !== 'default' ? `
-                <span class="inline-flex items-center gap-1.5 font-semibold" style="color: ${getFestivalTheme(config.festivalTheme).accentColor};">
-                  ${renderFestivalMotif(getFestivalTheme(config.festivalTheme).id, 'h-3.5 w-3.5 shrink-0')}
-                  ${escapeHtml(t(getFestivalTheme(config.festivalTheme).label, lang))}
+              ${getFestivalTheme(config.festivalTheme, config.customTheme).id !== 'default' ? `
+                <span class="inline-flex items-center gap-1.5 font-semibold" style="color: ${getFestivalTheme(config.festivalTheme, config.customTheme).accentColor};">
+                  ${renderFestivalMotif(getMotifThemeId(config), 'h-3.5 w-3.5 shrink-0')}
+                  ${escapeHtml(t(getFestivalTheme(config.festivalTheme, config.customTheme).label, lang))}
                 </span>
               ` : ''}
             </div>
@@ -2040,7 +2129,7 @@
                     <span class="block text-sm font-bold text-[#143f34]">Festival Website Theme</span>
                     <div class="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
                       ${FESTIVAL_THEMES.map((themeOption) => {
-                        const checked = (config.festivalTheme || 'default') === themeOption.id;
+                        const checked = (state.studioDraftTheme || config.festivalTheme || 'default') === themeOption.id;
                         return `
                           <label class="relative cursor-pointer">
                             <input type="radio" name="festivalTheme" value="${themeOption.id}" ${checked ? 'checked' : ''} class="peer sr-only" />
@@ -2057,6 +2146,9 @@
                         `;
                       }).join('')}
                     </div>
+                    ${(state.studioDraftTheme || config.festivalTheme || 'default') === 'custom'
+                      ? renderCustomThemeBuilder(state.studioDraftCustomTheme || config.customTheme || DEFAULT_CUSTOM_THEME, 'studio', state.studioCustomPaletteInput, state.studioRefImgMsg)
+                      : ''}
                     <label class="mt-2.5 flex cursor-pointer items-center gap-2 rounded-xl border border-[#dfd5be] bg-[#fffdf8] px-3 py-2 text-xs font-semibold text-[#143f34]">
                       <input name="festivalElements" type="checkbox" ${config.festivalElements !== false ? 'checked' : ''} class="h-4 w-4 accent-[#155340]" />
                       Show festive decorative elements
@@ -2479,7 +2571,8 @@
                 <p class="mt-0.5 text-xs text-[#5a7165]">Choose a festival to apply matching colors, greeting banner, and decorative motif across the public website.</p>
                 <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                   ${FESTIVAL_THEMES.map((themeOption) => {
-                    const checked = (config.festivalTheme || 'default') === themeOption.id;
+                    const selectedThemeId = ad.draftFestivalTheme || config.festivalTheme || 'default';
+                    const checked = selectedThemeId === themeOption.id;
                     return `
                       <label class="relative cursor-pointer">
                         <input type="radio" name="festivalTheme" value="${themeOption.id}" ${checked ? 'checked' : ''} class="peer sr-only" />
@@ -2496,16 +2589,25 @@
                     `;
                   }).join('')}
                 </div>
+                ${(ad.draftFestivalTheme || config.festivalTheme || 'default') === 'custom'
+                  ? renderCustomThemeBuilder(ad.draftCustomTheme || config.customTheme || DEFAULT_CUSTOM_THEME, 'admin', ad.customPaletteInput, ad.refImgMsg)
+                  : ''}
                 <label class="mt-3 flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#dfd5be] bg-[#fffdf8] px-3.5 py-2.5 text-xs font-semibold text-[#143f34] sm:text-sm">
                   <input name="festivalElements" type="checkbox" ${config.festivalElements !== false ? 'checked' : ''} class="h-4 w-4 accent-[#155340]" />
                   Show festive decorative elements (garlands, motifs &amp; floating accents)
                 </label>
-                ${getFestivalTheme(config.festivalTheme).id !== 'default' ? `
-                  <div class="mt-3 flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-medium" style="background-color: ${getFestivalTheme(config.festivalTheme).bannerBg}; color: ${getFestivalTheme(config.festivalTheme).bannerText};">
-                    ${renderFestivalMotif(getFestivalTheme(config.festivalTheme).id, 'h-4 w-4 shrink-0')}
-                    <span>${escapeHtml(getFestivalTheme(config.festivalTheme).greeting.gu)}</span>
-                  </div>
-                ` : ''}
+                ${(() => {
+                  const previewId = ad.draftFestivalTheme || config.festivalTheme || 'default';
+                  const previewCt = ad.draftCustomTheme || config.customTheme || DEFAULT_CUSTOM_THEME;
+                  const meta = getFestivalTheme(previewId, previewCt);
+                  if (meta.id === 'default') return '';
+                  return `
+                    <div class="mt-3 flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-medium" style="background-color: ${meta.bannerBg}; color: ${meta.bannerText};">
+                      ${renderFestivalMotif(previewId === 'custom' ? previewCt.motifStyle : previewId, 'h-4 w-4 shrink-0')}
+                      <span>${escapeHtml(meta.greeting.gu)}</span>
+                    </div>
+                  `;
+                })()}
               </div>
               <div class="flex flex-wrap items-center gap-4 border-t border-[#ece5d5] pt-4">
                 <button type="submit" class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 text-sm font-semibold text-white hover:bg-[#103e32]">
@@ -2556,6 +2658,7 @@
     if (!root) return;
     if (isAdminRoute()) {
       document.documentElement.dataset.festival = 'default';
+      applyCustomFestivalCssVars(null);
       document.title = 'Admin Panel — Sunshine Ayurveda Clinic';
       window.DhanvantariBot?.syncContext(state.lang, state.config);
       root.innerHTML = renderAdminPortal();
@@ -2563,21 +2666,27 @@
       return;
     }
     const activeFestivalTheme = state.config.festivalTheme || 'default';
+    const motifThemeId = getMotifThemeId(state.config);
     const showFestElements =
       activeFestivalTheme !== 'default' && state.config.festivalElements !== false;
     document.documentElement.dataset.festival = activeFestivalTheme;
+    applyCustomFestivalCssVars(
+      activeFestivalTheme === 'custom'
+        ? state.config.customTheme || DEFAULT_CUSTOM_THEME
+        : null
+    );
     document.title = 'Sunshine Ayurveda Clinic — Ayurvedic Care in Surat';
     document.documentElement.lang = state.lang;
     root.innerHTML =
-      (showFestElements ? renderFestivalAmbientLayer(activeFestivalTheme) : '') +
+      (showFestElements ? renderFestivalAmbientLayer(motifThemeId) : '') +
       renderHeaderHero() +
       renderTeam() +
-      (showFestElements ? renderFestivalSectionDivider(activeFestivalTheme) : '') +
+      (showFestElements ? renderFestivalSectionDivider(motifThemeId) : '') +
       renderTreatments() +
-      (showFestElements ? renderFestivalSectionDivider(activeFestivalTheme) : '') +
+      (showFestElements ? renderFestivalSectionDivider(motifThemeId) : '') +
       renderBooking() +
       renderPulse() +
-      (showFestElements ? renderFestivalSectionDivider(activeFestivalTheme) : '') +
+      (showFestElements ? renderFestivalSectionDivider(motifThemeId) : '') +
       renderWellness() +
       renderReviewsShowcase() +
       renderGalleryFaqFooter() +
@@ -2741,17 +2850,107 @@
 
     const adminSettingsForm = document.getElementById('admin-settings-form');
     if (adminSettingsForm) {
+      const readAdminDraftCustom = () => {
+        const fd = new FormData(adminSettingsForm);
+        const prev = sanitizeCustomTheme(state.admin.draftCustomTheme || state.config.customTheme || DEFAULT_CUSTOM_THEME);
+        return sanitizeCustomTheme({
+          ...prev,
+          ...(fd.has('customLabel') ? { label: String(fd.get('customLabel') || '') } : {}),
+          ...(fd.has('customGreeting') ? { greeting: String(fd.get('customGreeting') || '') } : {}),
+          ...(fd.has('customPrimaryColor') ? { primaryColor: String(fd.get('customPrimaryColor') || prev.primaryColor) } : {}),
+          ...(fd.has('customAccentColor') ? { accentColor: String(fd.get('customAccentColor') || prev.accentColor) } : {}),
+          ...(fd.has('customBgPage') ? { bgPage: String(fd.get('customBgPage') || prev.bgPage) } : {}),
+          ...(fd.has('customMotifStyle') ? { motifStyle: String(fd.get('customMotifStyle') || prev.motifStyle) } : {}),
+          ...(fd.has('customLabel') ? { useHeroImage: Boolean(fd.get('customUseHeroImage')) } : {}),
+        });
+      };
+      adminSettingsForm.querySelectorAll('input[name="festivalTheme"]').forEach((radio) => {
+        radio.addEventListener('change', (e) => {
+          state.admin.draftFestivalTheme = e.target.value;
+          if (e.target.value === 'custom' && !state.admin.draftCustomTheme) {
+            state.admin.draftCustomTheme = sanitizeCustomTheme(state.config.customTheme || DEFAULT_CUSTOM_THEME);
+          }
+          render();
+        });
+      });
+      const adminRefInput = document.getElementById('admin-ref-image-input');
+      if (adminRefInput) {
+        adminRefInput.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if (!/^image\/(jpeg|jpg|png|webp)$/i.test(file.type)) {
+            state.admin.refImgMsg = 'Please choose a JPG, PNG, or WebP image.';
+            render();
+            return;
+          }
+          state.admin.draftCustomTheme = readAdminDraftCustom();
+          state.admin.refImgMsg = 'Extracting colors from reference image...';
+          render();
+          try {
+            const extracted = await extractPaletteFromImageFile(file);
+            state.admin.draftCustomTheme = sanitizeCustomTheme({
+              ...state.admin.draftCustomTheme,
+              primaryColor: extracted.primaryColor,
+              accentColor: extracted.accentColor,
+              bgPage: extracted.bgPage,
+              heroImageDataUrl: extracted.heroImageDataUrl,
+              useHeroImage: true,
+            });
+            state.admin.refImgMsg = 'Colors & hero background extracted! Click "Save Changes" to publish.';
+          } catch {
+            state.admin.refImgMsg = 'Could not process this image. Please try another photo or screenshot.';
+          }
+          render();
+        });
+      }
+      const adminPaletteInp = document.getElementById('admin-palette-input');
+      if (adminPaletteInp) {
+        adminPaletteInp.addEventListener('input', (e) => {
+          state.admin.customPaletteInput = e.target.value;
+        });
+      }
+      const adminApplyPalBtn = document.getElementById('admin-apply-palette-btn');
+      if (adminApplyPalBtn) {
+        adminApplyPalBtn.addEventListener('click', () => {
+          const parsed = parsePaletteInput(state.admin.customPaletteInput);
+          if (!parsed) {
+            state.admin.refImgMsg = 'Paste a Coolors link or at least 2 hex colors (e.g. #1a4d2e #d97706 #fff8e7).';
+            render();
+            return;
+          }
+          state.admin.draftCustomTheme = sanitizeCustomTheme({
+            ...readAdminDraftCustom(),
+            primaryColor: parsed.primaryColor,
+            accentColor: parsed.accentColor,
+            bgPage: parsed.bgPage,
+          });
+          state.admin.refImgMsg = 'Palette colors applied! Adjust if needed and click "Save Changes".';
+          render();
+        });
+      }
+      const adminClearRefBtn = document.getElementById('admin-clear-ref-img');
+      if (adminClearRefBtn) {
+        adminClearRefBtn.addEventListener('click', () => {
+          const next = { ...readAdminDraftCustom() };
+          delete next.heroImageDataUrl;
+          state.admin.draftCustomTheme = next;
+          state.admin.refImgMsg = 'Reference background image removed.';
+          render();
+        });
+      }
       adminSettingsForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (!window.SunshineFirebase) return;
         const fd = new FormData(adminSettingsForm);
         const chosenTheme = String(fd.get('festivalTheme') || 'default');
+        const nextCustom = readAdminDraftCustom();
         const nextConfig = {
           ...state.config,
           fee: Math.max(0, Number(fd.get('fee')) || 0),
           announcementEnabled: Boolean(fd.get('announcementEnabled')),
           festivalTheme: isValidFestivalThemeId(chosenTheme) ? chosenTheme : 'default',
           festivalElements: Boolean(fd.get('festivalElements')),
+          customTheme: nextCustom,
           announcement: {
             gu: String(fd.get('bannerGu') || '').trim(),
             en: String(fd.get('bannerEn') || '').trim(),
@@ -2761,6 +2960,8 @@
         try {
           await window.SunshineFirebase.saveClinicConfigAdmin(nextConfig);
           state.config = nextConfig;
+          state.admin.draftFestivalTheme = null;
+          state.admin.draftCustomTheme = nextCustom;
           persistAll();
           state.admin.settingsSavedMsg = 'Clinic settings saved to Firebase.';
           render();
@@ -2964,22 +3165,114 @@
 
     const studioSettings = document.getElementById('studio-settings-form');
     if (studioSettings) {
+      const readStudioDraftCustom = () => {
+        const fd = new FormData(studioSettings);
+        const prev = sanitizeCustomTheme(state.studioDraftCustomTheme || state.config.customTheme || DEFAULT_CUSTOM_THEME);
+        return sanitizeCustomTheme({
+          ...prev,
+          ...(fd.has('customLabel') ? { label: String(fd.get('customLabel') || '') } : {}),
+          ...(fd.has('customGreeting') ? { greeting: String(fd.get('customGreeting') || '') } : {}),
+          ...(fd.has('customPrimaryColor') ? { primaryColor: String(fd.get('customPrimaryColor') || prev.primaryColor) } : {}),
+          ...(fd.has('customAccentColor') ? { accentColor: String(fd.get('customAccentColor') || prev.accentColor) } : {}),
+          ...(fd.has('customBgPage') ? { bgPage: String(fd.get('customBgPage') || prev.bgPage) } : {}),
+          ...(fd.has('customMotifStyle') ? { motifStyle: String(fd.get('customMotifStyle') || prev.motifStyle) } : {}),
+          ...(fd.has('customLabel') ? { useHeroImage: Boolean(fd.get('customUseHeroImage')) } : {}),
+        });
+      };
+      studioSettings.querySelectorAll('input[name="festivalTheme"]').forEach((radio) => {
+        radio.addEventListener('change', (e) => {
+          state.studioDraftTheme = e.target.value;
+          if (e.target.value === 'custom' && !state.studioDraftCustomTheme) {
+            state.studioDraftCustomTheme = sanitizeCustomTheme(state.config.customTheme || DEFAULT_CUSTOM_THEME);
+          }
+          render();
+        });
+      });
+      const studioRefInput = document.getElementById('studio-ref-image-input');
+      if (studioRefInput) {
+        studioRefInput.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          if (!/^image\/(jpeg|jpg|png|webp)$/i.test(file.type)) {
+            state.studioRefImgMsg = 'Please choose a JPG, PNG, or WebP image.';
+            render();
+            return;
+          }
+          state.studioDraftCustomTheme = readStudioDraftCustom();
+          state.studioRefImgMsg = 'Extracting colors...';
+          render();
+          try {
+            const extracted = await extractPaletteFromImageFile(file);
+            state.studioDraftCustomTheme = sanitizeCustomTheme({
+              ...state.studioDraftCustomTheme,
+              primaryColor: extracted.primaryColor,
+              accentColor: extracted.accentColor,
+              bgPage: extracted.bgPage,
+              heroImageDataUrl: extracted.heroImageDataUrl,
+              useHeroImage: true,
+            });
+            state.studioRefImgMsg = 'Colors extracted! Click "Save Changes".';
+          } catch {
+            state.studioRefImgMsg = 'Could not process this image.';
+          }
+          render();
+        });
+      }
+      const studioPalInp = document.getElementById('studio-palette-input');
+      if (studioPalInp) {
+        studioPalInp.addEventListener('input', (e) => {
+          state.studioCustomPaletteInput = e.target.value;
+        });
+      }
+      const studioApplyPalBtn = document.getElementById('studio-apply-palette-btn');
+      if (studioApplyPalBtn) {
+        studioApplyPalBtn.addEventListener('click', () => {
+          const parsed = parsePaletteInput(state.studioCustomPaletteInput);
+          if (!parsed) {
+            state.studioRefImgMsg = 'Paste a Coolors link or at least 2 hex colors.';
+            render();
+            return;
+          }
+          state.studioDraftCustomTheme = sanitizeCustomTheme({
+            ...readStudioDraftCustom(),
+            primaryColor: parsed.primaryColor,
+            accentColor: parsed.accentColor,
+            bgPage: parsed.bgPage,
+          });
+          state.studioRefImgMsg = 'Palette colors applied!';
+          render();
+        });
+      }
+      const studioClearRefBtn = document.getElementById('studio-clear-ref-img');
+      if (studioClearRefBtn) {
+        studioClearRefBtn.addEventListener('click', () => {
+          const next = { ...readStudioDraftCustom() };
+          delete next.heroImageDataUrl;
+          state.studioDraftCustomTheme = next;
+          state.studioRefImgMsg = 'Reference background removed.';
+          render();
+        });
+      }
       studioSettings.addEventListener('submit', (e) => {
         e.preventDefault();
         const fd = new FormData(studioSettings);
         const chosenTheme = String(fd.get('festivalTheme') || 'default');
+        const nextCustom = readStudioDraftCustom();
         state.config = {
           ...state.config,
           fee: Math.max(0, Number(fd.get('fee')) || state.config.fee),
           announcementEnabled: Boolean(fd.get('announcementEnabled')),
           festivalTheme: isValidFestivalThemeId(chosenTheme) ? chosenTheme : 'default',
           festivalElements: Boolean(fd.get('festivalElements')),
+          customTheme: nextCustom,
           announcement: {
             ...state.config.announcement,
             gu: String(fd.get('bannerGu') || ''),
             en: String(fd.get('bannerEn') || ''),
           },
         };
+        state.studioDraftTheme = null;
+        state.studioDraftCustomTheme = nextCustom;
         state.studioNotice = state.lang === 'en' ? 'Settings saved locally.' : 'ફેરફાર સાચવ્યા છે.';
         persistAll();
         render();

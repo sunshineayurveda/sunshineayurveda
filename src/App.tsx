@@ -251,6 +251,8 @@ export default function App() {
 
         <TeamSection
           lang={lang}
+          festivalThemeId={activeFestivalTheme}
+          showFestElements={showFestElements}
           onSelectDoctorToBook={handleSelectDoctorToBook}
         />
 
@@ -258,7 +260,11 @@ export default function App() {
           <FestivalSectionDivider themeId={activeFestivalTheme} />
         )}
 
-        <TreatmentsSection lang={lang} onBookTopic={handleBookTopic} />
+        <TreatmentsSection
+          lang={lang}
+          festivalThemeId={activeFestivalTheme}
+          onBookTopic={handleBookTopic}
+        />
 
         {showFestElements && (
           <FestivalSectionDivider themeId={activeFestivalTheme} />
@@ -279,7 +285,11 @@ export default function App() {
           onUpdateAppointmentStatus={handleUpdateAppointmentStatus}
         />
 
-        <NadiParikshanSection lang={lang} />
+        <NadiParikshanSection
+          lang={lang}
+          festivalThemeId={activeFestivalTheme}
+          showFestElements={showFestElements}
+        />
 
         {showFestElements && (
           <FestivalSectionDivider themeId={activeFestivalTheme} />
@@ -287,6 +297,7 @@ export default function App() {
 
         <WellnessToolsSection
           lang={lang}
+          festivalThemeId={activeFestivalTheme}
           activeTab={wellnessTab}
           onTabChange={setWellnessTab}
           onAttachDoshaToBooking={handleAttachDoshaToBooking}

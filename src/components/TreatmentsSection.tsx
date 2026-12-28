@@ -1,26 +1,30 @@
 import React, { useState } from 'react';
 import { ArrowRight, Check, Leaf, X } from 'lucide-react';
 import { CLINIC_ASSETS, TREATMENTS, UI_STRINGS, pickText } from '../data/clinicData';
-import type { Lang, TreatmentGuide } from '../types';
+import type { FestivalThemeId, Lang, TreatmentGuide } from '../types';
 import { useBackButtonModal } from '../utils/useBackButtonModal';
+import { FestivalMotif } from './FestivalMotif';
 
 interface TreatmentsSectionProps {
   lang: Lang;
+  festivalThemeId?: FestivalThemeId | string;
   onBookTopic: (topicTitle: string) => void;
 }
 
 export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
   lang,
+  festivalThemeId = 'default',
   onBookTopic,
 }) => {
   const [selectedTreatment, setSelectedTreatment] = useState<TreatmentGuide | null>(null);
   useBackButtonModal(selectedTreatment !== null, () => setSelectedTreatment(null));
+  const isFestivalActive = festivalThemeId !== 'default';
 
   const coreTreatments = TREATMENTS.filter((item) => item.isCoreCard);
   const extendedTreatments = TREATMENTS.filter((item) => !item.isCoreCard);
 
   return (
-    <section id="care" className="bg-[#fffdf8] px-4 py-9 md:px-8 md:py-11">
+    <section id="care" className="fest-section-pattern bg-[#fffdf8] px-4 py-9 md:px-8 md:py-11">
       <div className="mx-auto max-w-[1220px]">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="text-[clamp(1.7rem,3vw,2.45rem)] font-bold leading-tight text-[#143f34]">
@@ -42,7 +46,7 @@ export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
                 key={item.id}
                 type="button"
                 onClick={() => setSelectedTreatment(item)}
-                className="group flex flex-col items-center rounded-2xl border border-[#ede4d1] bg-white p-3 pb-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-[#cb8d36]"
+                className="fest-card group flex flex-col items-center rounded-2xl border border-[#ede4d1] bg-white p-3 pb-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-[#cb8d36]"
               >
                 {item.image ? (
                   <img
@@ -51,11 +55,11 @@ export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
                     loading="lazy"
                     decoding="async"
                     referrerPolicy="no-referrer"
-                    className="aspect-square w-full rounded-xl bg-[#fff7eb] object-cover"
+                    className="fest-photo-frame aspect-square w-full rounded-xl bg-[#fff7eb] object-cover"
                   />
                 ) : (
                   <div
-                    className="treatment-sprite aspect-square w-full rounded-xl bg-[#fff7eb]"
+                    className="fest-photo-frame treatment-sprite aspect-square w-full rounded-xl bg-[#fff7eb]"
                     style={{
                       backgroundImage: `url(${CLINIC_ASSETS.careSprite})`,
                       backgroundPosition: `${posX} ${posY}`,
@@ -82,7 +86,7 @@ export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
                   key={item.id}
                   type="button"
                   onClick={() => setSelectedTreatment(item)}
-                  className="group flex h-full flex-col justify-between rounded-2xl border border-[#e6decb] bg-[#f8f5ec] p-4 text-left transition-colors hover:border-[#cb8d36] hover:bg-white"
+                  className="fest-card group flex h-full flex-col justify-between rounded-2xl border border-[#e6decb] bg-[#f8f5ec] p-4 text-left transition-colors hover:border-[#cb8d36] hover:bg-white"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2">
@@ -206,7 +210,7 @@ export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
               <button
                 type="button"
                 onClick={() => setSelectedTreatment(null)}
-                className="min-h-[44px] rounded-xl border border-[#cfc6b2] bg-white px-5 py-2.5 text-sm font-semibold text-[#143f34] hover:bg-[#f4efe2]"
+                className="fest-outline-btn min-h-[44px] rounded-xl border border-[#cfc6b2] bg-white px-5 py-2.5 text-sm font-semibold text-[#143f34] hover:bg-[#f4efe2]"
               >
                 {lang === 'en' ? 'Close' : lang === 'hi' ? 'बंद करें' : 'બંધ કરો'}
               </button>
@@ -216,8 +220,14 @@ export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
                   onBookTopic(pickText(selectedTreatment.title, lang));
                   setSelectedTreatment(null);
                 }}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#103e32]"
+                className="fest-cta-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#103e32]"
               >
+                {isFestivalActive && (
+                  <FestivalMotif
+                    themeId={festivalThemeId}
+                    className="h-4 w-4 shrink-0 text-[#fde68a]"
+                  />
+                )}
                 {pickText(UI_STRINGS.care.bookForTopic, lang)}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>

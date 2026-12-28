@@ -94,7 +94,7 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
       type="button"
       onClick={() => openLightbox(photo.id)}
       aria-label={photo.title}
-      className="group block h-[190px] shrink-0 overflow-hidden rounded-2xl border border-[#e3d9c3] bg-white p-1.5 transition-colors hover:border-[#cb8d36] sm:h-[235px] sm:p-2 md:h-[265px]"
+      className="fest-photo-frame group block h-[190px] shrink-0 overflow-hidden rounded-2xl border border-[#e3d9c3] bg-white p-1.5 transition-colors hover:border-[#cb8d36] sm:h-[235px] sm:p-2 md:h-[265px]"
     >
       <div
         className={`h-full ${photo.aspectClass ?? 'aspect-[4/5]'} overflow-hidden rounded-xl bg-[#f3efe5]`}
@@ -118,7 +118,7 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
   return (
     <>
       {/* Clinic Gallery — 2-Row Auto Horizontal Scroll */}
-      <section id="gallery" className="section-cv overflow-x-clip bg-[#f7f3e8] py-9 md:py-11">
+      <section id="gallery" className="fest-section-pattern section-cv overflow-x-clip bg-[#f7f3e8] py-9 md:py-11">
         <div className="mx-auto max-w-[1220px] px-4 md:px-8">
           <h2 className="text-center text-[clamp(1.7rem,3vw,2.35rem)] font-bold text-[#143f34]">
             {pickText(UI_STRINGS.gallery.heading, lang)}
@@ -170,13 +170,13 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
       </section>
 
       {/* FAQ Accordion */}
-      <section id="faq" className="section-cv bg-[#fffcf6] px-4 py-9 md:px-8 md:py-11">
+      <section id="faq" className="fest-section-pattern section-cv bg-[#fffcf6] px-4 py-9 md:px-8 md:py-11">
         <div className="mx-auto max-w-[820px]">
           <h2 className="text-center text-[clamp(1.7rem,3vw,2.35rem)] font-bold text-[#143f34]">
             {pickText(UI_STRINGS.faq.heading, lang)}
           </h2>
 
-          <div className="mt-5 divide-y divide-[#e5dac2] rounded-2xl border border-[#e5dac2] bg-white">
+          <div className="fest-card mt-5 divide-y divide-[#e5dac2] rounded-2xl border border-[#e5dac2] bg-white">
             {FAQS.map((item) => {
               const isOpen = openFaqId === item.id;
               return (
@@ -375,7 +375,7 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
         <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
           <a
             href={`tel:+91${config.primaryPhone}`}
-            className="inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-lg border border-[#d6ccb4] bg-[#fffcf6] px-1 text-[11px] font-semibold text-[#143f34] sm:gap-1.5 sm:text-xs"
+            className="fest-outline-btn inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-lg border border-[#d6ccb4] bg-[#fffcf6] px-1 text-[11px] font-semibold text-[#143f34] sm:gap-1.5 sm:text-xs"
           >
             <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">{lang === 'en' ? 'Call' : lang === 'hi' ? 'कॉल' : 'કૉલ'}</span>
@@ -384,14 +384,14 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-lg border border-[#d6ccb4] bg-[#eef5ef] px-1 text-[11px] font-semibold text-[#155340] sm:gap-1.5 sm:text-xs"
+            className="fest-outline-btn inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-lg border border-[#d6ccb4] bg-[#eef5ef] px-1 text-[11px] font-semibold text-[#155340] sm:gap-1.5 sm:text-xs"
           >
             <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">WhatsApp</span>
           </a>
           <a
             href="#book"
-            className="inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-lg bg-[#155340] px-1 text-[11px] font-semibold text-white sm:gap-1.5 sm:text-xs"
+            className="fest-cta-btn inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-lg bg-[#155340] px-1 text-[11px] font-semibold text-white sm:gap-1.5 sm:text-xs"
           >
             <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="truncate">{lang === 'en' ? 'Book' : lang === 'hi' ? 'बुक' : 'બુક કરો'}</span>

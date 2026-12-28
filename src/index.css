@@ -204,20 +204,25 @@
    ========================================================= */
 
 html[data-festival='christmas'] {
-  --fest-bg-page: #f7faf7;
-  --fest-bg-soft: #eff6ef;
-  --fest-bg-tint: #e4f0e5;
+  --fest-bg-page: #f6faf6;
+  --fest-bg-soft: #ecf5ec;
+  --fest-bg-tint: #e1efe3;
   --fest-surface: #ffffff;
   --fest-primary: #14532d;
   --fest-primary-dark: #0e3b20;
   --fest-primary-hover: #0e3b20;
   --fest-heading: #133a24;
   --fest-accent: #991b1b;
-  --fest-border: #cde0d0;
+  --fest-border: #c5dcc8;
   --fest-team-bg: radial-gradient(ellipse at 50% 0%, #1d5736 0%, #0d321e 72%);
   --fest-team-gold: #f6d38b;
   --fest-reviews-bg: linear-gradient(115deg, #f9efef 0%, #e9f4ea 100%);
   --fest-badge-bg: #fde8e8;
+  --fest-btn-grad: linear-gradient(135deg, #166534 0%, #14532d 55%, #7f1d1d 100%);
+  --fest-btn-grad-hover: linear-gradient(135deg, #14532d 0%, #0f3f22 55%, #991b1b 100%);
+  --fest-btn-border: #e2be79;
+  --fest-btn-glow: rgba(20, 83, 45, 0.28);
+  --fest-pattern-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cg fill='none' stroke='%2314532d' stroke-opacity='0.065' stroke-width='1.3'%3E%3Cpath d='M34 14v40M17 24l34 20M51 24L17 44'/%3E%3Ccircle cx='34' cy='34' r='3' fill='%23991b1b' fill-opacity='0.06' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 html[data-festival='new-year'] {
@@ -230,11 +235,16 @@ html[data-festival='new-year'] {
   --fest-primary-hover: #093528;
   --fest-heading: #12382b;
   --fest-accent: #9a6510;
-  --fest-border: #e3d3a8;
+  --fest-border: #e2cf9e;
   --fest-team-bg: radial-gradient(ellipse at 50% 0%, #164e40 0%, #092b24 72%);
   --fest-team-gold: #f8de8c;
   --fest-reviews-bg: linear-gradient(115deg, #f7eed5 0%, #ebf4ee 100%);
   --fest-badge-bg: #f6e7bd;
+  --fest-btn-grad: linear-gradient(135deg, #115e49 0%, #0f4c3a 60%, #7a5210 100%);
+  --fest-btn-grad-hover: linear-gradient(135deg, #0d4b3a 0%, #093528 60%, #9a6510 100%);
+  --fest-btn-border: #e8c66e;
+  --fest-btn-glow: rgba(154, 101, 16, 0.25);
+  --fest-pattern-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='%23b47b19' fill-opacity='0.065'%3E%3Cpath d='M32 10l2.5 9.5L44 22l-9.5 2.5L32 34l-2.5-9.5L20 22l9.5-2.5z'/%3E%3Ccircle cx='12' cy='48' r='2'/%3E%3Ccircle cx='52' cy='52' r='1.8'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 html[data-festival='uttarayan'] {
@@ -247,11 +257,16 @@ html[data-festival='uttarayan'] {
   --fest-primary-hover: #08344f;
   --fest-heading: #0e3a57;
   --fest-accent: #b45309;
-  --fest-border: #c5ddec;
+  --fest-border: #bdd8ea;
   --fest-team-bg: radial-gradient(ellipse at 50% 0%, #0f567d 0%, #092f4a 72%);
   --fest-team-gold: #fde68a;
   --fest-reviews-bg: linear-gradient(115deg, #e7f3fb 0%, #fdf5e6 100%);
   --fest-badge-bg: #fef0c7;
+  --fest-btn-grad: linear-gradient(135deg, #0369a1 0%, #0c4a6e 60%, #b45309 100%);
+  --fest-btn-grad-hover: linear-gradient(135deg, #075985 0%, #08344f 60%, #92400e 100%);
+  --fest-btn-border: #f5b95b;
+  --fest-btn-glow: rgba(12, 74, 110, 0.28);
+  --fest-pattern-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%230c4a6e' stroke-opacity='0.065' stroke-width='1.3'%3E%3Cpath d='M36 12l16 14-16 18-16-18z'/%3E%3Cpath d='M36 12v32M20 26h32M36 44c3 4-2 8-5 11'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 html[data-festival='holi'] {
@@ -264,11 +279,16 @@ html[data-festival='holi'] {
   --fest-primary-hover: #59143c;
   --fest-heading: #4d1436;
   --fest-accent: #a21caf;
-  --fest-border: #eac9da;
+  --fest-border: #e7c2d6;
   --fest-team-bg: radial-gradient(ellipse at 50% 0%, #7d2057 0%, #441030 72%);
   --fest-team-gold: #fde68a;
   --fest-reviews-bg: linear-gradient(115deg, #fcebf3 0%, #fef4df 100%);
   --fest-badge-bg: #f8d8e8;
+  --fest-btn-grad: linear-gradient(135deg, #9d174d 0%, #7a1f54 55%, #b45309 100%);
+  --fest-btn-grad-hover: linear-gradient(135deg, #831843 0%, #59143c 55%, #92400e 100%);
+  --fest-btn-border: #f3c178;
+  --fest-btn-glow: rgba(157, 23, 77, 0.25);
+  --fest-pattern-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cg fill-opacity='0.06'%3E%3Ccircle cx='18' cy='20' r='6' fill='%23db2777'/%3E%3Ccircle cx='48' cy='16' r='4.5' fill='%23f59e0b'/%3E%3Ccircle cx='34' cy='44' r='7' fill='%239333ea'/%3E%3Ccircle cx='56' cy='50' r='4' fill='%230ea5e9'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 html[data-festival='rakshabandhan'] {
@@ -281,11 +301,16 @@ html[data-festival='rakshabandhan'] {
   --fest-primary-hover: #591220;
   --fest-heading: #4f1320;
   --fest-accent: #a13224;
-  --fest-border: #e8cbc3;
+  --fest-border: #e5c3ba;
   --fest-team-bg: radial-gradient(ellipse at 50% 0%, #7f2032 0%, #48101b 72%);
   --fest-team-gold: #fde2b4;
   --fest-reviews-bg: linear-gradient(115deg, #fae9e4 0%, #fcf4e4 100%);
   --fest-badge-bg: #f7dcd5;
+  --fest-btn-grad: linear-gradient(135deg, #9f1239 0%, #7c1d2e 58%, #b45309 100%);
+  --fest-btn-grad-hover: linear-gradient(135deg, #881337 0%, #591220 58%, #92400e 100%);
+  --fest-btn-border: #ecc17a;
+  --fest-btn-glow: rgba(124, 29, 46, 0.28);
+  --fest-pattern-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cg fill='none' stroke='%23991b1b' stroke-opacity='0.065' stroke-width='1.4'%3E%3Ccircle cx='34' cy='34' r='9'/%3E%3Ccircle cx='34' cy='34' r='4' fill='%23d97706' fill-opacity='0.07' stroke='none'/%3E%3Cpath d='M8 34h17M43 34h17'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 html[data-festival='janmashtami'] {
@@ -298,11 +323,16 @@ html[data-festival='janmashtami'] {
   --fest-primary-hover: #0f2945;
   --fest-heading: #133152;
   --fest-accent: #9a6712;
-  --fest-border: #c6dce2;
+  --fest-border: #bfd6dd;
   --fest-team-bg: radial-gradient(ellipse at 50% 0%, #1d4d77 0%, #0e2640 72%);
   --fest-team-gold: #fde68a;
   --fest-reviews-bg: linear-gradient(115deg, #e7f3f6 0%, #f9f2df 100%);
   --fest-badge-bg: #f7ecc8;
+  --fest-btn-grad: linear-gradient(135deg, #1d4e78 0%, #173c63 60%, #9a6712 100%);
+  --fest-btn-grad-hover: linear-gradient(135deg, #173c63 0%, #0f2945 60%, #7c510d 100%);
+  --fest-btn-border: #e5c368;
+  --fest-btn-glow: rgba(23, 60, 99, 0.28);
+  --fest-pattern-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23173c63' stroke-opacity='0.065' stroke-width='1.3'%3E%3Cpath d='M36 56c-10-8-12-16-12-23a12 12 0 0 1 24 0c0 7-2 15-12 23z'/%3E%3Ccircle cx='36' cy='31' r='5' fill='%230f766e' fill-opacity='0.06' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 html[data-festival='navratri'] {
@@ -315,11 +345,16 @@ html[data-festival='navratri'] {
   --fest-primary-hover: #63180c;
   --fest-heading: #59180d;
   --fest-accent: #b44012;
-  --fest-border: #ecccb4;
+  --fest-border: #e8c3a8;
   --fest-team-bg: radial-gradient(ellipse at 50% 0%, #942918 0%, #4d1309 72%);
   --fest-team-gold: #fed7aa;
   --fest-reviews-bg: linear-gradient(115deg, #fbe8d6 0%, #fdf6e3 100%);
   --fest-badge-bg: #fce0c8;
+  --fest-btn-grad: linear-gradient(135deg, #b91c1c 0%, #8a2414 55%, #d97706 100%);
+  --fest-btn-grad-hover: linear-gradient(135deg, #991b1b 0%, #63180c 55%, #b45309 100%);
+  --fest-btn-border: #f6c478;
+  --fest-btn-glow: rgba(180, 64, 18, 0.28);
+  --fest-pattern-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cg fill='none' stroke='%23b44012' stroke-opacity='0.065' stroke-width='1.4'%3E%3Cpath d='M22 46l24-24M22 22l24 24'/%3E%3Ccircle cx='34' cy='34' r='4.5' fill='%23d97706' fill-opacity='0.07' stroke='none'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 html[data-festival='diwali'] {
@@ -332,11 +367,16 @@ html[data-festival='diwali'] {
   --fest-primary-hover: #4c1908;
   --fest-heading: #4d1c0a;
   --fest-accent: #b45309;
-  --fest-border: #e8cfa0;
+  --fest-border: #e5c68f;
   --fest-team-bg: radial-gradient(ellipse at 50% 0%, #7d2d11 0%, #3d1407 72%);
   --fest-team-gold: #fde68a;
   --fest-reviews-bg: linear-gradient(115deg, #fbeac7 0%, #fcf4e0 100%);
   --fest-badge-bg: #fae6b6;
+  --fest-btn-grad: linear-gradient(135deg, #9a3412 0%, #6b260e 58%, #d97706 100%);
+  --fest-btn-grad-hover: linear-gradient(135deg, #7c2d12 0%, #4c1908 58%, #b45309 100%);
+  --fest-btn-border: #f3c464;
+  --fest-btn-glow: rgba(180, 83, 9, 0.28);
+  --fest-pattern-bg: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68' viewBox='0 0 68 68'%3E%3Cg fill='%23b45309' fill-opacity='0.065'%3E%3Cpath d='M34 15c2.5 3.5 3.5 6 3.5 8a3.5 3.5 0 0 1-7 0c0-2 1-4.5 3.5-8z'/%3E%3Cpath d='M21 31h26c0 8-5.5 13-13 13s-13-5-13-13z'/%3E%3C/g%3E%3C/svg%3E");
 }
 
 html[data-festival]:not([data-festival='default']),
@@ -345,10 +385,7 @@ html[data-festival]:not([data-festival='default']) body {
   color: var(--fest-heading);
 }
 
-html[data-festival]:not([data-festival='default']) .bg-\[\#fffcf6\] {
-  background-color: var(--fest-bg-page);
-}
-
+html[data-festival]:not([data-festival='default']) .bg-\[\#fffcf6\],
 html[data-festival]:not([data-festival='default']) .bg-\[\#fffdf8\] {
   background-color: var(--fest-bg-page);
 }
@@ -411,13 +448,83 @@ html[data-festival]:not([data-festival='default']) .hover\:border-\[\#cb8d36\]:h
   border-color: var(--fest-accent);
 }
 
+/* Subtle atmospheric festival pattern on sections */
+html[data-festival]:not([data-festival='default']) .fest-section-pattern {
+  background-image: var(--fest-pattern-bg);
+  background-repeat: repeat;
+}
+
+/* Decorated Primary CTA Buttons during active festival */
+html[data-festival]:not([data-festival='default']) .fest-cta-btn {
+  position: relative;
+  overflow: hidden;
+  background-image: var(--fest-btn-grad);
+  border: 1.5px solid var(--fest-btn-border);
+  box-shadow:
+    0 6px 18px -4px var(--fest-btn-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms ease, filter 180ms ease;
+}
+
+html[data-festival]:not([data-festival='default']) .fest-cta-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.22) 50%, transparent 70%);
+  transform: translateX(-110%);
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+html[data-festival]:not([data-festival='default']) .fest-cta-btn:hover {
+  background-image: var(--fest-btn-grad-hover);
+  transform: translateY(-1px);
+  box-shadow:
+    0 10px 22px -4px var(--fest-btn-glow),
+    0 0 0 2px color-mix(in srgb, var(--fest-btn-border) 35%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36);
+}
+
+html[data-festival]:not([data-festival='default']) .fest-cta-btn:hover::after {
+  transform: translateX(110%);
+}
+
+/* Decorated Outline / Secondary Buttons during active festival */
+html[data-festival]:not([data-festival='default']) .fest-outline-btn {
+  border: 1.5px solid var(--fest-btn-border);
+  background-color: rgba(255, 255, 255, 0.94);
+  color: var(--fest-primary);
+  box-shadow: 0 3px 10px -4px var(--fest-btn-glow);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1), border-color 180ms ease, background-color 180ms ease;
+}
+
+html[data-festival]:not([data-festival='default']) .fest-outline-btn:hover {
+  border-color: var(--fest-accent);
+  background-color: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* Festive Card Trim & Image Frame Accents */
+html[data-festival]:not([data-festival='default']) .fest-card {
+  border-color: var(--fest-border);
+  box-shadow:
+    0 6px 20px -10px var(--fest-btn-glow),
+    inset 0 2px 0 color-mix(in srgb, var(--fest-btn-border) 65%, transparent);
+}
+
+html[data-festival]:not([data-festival='default']) .fest-photo-frame {
+  border: 2px solid var(--fest-btn-border);
+  box-shadow: 0 8px 22px -8px var(--fest-btn-glow);
+}
+
 html[data-festival]:not([data-festival='default']) .dhan-launcher {
-  background-color: var(--fest-primary-dark);
+  background-image: var(--fest-btn-grad);
   border-color: var(--fest-team-gold);
+  box-shadow: 0 8px 22px -4px var(--fest-btn-glow);
 }
 
 html[data-festival]:not([data-festival='default']) .dhan-launcher:hover {
-  background-color: var(--fest-primary);
+  background-image: var(--fest-btn-grad-hover);
 }
 
 html[data-festival]:not([data-festival='default']) .dhan-launcher > span:first-child,
@@ -456,6 +563,15 @@ html[data-festival]:not([data-festival='default']) .dhan-window .bg-\[\#e5cfa0\]
   }
 }
 
+@keyframes festOrbSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .fest-float {
   animation: festFloat 6.5s ease-in-out infinite;
 }
@@ -468,6 +584,10 @@ html[data-festival]:not([data-festival='default']) .dhan-window .bg-\[\#e5cfa0\]
   animation: festTwinkle 3.8s ease-in-out infinite;
 }
 
+.fest-orb-spin {
+  animation: festOrbSpin 42s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto !important;
@@ -475,8 +595,12 @@ html[data-festival]:not([data-festival='default']) .dhan-window .bg-\[\#e5cfa0\]
   .modal-enter,
   .fest-float,
   .fest-sway,
-  .fest-twinkle {
+  .fest-twinkle,
+  .fest-orb-spin {
     animation: none !important;
+  }
+  .fest-cta-btn::after {
+    display: none !important;
   }
   .gallery-marquee-row {
     overflow-x: auto !important;

@@ -139,6 +139,7 @@ export interface FestivalThemeMeta {
   orbBorder: string;
   swatchTop: string;
   swatchBottom: string;
+  heroImage?: string;
 }
 
 export interface ClinicConfig {

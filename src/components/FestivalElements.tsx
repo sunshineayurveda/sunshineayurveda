@@ -1,5 +1,6 @@
-import React from 'react';
-import type { FestivalThemeId } from '../types';
+import React, { useState } from 'react';
+import { CLINIC_ASSETS } from '../data/clinicData';
+import type { FestivalThemeId, FestivalThemeMeta } from '../types';
 
 interface FestivalProps {
   themeId?: FestivalThemeId | string;
@@ -128,7 +129,221 @@ export const FestivalRichElement: React.FC<{
 };
 
 /**
- * Top Festive Garland / Toran strip rendered cleanly right at the top edge of Hero.
+ * Custom illustrated scenic SVG hero backdrop for festivals without photographic files (Rakshabandhan & New Year)
+ * and resilient fallback if a festival photo fails to load.
+ */
+const FestivalScenicSvgBackdrop: React.FC<{ themeId: FestivalThemeId | string }> = ({ themeId }) => {
+  if (themeId === 'rakshabandhan') {
+    return (
+      <svg
+        viewBox="0 0 800 500"
+        preserveAspectRatio="xMidYMid slice"
+        className="h-full w-full"
+        aria-hidden="true"
+      >
+        <defs>
+          <radialGradient id="rakhiGlow" cx="65%" cy="48%" r="55%">
+            <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.34" />
+            <stop offset="55%" stopColor="#991B1B" stopOpacity="0.16" />
+            <stop offset="100%" stopColor="transparent" />
+          </radialGradient>
+        </defs>
+        <rect width="800" height="500" fill="url(#rakhiGlow)" />
+        {/* Draped silk threads */}
+        <path d="M180 260 C340 200, 490 310, 820 220" stroke="#991B1B" strokeWidth="10" strokeLinecap="round" opacity="0.55" fill="none" />
+        <path d="M180 260 C340 212, 490 322, 820 232" stroke="#D97706" strokeWidth="3.5" strokeDasharray="8 6" opacity="0.75" fill="none" />
+        {/* Central ornate Rakhi mandala */}
+        <g transform="translate(530,248)">
+          <circle r="118" fill="#FEF3C7" fillOpacity="0.45" stroke="#D97706" strokeWidth="2.5" strokeDasharray="6 8" />
+          <circle r="92" fill="#B91C1C" fillOpacity="0.22" stroke="#991B1B" strokeWidth="3" />
+          {Array.from({ length: 16 }).map((_, idx) => {
+            const angle = (idx * 360) / 16;
+            return (
+              <ellipse
+                key={idx}
+                cx="0"
+                cy="-72"
+                rx="14"
+                ry="22"
+                transform={`rotate(${angle})`}
+                fill={idx % 2 === 0 ? '#D97706' : '#991B1B'}
+                fillOpacity="0.55"
+              />
+            );
+          })}
+          <circle r="44" fill="#B91C1C" fillOpacity="0.72" />
+          <circle r="28" fill="#F59E0B" fillOpacity="0.88" />
+          <circle r="12" fill="#FEF3C7" />
+        </g>
+        {/* Marigold blooms */}
+        <circle cx="370" cy="115" r="22" fill="#F59E0B" fillOpacity="0.55" />
+        <circle cx="715" cy="390" r="28" fill="#EA580C" fillOpacity="0.48" />
+        <circle cx="675" cy="100" r="18" fill="#FBBF24" fillOpacity="0.5" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg
+      viewBox="0 0 800 500"
+      preserveAspectRatio="xMidYMid slice"
+      className="h-full w-full"
+      aria-hidden="true"
+    >
+      <defs>
+        <radialGradient id="nyBurst" cx="68%" cy="46%" r="55%">
+          <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.34" />
+          <stop offset="60%" stopColor="#0F766E" stopOpacity="0.16" />
+          <stop offset="100%" stopColor="transparent" />
+        </radialGradient>
+      </defs>
+      <rect width="800" height="500" fill="url(#nyBurst)" />
+      <g transform="translate(555,220)">
+        <circle r="130" stroke="#D97706" strokeWidth="1.8" strokeDasharray="5 9" fill="none" opacity="0.55" />
+        <circle r="86" stroke="#0F766E" strokeWidth="2" strokeDasharray="10 6" fill="none" opacity="0.55" />
+        {Array.from({ length: 12 }).map((_, idx) => {
+          const angle = idx * 30;
+          return (
+            <path
+              key={idx}
+              d="M0 -34 L5 -115 L0 -128 L-5 -115 Z"
+              transform={`rotate(${angle})`}
+              fill={idx % 2 === 0 ? '#D97706' : '#0F766E'}
+              fillOpacity="0.52"
+            />
+          );
+        })}
+        <circle r="24" fill="#F59E0B" fillOpacity="0.65" />
+      </g>
+      <path d="M350 95 L356 115 L376 121 L356 127 L350 147 L344 127 L324 121 L344 115 Z" fill="#D97706" fillOpacity="0.65" />
+      <path d="M710 355 L715 370 L730 375 L715 380 L710 395 L705 380 L690 375 L705 370 Z" fill="#0F766E" fillOpacity="0.55" />
+      <circle cx="420" cy="390" r="14" fill="#F59E0B" fillOpacity="0.45" />
+      <circle cx="710" cy="95" r="12" fill="#D97706" fillOpacity="0.5" />
+    </svg>
+  );
+};
+
+/**
+ * Hero right-side backdrop image switcher: shows generated custom festival artwork when active,
+ * rich scenic vector art for New Year & Rakshabandhan, or clean herbs photo for Default.
+ */
+export const FestivalHeroBackdrop: React.FC<{
+  festivalTheme: FestivalThemeMeta;
+  isFestivalActive: boolean;
+}> = ({ festivalTheme, isFestivalActive }) => {
+  const [imgError, setImgError] = useState(false);
+
+  if (!isFestivalActive) {
+    return (
+      <img
+        src={CLINIC_ASSETS.herbsHero}
+        alt=""
+        aria-hidden="true"
+        decoding="async"
+        referrerPolicy="no-referrer"
+        className="pointer-events-none absolute right-0 top-0 -z-10 h-full w-full object-cover opacity-[0.13] md:w-[62%]"
+        style={{
+          maskImage: 'linear-gradient(90deg, transparent 0%, black 42%)',
+          WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, black 42%)',
+        }}
+      />
+    );
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute right-0 top-0 -z-10 h-full w-full md:w-[68%]"
+      style={{
+        maskImage: 'linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.48) 36%, black 74%)',
+        WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.48) 36%, black 74%)',
+      }}
+    >
+      {festivalTheme.heroImage && !imgError ? (
+        <img
+          src={festivalTheme.heroImage}
+          alt=""
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setImgError(true)}
+          className="h-full w-full object-cover opacity-[0.34] sm:opacity-[0.38] md:opacity-[0.46]"
+        />
+      ) : (
+        <div className="h-full w-full opacity-[0.62]">
+          <FestivalScenicSvgBackdrop themeId={festivalTheme.id} />
+        </div>
+      )}
+    </div>
+  );
+};
+
+/**
+ * Ornate rotating festival wreath/mandala ring rendered around the Sunshine Ayurveda circular logo orb.
+ */
+export const FestivalOrbFrame: React.FC<FestivalProps> = ({ themeId }) => {
+  if (!themeId || themeId === 'default') return null;
+
+  const paletteMap: Record<string, { primary: string; secondary: string; dot: string }> = {
+    diwali: { primary: '#D97706', secondary: '#B45309', dot: '#FEF08A' },
+    uttarayan: { primary: '#0284C7', secondary: '#EA580C', dot: '#FDE68A' },
+    holi: { primary: '#DB2777', secondary: '#9333EA', dot: '#F59E0B' },
+    navratri: { primary: '#DC2626', secondary: '#D97706', dot: '#FED7AA' },
+    christmas: { primary: '#15803D', secondary: '#B91C1C', dot: '#FBBF24' },
+    janmashtami: { primary: '#1D4ED8', secondary: '#0F766E', dot: '#FDE68A' },
+    rakshabandhan: { primary: '#991B1B', secondary: '#D97706', dot: '#FDE68A' },
+    'new-year': { primary: '#0F766E', secondary: '#D97706', dot: '#FEF3C7' },
+  };
+  const pal = paletteMap[themeId] || paletteMap.diwali;
+
+  return (
+    <svg
+      viewBox="0 0 240 240"
+      aria-hidden="true"
+      className="fest-orb-spin pointer-events-none absolute -inset-4 h-[calc(100%+2rem)] w-[calc(100%+2rem)] sm:-inset-5 sm:h-[calc(100%+2.5rem)] sm:w-[calc(100%+2.5rem)]"
+    >
+      <circle
+        cx="120"
+        cy="120"
+        r="112"
+        fill="none"
+        stroke={pal.primary}
+        strokeWidth="1.8"
+        strokeDasharray="6 6"
+        opacity="0.7"
+      />
+      <circle
+        cx="120"
+        cy="120"
+        r="105"
+        fill="none"
+        stroke={pal.secondary}
+        strokeWidth="1.2"
+        opacity="0.5"
+      />
+      {Array.from({ length: 16 }).map((_, idx) => {
+        const angle = idx * 22.5;
+        const isMajor = idx % 2 === 0;
+        return (
+          <g key={idx} transform={`rotate(${angle} 120 120)`}>
+            {isMajor ? (
+              <path
+                d="M120 3 L124 11 L120 18 L116 11 Z"
+                fill={pal.primary}
+                opacity="0.9"
+              />
+            ) : (
+              <circle cx="120" cy="11" r="3.5" fill={pal.secondary} opacity="0.88" />
+            )}
+            <circle cx="120" cy="11" r="1.4" fill={pal.dot} />
+          </g>
+        );
+      })}
+    </svg>
+  );
+};
+
+/**
+ * Top Festive Garland / Toran strip rendered right at the top edge of Hero with silk scalloped cord.
  */
 export const FestivalTopGarland: React.FC<FestivalProps> = ({ themeId }) => {
   if (!themeId || themeId === 'default') return null;
@@ -138,18 +353,31 @@ export const FestivalTopGarland: React.FC<FestivalProps> = ({ themeId }) => {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none relative w-full overflow-hidden py-1.5"
+      className="pointer-events-none relative w-full overflow-hidden pt-1 pb-2"
     >
-      <div className="mx-auto flex max-w-[1220px] items-center justify-around gap-3 px-2 opacity-85">
+      <svg
+        viewBox="0 0 1200 18"
+        preserveAspectRatio="none"
+        className="absolute inset-x-0 top-0 h-3.5 w-full opacity-75"
+      >
+        <path
+          d="M0 3 Q 75 16, 150 3 T 300 3 T 450 3 T 600 3 T 750 3 T 900 3 T 1050 3 T 1200 3"
+          fill="none"
+          stroke="var(--fest-btn-border, #cb8d36)"
+          strokeWidth="2.2"
+        />
+      </svg>
+      <div className="relative mx-auto flex max-w-[1220px] items-center justify-around gap-3 px-2 pt-1.5 opacity-95">
         {items.map((idx) => (
           <div
             key={idx}
-            className={`flex shrink-0 items-center justify-center ${idx >= 6 ? 'hidden sm:flex' : ''}`}
+            className={`fest-sway flex shrink-0 items-center justify-center ${idx >= 6 ? 'hidden sm:flex' : ''}`}
+            style={{ animationDelay: `${(idx % 4) * 0.45}s` }}
           >
             <FestivalRichElement
               themeId={themeId}
               variant={idx}
-              className="h-6 w-6 sm:h-7 sm:w-7"
+              className="h-6 w-6 sm:h-7 sm:w-7 drop-shadow-xs"
             />
           </div>
         ))}
@@ -169,31 +397,29 @@ export const FestivalAmbientLayer: React.FC<FestivalProps> = ({ themeId }) => {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-10 overflow-hidden"
     >
-      <div
-        className="fest-float absolute left-3 top-[22%] opacity-[0.22] sm:left-6 sm:opacity-[0.3]"
-      >
+      <div className="fest-float absolute left-3 top-[22%] opacity-[0.26] sm:left-6 sm:opacity-[0.36]">
         <FestivalRichElement themeId={themeId} variant={0} className="h-10 w-10 sm:h-12 sm:w-12" />
       </div>
       <div
-        className="fest-sway absolute right-3 top-[32%] opacity-[0.22] sm:right-8 sm:opacity-[0.3]"
+        className="fest-sway absolute right-3 top-[32%] opacity-[0.26] sm:right-8 sm:opacity-[0.36]"
         style={{ animationDelay: '1.1s' }}
       >
         <FestivalRichElement themeId={themeId} variant={1} className="h-10 w-10 sm:h-14 sm:w-14" />
       </div>
       <div
-        className="fest-twinkle absolute left-4 top-[58%] hidden opacity-[0.26] md:block"
+        className="fest-twinkle absolute left-4 top-[58%] hidden opacity-[0.32] md:block"
         style={{ animationDelay: '0.6s' }}
       >
         <FestivalRichElement themeId={themeId} variant={2} className="h-11 w-11" />
       </div>
       <div
-        className="fest-float absolute right-5 top-[66%] hidden opacity-[0.26] md:block"
+        className="fest-float absolute right-5 top-[66%] hidden opacity-[0.32] md:block"
         style={{ animationDelay: '1.8s' }}
       >
         <FestivalRichElement themeId={themeId} variant={3} className="h-11 w-11" />
       </div>
       <div
-        className="fest-sway absolute bottom-[14%] left-3 opacity-[0.2] sm:left-7 sm:opacity-[0.26]"
+        className="fest-sway absolute bottom-[14%] left-3 opacity-[0.24] sm:left-7 sm:opacity-[0.32]"
         style={{ animationDelay: '2.2s' }}
       >
         <FestivalRichElement themeId={themeId} variant={1} className="h-9 w-9 sm:h-11 sm:w-11" />
@@ -211,17 +437,18 @@ export const FestivalSectionDivider: React.FC<FestivalProps> = ({ themeId }) => 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none flex items-center justify-center gap-3 py-2 opacity-80"
+      className="pointer-events-none flex items-center justify-center gap-3 py-2.5 opacity-90"
     >
       <span
-        className="h-px w-20 sm:w-32"
-        style={{ background: 'linear-gradient(90deg, transparent, var(--fest-border))' }}
+        className="h-px w-20 sm:w-36"
+        style={{ background: 'linear-gradient(90deg, transparent, var(--fest-btn-border, var(--fest-border)))' }}
       />
       <FestivalRichElement themeId={themeId} variant={0} className="h-6 w-6 shrink-0" />
       <FestivalRichElement themeId={themeId} variant={1} className="h-5 w-5 shrink-0" />
+      <FestivalRichElement themeId={themeId} variant={2} className="h-6 w-6 shrink-0" />
       <span
-        className="h-px w-20 sm:w-32"
-        style={{ background: 'linear-gradient(270deg, transparent, var(--fest-border))' }}
+        className="h-px w-20 sm:w-36"
+        style={{ background: 'linear-gradient(270deg, transparent, var(--fest-btn-border, var(--fest-border)))' }}
       />
     </div>
   );

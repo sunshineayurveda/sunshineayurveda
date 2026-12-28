@@ -1,17 +1,24 @@
 import React from 'react';
 import { Calendar } from 'lucide-react';
 import { DOCTORS, FOUNDERS, UI_STRINGS, pickText } from '../data/clinicData';
-import type { DoctorProfile, Lang } from '../types';
+import type { DoctorProfile, FestivalThemeId, Lang } from '../types';
+import { FestivalRichElement } from './FestivalElements';
+import { FestivalMotif } from './FestivalMotif';
 
 interface TeamSectionProps {
   lang: Lang;
+  festivalThemeId?: FestivalThemeId | string;
+  showFestElements?: boolean;
   onSelectDoctorToBook: (doctor: DoctorProfile) => void;
 }
 
 export const TeamSection: React.FC<TeamSectionProps> = ({
   lang,
+  festivalThemeId = 'default',
+  showFestElements = false,
   onSelectDoctorToBook,
 }) => {
+  const isFestivalActive = festivalThemeId !== 'default';
 
   return (
     <section
@@ -50,7 +57,11 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
             aria-hidden="true"
           >
             <span className="h-px w-[38%] bg-gradient-to-r from-transparent to-current opacity-65" />
-            <span className="h-2 w-2 rotate-45 bg-current" />
+            {showFestElements ? (
+              <FestivalRichElement themeId={festivalThemeId} variant={0} className="h-6 w-6 shrink-0" />
+            ) : (
+              <span className="h-2 w-2 rotate-45 bg-current" />
+            )}
             <span className="h-px w-[38%] bg-gradient-to-l from-transparent to-current opacity-65" />
           </div>
         </div>
@@ -61,12 +72,20 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
 
         {/* Doctor Profile Cards */}
         <div className="mx-auto mt-5 grid max-w-[820px] grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
-          {DOCTORS.map((doc) => (
+          {DOCTORS.map((doc, idx) => (
             <article
               key={doc.id}
-              className="group flex h-full flex-row items-center gap-3.5 rounded-2xl bg-white p-3.5 text-left text-[#143f34] sm:flex-col sm:gap-3 sm:p-4 sm:text-center"
+              className="fest-card relative group flex h-full flex-row items-center gap-3.5 rounded-2xl bg-white p-3.5 text-left text-[#143f34] sm:flex-col sm:gap-3 sm:p-4 sm:text-center"
             >
-              <div className="aspect-square w-20 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e8] min-[380px]:w-24 sm:w-full">
+              {showFestElements && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-2.5 top-2.5 opacity-80 sm:right-3 sm:top-3"
+                >
+                  <FestivalRichElement themeId={festivalThemeId} variant={idx} className="h-6 w-6" />
+                </div>
+              )}
+              <div className="fest-photo-frame aspect-square w-20 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e8] min-[380px]:w-24 sm:w-full">
                 <img
                   src={doc.teamPhoto}
                   alt={doc.displayName}
@@ -90,8 +109,14 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectDoctorToBook(doc)}
-                    className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:w-full sm:max-w-[230px] sm:px-5 sm:text-sm"
+                    className="fest-cta-btn inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:w-full sm:max-w-[230px] sm:px-5 sm:text-sm"
                   >
+                    {isFestivalActive && (
+                      <FestivalMotif
+                        themeId={festivalThemeId}
+                        className="h-3.5 w-3.5 shrink-0 text-[#fde68a]"
+                      />
+                    )}
                     <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
                     {pickText(UI_STRINGS.team.bookWith, lang)}
                   </button>

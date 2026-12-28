@@ -1101,6 +1101,7 @@ const FESTIVAL_THEMES = [
     orbBorder: '#c9a66b',
     swatchTop: '#8f1d1d',
     swatchBottom: '#e5f1e7',
+    heroImage: './assets/fest-christmas.jpg',
   },
   {
     id: 'new-year',
@@ -1123,6 +1124,7 @@ const FESTIVAL_THEMES = [
     orbBorder: '#d6b15e',
     swatchTop: '#0f342d',
     swatchBottom: '#f4e7c3',
+    heroImage: './assets/fest-new-year.jpg',
   },
   {
     id: 'uttarayan',
@@ -1145,6 +1147,7 @@ const FESTIVAL_THEMES = [
     orbBorder: '#d89b44',
     swatchTop: '#0c4a6e',
     swatchBottom: '#e3f1fb',
+    heroImage: './assets/fest-uttarayan.jpg',
   },
   {
     id: 'holi',
@@ -1167,6 +1170,7 @@ const FESTIVAL_THEMES = [
     orbBorder: '#d889ad',
     swatchTop: '#7a1f54',
     swatchBottom: '#fbe7f0',
+    heroImage: './assets/fest-holi.jpg',
   },
   {
     id: 'rakshabandhan',
@@ -1189,6 +1193,7 @@ const FESTIVAL_THEMES = [
     orbBorder: '#d89b72',
     swatchTop: '#7a2030',
     swatchBottom: '#fae8e3',
+    heroImage: './assets/fest-rakshabandhan.jpg',
   },
   {
     id: 'janmashtami',
@@ -1211,6 +1216,7 @@ const FESTIVAL_THEMES = [
     orbBorder: '#cbb05e',
     swatchTop: '#173558',
     swatchBottom: '#e5f1f4',
+    heroImage: './assets/fest-janmashtami.jpg',
   },
   {
     id: 'navratri',
@@ -1233,6 +1239,7 @@ const FESTIVAL_THEMES = [
     orbBorder: '#dc9348',
     swatchTop: '#8c2818',
     swatchBottom: '#fbe8d4',
+    heroImage: './assets/fest-navratri.jpg',
   },
   {
     id: 'diwali',
@@ -1255,6 +1262,7 @@ const FESTIVAL_THEMES = [
     orbBorder: '#d9a441',
     swatchTop: '#6b2a0e',
     swatchBottom: '#faebc4',
+    heroImage: './assets/fest-diwali.jpg',
   },
 ];
 

@@ -166,24 +166,72 @@
     }
   }
 
+  function renderFestivalHeroBackdrop(festivalTheme, isFestivalActive) {
+    if (!isFestivalActive || !festivalTheme.heroImage) {
+      return `<img src="${CLINIC_ASSETS.herbsHero}" alt="" aria-hidden="true" decoding="async" referrerpolicy="no-referrer" class="pointer-events-none absolute right-0 top-0 -z-10 h-full w-full object-cover opacity-[0.13] md:w-[62%]" style="mask-image: linear-gradient(90deg, transparent 0%, black 42%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 42%);" />`;
+    }
+    return `
+      <div aria-hidden="true" class="pointer-events-none absolute right-0 top-0 -z-10 h-full w-full md:w-[68%]" style="mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.48) 36%, black 74%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,0.48) 36%, black 74%);">
+        <img src="${escapeHtml(festivalTheme.heroImage)}" alt="" decoding="async" referrerpolicy="no-referrer" class="h-full w-full object-cover opacity-[0.34] sm:opacity-[0.38] md:opacity-[0.46]" />
+      </div>
+    `;
+  }
+
+  function renderFestivalOrbFrame(themeId) {
+    if (!themeId || themeId === 'default') return '';
+    const paletteMap = {
+      diwali: { primary: '#D97706', secondary: '#B45309', dot: '#FEF08A' },
+      uttarayan: { primary: '#0284C7', secondary: '#EA580C', dot: '#FDE68A' },
+      holi: { primary: '#DB2777', secondary: '#9333EA', dot: '#F59E0B' },
+      navratri: { primary: '#DC2626', secondary: '#D97706', dot: '#FED7AA' },
+      christmas: { primary: '#15803D', secondary: '#B91C1C', dot: '#FBBF24' },
+      janmashtami: { primary: '#1D4ED8', secondary: '#0F766E', dot: '#FDE68A' },
+      rakshabandhan: { primary: '#991B1B', secondary: '#D97706', dot: '#FDE68A' },
+      'new-year': { primary: '#0F766E', secondary: '#D97706', dot: '#FEF3C7' },
+    };
+    const pal = paletteMap[themeId] || paletteMap.diwali;
+    const spokes = [];
+    for (let idx = 0; idx < 16; idx++) {
+      const angle = idx * 22.5;
+      const shape = idx % 2 === 0
+        ? `<path d="M120 3 L124 11 L120 18 L116 11 Z" fill="${pal.primary}" opacity="0.9" />`
+        : `<circle cx="120" cy="11" r="3.5" fill="${pal.secondary}" opacity="0.88" />`;
+      spokes.push(`<g transform="rotate(${angle} 120 120)">${shape}<circle cx="120" cy="11" r="1.4" fill="${pal.dot}" /></g>`);
+    }
+    return `
+      <svg viewBox="0 0 240 240" aria-hidden="true" class="fest-orb-spin pointer-events-none absolute -inset-4 h-[calc(100%+2rem)] w-[calc(100%+2rem)] sm:-inset-5 sm:h-[calc(100%+2.5rem)] sm:w-[calc(100%+2.5rem)]">
+        <circle cx="120" cy="120" r="112" fill="none" stroke="${pal.primary}" stroke-width="1.8" stroke-dasharray="6 6" opacity="0.7" />
+        <circle cx="120" cy="120" r="105" fill="none" stroke="${pal.secondary}" stroke-width="1.2" opacity="0.5" />
+        ${spokes.join('')}
+      </svg>
+    `;
+  }
+
   function renderFestivalTopGarland(themeId) {
     if (!themeId || themeId === 'default') return '';
     const cells = [];
     for (let i = 0; i < 12; i++) {
-      cells.push(`<div class="flex shrink-0 items-center justify-center ${i >= 6 ? 'hidden sm:flex' : ''}">${renderFestivalRichElement(themeId, i, 'h-6 w-6 sm:h-7 sm:w-7')}</div>`);
+      cells.push(`<div class="fest-sway flex shrink-0 items-center justify-center ${i >= 6 ? 'hidden sm:flex' : ''}" style="animation-delay: ${(i % 4) * 0.45}s;">${renderFestivalRichElement(themeId, i, 'h-6 w-6 sm:h-7 sm:w-7 drop-shadow-xs')}</div>`);
     }
-    return `<div aria-hidden="true" class="pointer-events-none relative w-full overflow-hidden py-1.5"><div class="mx-auto flex max-w-[1220px] items-center justify-around gap-3 px-2 opacity-85">${cells.join('')}</div></div>`;
+    return `
+      <div aria-hidden="true" class="pointer-events-none relative w-full overflow-hidden pt-1 pb-2">
+        <svg viewBox="0 0 1200 18" preserveAspectRatio="none" class="absolute inset-x-0 top-0 h-3.5 w-full opacity-75">
+          <path d="M0 3 Q 75 16, 150 3 T 300 3 T 450 3 T 600 3 T 750 3 T 900 3 T 1050 3 T 1200 3" fill="none" stroke="var(--fest-btn-border, #cb8d36)" stroke-width="2.2" />
+        </svg>
+        <div class="relative mx-auto flex max-w-[1220px] items-center justify-around gap-3 px-2 pt-1.5 opacity-95">${cells.join('')}</div>
+      </div>
+    `;
   }
 
   function renderFestivalAmbientLayer(themeId) {
     if (!themeId || themeId === 'default') return '';
     return `
       <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-10 overflow-hidden">
-        <div class="fest-float absolute left-3 top-[22%] opacity-[0.22] sm:left-6 sm:opacity-[0.3]">${renderFestivalRichElement(themeId, 0, 'h-10 w-10 sm:h-12 sm:w-12')}</div>
-        <div class="fest-sway absolute right-3 top-[32%] opacity-[0.22] sm:right-8 sm:opacity-[0.3]" style="animation-delay: 1.1s;">${renderFestivalRichElement(themeId, 1, 'h-10 w-10 sm:h-14 sm:w-14')}</div>
-        <div class="fest-twinkle absolute left-4 top-[58%] hidden opacity-[0.26] md:block" style="animation-delay: 0.6s;">${renderFestivalRichElement(themeId, 2, 'h-11 w-11')}</div>
-        <div class="fest-float absolute right-5 top-[66%] hidden opacity-[0.26] md:block" style="animation-delay: 1.8s;">${renderFestivalRichElement(themeId, 3, 'h-11 w-11')}</div>
-        <div class="fest-sway absolute bottom-[14%] left-3 opacity-[0.2] sm:left-7 sm:opacity-[0.26]" style="animation-delay: 2.2s;">${renderFestivalRichElement(themeId, 1, 'h-9 w-9 sm:h-11 sm:w-11')}</div>
+        <div class="fest-float absolute left-3 top-[22%] opacity-[0.26] sm:left-6 sm:opacity-[0.36]">${renderFestivalRichElement(themeId, 0, 'h-10 w-10 sm:h-12 sm:w-12')}</div>
+        <div class="fest-sway absolute right-3 top-[32%] opacity-[0.26] sm:right-8 sm:opacity-[0.36]" style="animation-delay: 1.1s;">${renderFestivalRichElement(themeId, 1, 'h-10 w-10 sm:h-14 sm:w-14')}</div>
+        <div class="fest-twinkle absolute left-4 top-[58%] hidden opacity-[0.32] md:block" style="animation-delay: 0.6s;">${renderFestivalRichElement(themeId, 2, 'h-11 w-11')}</div>
+        <div class="fest-float absolute right-5 top-[66%] hidden opacity-[0.32] md:block" style="animation-delay: 1.8s;">${renderFestivalRichElement(themeId, 3, 'h-11 w-11')}</div>
+        <div class="fest-sway absolute bottom-[14%] left-3 opacity-[0.24] sm:left-7 sm:opacity-[0.32]" style="animation-delay: 2.2s;">${renderFestivalRichElement(themeId, 1, 'h-9 w-9 sm:h-11 sm:w-11')}</div>
       </div>
     `;
   }
@@ -191,11 +239,12 @@
   function renderFestivalSectionDivider(themeId) {
     if (!themeId || themeId === 'default') return '';
     return `
-      <div aria-hidden="true" class="pointer-events-none flex items-center justify-center gap-3 py-2 opacity-80">
-        <span class="h-px w-20 sm:w-32" style="background: linear-gradient(90deg, transparent, var(--fest-border));"></span>
+      <div aria-hidden="true" class="pointer-events-none flex items-center justify-center gap-3 py-2.5 opacity-90">
+        <span class="h-px w-20 sm:w-36" style="background: linear-gradient(90deg, transparent, var(--fest-btn-border, var(--fest-border)));"></span>
         ${renderFestivalRichElement(themeId, 0, 'h-6 w-6 shrink-0')}
         ${renderFestivalRichElement(themeId, 1, 'h-5 w-5 shrink-0')}
-        <span class="h-px w-20 sm:w-32" style="background: linear-gradient(270deg, transparent, var(--fest-border));"></span>
+        ${renderFestivalRichElement(themeId, 2, 'h-6 w-6 shrink-0')}
+        <span class="h-px w-20 sm:w-36" style="background: linear-gradient(270deg, transparent, var(--fest-btn-border, var(--fest-border)));"></span>
       </div>
     `;
   }
@@ -1002,8 +1051,8 @@
           </nav>
           <div class="flex shrink-0 items-center gap-2 sm:gap-2.5">
             ${renderPWAInstallBtn('header')}
-            <a href="tel:+91${config.primaryPhone}" aria-label="${escapeHtml(t(UI_STRINGS.nav.call, lang))}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#155340] px-3 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:min-h-[42px] sm:gap-2 sm:px-4 sm:text-sm">
-              ${ICONS.phone}<span class="hidden min-[380px]:inline">${t(UI_STRINGS.nav.call, lang)}</span>
+            <a href="tel:+91${config.primaryPhone}" aria-label="${escapeHtml(t(UI_STRINGS.nav.call, lang))}" class="fest-cta-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#155340] px-3 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:min-h-[42px] sm:gap-2 sm:px-4 sm:text-sm">
+              ${isFestivalActive ? renderFestivalMotif(festivalTheme.id, 'h-3.5 w-3.5 shrink-0 text-[#fde68a]') : ''}${ICONS.phone}<span class="hidden min-[380px]:inline">${t(UI_STRINGS.nav.call, lang)}</span>
             </a>
             <button type="button" data-action="toggle-menu" aria-label="Toggle menu" class="inline-flex h-[40px] w-[40px] items-center justify-center rounded-xl border border-[#d6ccb4] bg-[#fffcf6] text-[#143f34] sm:h-[42px] sm:w-[42px] lg:hidden">
               ${state.mobileMenuOpen ? ICONS.x : ICONS.menu}
@@ -1027,7 +1076,7 @@
       </header>
 
       <main id="home" class="relative isolate overflow-hidden border-b" style="background: ${festivalTheme.heroBackground}; border-color: ${festivalTheme.headerBorder};">
-        <img src="${CLINIC_ASSETS.herbsHero}" alt="" aria-hidden="true" class="pointer-events-none absolute right-0 top-0 -z-10 h-full w-full object-cover opacity-[0.13] md:w-[62%]" style="mask-image: linear-gradient(90deg, transparent 0%, black 42%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 42%);" />
+        ${renderFestivalHeroBackdrop(festivalTheme, isFestivalActive)}
         ${isFestivalActive && config.festivalElements !== false ? `
           ${renderFestivalTopGarland(festivalTheme.id)}
           <div aria-hidden="true" class="fest-float pointer-events-none absolute right-6 top-10 -z-10 opacity-[0.28] md:right-12 md:opacity-[0.38]">
@@ -1052,8 +1101,9 @@
               </div>
             </div>
 
-            <div class="mx-auto mb-4 flex h-32 w-32 items-center justify-center rounded-full border bg-white p-3.5 hero-orb-ring lg:hidden" style="border-color: ${festivalTheme.orbBorder};">
-              <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda Clinic" class="h-full w-full object-contain" />
+            <div class="relative mx-auto mb-5 mt-1 flex h-32 w-32 items-center justify-center rounded-full border bg-white p-3.5 hero-orb-ring lg:hidden" style="border-color: ${festivalTheme.orbBorder};">
+              ${isFestivalActive && config.festivalElements !== false ? renderFestivalOrbFrame(festivalTheme.id) : ''}
+              <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda Clinic" class="relative z-10 h-full w-full object-contain" />
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
@@ -1066,7 +1116,7 @@
               ` : ''}
             </div>
 
-            <div class="mt-2.5 max-w-xl rounded-2xl border border-[#e5dac2] bg-white/70 p-3.5 backdrop-blur-xs">
+            <div class="fest-card mt-2.5 max-w-xl rounded-2xl border border-[#e5dac2] bg-white/85 p-3.5 backdrop-blur-sm">
               <div class="flex items-start gap-2.5 text-[14px] leading-relaxed text-[#2c4a3f]">
                 ${ICONS.mapPin}
                 <div class="min-w-0 flex-1">
@@ -1097,10 +1147,10 @@
             <p class="mt-2.5 max-w-xl text-[15px] leading-[1.65] text-[#3f594e] sm:text-[17px]">${t(UI_STRINGS.hero.subtitle, lang)}</p>
 
             <div class="mt-4 flex flex-wrap items-center gap-2.5 sm:gap-3">
-              <a href="#book" class="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:min-h-[48px] sm:px-6 sm:text-[15px]">
-                ${t(UI_STRINGS.hero.bookBtn, lang)} ${ICONS.extMd}
+              <a href="#book" class="fest-cta-btn inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:min-h-[48px] sm:px-6 sm:text-[15px]">
+                ${isFestivalActive ? renderFestivalMotif(festivalTheme.id, 'h-4 w-4 shrink-0 text-[#fde68a]') : ''}${t(UI_STRINGS.hero.bookBtn, lang)} ${ICONS.extMd}
               </a>
-              <a href="${waDirect}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#b7c8bc] bg-white/90 px-4 py-3 text-sm font-semibold text-[#155340] whitespace-nowrap shrink-0 transition-colors hover:border-[#155340] hover:bg-white sm:min-h-[48px] sm:px-5 sm:text-[15px]">
+              <a href="${waDirect}" target="_blank" rel="noopener noreferrer" class="fest-outline-btn inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#b7c8bc] bg-white/90 px-4 py-3 text-sm font-semibold text-[#155340] whitespace-nowrap shrink-0 transition-colors hover:border-[#155340] hover:bg-white sm:min-h-[48px] sm:px-5 sm:text-[15px]">
                 ${ICONS.wa} WhatsApp
               </a>
               <button type="button" data-action="open-dosha" class="inline-flex min-h-[46px] items-center px-2 text-sm font-semibold text-[#8c440e] underline underline-offset-4 whitespace-nowrap shrink-0 transition-colors hover:text-[#663109] sm:min-h-[48px] sm:px-3 sm:text-[15px]">
@@ -1114,8 +1164,9 @@
           </div>
 
           <div class="hidden items-center justify-center lg:flex">
-            <div class="flex aspect-square w-full max-w-[340px] items-center justify-center rounded-full border bg-white p-7 hero-orb-ring" style="border-color: ${festivalTheme.orbBorder};">
-              <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda Clinic emblem" class="h-full w-full object-contain" />
+            <div class="relative flex aspect-square w-full max-w-[340px] items-center justify-center rounded-full border bg-white/95 p-7 hero-orb-ring" style="border-color: ${festivalTheme.orbBorder};">
+              ${isFestivalActive && config.festivalElements !== false ? renderFestivalOrbFrame(festivalTheme.id) : ''}
+              <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda Clinic emblem" class="relative z-10 h-full w-full object-contain" />
             </div>
           </div>
         </div>
@@ -1124,7 +1175,10 @@
   }
 
   function renderTeam() {
-    const { lang } = state;
+    const { lang, config } = state;
+    const festivalTheme = getFestivalTheme(config.festivalTheme);
+    const isFestivalActive = festivalTheme.id !== 'default';
+    const showFestElements = isFestivalActive && config.festivalElements !== false;
     return `
       <section id="team" class="px-4 py-9 text-center text-white md:px-8 md:py-11" style="background: var(--fest-team-bg, radial-gradient(ellipse at 50% 0%, #1a5142 0%, #0a372e 72%));">
         <div class="mx-auto max-w-[1060px]">
@@ -1137,7 +1191,7 @@
             </div>
             <div class="mt-3.5 flex items-center justify-center gap-3" style="color: var(--fest-team-gold, #e2bf7b);" aria-hidden="true">
               <span class="h-px w-[38%] bg-gradient-to-r from-transparent to-current opacity-65"></span>
-              <span class="h-2 w-2 rotate-45 bg-current"></span>
+              ${showFestElements ? renderFestivalRichElement(festivalTheme.id, 0, 'h-6 w-6 shrink-0') : '<span class="h-2 w-2 rotate-45 bg-current"></span>'}
               <span class="h-px w-[38%] bg-gradient-to-l from-transparent to-current opacity-65"></span>
             </div>
           </div>
@@ -1145,17 +1199,18 @@
           <h2 class="mt-5 text-[clamp(1.7rem,3vw,2.45rem)] font-bold text-white">${t(UI_STRINGS.team.heading, lang)}</h2>
 
           <div class="mx-auto mt-5 grid max-w-[820px] grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
-            ${DOCTORS.map((doc) => `
-              <article class="group flex h-full flex-row items-center gap-3.5 rounded-2xl bg-white p-3.5 text-left text-[#143f34] sm:flex-col sm:gap-3 sm:p-4 sm:text-center">
-                <div class="aspect-square w-20 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e8] min-[380px]:w-24 sm:w-full">
+            ${DOCTORS.map((doc, idx) => `
+              <article class="fest-card relative group flex h-full flex-row items-center gap-3.5 rounded-2xl bg-white p-3.5 text-left text-[#143f34] sm:flex-col sm:gap-3 sm:p-4 sm:text-center">
+                ${showFestElements ? `<div aria-hidden="true" class="pointer-events-none absolute right-2.5 top-2.5 opacity-80 sm:right-3 sm:top-3">${renderFestivalRichElement(festivalTheme.id, idx, 'h-6 w-6')}</div>` : ''}
+                <div class="fest-photo-frame aspect-square w-20 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e8] min-[380px]:w-24 sm:w-full">
                   <img src="${doc.teamPhoto}" alt="${doc.displayName}" loading="lazy" decoding="async" class="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.03]" />
                 </div>
                 <div class="flex min-w-0 flex-1 flex-col sm:w-full sm:items-center sm:pt-2 sm:pb-1">
                   <h3 class="font-display text-base font-bold leading-snug break-words text-[#143f34] min-[380px]:text-lg sm:text-2xl">${doc.firstName} <span class="italic font-semibold">${doc.lastName}</span></h3>
                   <p class="mt-1 text-xs font-medium break-words text-[#52685a] tabular-nums sm:text-sm">${doc.degree} · <span class="text-[#924811]">${doc.registration}</span></p>
                   <div class="mt-3 flex items-center sm:mt-4 sm:w-full sm:justify-center">
-                    <button type="button" data-action="book-doctor" data-id="${doc.id}" class="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:w-full sm:max-w-[230px] sm:px-5 sm:text-sm">
-                      ${ICONS.cal} ${t(UI_STRINGS.team.bookWith, lang)}
+                    <button type="button" data-action="book-doctor" data-id="${doc.id}" class="fest-cta-btn inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:w-full sm:max-w-[230px] sm:px-5 sm:text-sm">
+                      ${isFestivalActive ? renderFestivalMotif(festivalTheme.id, 'h-3.5 w-3.5 shrink-0 text-[#fde68a]') : ''}${ICONS.cal} ${t(UI_STRINGS.team.bookWith, lang)}
                     </button>
                   </div>
                 </div>
@@ -1173,7 +1228,7 @@
     const extended = TREATMENTS.filter((tItem) => !tItem.isCoreCard);
 
     return `
-      <section id="care" class="bg-[#fffdf8] px-4 py-9 md:px-8 md:py-11">
+      <section id="care" class="fest-section-pattern bg-[#fffdf8] px-4 py-9 md:px-8 md:py-11">
         <div class="mx-auto max-w-[1220px]">
           <div class="mx-auto max-w-2xl text-center">
             <h2 class="text-[clamp(1.7rem,3vw,2.45rem)] font-bold leading-tight text-[#143f34]">${t(UI_STRINGS.care.heading, lang)}</h2>
@@ -1186,10 +1241,10 @@
                 const px = `${(idx % 3) * 50}%`;
                 const py = `${Math.floor(idx / 3) * 100}%`;
                 return `
-                  <button type="button" data-action="view-treatment" data-id="${item.id}" class="group flex flex-col items-center rounded-2xl border border-[#ede4d1] bg-white p-3 pb-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-[#cb8d36]">
+                  <button type="button" data-action="view-treatment" data-id="${item.id}" class="fest-card group flex flex-col items-center rounded-2xl border border-[#ede4d1] bg-white p-3 pb-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-[#cb8d36]">
                     ${item.image
-                      ? `<img src="${item.image}" alt="${escapeHtml(t(item.title, lang))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="aspect-square w-full rounded-xl bg-[#fff7eb] object-cover" />`
-                      : `<div class="treatment-sprite aspect-square w-full rounded-xl bg-[#fff7eb]" style="background-image: url(${CLINIC_ASSETS.careSprite}); background-position: ${px} ${py};" aria-hidden="true"></div>`}
+                      ? `<img src="${item.image}" alt="${escapeHtml(t(item.title, lang))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="fest-photo-frame aspect-square w-full rounded-xl bg-[#fff7eb] object-cover" />`
+                      : `<div class="fest-photo-frame treatment-sprite aspect-square w-full rounded-xl bg-[#fff7eb]" style="background-image: url(${CLINIC_ASSETS.careSprite}); background-position: ${px} ${py};" aria-hidden="true"></div>`}
                     <span class="mt-3 text-[15px] font-semibold leading-snug text-[#143f34] group-hover:text-[#a95512]">${t(item.title, lang)}</span>
                     <span class="mt-1 text-xs font-medium text-[#708074]">${lang === 'en' ? 'View guide →' : lang === 'hi' ? 'विवरण देखें →' : 'માહિતી જુઓ →'}</span>
                   </button>
@@ -1200,7 +1255,7 @@
           ${extended.length ? `
             <div class="mt-4 grid grid-cols-1 gap-3 md:gap-4">
               ${extended.map((item) => `
-                <button type="button" data-action="view-treatment" data-id="${item.id}" class="group flex h-full flex-col justify-between rounded-2xl border border-[#e6decb] bg-[#f8f5ec] p-4 text-left transition-colors hover:border-[#cb8d36] hover:bg-white">
+                <button type="button" data-action="view-treatment" data-id="${item.id}" class="fest-card group flex h-full flex-col justify-between rounded-2xl border border-[#e6decb] bg-[#f8f5ec] p-4 text-left transition-colors hover:border-[#cb8d36] hover:bg-white">
                   <div>
                     <div class="flex items-center justify-between gap-2">
                       <h3 class="text-[17px] font-bold text-[#143f34] group-hover:text-[#a95512]">${t(item.title, lang)}</h3>
@@ -1220,9 +1275,9 @@
   function renderPulse() {
     const { lang } = state;
     return `
-      <section id="pulse" class="border-y border-[#eadfca] bg-[#f7f3e8] px-4 py-9 md:px-8 md:py-11">
+      <section id="pulse" class="fest-section-pattern border-y border-[#eadfca] bg-[#f7f3e8] px-4 py-9 md:px-8 md:py-11">
         <div class="mx-auto grid max-w-[1220px] grid-cols-1 items-stretch gap-6 lg:grid-cols-2 lg:gap-9">
-          <div class="overflow-hidden rounded-2xl border border-[#e3d9c3] bg-white">
+          <div class="fest-photo-frame relative overflow-hidden rounded-2xl border border-[#e3d9c3] bg-white">
             <img src="${CLINIC_ASSETS.pulseImg}" alt="Traditional Ayurvedic Nadi Parikshan" loading="lazy" decoding="async" class="h-full w-full object-cover aspect-[3/2] lg:aspect-auto" />
           </div>
           <div class="flex flex-col justify-center">
@@ -1266,7 +1321,7 @@
     };
 
     return `
-      <section id="wellness" class="bg-[#fffcf6] px-4 py-9 md:px-8 md:py-11">
+      <section id="wellness" class="fest-section-pattern bg-[#fffcf6] px-4 py-9 md:px-8 md:py-11">
         <div class="mx-auto max-w-[1060px]">
           <div class="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
             <div>
@@ -1280,7 +1335,7 @@
           </div>
 
           ${wellnessTab === 'dosha' ? `
-            <div class="mt-5 rounded-2xl border border-[#e5dac2] bg-white p-4 sm:p-6">
+            <div class="fest-card mt-5 rounded-2xl border border-[#e5dac2] bg-white p-4 sm:p-6">
               ${!quizComplete ? `
                 <div>
                   <div class="flex items-center justify-between gap-4 text-sm text-[#4f675b]">
@@ -1316,10 +1371,10 @@
                       ${dom.tips.map((tip, i) => `<p class="leading-relaxed">${i + 1}. ${t(tip, lang)}</p>`).join('')}
                     </div>
                     <div class="mt-4 flex flex-wrap items-center gap-3">
-                      <button type="button" data-action="attach-dosha" class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#103e32]">
-                        ${lang === 'en' ? 'Attach Result to Booking' : lang === 'hi' ? 'परिणाम बुकिंग में जोड़ें' : 'પરિણામ બુકિંગમાં જોડો'} ${ICONS.arrowRight}
+                      <button type="button" data-action="attach-dosha" class="fest-cta-btn inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#103e32]">
+                        ${(state.config.festivalTheme || 'default') !== 'default' ? renderFestivalMotif(state.config.festivalTheme, 'h-4 w-4 shrink-0 text-[#fde68a]') : ''}${lang === 'en' ? 'Attach Result to Booking' : lang === 'hi' ? 'परिणाम बुकिंग में जोड़ें' : 'પરિણામ બુકિંગમાં જોડો'} ${ICONS.arrowRight}
                       </button>
-                      <button type="button" data-action="reset-dosha" class="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#d6ccb4] px-4 py-2 text-sm font-medium text-[#355348] hover:bg-[#f4efe2]">
+                      <button type="button" data-action="reset-dosha" class="fest-outline-btn inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#d6ccb4] px-4 py-2 text-sm font-medium text-[#355348] hover:bg-[#f4efe2]">
                         ${ICONS.rotate} ${lang === 'en' ? 'Retake Quiz' : lang === 'hi' ? 'फिर से जांचें' : 'ફરીથી કરો'}
                       </button>
                     </div>
@@ -1338,7 +1393,7 @@
               `}
             </div>
           ` : `
-            <div class="mt-5 grid grid-cols-1 gap-5 rounded-2xl border border-[#e5dac2] bg-white p-4 sm:p-6 md:grid-cols-2">
+            <div class="fest-card mt-5 grid grid-cols-1 gap-5 rounded-2xl border border-[#e5dac2] bg-white p-4 sm:p-6 md:grid-cols-2">
               <div class="space-y-3">
                 <h3 class="text-xl font-bold text-[#143f34]">${lang === 'en' ? 'Asian-Indian BMI Wellness Check' : lang === 'hi' ? 'भारतीय मानदंड अनुसार BMI जांच' : 'ભારતીય માપદંડ મુજબ BMI તપાસ'}</h3>
                 <p class="text-sm leading-relaxed text-[#496157]">${lang === 'en' ? 'Standard healthy range for Indian adults is 18.5 to 22.9 kg/m².' : lang === 'hi' ? 'भारतीय वयस्कों के लिए स्वस्थ BMI सीमा 18.5 से 22.9 kg/m² है।' : 'ભારતીય વયસ્કો માટે આદર્શ BMI સીમા 18.5 થી 22.9 kg/m² ગણાય છે.'}</p>
@@ -1359,8 +1414,8 @@
                     <p class="mt-2 text-base font-bold text-[#143f34]">${bmiMap[bmi.categoryKey][lang][0]}</p>
                     <p class="mt-1.5 text-sm leading-relaxed text-[#496157]">${bmiMap[bmi.categoryKey][lang][1]}</p>
                   </div>
-                  <button type="button" data-action="book-weight" class="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#103e32]">
-                    ${lang === 'en' ? 'Consult for Healthy Weight Plan' : lang === 'hi' ? 'स्वस्थ वजन योजना हेतु परामर्श लें' : 'વજન નિયંત્રણ માટે સલાહ બુક કરો'} ${ICONS.arrowRight}
+                  <button type="button" data-action="book-weight" class="fest-cta-btn mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#103e32]">
+                    ${(state.config.festivalTheme || 'default') !== 'default' ? renderFestivalMotif(state.config.festivalTheme, 'h-4 w-4 shrink-0 text-[#fde68a]') : ''}${lang === 'en' ? 'Consult for Healthy Weight Plan' : lang === 'hi' ? 'स्वस्थ वजन योजना हेतु परामर्श लें' : 'વજન નિયંત્રણ માટે સલાહ બુક કરો'} ${ICONS.arrowRight}
                   </button>
                 ` : `<p class="text-sm text-[#5d7367]">Enter valid height (80–240 cm) and weight (15–250 kg).</p>`}
               </div>
@@ -1378,16 +1433,16 @@
     const bookedTag = lang === 'en' ? 'Booked' : lang === 'hi' ? 'बुक' : 'બુક';
 
     return `
-      <section id="book" class="border-t border-[#dde6da] bg-[#e9efe7] px-4 py-9 md:px-8 md:py-11">
+      <section id="book" class="fest-section-pattern border-t border-[#dde6da] bg-[#e9efe7] px-4 py-9 md:px-8 md:py-11">
         <div class="mx-auto grid max-w-[1220px] grid-cols-1 items-start gap-6 lg:grid-cols-[0.95fr_1.15fr] lg:gap-10">
           <div class="min-w-0">
             <h2 class="text-[clamp(1.65rem,3vw,2.45rem)] font-bold leading-tight text-[#143f34]">${t(UI_STRINGS.book.heading, lang)}</h2>
             <div class="mt-4 grid max-w-[420px] grid-cols-2 gap-3">
-              <div class="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-1.5"><img src="${CLINIC_ASSETS.chandrikaCard}" alt="Dr. Chandrika Ladumor" loading="lazy" decoding="async" class="aspect-square w-full object-contain" /></div>
-              <div class="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-1.5"><img src="${CLINIC_ASSETS.feniCard}" alt="Dr. Feni Mavani" loading="lazy" decoding="async" class="aspect-square w-full object-contain" /></div>
+              <div class="fest-photo-frame overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-1.5"><img src="${CLINIC_ASSETS.chandrikaCard}" alt="Dr. Chandrika Ladumor" loading="lazy" decoding="async" class="aspect-square w-full object-contain" /></div>
+              <div class="fest-photo-frame overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-1.5"><img src="${CLINIC_ASSETS.feniCard}" alt="Dr. Feni Mavani" loading="lazy" decoding="async" class="aspect-square w-full object-contain" /></div>
             </div>
             <p class="mt-3.5 max-w-md text-[15px] leading-relaxed text-[#39554a]">${t(UI_STRINGS.book.sub, lang)}</p>
-            <div class="mt-4 space-y-2.5 rounded-2xl border border-[#d2dccf] bg-white/75 p-4">
+            <div class="fest-card mt-4 space-y-2.5 rounded-2xl border border-[#d2dccf] bg-white/80 p-4">
               <p class="font-display text-lg font-bold text-[#143f34]">${escapeHtml(config.clinicName)}</p>
               <a href="${config.mapsUrl}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-2.5 text-sm leading-relaxed text-[#2e4c40] break-words hover:text-[#103e32]">
                 ${ICONS.mapPin}
@@ -1403,13 +1458,13 @@
               </div>
             </div>
             ${appointments.length ? `
-              <button type="button" data-action="open-history" class="mt-4 inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#b9c7b6] bg-white px-4 py-2 text-sm font-semibold text-[#143f34] hover:border-[#155340]">
+              <button type="button" data-action="open-history" class="fest-outline-btn mt-4 inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#b9c7b6] bg-white px-4 py-2 text-sm font-semibold text-[#143f34] hover:border-[#155340]">
                 ${ICONS.history} ${t(UI_STRINGS.book.historyBtn, lang)} (${appointments.length})
               </button>
             ` : ''}
           </div>
 
-          <div class="min-w-0 rounded-2xl border border-[#d6dfd2] bg-white p-4 sm:p-6">
+          <div class="fest-card min-w-0 rounded-2xl border border-[#d6dfd2] bg-white p-4 sm:p-6">
             ${activeBooking ? `
               <div class="space-y-4">
                 <div class="rounded-xl border border-[#b8dac3] bg-[#edf8f0] p-4">
@@ -1460,7 +1515,7 @@
                   <button type="button" ${state.pdfDownloading ? 'disabled' : ''} data-action="download-pdf" data-id="${escapeHtml(activeBooking.id)}" class="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#a95512] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#8c440e] disabled:opacity-60">
                     ${ICONS.fileDown} ${state.pdfDownloading ? (lang === 'en' ? 'Preparing PDF...' : lang === 'hi' ? 'PDF बन रही है...' : 'PDF બની રહી છે...') : (lang === 'en' ? 'Download Ticket PDF' : lang === 'hi' ? 'टिकट PDF डाउनलोड करें' : 'ટિકિટ PDF ડાઉનલોડ કરો')}
                   </button>
-                  <a href="${buildWhatsAppBookingUrl(activeBooking, lang)}" target="_blank" rel="noopener noreferrer" data-action="mark-wa-sent" class="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#155340] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#103e32]">
+                  <a href="${buildWhatsAppBookingUrl(activeBooking, lang)}" target="_blank" rel="noopener noreferrer" data-action="mark-wa-sent" class="fest-cta-btn inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#155340] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#103e32]">
                     ${ICONS.wa} ${lang === 'en' ? 'Resend on WhatsApp' : lang === 'hi' ? 'WhatsApp पर भेजें' : 'WhatsApp પર મોકલો'} ${ICONS.ext}
                   </a>
                 </div>
@@ -1545,8 +1600,8 @@
                   <textarea name="notes" rows="2" maxlength="240" class="mt-1.5 w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 py-2.5 text-sm focus:border-[#155340] focus:outline-none">${escapeHtml(form.notes)}</textarea>
                 </label>
                 ${bookingError ? `<p role="alert" class="rounded-lg bg-[#fbece7] px-3.5 py-2.5 text-sm font-medium text-[#8f2d14]">${escapeHtml(bookingError)}</p>` : ''}
-                <button type="submit" ${state.bookingSubmitting ? 'disabled' : ''} class="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#103e32] disabled:opacity-60">
-                  ${ICONS.calMd} ${state.bookingSubmitting ? (lang === 'en' ? 'Booking...' : lang === 'hi' ? 'बुक हो रहा है...' : 'બુક થઈ રહ્યું છે...') : (lang === 'en' ? 'Book Appointment & Send on WhatsApp' : lang === 'hi' ? 'बुक करें और WhatsApp पर भेजें' : 'બુક કરો અને WhatsApp પર મોકલો')}
+                <button type="submit" ${state.bookingSubmitting ? 'disabled' : ''} class="fest-cta-btn inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#103e32] disabled:opacity-60">
+                  ${(config.festivalTheme || 'default') !== 'default' ? renderFestivalMotif(config.festivalTheme, 'h-4 w-4 shrink-0 text-[#fde68a]') : ''}${ICONS.calMd} ${state.bookingSubmitting ? (lang === 'en' ? 'Booking...' : lang === 'hi' ? 'बुक हो रहा है...' : 'બુક થઈ રહ્યું છે...') : (lang === 'en' ? 'Book Appointment & Send on WhatsApp' : lang === 'hi' ? 'बुक करें और WhatsApp पर भेजें' : 'બુક કરો અને WhatsApp પર મોકલો')}
                 </button>
                 <p class="text-xs leading-relaxed text-[#52685a]">${lang === 'en' ? 'Our clinic team will confirm your exact consultation time on WhatsApp or call after you submit.' : lang === 'hi' ? 'बुकिंग के बाद हमारी क्लिनिक टीम WhatsApp या कॉल पर आपका सटीक समय कन्फर्म करेगी।' : 'બુકિંગ પછી અમારી ક્લિનિક ટીમ WhatsApp અથવા કૉલ દ્વારા તમારો ચોક્કસ મુલાકાત સમય કન્ફર્મ કરશે.'}</p>
               </form>
@@ -1568,7 +1623,7 @@
     return `
       <section id="reviews" class="section-cv px-4 py-9 md:px-8 md:py-11" style="background: var(--fest-reviews-bg, linear-gradient(115deg, #f4eddc 0%, #ecf4eb 100%));">
         <div class="mx-auto max-w-[940px]">
-          <div class="grid grid-cols-1 items-center gap-5 rounded-[22px] border border-[#e3d3b2] bg-white p-4 sm:rounded-[26px] sm:gap-6 sm:p-6 lg:grid-cols-2 lg:p-6">
+          <div class="fest-card grid grid-cols-1 items-center gap-5 rounded-[22px] border border-[#e3d3b2] bg-white p-4 sm:rounded-[26px] sm:gap-6 sm:p-6 lg:grid-cols-2 lg:p-6">
             <div class="flex min-w-0 flex-col items-center text-center">
               <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda" loading="lazy" decoding="async" class="w-24 max-w-[136px] sm:w-32" />
               <h2 class="mt-2.5 text-[clamp(1.5rem,3vw,2.25rem)] font-bold text-[#143f34]">${t(UI_STRINGS.reviews.heading, lang)}</h2>
@@ -1583,7 +1638,7 @@
             <div class="min-w-0">
               ${showcasePanel === 'videos' ? `
                 <div>
-                  <div class="mx-auto max-w-[205px] overflow-hidden rounded-2xl border border-[#e3d3b2]/70 sm:max-w-[225px] ${curGuide.thumbPosition === 'center' ? 'bg-white' : 'bg-[#103e32]'}">
+                  <div class="fest-photo-frame mx-auto max-w-[205px] overflow-hidden rounded-2xl border border-[#e3d3b2]/70 sm:max-w-[225px] ${curGuide.thumbPosition === 'center' ? 'bg-white' : 'bg-[#103e32]'}">
                     ${state.videoErrors[curGuide.id] ? `
                       <div class="relative aspect-[9/16] w-full">
                         <img src="${curGuide.poster}" alt="${escapeHtml(t(curGuide.title, lang))}" loading="lazy" decoding="async" class="h-full w-full object-contain" />
@@ -1612,9 +1667,9 @@
                     <p class="mt-0.5 text-xs text-[#536a5e]">${t(curGuide.summary, lang)}</p>
                   </div>
                   <div class="mt-3 flex items-center justify-center gap-4">
-                    <button type="button" data-action="guide-prev" aria-label="Previous video" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]">${ICONS.chevLeft}</button>
+                    <button type="button" data-action="guide-prev" aria-label="Previous video" class="fest-cta-btn inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]">${ICONS.chevLeft}</button>
                     <span class="text-sm font-semibold text-[#143f34] tabular-nums">${guideIndex + 1} / ${GUIDE_VIDEOS.length}</span>
-                    <button type="button" data-action="guide-next" aria-label="Next video" class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]">${ICONS.chevRight}</button>
+                    <button type="button" data-action="guide-next" aria-label="Next video" class="fest-cta-btn inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]">${ICONS.chevRight}</button>
                   </div>
                   <div id="guide-thumb-strip" class="thumb-strip relative mx-auto mt-3 flex max-w-[300px] flex-nowrap gap-2 overflow-x-auto pb-1.5 scroll-smooth snap-x snap-mandatory sm:max-w-[320px]">
                     ${GUIDE_VIDEOS.map((g, i) => `<button type="button" data-action="guide-set" data-idx="${i}" data-thumb-idx="${i}" class="w-[calc((100%-2rem)/5)] shrink-0 snap-start overflow-hidden rounded-xl border-2 p-0.5 transition-colors ${i === guideIndex ? 'border-[#bd842f]' : 'border-transparent opacity-75 hover:opacity-100'}"><img src="${g.poster}" alt="" loading="lazy" decoding="async" class="aspect-square w-full rounded-lg object-cover ${g.thumbPosition === 'center' ? 'object-center' : 'object-top'}" /></button>`).join('')}
@@ -1637,9 +1692,9 @@
                   ` : `<div class="rounded-2xl border border-[#e6decb] bg-[#fffdf8] p-10 text-center text-sm text-[#4f675b]">${lang === 'en' ? 'Share your experience here.' : 'તમારી મુલાકાતનો અનુભવ અહીં શેર કરો.'}</div>`}
                   ${visible.length ? `
                     <div class="mt-4 flex items-center justify-center gap-4">
-                      <button type="button" data-action="rev-prev" ${visible.length < 2 ? 'disabled' : ''} class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#155340] text-white disabled:opacity-40 hover:bg-[#103e32]">${ICONS.chevLeft}</button>
+                      <button type="button" data-action="rev-prev" ${visible.length < 2 ? 'disabled' : ''} class="fest-cta-btn inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#155340] text-white disabled:opacity-40 hover:bg-[#103e32]">${ICONS.chevLeft}</button>
                       <span class="text-sm font-semibold text-[#143f34] tabular-nums">${safeIdx + 1} / ${visible.length}</span>
-                      <button type="button" data-action="rev-next" ${visible.length < 2 ? 'disabled' : ''} class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#155340] text-white disabled:opacity-40 hover:bg-[#103e32]">${ICONS.chevRight}</button>
+                      <button type="button" data-action="rev-next" ${visible.length < 2 ? 'disabled' : ''} class="fest-cta-btn inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#155340] text-white disabled:opacity-40 hover:bg-[#103e32]">${ICONS.chevRight}</button>
                     </div>
                   ` : ''}
                 </div>
@@ -1685,7 +1740,7 @@
       </button>
     `;
     return `
-      <section id="gallery" class="section-cv overflow-x-clip bg-[#f7f3e8] py-9 md:py-11">
+      <section id="gallery" class="fest-section-pattern section-cv overflow-x-clip bg-[#f7f3e8] py-9 md:py-11">
         <div class="mx-auto max-w-[1220px] px-4 md:px-8">
           <h2 class="text-center text-[clamp(1.7rem,3vw,2.35rem)] font-bold text-[#143f34]">${t(UI_STRINGS.gallery.heading, lang)}</h2>
         </div>
@@ -1711,10 +1766,10 @@
         </div>
       </section>
 
-      <section id="faq" class="section-cv bg-[#fffcf6] px-4 py-9 md:px-8 md:py-11">
+      <section id="faq" class="fest-section-pattern section-cv bg-[#fffcf6] px-4 py-9 md:px-8 md:py-11">
         <div class="mx-auto max-w-[820px]">
           <h2 class="text-center text-[clamp(1.7rem,3vw,2.35rem)] font-bold text-[#143f34]">${t(UI_STRINGS.faq.heading, lang)}</h2>
-          <div class="mt-5 divide-y divide-[#e5dac2] rounded-2xl border border-[#e5dac2] bg-white">
+          <div class="fest-card mt-5 divide-y divide-[#e5dac2] rounded-2xl border border-[#e5dac2] bg-white">
             ${FAQS.map((item) => {
               const isOpen = openFaqId === item.id;
               return `
@@ -1797,9 +1852,9 @@
 
       <div class="fixed inset-x-0 bottom-0 z-30 border-t border-[#ddd2ba] bg-white/95 px-2.5 py-2 backdrop-blur-md md:hidden">
         <div class="grid grid-cols-3 gap-1.5 sm:gap-2">
-          <a href="tel:+91${config.primaryPhone}" class="inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-lg border border-[#d6ccb4] bg-[#fffcf6] px-1 text-[11px] font-semibold text-[#143f34] sm:gap-1.5 sm:text-xs">${ICONS.phoneSm} <span class="truncate">${lang === 'en' ? 'Call' : lang === 'hi' ? 'कॉल' : 'કૉલ'}</span></a>
-          <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-lg border border-[#d6ccb4] bg-[#eef5ef] px-1 text-[11px] font-semibold text-[#155340] sm:gap-1.5 sm:text-xs">${ICONS.waSm} <span class="truncate">WhatsApp</span></a>
-          <a href="#book" class="inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-lg bg-[#155340] px-1 text-[11px] font-semibold text-white sm:gap-1.5 sm:text-xs">${ICONS.cal} <span class="truncate">${lang === 'en' ? 'Book' : lang === 'hi' ? 'बुक' : 'બુક કરો'}</span></a>
+          <a href="tel:+91${config.primaryPhone}" class="fest-outline-btn inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-lg border border-[#d6ccb4] bg-[#fffcf6] px-1 text-[11px] font-semibold text-[#143f34] sm:gap-1.5 sm:text-xs">${ICONS.phoneSm} <span class="truncate">${lang === 'en' ? 'Call' : lang === 'hi' ? 'कॉल' : 'કૉલ'}</span></a>
+          <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="fest-outline-btn inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-lg border border-[#d6ccb4] bg-[#eef5ef] px-1 text-[11px] font-semibold text-[#155340] sm:gap-1.5 sm:text-xs">${ICONS.waSm} <span class="truncate">WhatsApp</span></a>
+          <a href="#book" class="fest-cta-btn inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-lg bg-[#155340] px-1 text-[11px] font-semibold text-white sm:gap-1.5 sm:text-xs">${ICONS.cal} <span class="truncate">${lang === 'en' ? 'Book' : lang === 'hi' ? 'बुक' : 'બુક કરો'}</span></a>
         </div>
       </div>
     `;

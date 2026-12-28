@@ -1,17 +1,24 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { CLINIC_ASSETS, UI_STRINGS, pickText } from '../data/clinicData';
-import type { Lang } from '../types';
+import type { FestivalThemeId, Lang } from '../types';
+import { FestivalRichElement } from './FestivalElements';
 
 interface NadiParikshanSectionProps {
   lang: Lang;
+  festivalThemeId?: FestivalThemeId | string;
+  showFestElements?: boolean;
 }
 
-export const NadiParikshanSection: React.FC<NadiParikshanSectionProps> = ({ lang }) => {
+export const NadiParikshanSection: React.FC<NadiParikshanSectionProps> = ({
+  lang,
+  festivalThemeId = 'default',
+  showFestElements = false,
+}) => {
   return (
-    <section id="pulse" className="border-y border-[#eadfca] bg-[#f7f3e8] px-4 py-9 md:px-8 md:py-11">
+    <section id="pulse" className="fest-section-pattern border-y border-[#eadfca] bg-[#f7f3e8] px-4 py-9 md:px-8 md:py-11">
       <div className="mx-auto grid max-w-[1220px] grid-cols-1 items-stretch gap-6 lg:grid-cols-2 lg:gap-9">
-        <div className="overflow-hidden rounded-2xl border border-[#e3d9c3] bg-white">
+        <div className="fest-photo-frame relative overflow-hidden rounded-2xl border border-[#e3d9c3] bg-white">
           <img
             src={CLINIC_ASSETS.pulseImg}
             alt="Traditional Ayurvedic Nadi Parikshan wrist pulse examination"
@@ -20,6 +27,14 @@ export const NadiParikshanSection: React.FC<NadiParikshanSectionProps> = ({ lang
             referrerPolicy="no-referrer"
             className="h-full w-full object-cover aspect-[3/2] lg:aspect-auto"
           />
+          {showFestElements && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute right-3 top-3 rounded-full bg-white/85 p-1.5 shadow-sm backdrop-blur-xs"
+            >
+              <FestivalRichElement themeId={festivalThemeId} variant={0} className="h-6 w-6" />
+            </div>
+          )}
         </div>
 
         <div className="flex flex-col justify-center">

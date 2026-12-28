@@ -24,6 +24,14 @@ import chandrikaTeam from '../assets/clinic/chandrika-team.webp';
 import feniTeam from '../assets/clinic/feni-team.webp';
 import chandrikaCard from '../assets/clinic/chandrika-card.webp';
 import feniCard from '../assets/clinic/feni-mavani-card.webp';
+import festDiwaliHero from '../assets/images/fest_diwali_hero_1798456398043.jpg';
+import festUttarayanHero from '../assets/images/fest_uttarayan_hero_1798456399402.jpg';
+import festHoliHero from '../assets/images/fest_holi_hero_1798456398116.jpg';
+import festNavratriHero from '../assets/images/fest_navratri_hero_1798456400096.jpg';
+import festChristmasHero from '../assets/images/fest_christmas_hero_1798456398636.jpg';
+import festJanmashtamiHero from '../assets/images/fest_janmashtami_hero_1798456400338.jpg';
+import festNewYearHero from '../assets/images/fest_new_year_hero_1798456911575.jpg';
+import festRakshabandhanHero from '../assets/images/fest_rakshabandhan_hero_1798456911512.jpg';
 
 export const CLINIC_ASSETS = {
   logoLight,
@@ -1336,6 +1344,7 @@ export const FESTIVAL_THEMES: FestivalThemeMeta[] = [
     orbBorder: '#c9a66b',
     swatchTop: '#8f1d1d',
     swatchBottom: '#e5f1e7',
+    heroImage: festChristmasHero,
   },
   {
     id: 'new-year',
@@ -1358,6 +1367,7 @@ export const FESTIVAL_THEMES: FestivalThemeMeta[] = [
     orbBorder: '#d6b15e',
     swatchTop: '#0f342d',
     swatchBottom: '#f4e7c3',
+    heroImage: festNewYearHero,
   },
   {
     id: 'uttarayan',
@@ -1380,6 +1390,7 @@ export const FESTIVAL_THEMES: FestivalThemeMeta[] = [
     orbBorder: '#d89b44',
     swatchTop: '#0c4a6e',
     swatchBottom: '#e3f1fb',
+    heroImage: festUttarayanHero,
   },
   {
     id: 'holi',
@@ -1402,6 +1413,7 @@ export const FESTIVAL_THEMES: FestivalThemeMeta[] = [
     orbBorder: '#d889ad',
     swatchTop: '#7a1f54',
     swatchBottom: '#fbe7f0',
+    heroImage: festHoliHero,
   },
   {
     id: 'rakshabandhan',
@@ -1424,6 +1436,7 @@ export const FESTIVAL_THEMES: FestivalThemeMeta[] = [
     orbBorder: '#d89b72',
     swatchTop: '#7a2030',
     swatchBottom: '#fae8e3',
+    heroImage: festRakshabandhanHero,
   },
   {
     id: 'janmashtami',
@@ -1446,6 +1459,7 @@ export const FESTIVAL_THEMES: FestivalThemeMeta[] = [
     orbBorder: '#cbb05e',
     swatchTop: '#173558',
     swatchBottom: '#e5f1f4',
+    heroImage: festJanmashtamiHero,
   },
   {
     id: 'navratri',
@@ -1468,6 +1482,7 @@ export const FESTIVAL_THEMES: FestivalThemeMeta[] = [
     orbBorder: '#dc9348',
     swatchTop: '#8c2818',
     swatchBottom: '#fbe8d4',
+    heroImage: festNavratriHero,
   },
   {
     id: 'diwali',
@@ -1490,6 +1505,7 @@ export const FESTIVAL_THEMES: FestivalThemeMeta[] = [
     orbBorder: '#d9a441',
     swatchTop: '#6b2a0e',
     swatchBottom: '#faebc4',
+    heroImage: festDiwaliHero,
   },
 ];
 

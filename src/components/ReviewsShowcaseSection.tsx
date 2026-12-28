@@ -82,7 +82,7 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
     >
       <div className="mx-auto max-w-[940px]">
         {/* Reference Signature Split Showcase Card */}
-        <div className="grid grid-cols-1 items-center gap-5 rounded-[22px] border border-[#e3d3b2] bg-white p-4 sm:rounded-[26px] sm:gap-6 sm:p-6 lg:grid-cols-2 lg:p-6">
+        <div className="fest-card grid grid-cols-1 items-center gap-5 rounded-[22px] border border-[#e3d3b2] bg-white p-4 sm:rounded-[26px] sm:gap-6 sm:p-6 lg:grid-cols-2 lg:p-6">
           {/* Intro Column */}
           <div className="flex min-w-0 flex-col items-center text-center">
             <img
@@ -167,7 +167,7 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                 }}
               >
                 <div
-                  className={`mx-auto max-w-[205px] overflow-hidden rounded-2xl border border-[#e3d3b2]/70 sm:max-w-[225px] ${
+                  className={`fest-photo-frame mx-auto max-w-[205px] overflow-hidden rounded-2xl border border-[#e3d3b2]/70 sm:max-w-[225px] ${
                     currentGuide.thumbPosition === 'center' ? 'bg-white' : 'bg-[#103e32]'
                   }`}
                 >
@@ -254,7 +254,7 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                         (prev) => (prev - 1 + GUIDE_VIDEOS.length) % GUIDE_VIDEOS.length
                       );
                     }}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]"
+                    className="fest-cta-btn inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
@@ -268,7 +268,7 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                       setPlayingGuideId(null);
                       setGuideIndex((prev) => (prev + 1) % GUIDE_VIDEOS.length);
                     }}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]"
+                    className="fest-cta-btn inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>
@@ -396,7 +396,7 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                             (prev - 1 + visibleReviews.length) % visibleReviews.length
                         )
                       }
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#155340] text-white disabled:opacity-40 hover:bg-[#103e32]"
+                      className="fest-cta-btn inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#155340] text-white disabled:opacity-40 hover:bg-[#103e32]"
                     >
                       <ChevronLeft className="h-5 w-5" />
                     </button>
@@ -410,7 +410,7 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                       onClick={() =>
                         setReviewIndex((prev) => (prev + 1) % visibleReviews.length)
                       }
-                      className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#155340] text-white disabled:opacity-40 hover:bg-[#103e32]"
+                      className="fest-cta-btn inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#155340] text-white disabled:opacity-40 hover:bg-[#103e32]"
                     >
                       <ChevronRight className="h-5 w-5" />
                     </button>

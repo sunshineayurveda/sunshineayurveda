@@ -33,6 +33,7 @@ import {
   openWhatsAppUrl,
 } from '../utils/clinicHelpers';
 import { submitBookingToFirestore } from '../utils/clinicFirestore';
+import { FestivalMotif } from './FestivalMotif';
 
 interface BookingSectionProps {
   lang: Lang;
@@ -197,10 +198,13 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     }
   };
 
+  const activeThemeId = config.festivalTheme || 'default';
+  const isFestivalActive = activeThemeId !== 'default';
+
   return (
     <section
       id="book"
-      className="border-t border-[#dde6da] bg-[#e9efe7] px-4 py-9 md:px-8 md:py-11"
+      className="fest-section-pattern border-t border-[#dde6da] bg-[#e9efe7] px-4 py-9 md:px-8 md:py-11"
     >
       <div className="mx-auto grid max-w-[1220px] grid-cols-1 items-start gap-6 lg:grid-cols-[0.95fr_1.15fr] lg:gap-10">
         {/* Left Clinic & Doctor Info */}
@@ -211,7 +215,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
           {/* Signature Doctor Paired Emblem Cards */}
           <div className="mt-4 grid max-w-[420px] grid-cols-2 gap-3">
-            <div className="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-1.5">
+            <div className="fest-photo-frame overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-1.5">
               <img
                 src={CLINIC_ASSETS.chandrikaCard}
                 alt="Dr. Chandrika Ladumor"
@@ -221,7 +225,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                 className="aspect-square w-full object-contain"
               />
             </div>
-            <div className="overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-1.5">
+            <div className="fest-photo-frame overflow-hidden rounded-2xl border border-[#d6dfd2] bg-white p-1.5">
               <img
                 src={CLINIC_ASSETS.feniCard}
                 alt="Dr. Feni Mavani"
@@ -237,7 +241,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
             {pickText(UI_STRINGS.book.sub, lang)}
           </p>
 
-          <div className="mt-4 space-y-2.5 rounded-2xl border border-[#d2dccf] bg-white/75 p-4">
+          <div className="fest-card mt-4 space-y-2.5 rounded-2xl border border-[#d2dccf] bg-white/80 p-4">
             <p className="font-display text-lg font-bold text-[#143f34]">
               {config.clinicName}
             </p>
@@ -286,7 +290,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
             <button
               type="button"
               onClick={() => setHistoryOpen(true)}
-              className="mt-4 inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#b9c7b6] bg-white px-4 py-2 text-sm font-semibold text-[#143f34] hover:border-[#155340]"
+              className="fest-outline-btn mt-4 inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#b9c7b6] bg-white px-4 py-2 text-sm font-semibold text-[#143f34] hover:border-[#155340]"
             >
               <History className="h-4 w-4" aria-hidden="true" />
               {pickText(UI_STRINGS.book.historyBtn, lang)} ({appointments.length})
@@ -295,7 +299,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
         </div>
 
         {/* Right Smart Booking Form OR Confirmed Digital Ticket */}
-        <div className="min-w-0 rounded-2xl border border-[#d6dfd2] bg-white p-4 sm:p-6">
+        <div className="fest-card min-w-0 rounded-2xl border border-[#d6dfd2] bg-white p-4 sm:p-6">
           {activeBooking && activeBooking.status !== 'cancelled' ? (
             <div className="space-y-4">
               {/* Confirmed Slot Banner */}
@@ -436,7 +440,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   onClick={() => {
                     leftForWhatsAppRef.current = true;
                   }}
-                  className="inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#155340] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#103e32]"
+                  className="fest-cta-btn inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#155340] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#103e32]"
                 >
                   <MessageCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
                   {lang === 'en'
@@ -693,8 +697,14 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#103e32] disabled:opacity-60"
+                className="fest-cta-btn inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#103e32] disabled:opacity-60"
               >
+                {isFestivalActive && (
+                  <FestivalMotif
+                    themeId={activeThemeId}
+                    className="h-4 w-4 shrink-0 text-[#fde68a]"
+                  />
+                )}
                 <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
                 {submitting
                   ? lang === 'en'

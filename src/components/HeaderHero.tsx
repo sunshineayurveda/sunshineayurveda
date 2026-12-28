@@ -14,7 +14,12 @@ import { CLINIC_ASSETS, UI_STRINGS, getFestivalTheme, pickText } from '../data/c
 import type { AppointmentRecord, ClinicConfig, Lang } from '../types';
 import { formatDisplayDate, getClinicLiveStatus } from '../utils/clinicHelpers';
 import { useBackButtonModal } from '../utils/useBackButtonModal';
-import { FestivalRichElement, FestivalTopGarland } from './FestivalElements';
+import {
+  FestivalHeroBackdrop,
+  FestivalOrbFrame,
+  FestivalRichElement,
+  FestivalTopGarland,
+} from './FestivalElements';
 import { FestivalMotif } from './FestivalMotif';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -74,6 +79,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
           style={{
             backgroundColor: festivalTheme.bannerBg,
             color: festivalTheme.bannerText,
+            borderBottom: '2px dashed var(--fest-team-gold, rgba(255,237,200,0.45))',
           }}
         >
           <div className="mx-auto flex max-w-[1220px] items-center justify-center gap-2.5">
@@ -215,8 +221,14 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
             <a
               href={`tel:+91${config.primaryPhone}`}
               aria-label={pickText(UI_STRINGS.nav.call, lang)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#155340] px-3 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:min-h-[42px] sm:gap-2 sm:px-4 sm:text-sm"
+              className="fest-cta-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#155340] px-3 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:min-h-[42px] sm:gap-2 sm:px-4 sm:text-sm"
             >
+              {isFestivalActive && (
+                <FestivalMotif
+                  themeId={festivalTheme.id}
+                  className="h-3.5 w-3.5 shrink-0 text-[#fde68a]"
+                />
+              )}
               <Phone className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="hidden min-[380px]:inline">
                 {pickText(UI_STRINGS.nav.call, lang)}
@@ -274,17 +286,9 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
           borderColor: festivalTheme.headerBorder,
         }}
       >
-        <img
-          src={CLINIC_ASSETS.herbsHero}
-          alt=""
-          aria-hidden="true"
-          decoding="async"
-          referrerPolicy="no-referrer"
-          className="pointer-events-none absolute right-0 top-0 -z-10 h-full w-full object-cover opacity-[0.13] md:w-[62%]"
-          style={{
-            maskImage: 'linear-gradient(90deg, transparent 0%, black 42%)',
-            WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, black 42%)',
-          }}
+        <FestivalHeroBackdrop
+          festivalTheme={festivalTheme}
+          isFestivalActive={isFestivalActive}
         />
         {showFestElements && <FestivalTopGarland themeId={festivalTheme.id} />}
         {showFestElements && (
@@ -348,13 +352,14 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
 
             {/* Mobile Logo Emblem (above title on small viewports, mirroring reference site) */}
             <div
-              className="mx-auto mb-4 flex h-32 w-32 items-center justify-center rounded-full border bg-white p-3.5 hero-orb-ring lg:hidden"
+              className="relative mx-auto mb-5 mt-1 flex h-32 w-32 items-center justify-center rounded-full border bg-white p-3.5 hero-orb-ring lg:hidden"
               style={{ borderColor: festivalTheme.orbBorder }}
             >
+              {showFestElements && <FestivalOrbFrame themeId={festivalTheme.id} />}
               <img
                 src={CLINIC_ASSETS.logoLight}
                 alt="Sunshine Ayurveda Clinic"
-                className="h-full w-full object-contain"
+                className="relative z-10 h-full w-full object-contain"
                 referrerPolicy="no-referrer"
               />
             </div>
@@ -375,7 +380,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
             </div>
 
             {/* Visit Info & OPD Timings Block */}
-            <div className="mt-2.5 max-w-xl rounded-2xl border border-[#e5dac2] bg-white/70 p-3.5 backdrop-blur-xs">
+            <div className="fest-card mt-2.5 max-w-xl rounded-2xl border border-[#e5dac2] bg-white/85 p-3.5 backdrop-blur-sm">
               <div className="flex items-start gap-2.5 text-[14px] leading-relaxed text-[#2c4a3f]">
                 <MapPin
                   className="mt-0.5 h-4 w-4 shrink-0 text-[#a95512]"
@@ -446,8 +451,14 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
             <div className="mt-4 flex flex-wrap items-center gap-2.5 sm:gap-3">
               <a
                 href="#book"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:min-h-[48px] sm:px-6 sm:text-[15px]"
+                className="fest-cta-btn inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:min-h-[48px] sm:px-6 sm:text-[15px]"
               >
+                {isFestivalActive && (
+                  <FestivalMotif
+                    themeId={festivalTheme.id}
+                    className="h-4 w-4 shrink-0 text-[#fde68a]"
+                  />
+                )}
                 {pickText(UI_STRINGS.hero.bookBtn, lang)}
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
@@ -456,7 +467,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
                 href={whatsappDirectUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#b7c8bc] bg-white/90 px-4 py-3 text-sm font-semibold text-[#155340] whitespace-nowrap shrink-0 transition-colors hover:border-[#155340] hover:bg-white sm:min-h-[48px] sm:px-5 sm:text-[15px]"
+                className="fest-outline-btn inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#b7c8bc] bg-white/90 px-4 py-3 text-sm font-semibold text-[#155340] whitespace-nowrap shrink-0 transition-colors hover:border-[#155340] hover:bg-white sm:min-h-[48px] sm:px-5 sm:text-[15px]"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />
                 WhatsApp
@@ -488,15 +499,16 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
           {/* Right Signature Circular Logo Emblem (Desktop) */}
           <div className="hidden items-center justify-center lg:flex">
             <div
-              className="flex aspect-square w-full max-w-[340px] items-center justify-center rounded-full border bg-white p-7 hero-orb-ring"
+              className="relative flex aspect-square w-full max-w-[340px] items-center justify-center rounded-full border bg-white/95 p-7 hero-orb-ring"
               style={{ borderColor: festivalTheme.orbBorder }}
             >
+              {showFestElements && <FestivalOrbFrame themeId={festivalTheme.id} />}
               <img
                 src={CLINIC_ASSETS.logoLight}
                 alt="Sunshine Ayurveda Clinic emblem"
                 fetchPriority="high"
                 decoding="async"
-                className="h-full w-full object-contain"
+                className="relative z-10 h-full w-full object-contain"
                 referrerPolicy="no-referrer"
               />
             </div>

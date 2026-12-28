@@ -14,6 +14,7 @@ import { CLINIC_ASSETS, UI_STRINGS, pickText } from '../data/clinicData';
 import type { AppointmentRecord, ClinicConfig, Lang } from '../types';
 import { formatDisplayDate, getClinicLiveStatus } from '../utils/clinicHelpers';
 import { useBackButtonModal } from '../utils/useBackButtonModal';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface HeaderHeroProps {
   lang: Lang;
@@ -170,8 +171,9 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
             </a>
           </nav>
 
-          {/* Zone 3: 1 primary action + mobile drawer button */}
+          {/* Zone 3: Install App (when available) + primary call CTA + mobile drawer button */}
           <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+            <PWAInstallButton lang={lang} variant="header" />
             <a
               href={`tel:+91${config.primaryPhone}`}
               aria-label={pickText(UI_STRINGS.nav.call, lang)}
@@ -216,6 +218,11 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
                 </a>
               ))}
             </nav>
+            <PWAInstallButton
+              lang={lang}
+              variant="drawer"
+              onActionComplete={() => setMobileMenuOpen(false)}
+            />
           </div>
         )}
       </header>

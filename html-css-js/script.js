@@ -101,6 +101,9 @@
     calEmpty: '<svg class="mx-auto h-9 w-9 text-[#8ca094]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg>',
     verifiedBadge: '<svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
     play: '<svg class="h-5 w-5 translate-x-0.5 fill-current" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
+    download: '<svg class="h-4 w-4 shrink-0 text-[#155340]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>',
+    share: '<svg class="mx-1 inline h-4 w-4 text-[#155340]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg>',
+    wifiOff: '<svg class="h-3.5 w-3.5 shrink-0 text-[#ffedc8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg>',
   };
 
   // Helpers
@@ -746,6 +749,18 @@
     studioDraftPhotoTitle: '',
     studioDraftPhotoCaption: '',
 
+    pwa: {
+      deferredPrompt: null,
+      isInstalled:
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true,
+      isIOS:
+        /iphone|ipad|ipod/.test(window.navigator.userAgent.toLowerCase()) &&
+        !window.MSStream,
+      iosGuideOpen: false,
+      isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
+    },
+
     admin: {
       authReady: false,
       user: null,
@@ -880,6 +895,7 @@
             <a href="#reviews" class="whitespace-nowrap shrink-0 transition-colors hover:text-[#a95512] hover:underline hover:underline-offset-8">${t(UI_STRINGS.nav.reviews, lang)}</a>
           </nav>
           <div class="flex shrink-0 items-center gap-2 sm:gap-2.5">
+            ${renderPWAInstallBtn('header')}
             <a href="tel:+91${config.primaryPhone}" aria-label="${escapeHtml(t(UI_STRINGS.nav.call, lang))}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#155340] px-3 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:min-h-[42px] sm:gap-2 sm:px-4 sm:text-sm">
               ${ICONS.phone}<span class="hidden min-[380px]:inline">${t(UI_STRINGS.nav.call, lang)}</span>
             </a>
@@ -899,6 +915,7 @@
               <a href="#reviews" data-action="close-menu" class="min-h-[44px] flex items-center rounded-lg px-2 hover:bg-[#f2ebda]">${t(UI_STRINGS.nav.reviews, lang)}</a>
               <a href="#faq" data-action="close-menu" class="min-h-[44px] flex items-center rounded-lg px-2 hover:bg-[#f2ebda]">${t(UI_STRINGS.faq.heading, lang)}</a>
             </nav>
+            ${renderPWAInstallBtn('drawer')}
           </div>
         ` : ''}
       </header>
@@ -1845,7 +1862,47 @@
       `;
     }
 
+    if (state.pwa.iosGuideOpen) {
+      html += `
+        <div data-action="close-modals-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="ios-install-title">
+          <div class="modal-enter relative w-full max-w-sm rounded-2xl border border-[#e5dac2] bg-[#fffcf6] p-6 text-[#143f34]">
+            <button type="button" data-action="close-modals" aria-label="Close" class="absolute right-3.5 top-3.5 inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#e5dac2] bg-white text-[#143f34] hover:bg-[#f6f1e5]">${ICONS.x}</button>
+            <p class="text-xs font-semibold text-[#8c440e]">Sunshine Ayurveda</p>
+            <h3 id="ios-install-title" class="mt-1 text-lg font-bold text-[#143f34]">${lang === 'en' ? 'Add to Home Screen' : lang === 'hi' ? 'होम स्क्रीन पर जोड़ें' : 'ફોનની હોમ સ્ક્રીન પર ઉમેરો'}</h3>
+            <ol class="mt-3 space-y-2.5 text-sm leading-relaxed text-[#355348]">
+              <li class="flex items-start gap-2"><span class="font-bold text-[#155340]">1.</span><span>${lang === 'en' ? `Tap the ${ICONS.share} <strong>Share</strong> button in Safari.` : lang === 'hi' ? `Safari में नीचे ${ICONS.share} <strong>Share</strong> बटन दबाएं।` : `Safari બ્રાઉઝરમાં ${ICONS.share} <strong>Share</strong> બટન પર ટેપ કરો.`}</span></li>
+              <li class="flex items-start gap-2"><span class="font-bold text-[#155340]">2.</span><span>${lang === 'en' ? 'Scroll down and tap <strong>Add to Home Screen</strong>.' : lang === 'hi' ? 'नीचे स्क्रॉल करके <strong>Add to Home Screen</strong> चुनें।' : 'નીચે સ્ક્રોલ કરીને <strong>Add to Home Screen</strong> પર ટેપ કરો.'}</span></li>
+            </ol>
+            <button type="button" data-action="close-modals" class="mt-5 min-h-[42px] w-full rounded-xl bg-[#155340] px-4 py-2 text-sm font-semibold text-white hover:bg-[#103e32]">${lang === 'en' ? 'Got it' : lang === 'hi' ? 'समझ गया' : 'બરાબર'}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    if (!state.pwa.isOnline) {
+      const offMsg = lang === 'en'
+        ? 'Offline mode — Saved clinic info & tickets remain available.'
+        : lang === 'hi'
+          ? 'ऑफ़लाइन मोड — सेव की गई क्लिनिक जानकारी उपलब्ध है।'
+          : 'ઓફલાઇન મોડ — સેવ કરેલી ટિકિટ અને ક્લિનિક માહિતી જોઈ શકો છો.';
+      html += `<div role="status" class="fixed bottom-16 left-3 z-40 flex max-w-[calc(100vw-24px)] items-center gap-2 rounded-xl border border-[#e3cd99] bg-[#103e32] px-3.5 py-2 text-xs font-medium text-[#fffcf6] shadow-lg md:bottom-4">${ICONS.wifiOff}<span>${offMsg}</span></div>`;
+    }
+
     return html;
+  }
+
+  function renderPWAInstallBtn(variant) {
+    const { lang, pwa } = state;
+    if (pwa.isInstalled || (!pwa.deferredPrompt && !pwa.isIOS)) return '';
+    const label = lang === 'en' ? 'Install App' : lang === 'hi' ? 'ऐप इंस्टॉल करें' : 'એપ ઇન્સ્ટોલ કરો';
+    const compactLabel = lang === 'en' ? 'App' : lang === 'hi' ? 'ऐप' : 'એપ';
+    const cls = variant === 'drawer'
+      ? 'mt-2 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#d6ccb4] bg-[#f8f3e5] px-4 py-2.5 text-sm font-semibold text-[#143f34] transition-colors hover:border-[#155340]'
+      : 'inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#d6ccb4] bg-[#fffcf6] px-2.5 py-2 text-xs font-semibold text-[#143f34] whitespace-nowrap shrink-0 transition-colors hover:border-[#155340] hover:bg-[#f6f1e5] sm:min-h-[42px] sm:px-3.5 sm:text-sm';
+    const inner = variant === 'drawer'
+      ? `${ICONS.download}<span>${label}</span>`
+      : `${ICONS.download}<span class="hidden sm:inline">${label}</span><span class="sm:hidden">${compactLabel}</span>`;
+    return `<button type="button" data-action="install-pwa" aria-label="${escapeHtml(label)}" class="${cls}">${inner}</button>`;
   }
 
   function renderAdminPortal() {
@@ -2259,7 +2316,7 @@
       bindDynamicListeners();
       return;
     }
-    document.title = 'Sunshine Ayurveda Clinic — Surat';
+    document.title = 'Sunshine Ayurveda Clinic — Ayurvedic Care in Surat';
     document.documentElement.lang = state.lang;
     root.innerHTML =
       renderHeaderHero() +
@@ -3097,12 +3154,32 @@
         render();
         break;
       }
+      case 'install-pwa': {
+        if (state.pwa.deferredPrompt) {
+          const promptEvt = state.pwa.deferredPrompt;
+          promptEvt.prompt();
+          promptEvt.userChoice.then((res) => {
+            if (res && res.outcome === 'accepted') {
+              state.pwa.isInstalled = true;
+              state.pwa.deferredPrompt = null;
+              state.mobileMenuOpen = false;
+              render();
+            }
+          }).catch(() => {});
+        } else if (state.pwa.isIOS) {
+          state.pwa.iosGuideOpen = true;
+          state.mobileMenuOpen = false;
+          render();
+        }
+        break;
+      }
       case 'close-modals':
       case 'close-modals-bg':
         state.activeTreatmentId = null;
         state.historyOpen = false;
         state.lightboxId = null;
         state.studioOpen = false;
+        state.pwa.iosGuideOpen = false;
         render();
         break;
     }
@@ -3231,7 +3308,8 @@
       state.historyOpen ||
       state.lightboxId ||
       state.studioOpen ||
-      state.mobileMenuOpen
+      state.mobileMenuOpen ||
+      state.pwa.iosGuideOpen
     );
   }
 
@@ -3275,6 +3353,7 @@
       state.lightboxId = null;
       state.studioOpen = false;
       state.mobileMenuOpen = false;
+      state.pwa.iosGuideOpen = false;
       render();
       return;
     }
@@ -3329,6 +3408,31 @@
       render();
     }
   });
+
+  // PWA Install Prompt, Connectivity & Service Worker
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    state.pwa.deferredPrompt = e;
+    if (!isAdminRoute()) render();
+  });
+  window.addEventListener('appinstalled', () => {
+    state.pwa.isInstalled = true;
+    state.pwa.deferredPrompt = null;
+    if (!isAdminRoute()) render();
+  });
+  window.addEventListener('online', () => {
+    state.pwa.isOnline = true;
+    if (!isAdminRoute()) render();
+  });
+  window.addEventListener('offline', () => {
+    state.pwa.isOnline = false;
+    if (!isAdminRoute()) render();
+  });
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
+    });
+  }
 
   // Initial render
   render();

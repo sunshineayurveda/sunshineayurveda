@@ -5,6 +5,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { GalleryFaqFooter } from './components/GalleryFaqFooter';
 import { HeaderHero } from './components/HeaderHero';
 import { NadiParikshanSection } from './components/NadiParikshanSection';
+import { OfflineIndicator } from './components/OfflineIndicator';
 import { ReviewsShowcaseSection } from './components/ReviewsShowcaseSection';
 import { TeamSection } from './components/TeamSection';
 import { TreatmentsSection } from './components/TreatmentsSection';
@@ -277,6 +278,8 @@ export default function App() {
           config={config}
           onBookTopic={handleBookTopic}
         />
+
+        <OfflineIndicator lang={lang} />
       </div>
     </ErrorBoundary>
   );

@@ -705,7 +705,6 @@
     leftForWhatsApp: false,
     pdfDownloading: false,
     addressCopied: false,
-    activeDoctorId: null,
 
     activeTreatmentId: null,
 
@@ -1031,14 +1030,13 @@
           <div class="mx-auto mt-5 grid max-w-[820px] grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
             ${DOCTORS.map((doc) => `
               <article class="group flex h-full flex-row items-center gap-3.5 rounded-2xl bg-white p-3.5 text-left text-[#143f34] sm:flex-col sm:gap-3 sm:p-4 sm:text-center">
-                <button type="button" data-action="view-doctor" data-id="${doc.id}" aria-label="${doc.displayName}" class="aspect-square w-20 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e8] min-[380px]:w-24 sm:w-full">
+                <div class="aspect-square w-20 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e8] min-[380px]:w-24 sm:w-full">
                   <img src="${doc.teamPhoto}" alt="${doc.displayName}" loading="lazy" decoding="async" class="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.03]" />
-                </button>
+                </div>
                 <div class="flex min-w-0 flex-1 flex-col sm:w-full sm:items-center sm:pt-2 sm:pb-1">
                   <h3 class="font-display text-base font-bold leading-snug break-words text-[#143f34] min-[380px]:text-lg sm:text-2xl">${doc.firstName} <span class="italic font-semibold">${doc.lastName}</span></h3>
                   <p class="mt-1 text-xs font-medium break-words text-[#52685a] tabular-nums sm:text-sm">${doc.degree} · <span class="text-[#924811]">${doc.registration}</span></p>
-                  <p class="mt-2 hidden text-[14px] leading-relaxed text-[#496157] sm:block">${t(doc.specialty, lang)}</p>
-                  <div class="mt-3 flex items-center sm:mt-auto sm:w-full sm:justify-center sm:pt-4">
+                  <div class="mt-3 flex items-center sm:mt-4 sm:w-full sm:justify-center">
                     <button type="button" data-action="book-doctor" data-id="${doc.id}" class="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:w-full sm:max-w-[230px] sm:px-5 sm:text-sm">
                       ${ICONS.cal} ${t(UI_STRINGS.team.bookWith, lang)}
                     </button>
@@ -1710,34 +1708,6 @@
   function renderModals() {
     const { lang } = state;
     let html = '';
-
-    // Doctor Profile Modal
-    if (state.activeDoctorId) {
-      const doc = DOCTORS.find((d) => d.id === state.activeDoctorId);
-      if (doc) {
-        html += `
-          <div data-action="close-modals-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs" role="dialog" aria-modal="true">
-            <div class="modal-enter relative w-full max-w-xl overflow-hidden rounded-2xl bg-[#fffcf6] text-left text-[#143f34]">
-              <button type="button" data-action="close-modals" aria-label="Close" class="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#143f34] hover:bg-white">${ICONS.x}</button>
-              <div class="grid grid-cols-1 sm:grid-cols-[0.85fr_1.15fr]">
-                <div class="aspect-square bg-white p-4 sm:aspect-auto sm:flex sm:items-center"><img src="${doc.cardPhoto}" alt="${doc.displayName}" class="mx-auto max-h-64 w-full object-contain sm:max-h-full" /></div>
-                <div class="p-6">
-                  <p class="text-xs font-medium text-[#8c440e] tabular-nums">${doc.degree} · ${doc.registration}</p>
-                  <h3 class="mt-1 font-display text-2xl font-bold text-[#143f34]">${t(doc.name, lang)}</h3>
-                  <p class="mt-3 text-[15px] leading-relaxed text-[#3f594e]">${t(doc.bio, lang)}</p>
-                  <div class="mt-4 border-t border-[#e8dec7] pt-3.5 text-sm">
-                    <p class="font-semibold text-[#143f34]">${lang === 'en' ? 'Key Consultation Areas' : lang === 'hi' ? 'मुख्य परामर्श क्षेत्र' : 'મુખ્ય સલાહના વિષયો'}</p>
-                    <p class="mt-1 text-[#496157]">${doc.focusAreas.map((a) => t(a, lang)).join(' · ')}</p>
-                    <p class="mt-3 text-xs text-[#5d7367]">${t(doc.languages, lang)}</p>
-                  </div>
-                  <button type="button" data-action="book-doctor" data-id="${doc.id}" class="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#103e32]">${ICONS.calMd} ${t(UI_STRINGS.team.bookWith, lang)}</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-    }
 
     // Treatment Guide Modal
     if (state.activeTreatmentId) {
@@ -2970,13 +2940,8 @@
         render();
         scrollToId('wellness');
         break;
-      case 'view-doctor':
-        state.activeDoctorId = target.getAttribute('data-id');
-        render();
-        break;
       case 'book-doctor':
         state.form.doctorId = target.getAttribute('data-id');
-        state.activeDoctorId = null;
         state.activeBookingId = null;
         persistAll();
         render();
@@ -3198,7 +3163,6 @@
       }
       case 'close-modals':
       case 'close-modals-bg':
-        state.activeDoctorId = null;
         state.activeTreatmentId = null;
         state.historyOpen = false;
         state.lightboxId = null;
@@ -3344,7 +3308,6 @@
 
   function hasAnyOpenPopup() {
     return Boolean(
-      state.activeDoctorId ||
       state.activeTreatmentId ||
       state.historyOpen ||
       state.lightboxId ||
@@ -3388,7 +3351,6 @@
   window.addEventListener('popstate', (e) => {
     if (popupHistoryToken && readModalToken(e.state) !== popupHistoryToken) {
       popupClosedByPop = true;
-      state.activeDoctorId = null;
       state.activeTreatmentId = null;
       state.historyOpen = false;
       state.lightboxId = null;

@@ -1,8 +1,7 @@
-import React, { useState } from 'react';
-import { Calendar, X } from 'lucide-react';
+import React from 'react';
+import { Calendar } from 'lucide-react';
 import { DOCTORS, FOUNDERS, UI_STRINGS, pickText } from '../data/clinicData';
 import type { DoctorProfile, Lang } from '../types';
-import { useBackButtonModal } from '../utils/useBackButtonModal';
 
 interface TeamSectionProps {
   lang: Lang;
@@ -13,8 +12,6 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
   lang,
   onSelectDoctorToBook,
 }) => {
-  const [activeDoctor, setActiveDoctor] = useState<DoctorProfile | null>(null);
-  useBackButtonModal(activeDoctor !== null, () => setActiveDoctor(null));
 
   return (
     <section
@@ -61,12 +58,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
               key={doc.id}
               className="group flex h-full flex-row items-center gap-3.5 rounded-2xl bg-white p-3.5 text-left text-[#143f34] sm:flex-col sm:gap-3 sm:p-4 sm:text-center"
             >
-              <button
-                type="button"
-                onClick={() => setActiveDoctor(doc)}
-                aria-label={doc.displayName}
-                className="aspect-square w-20 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e8] min-[380px]:w-24 sm:w-full"
-              >
+              <div className="aspect-square w-20 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e8] min-[380px]:w-24 sm:w-full">
                 <img
                   src={doc.teamPhoto}
                   alt={doc.displayName}
@@ -75,7 +67,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
                   referrerPolicy="no-referrer"
                   className="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.03]"
                 />
-              </button>
+              </div>
 
               <div className="flex min-w-0 flex-1 flex-col sm:w-full sm:items-center sm:pt-2 sm:pb-1">
                 <h3 className="font-display text-base font-bold leading-snug break-words text-[#143f34] min-[380px]:text-lg sm:text-2xl">
@@ -85,11 +77,8 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
                 <p className="mt-1 text-xs font-medium break-words text-[#52685a] tabular-nums sm:text-sm">
                   {doc.degree} · <span className="text-[#924811]">{doc.registration}</span>
                 </p>
-                <p className="mt-2 hidden text-[14px] leading-relaxed text-[#496157] sm:block">
-                  {pickText(doc.specialty, lang)}
-                </p>
 
-                <div className="mt-3 flex items-center sm:mt-auto sm:w-full sm:justify-center sm:pt-4">
+                <div className="mt-3 flex items-center sm:mt-4 sm:w-full sm:justify-center">
                   <button
                     type="button"
                     onClick={() => onSelectDoctorToBook(doc)}
@@ -104,83 +93,6 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
           ))}
         </div>
       </div>
-
-      {/* Doctor Profile Detail Modal */}
-      {activeDoctor && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="doctor-modal-title"
-          onClick={() => setActiveDoctor(null)}
-        >
-          <div
-            className="modal-enter relative w-full max-w-xl overflow-hidden rounded-2xl bg-[#fffcf6] text-left text-[#143f34]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setActiveDoctor(null)}
-              aria-label="Close"
-              className="absolute right-3 top-3 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#143f34] hover:bg-white"
-            >
-              <X className="h-5 w-5" />
-            </button>
-
-            <div className="grid grid-cols-1 sm:grid-cols-[0.85fr_1.15fr]">
-              <div className="aspect-square bg-white p-4 sm:aspect-auto sm:flex sm:items-center">
-                <img
-                  src={activeDoctor.cardPhoto}
-                  alt={activeDoctor.displayName}
-                  loading="lazy"
-                  decoding="async"
-                  referrerPolicy="no-referrer"
-                  className="mx-auto max-h-64 w-full object-contain sm:max-h-full"
-                />
-              </div>
-
-              <div className="p-6">
-                <p className="text-xs font-medium text-[#8c440e] tabular-nums">
-                  {activeDoctor.degree} · {activeDoctor.registration}
-                </p>
-                <h3
-                  id="doctor-modal-title"
-                  className="mt-1 font-display text-2xl font-bold text-[#143f34]"
-                >
-                  {pickText(activeDoctor.name, lang)}
-                </h3>
-                <p className="mt-3 text-[15px] leading-relaxed text-[#3f594e]">
-                  {pickText(activeDoctor.bio, lang)}
-                </p>
-
-                <div className="mt-4 border-t border-[#e8dec7] pt-3.5 text-sm">
-                  <p className="font-semibold text-[#143f34]">
-                    {lang === 'en' ? 'Key Consultation Areas' : lang === 'hi' ? 'मुख्य परामर्श क्षेत्र' : 'મુખ્ય સલાહના વિષયો'}
-                  </p>
-                  <p className="mt-1 text-[#496157]">
-                    {activeDoctor.focusAreas.map((area) => pickText(area, lang)).join(' · ')}
-                  </p>
-                  <p className="mt-3 text-xs text-[#5d7367]">
-                    {pickText(activeDoctor.languages, lang)}
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    onSelectDoctorToBook(activeDoctor);
-                    setActiveDoctor(null);
-                  }}
-                  className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#103e32]"
-                >
-                  <Calendar className="h-4 w-4" aria-hidden="true" />
-                  {pickText(UI_STRINGS.team.bookWith, lang)}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
     </section>
   );
 };

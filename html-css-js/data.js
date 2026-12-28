@@ -6,6 +6,8 @@ const CLINIC_ASSETS = {
   herbsHero: './assets/herbs.webp',
   pulseImg: './assets/pulse.webp',
   careSprite: './assets/care.webp',
+  diabetesCare: './assets/diabetes-care.webp',
+  acidityCare: './assets/acidity-care.webp',
   chandrikaTeam: './assets/chandrika-team.webp',
   feniTeam: './assets/feni-team.webp',
   chandrikaCard: './assets/chandrika-card.webp',
@@ -342,7 +344,7 @@ const TREATMENTS = [
     symptoms: [
       { gu: 'પેટ અને કમરની આસપાસ વધતી ચરબી', en: 'Stubborn abdominal or waist weight gain', hi: 'पेट एवं कमर के आसपास बढ़ती चर्बी' },
       { gu: 'હંમેશા સુસ્તી, આળસ અને ભારેપણું લાગવું', en: 'Daytime sluggishness, fatigue, and heaviness', hi: 'सुस्ती, आलस्य एवं शरीर में भारीपन' },
-      { gu: 'વજન સાથે થાઇરોઇડ કે PCOD ની તકલીફ', en: 'Weight shifts alongside thyroid or PCOD concerns', hi: 'वजन के साथ थायरॉइड या PCOD की शिकायत' },
+      { gu: 'વજન સાથે હોર્મોનલ કે PCOD ની તકલીફ', en: 'Weight shifts alongside hormonal or PCOD concerns', hi: 'वजन के साथ हार्मोनल या PCOD की शिकायत' },
     ],
     careApproach: [
       { gu: 'તમારી BMI અને પ્રકૃતિ મુજબ વ્યક્તિગત આહાર ચાર્ટ', en: 'BMI and Prakriti-aligned realistic meal chart', hi: 'BMI एवं प्रकृति अनुसार व्यावहारिक आहार चार्ट' },
@@ -374,7 +376,8 @@ const TREATMENTS = [
       hi: 'शुगर नियंत्रण, आहार एवं दिनचर्या के लिए सहायक आयुर्वेदिक मार्गदर्शन।',
     },
     category: 'lifestyle',
-    isCoreCard: false,
+    image: CLINIC_ASSETS.diabetesCare,
+    isCoreCard: true,
     doshaNote: {
       gu: 'પ્રમેહમાં કફ અને મેદ ધાતુના સંતુલન પર વિશેષ ભાર મુકાય છે.',
       en: 'Focuses on balancing Kapha and healthy metabolic utilization.',
@@ -407,7 +410,8 @@ const TREATMENTS = [
       hi: 'सीने में जलन, खट्टी डकार एवं अपच से राहत के लिए सौम्य उपाय।',
     },
     category: 'digestive',
-    isCoreCard: false,
+    image: CLINIC_ASSETS.acidityCare,
+    isCoreCard: true,
     doshaNote: {
       gu: 'પિત્ત દોષની વૃદ્ધિ અને તીખા-અનિયમિત આહારથી થાય છે.',
       en: 'Linked with excess Pitta and irregular, spicy eating habits.',
@@ -432,12 +436,12 @@ const TREATMENTS = [
     },
   },
   {
-    id: 'thyroid-migraine',
+    id: 'other-problems',
     title: { gu: 'અન્ય મુખ્ય સમસ્યાઓ', en: 'Other Main Problems', hi: 'अन्य मुख्य समस्याएं' },
     shortDesc: {
-      gu: 'થાઈરોઈડ, માઈગ્રેન તથા ગેસ-આફરો, અપચો, પેટનો દુખાવો અને પેટની અન્ય સમસ્યાઓ માટે આયુર્વેદિક માર્ગદર્શન.',
-      en: 'Ayurvedic care for Thyroid, Migraine, and other stomach concerns like bloating, indigestion & abdominal discomfort.',
-      hi: 'थायरॉइड, माइग्रेन तथा गैस-अफारा, अपच, पेट दर्द और पेट की अन्य समस्याओं के लिए आयुर्वेदिक मार्गदर्शन।',
+      gu: 'માઈગ્રેન તથા ગેસ-આફરો, અપચો, પેટનો દુખાવો અને પેટની અન્ય સમસ્યાઓ માટે આયુર્વેદિક માર્ગદર્શન.',
+      en: 'Ayurvedic care for Migraine and other stomach concerns like bloating, indigestion & abdominal discomfort.',
+      hi: 'माइग्रेन तथा गैस-अफारा, अपच, पेट दर्द और पेट की अन्य समस्याओं के लिए आयुर्वेदिक मार्गदर्शन।',
     },
     category: 'women',
     isCoreCard: false,
@@ -447,12 +451,11 @@ const TREATMENTS = [
       hi: 'वात, पित्त और कफ के मूल संतुलन, पाचन अग्नि एवं दिनचर्या सुधार पर आधारित।',
     },
     symptoms: [
-      { gu: 'થાઈરોઈડ: થાક, અનિયમિત વજન, વાળ ખરવા અને સુસ્તી', en: 'Thyroid: fatigue, weight shifts, hair thinning & sluggishness', hi: 'थायरॉइड: थकान, वजन बदलाव, बाल झड़ना एवं सुस्ती' },
       { gu: 'માઈગ્રેન: એક તરફનો માથાનો દુખાવો, પ્રકાશથી તકલીફ અને અનિદ્રા', en: 'Migraine: recurring headache, light sensitivity & poor sleep', hi: 'माइग्रेन: बार-बार सिरदर्द, तेज़ रोशनी से परेशानी एवं अनिद्रा' },
       { gu: 'પેટની અન્ય સમસ્યાઓ: આફરો, અપચો, ઊલટી, ભૂખ ઓછી લાગવી અને પેટનો દુખાવો', en: 'Other stomach problems: bloating, indigestion, nausea, low appetite & stomach ache', hi: 'पेट की अन्य समस्याएं: अफारा, अपच, मिचली, कम भूख एवं पेट दर्द' },
     ],
     careApproach: [
-      { gu: 'થાઈરોઈડ, માઈગ્રેન અને પેટના રિપોર્ટ મુજબ પૂરક આયુર્વેદિક સારવાર', en: 'Report-guided complementary herbal care for thyroid, migraine & digestion', hi: 'रिपोर्ट अनुसार थायरॉइड, माइग्रेन एवं पाचन हेतु सहायक आयुर्वेदिक योजना' },
+      { gu: 'માઈગ્રેન અને પેટના રિપોર્ટ મુજબ પૂરક આયુર્વેદિક સારવાર', en: 'Report-guided complementary herbal care for migraine & digestion', hi: 'रिपोर्ट अनुसार माइग्रेन एवं पाचन हेतु सहायक आयुर्वेदिक योजना' },
       { gu: 'પાચન અગ્નિ, તણાવ અને ઊંઘ સુધારતી દિનચર્યા તથા પ્રાણાયામ પદ્ધતિ', en: 'Digestive-fire restoration, calming routines & guided breathing', hi: 'पाचन अग्नि, तनाव एवं नींद सुधारने हेतु दिनचर्या व प्राणायाम' },
     ],
     dietTips: {
@@ -1049,7 +1052,7 @@ const UI_STRINGS = {
   },
   reviews: {
     heading: { gu: 'વિડિયો અને રિવ્યૂ', en: 'Videos & Patient Reviews', hi: 'वीडियो और रिव्यू' },
-    videosTab: { gu: 'ક્લિનિકના વિડિયો', en: 'Clinic Videos', hi: 'क्लि‍निक वीडियो' },
+    videosTab: { gu: 'રિવ્યૂ વિડિયો', en: 'Review Video', hi: 'रिव्यू वीडियो' },
     reviewsTab: { gu: 'દર્દીઓના રિવ્યૂ', en: 'Patient Reviews', hi: 'मरीज़ों के रिव्यू' },
     addReviewBtn: { gu: '＋ રિવ્યૂ ઉમેરો', en: '+ Add Review', hi: '+ रिव्यू जोड़ें' },
   },

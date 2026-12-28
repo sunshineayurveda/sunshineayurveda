@@ -33,6 +33,7 @@ export interface TreatmentGuide {
   shortDesc: LocalizedText;
   category: 'core' | 'digestive' | 'lifestyle' | 'women' | 'pain';
   spriteIndex?: number; // 0..5 for the real care.webp 3x2 sprite sheet
+  image?: string;
   isCoreCard: boolean;
   doshaNote: LocalizedText;
   symptoms: LocalizedText[];

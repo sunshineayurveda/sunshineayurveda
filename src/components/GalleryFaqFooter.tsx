@@ -14,6 +14,7 @@ import {
   Youtube,
 } from 'lucide-react';
 import { CLINIC_ASSETS, FAQS, UI_STRINGS, pickText } from '../data/clinicData';
+import { useBackButtonModal } from '../utils/useBackButtonModal';
 import type { ClinicConfig, GalleryPhoto, Lang } from '../types';
 
 interface GalleryFaqFooterProps {
@@ -29,6 +30,7 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
 }) => {
   const [openFaqId, setOpenFaqId] = useState<string>(FAQS[0].id);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  useBackButtonModal(lightboxIndex !== null, () => setLightboxIndex(null));
 
   const lightboxPhoto = lightboxIndex !== null ? gallery[lightboxIndex] ?? null : null;
 

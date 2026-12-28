@@ -50,7 +50,7 @@ export const ALL_PROMPT_LABELS: Record<string, Record<Lang, string>> = {
   weight: { gu: 'વજન નિયંત્રણ', en: 'Weight Care', hi: 'वजन नियंत्रण' },
   diabetes: { gu: 'ડાયાબિટીસ', en: 'Diabetes', hi: 'डायबिटीज़' },
   acidity: { gu: 'એસિડિટી / ગેસ', en: 'Acidity & Gas', hi: 'एसिडिटी / गैस' },
-  'thyroid-migraine': { gu: 'થાઈરોઈડ / માઈગ્રેન', en: 'Thyroid & Migraine', hi: 'थायरॉइड / माइग्रेन' },
+  'other-problems': { gu: 'માઈગ્રેન / પેટની સમસ્યા', en: 'Migraine & Stomach', hi: 'माइग्रेन / पेट समस्या' },
   'timing-fee': { gu: 'ટાઈમિંગ અને ફી', en: 'Timings & Fee', hi: 'समय व फीस' },
   doctors: { gu: 'ડૉક્ટર માહિતી', en: 'Our Doctors', hi: 'डॉक्टर जानकारी' },
   address: { gu: 'એડ્રેસ અને લોકેશન', en: 'Clinic Address', hi: 'पता व लोकेशन' },
@@ -366,10 +366,8 @@ const TOPIC_KEYWORDS: Array<{ id: string; words: string[] }> = [
     ],
   },
   {
-    id: 'thyroid-migraine',
+    id: 'other-problems',
     words: [
-      'thyroid',
-      'tsh',
       'migraine',
       'headache',
       'head pain',
@@ -388,15 +386,12 @@ const TOPIC_KEYWORDS: Array<{ id: string; words: string[] }> = [
       'tanav',
       'tension',
       'anidra',
-      'થાઈરોઈડ',
-      'થાઇરોઇડ',
       'માઈગ્રેન',
       'માથાનો',
       'માથું',
       'ઊંઘ',
       'અનિદ્રા',
       'તણાવ',
-      'थायरॉइड',
       'माइग्रेन',
       'सिरदर्द',
       'नींद',
@@ -671,10 +666,10 @@ function buildTreatmentReply(treatment: TreatmentGuide, lang: Lang): BotReply {
     piles: ['constipation', 'acidity', 'booking'],
     'joint-pain': ['nadi', 'timing-fee', 'doctors'],
     'skin-hair': ['acidity', 'pcod', 'booking'],
-    pcod: ['weight', 'thyroid-migraine', 'doctors'],
+    pcod: ['weight', 'other-problems', 'doctors'],
     weight: ['diabetes', 'pcod', 'booking'],
     diabetes: ['weight', 'nadi', 'timing-fee'],
-    'thyroid-migraine': ['pcod', 'nadi', 'booking'],
+    'other-problems': ['pcod', 'nadi', 'booking'],
   };
 
   return {
@@ -693,10 +688,10 @@ function buildTreatmentReply(treatment: TreatmentGuide, lang: Lang): BotReply {
 export function getWelcomeMessage(lang: Lang): ChatMessage {
   const text =
     lang === 'en'
-      ? 'Namaste! I am Dhanvantari, your Ayurvedic guide at Sunshine Ayurveda Clinic. Tell me your health concern or tap a topic below.'
+      ? 'Namaste! I am Sunshine, your Ayurvedic guide at Sunshine Ayurveda Clinic. Tell me your health concern or tap a topic below.'
       : lang === 'hi'
-        ? 'नमस्ते! मैं धन्वंतरि हूँ, सनशाइन आयुर्वेदा क्लिनिक का आपका आयुर्वेदिक मार्गदर्शक। अपनी समस्या लिखें या नीचे दिए विकल्प चुनें।'
-        : 'નમસ્તે! હું ધન્વંતરિ છું, સનશાઇન આયુર્વેદા ક્લિનિકનો તમારો આયુર્વેદિક માર્ગદર્શક. તમારી તકલીફ લખો અથવા નીચેથી વિષય પસંદ કરો.';
+        ? 'नमस्ते! मैं Sunshine हूँ, सनशाइन आयुर्वेदा क्लिनिक का आपका आयुर्वेदिक मार्गदर्शक। अपनी समस्या लिखें या नीचे दिए विकल्प चुनें।'
+        : 'નમસ્તે! હું Sunshine છું, સનશાઇન આયુર્વેદા ક્લિનિકનો તમારો આયુર્વેદિક માર્ગદર્શક. તમારી તકલીફ લખો અથવા નીચેથી વિષય પસંદ કરો.';
 
   return {
     id: 'welcome',
@@ -829,10 +824,10 @@ function buildFallbackReply(lang: Lang): BotReply {
   return {
     text:
       lang === 'en'
-        ? 'I can share Ayurvedic guidance on common concerns like acidity, constipation, piles, joint pain, skin & hair, PCOD/PCOS, weight care, diabetes, and thyroid/migraine — plus clinic timings, fee, and booking. Tap a topic below or chat with us on WhatsApp.'
+        ? 'I can share Ayurvedic guidance on common concerns like acidity, constipation, piles, joint pain, skin & hair, PCOD/PCOS, weight care, diabetes, and migraine/stomach concerns — plus clinic timings, fee, and booking. Tap a topic below or chat with us on WhatsApp.'
         : lang === 'hi'
-          ? 'मैं एसिडिटी, कब्ज, बवासीर, जोड़ों का दर्द, त्वचा-बाल, PCOD/PCOS, वजन, डायबिटीज़ और थायरॉइड/माइग्रेन के साथ-साथ समय, फीस व बुकिंग की जानकारी दे सकता हूँ। नीचे से विकल्प चुनें या WhatsApp पर बात करें।'
-          : 'હું એસિડિટી, કબજિયાત, હરસ-મસા, સાંધાનો દુખાવો, ત્વચા-વાળ, PCOD/PCOS, વજન, ડાયાબિટીસ અને થાઈરોઈડ/માઈગ્રેન વિશે આયુર્વેદિક માર્ગદર્શન તેમજ સમય, ફી અને બુકિંગની માહિતી આપી શકું છું. નીચેથી વિષય પસંદ કરો અથવા WhatsApp કરો.',
+          ? 'मैं एसिडिटी, कब्ज, बवासीर, जोड़ों का दर्द, त्वचा-बाल, PCOD/PCOS, वजन, डायबिटीज़ और माइग्रेन/पेट की समस्याओं के साथ-साथ समय, फीस व बुकिंग की जानकारी दे सकता हूँ। नीचे से विकल्प चुनें या WhatsApp पर बात करें।'
+          : 'હું એસિડિટી, કબજિયાત, હરસ-મસા, સાંધાનો દુખાવો, ત્વચા-વાળ, PCOD/PCOS, વજન, ડાયાબિટીસ અને માઈગ્રેન/પેટની સમસ્યાઓ વિશે આયુર્વેદિક માર્ગદર્શન તેમજ સમય, ફી અને બુકિંગની માહિતી આપી શકું છું. નીચેથી વિષય પસંદ કરો અથવા WhatsApp કરો.',
     whatsappText: 'નમસ્તે, મારી તકલીફ વિશે સનશાઇન આયુર્વેદામાં માર્ગદર્શન જોઈએ છે.',
     followUps: PRIMARY_QUICK_PROMPTS.slice(0, 6).map((p) => p.id),
   };
@@ -884,10 +879,10 @@ export function getReplyForUserMessage(rawInput: string, config: ClinicConfig, l
     return {
       text:
         lang === 'en'
-          ? 'Namaste! Welcome to Sunshine Ayurveda Clinic. How can Dhanvantari help you today? Tell me your symptom or pick a topic below.'
+          ? 'Namaste! Welcome to Sunshine Ayurveda Clinic. How can Sunshine help you today? Tell me your symptom or pick a topic below.'
           : lang === 'hi'
-            ? 'नमस्ते! सनशाइन आयुर्वेदा क्लिनिक में आपका स्वागत है। धन्वंतरि आपकी क्या मदद कर सकता है? अपनी समस्या लिखें या नीचे से चुनें।'
-            : 'નમસ્તે! સનશાઇન આયુર્વેદા ક્લિનિકમાં આપનું સ્વાગત છે. ધન્વંતરિ આપને કેવી રીતે મદદ કરી શકે? તમારી તકલીફ લખો અથવા નીચેથી વિષય પસંદ કરો.',
+            ? 'नमस्ते! सनशाइन आयुर्वेदा क्लिनिक में आपका स्वागत है। Sunshine आपकी क्या मदद कर सकता है? अपनी समस्या लिखें या नीचे से चुनें।'
+            : 'નમસ્તે! સનશાઇન આયુર્વેદા ક્લિનિકમાં આપનું સ્વાગત છે. Sunshine આપને કેવી રીતે મદદ કરી શકે? તમારી તકલીફ લખો અથવા નીચેથી વિષય પસંદ કરો.',
       followUps: PRIMARY_QUICK_PROMPTS.map((p) => p.id),
     };
   }

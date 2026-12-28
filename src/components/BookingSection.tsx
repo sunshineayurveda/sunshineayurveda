@@ -19,6 +19,7 @@ import {
   UI_STRINGS,
   pickText,
 } from '../data/clinicData';
+import { useBackButtonModal } from '../utils/useBackButtonModal';
 import type {
   AppointmentRecord,
   ClinicConfig,
@@ -81,6 +82,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  useBackButtonModal(historyOpen, () => setHistoryOpen(false));
   const [pdfDownloading, setPdfDownloading] = useState(false);
   const [returnedFromWhatsApp, setReturnedFromWhatsApp] = useState(false);
   const [globalBookedSlots, setGlobalBookedSlots] = useState<Set<string>>(new Set());

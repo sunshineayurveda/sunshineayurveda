@@ -7,7 +7,7 @@
   const BASE_CONFIG = typeof DEFAULT_CLINIC_CONFIG !== 'undefined' ? DEFAULT_CLINIC_CONFIG : {};
   if (!TREATMENTS_LIST.length && !DOCTORS_LIST.length) return;
 
-  const BOT_NAME = { gu: 'ધન્વંતરિ', en: 'Dhanvantari', hi: 'धन्वंतरि' };
+  const BOT_NAME = { gu: 'Sunshine', en: 'Sunshine', hi: 'Sunshine' };
   const BOT_SUBTITLE = { gu: 'આયુર્વેદિક માર્ગદર્શક', en: 'Ayurvedic Guide', hi: 'आयुर्वेदिक मार्गदर्शक' };
 
   const PRIMARY_PROMPTS = ['acidity', 'constipation', 'piles', 'joint-pain', 'skin-hair', 'pcod', 'weight', 'timing-fee'];
@@ -21,7 +21,7 @@
     weight: { gu: 'વજન નિયંત્રણ', en: 'Weight Care', hi: 'वजन नियंत्रण' },
     diabetes: { gu: 'ડાયાબિટીસ', en: 'Diabetes', hi: 'डायबिटीज़' },
     acidity: { gu: 'એસિડિટી / ગેસ', en: 'Acidity & Gas', hi: 'एसिडिटी / गैस' },
-    'thyroid-migraine': { gu: 'થાઈરોઈડ / માઈગ્રેન', en: 'Thyroid & Migraine', hi: 'थायरॉइड / माइग्रेन' },
+    'other-problems': { gu: 'માઈગ્રેન / પેટની સમસ્યા', en: 'Migraine & Stomach', hi: 'माइग्रेन / पेट समस्या' },
     'timing-fee': { gu: 'ટાઈમિંગ અને ફી', en: 'Timings & Fee', hi: 'समय व फीस' },
     doctors: { gu: 'ડૉક્ટર માહિતી', en: 'Our Doctors', hi: 'डॉक्टर जानकारी' },
     address: { gu: 'એડ્રેસ અને લોકેશન', en: 'Clinic Address', hi: 'पता व लोकेशन' },
@@ -47,7 +47,7 @@
     { id: 'skin-hair', words: ['skin', 'hair', 'hairfall', 'hair fall', 'dandruff', 'acne', 'pimple', 'pimples', 'rash', 'rashes', 'itch', 'itching', 'allergy', 'urticaria', 'hives', 'eczema', 'psoriasis', 'khajwal', 'khanjwal', 'kheel', 'khil', 'shilos', 'shilosh', 'sheetpitta', 'vaal', 'val', 'khodo', 'safed vaal', 'chamdi', 'tvacha', 'ત્વચા', 'ચામડી', 'વાળ', 'ખીલ', 'ખોડો', 'ખંજવાળ', 'એલર્જી', 'શીળોસ', 'શીળસ', 'દાદર', 'त्वचा', 'बाल', 'मुंहासे', 'रूसी', 'खुजली', 'एलर्जी', 'शीतपित्त'] },
     { id: 'weight', words: ['weight', 'fat', 'obesity', 'motapa', 'slim', 'bmi', 'belly', 'charbi', 'vajan', 'wajan', 'diet', 'lose weight', 'weight loss', 'weight gain', 'વજન', 'ચરબી', 'મેદસ્વિતા', 'જાડાપણું', 'वजन', 'मोटापा', 'चर्बी', 'डाइट'] },
     { id: 'diabetes', words: ['diabetes', 'diabetic', 'sugar', 'blood sugar', 'hba1c', 'glucose', 'madhuprameh', 'prameh', 'madhumeh', 'insulin', 'ડાયાબિટીસ', 'શુગર', 'મધુપ્રમેહ', 'डायबिटीज', 'डायबिटीज़', 'शुगर', 'मधुमेह'] },
-    { id: 'thyroid-migraine', words: ['thyroid', 'tsh', 'migraine', 'headache', 'head pain', 'matha', 'mathano', 'ardhshishi', 'sleep', 'insomnia', 'sleepless', 'ungh', 'ungha', 'neend', 'nind', 'stress', 'anxiety', 'tanav', 'tension', 'anidra', 'થાઈરોઈડ', 'થાઇરોઇડ', 'માઈગ્રેન', 'માથાનો', 'માથું', 'ઊંઘ', 'અનિદ્રા', 'તણાવ', 'थायरॉइड', 'माइग्रेन', 'सिरदर्द', 'नींद', 'अनिद्रा', 'तनाव'] },
+    { id: 'other-problems', words: ['migraine', 'headache', 'head pain', 'matha', 'mathano', 'ardhshishi', 'sleep', 'insomnia', 'sleepless', 'ungh', 'ungha', 'neend', 'nind', 'stress', 'anxiety', 'tanav', 'tension', 'anidra', 'માઈગ્રેન', 'માથાનો', 'માથું', 'ઊંઘ', 'અનિદ્રા', 'તણાવ', 'माइग्रेन', 'सिरदर्द', 'नींद', 'अनिद्रा', 'तनाव'] },
     { id: 'timing-fee', words: ['fee', 'fees', 'price', 'cost', 'charge', 'charges', 'rate', 'rupee', 'rupees', 'rupiya', 'paisa', 'ketla', 'ketli', 'time', 'timing', 'timings', 'hours', 'open', 'close', 'opd', 'samay', 'sunday', 'holiday', 'kyare', 'ફી', 'ફીસ', 'ચાર્જ', 'પૈસા', 'સમય', 'ટાઈમ', 'ટાઇમ', 'ટાઈમિંગ', 'ખુલ્લું', 'રવિવાર', 'फीस', 'चार्ज', 'समय', 'टाइमिंग', 'कब खुला', 'रविवार'] },
     { id: 'doctors', words: ['doctor', 'doctors', 'dr', 'vaidya', 'chandrika', 'feni', 'ladumor', 'mavani', 'lady doctor', 'female doctor', 'mahila doctor', 'bams', 'qualification', 'who is', 'ડૉક્ટર', 'ડોક્ટર', 'વૈદ્ય', 'ચંદ્રિકા', 'ફેની', 'મહિલા ડોક્ટર', 'डॉक्टर', 'वैद्य', 'चंद्रिका', 'फेनी'] },
     { id: 'address', words: ['address', 'location', 'map', 'maps', 'direction', 'directions', 'where', 'kya', 'kaha', 'surat', 'sarthana', 'jakatnaka', 'prime shoppers', 'rajpat', 'infinity', 'clinic kaha', 'clinic kya', 'એડ્રેસ', 'સરનામું', 'લોકેશન', 'ક્યાં', 'સરથાણા', 'સુરત', 'નકશો', 'पता', 'एड्रेस', 'लोकेशन', 'कहां', 'सरथाणा', 'सूरत'] },
@@ -60,8 +60,8 @@
   const THANKS = ['thank', 'thanks', 'thank you', 'thankyou', 'aabhar', 'abhar', 'dhanyavad', 'dhanyawad', 'shukriya', 'bye', 'goodbye', 'આભાર', 'ધન્યવાદ', 'धन्यवाद', 'शुक्रिया'];
 
   const SVG = {
-    leaf: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
-    leafLg: '<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
+    leaf: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></svg>',
+    leafLg: '<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 2v2"/><path d="M5 2v2"/><path d="M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1"/><path d="M8 15a6 6 0 0 0 12 0v-3"/><circle cx="20" cy="10" r="2"/></svg>',
     close: '<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
     reset: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
     send: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>',
@@ -78,6 +78,48 @@
   let botConfig = { ...DEFAULT_CLINIC_CONFIG };
   let messages = [];
   let rootEl = null;
+  let botHistoryToken = null;
+  let botInitialHash = '';
+  let botClosedByPop = false;
+
+  const readModalToken = (st) =>
+    st && typeof st === 'object' && typeof st.__sunshineModal === 'string'
+      ? st.__sunshineModal
+      : undefined;
+
+  function setBotOpen(nextOpen) {
+    const next = Boolean(nextOpen);
+    if (next === botOpen) return;
+    botOpen = next;
+    if (botOpen && !botHistoryToken) {
+      const token = `sunshine-bot-${Date.now()}`;
+      const base =
+        window.history.state && typeof window.history.state === 'object'
+          ? window.history.state
+          : {};
+      botHistoryToken = token;
+      botInitialHash = window.location.hash;
+      botClosedByPop = false;
+      window.history.pushState({ ...base, __sunshineModal: token }, '');
+    } else if (!botOpen && botHistoryToken) {
+      const prevToken = botHistoryToken;
+      const prevHash = botInitialHash;
+      const wasPop = botClosedByPop;
+      botHistoryToken = null;
+      botClosedByPop = false;
+      if (!wasPop) {
+        window.setTimeout(() => {
+          if (
+            window.location.hash === prevHash &&
+            readModalToken(window.history.state) === prevToken
+          ) {
+            window.history.back();
+          }
+        }, 0);
+      }
+    }
+    renderBot();
+  }
 
   const esc = (s) =>
     String(s ?? '')
@@ -114,10 +156,10 @@
   function welcomeMsg(l) {
     const text =
       l === 'en'
-        ? 'Namaste! I am Dhanvantari, your Ayurvedic guide at Sunshine Ayurveda Clinic. Tell me your health concern or tap a topic below.'
+        ? 'Namaste! I am Sunshine, your Ayurvedic guide at Sunshine Ayurveda Clinic. Tell me your health concern or tap a topic below.'
         : l === 'hi'
-          ? 'नमस्ते! मैं धन्वंतरि हूँ, सनशाइन आयुर्वेदा क्लिनिक का आपका आयुर्वेदिक मार्गदर्शक। अपनी समस्या लिखें या नीचे दिए विकल्प चुनें।'
-          : 'નમસ્તે! હું ધન્વંતરિ છું, સનશાઇન આયુર્વેદા ક્લિનિકનો તમારો આયુર્વેદિક માર્ગદર્શક. તમારી તકલીફ લખો અથવા નીચેથી વિષય પસંદ કરો.';
+          ? 'नमस्ते! मैं Sunshine हूँ, सनशाइन आयुर्वेदा क्लिनिक का आपका आयुर्वेदिक मार्गदर्शक। अपनी समस्या लिखें या नीचे दिए विकल्प चुनें।'
+          : 'નમસ્તે! હું Sunshine છું, સનશાઇન આયુર્વેદા ક્લિનિકનો તમારો આયુર્વેદિક માર્ગદર્શક. તમારી તકલીફ લખો અથવા નીચેથી વિષય પસંદ કરો.';
     return { id: 'welcome', sender: 'bot', reply: { text, followUps: PRIMARY_PROMPTS } };
   }
 
@@ -131,10 +173,10 @@
     return {
       text:
         l === 'en'
-          ? 'I can share Ayurvedic guidance on acidity, constipation, piles, joint pain, skin & hair, PCOD/PCOS, weight care, diabetes, and thyroid/migraine — plus clinic timings, fee, and booking. Tap a topic below or chat on WhatsApp.'
+          ? 'I can share Ayurvedic guidance on acidity, constipation, piles, joint pain, skin & hair, PCOD/PCOS, weight care, diabetes, and migraine/stomach concerns — plus clinic timings, fee, and booking. Tap a topic below or chat on WhatsApp.'
           : l === 'hi'
-            ? 'मैं एसिडिटी, कब्ज, बवासीर, जोड़ों का दर्द, त्वचा-बाल, PCOD/PCOS, वजन, डायबिटीज़ और थायरॉइड/माइग्रेन के साथ-साथ समय, फीस व बुकिंग की जानकारी दे सकता हूँ। नीचे से विकल्प चुनें या WhatsApp करें।'
-            : 'હું એસિડિટી, કબજિયાત, હરસ-મસા, સાંધાનો દુખાવો, ત્વચા-વાળ, PCOD/PCOS, વજન, ડાયાબિટીસ અને થાઈરોઈડ/માઈગ્રેન વિશે આયુર્વેદિક માર્ગદર્શન તેમજ સમય, ફી અને બુકિંગની માહિતી આપી શકું છું. નીચેથી વિષય પસંદ કરો અથવા WhatsApp કરો.',
+            ? 'मैं एसिडिटी, कब्ज, बवासीर, जोड़ों का दर्द, त्वचा-बाल, PCOD/PCOS, वजन, डायबिटीज़ और माइग्रेन/पेट की समस्याओं के साथ-साथ समय, फीस व बुकिंग की जानकारी दे सकता हूँ। नीचे से विकल्प चुनें या WhatsApp करें।'
+            : 'હું એસિડિટી, કબજિયાત, હરસ-મસા, સાંધાનો દુખાવો, ત્વચા-વાળ, PCOD/PCOS, વજન, ડાયાબિટીસ અને માઈગ્રેન/પેટની સમસ્યાઓ વિશે આયુર્વેદિક માર્ગદર્શન તેમજ સમય, ફી અને બુકિંગની માહિતી આપી શકું છું. નીચેથી વિષય પસંદ કરો અથવા WhatsApp કરો.',
       whatsappText: 'નમસ્તે, મારી તકલીફ વિશે સનશાઇન આયુર્વેદામાં માર્ગદર્શન જોઈએ છે.',
       followUps: PRIMARY_PROMPTS.slice(0, 6),
     };
@@ -151,10 +193,10 @@
         piles: ['constipation', 'acidity', 'booking'],
         'joint-pain': ['nadi', 'timing-fee', 'doctors'],
         'skin-hair': ['acidity', 'pcod', 'booking'],
-        pcod: ['weight', 'thyroid-migraine', 'doctors'],
+        pcod: ['weight', 'other-problems', 'doctors'],
         weight: ['diabetes', 'pcod', 'booking'],
         diabetes: ['weight', 'nadi', 'timing-fee'],
-        'thyroid-migraine': ['pcod', 'nadi', 'booking'],
+        'other-problems': ['pcod', 'nadi', 'booking'],
       };
       return {
         title,
@@ -313,10 +355,10 @@
       return {
         text:
           l === 'en'
-            ? 'Namaste! Welcome to Sunshine Ayurveda Clinic. How can Dhanvantari help you today?'
+            ? 'Namaste! Welcome to Sunshine Ayurveda Clinic. How can Sunshine help you today?'
             : l === 'hi'
-              ? 'नमस्ते! सनशाइन आयुर्वेदा क्लिनिक में आपका स्वागत है। धन्वंतरि आपकी क्या मदद कर सकता है?'
-              : 'નમસ્તે! સનશાઇન આયુર્વેદા ક્લિનિકમાં આપનું સ્વાગત છે. ધન્વંતરિ આપને કેવી રીતે મદદ કરી શકે?',
+              ? 'नमस्ते! सनशाइन आयुर्वेदा क्लिनिक में आपका स्वागत है। Sunshine आपकी क्या मदद कर सकता है?'
+              : 'નમસ્તે! સનશાઇન આયુર્વેદા ક્લિનિકમાં આપનું સ્વાગત છે. Sunshine આપને કેવી રીતે મદદ કરી શકે?',
         followUps: PRIMARY_PROMPTS,
       };
     }
@@ -351,7 +393,7 @@
     const l = botLang;
     if (!botOpen) {
       rootEl.innerHTML = `
-        <button type="button" data-dhan="open" aria-label="${esc(l === 'en' ? 'Open Dhanvantari Ayurvedic Assistant' : l === 'hi' ? 'धन्वंतरि आयुर्वेदिक सहायक खोलें' : 'ધન્વંતરિ આયુર્વેદિક માર્ગદર્શક ખોલો')}" class="dhan-launcher gap-2 rounded-2xl border border-[#e3d2ab] bg-[#103e32] px-3.5 py-2.5 text-sm font-semibold text-white shadow-lg transition-transform duration-150 hover:scale-[1.03] hover:bg-[#155340] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a95512] md:px-4">
+        <button type="button" data-dhan="open" aria-label="${esc(l === 'en' ? 'Open Sunshine Ayurvedic Assistant' : l === 'hi' ? 'Sunshine आयुर्वेदिक सहायक खोलें' : 'Sunshine આયુર્વેદિક માર્ગદર્શક ખોલો')}" class="dhan-launcher gap-2 rounded-2xl border border-[#e3d2ab] bg-[#103e32] px-3.5 py-2.5 text-sm font-semibold text-white shadow-lg transition-transform duration-150 hover:scale-[1.03] hover:bg-[#155340] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a95512] md:px-4">
           <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#e5cfa0] text-[#103e32]">${SVG.leaf}</span>
           <span class="whitespace-nowrap leading-[1.45]">${esc(BOT_NAME[l] || BOT_NAME.gu)}</span>
         </button>
@@ -410,18 +452,18 @@
           <div class="flex min-w-0 flex-1 items-center gap-2.5">
             <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e5cfa0] text-[#103e32]">${SVG.leafLg}</div>
             <div class="min-w-0 flex-1">
-              <h2 class="dhan-title text-base font-bold ${l === 'en' ? 'font-display' : 'font-sans'}">${esc(BOT_NAME[l] || BOT_NAME.gu)}</h2>
-              <p class="text-[11.5px] leading-[1.45] text-[#e5cfa0]">${esc(BOT_SUBTITLE[l] || BOT_SUBTITLE.gu)} · Sunshine Ayurveda</p>
+              <h2 class="dhan-title font-display text-base font-bold">${esc(BOT_NAME[l] || BOT_NAME.gu)}</h2>
+              <p class="text-[11.5px] leading-[1.45] text-[#e5cfa0]">${esc(BOT_SUBTITLE[l] || BOT_SUBTITLE.gu)}</p>
             </div>
           </div>
           <div class="flex shrink-0 items-center gap-1">
             <button type="button" data-dhan="reset" title="${l === 'en' ? 'New chat' : 'નવી ચેટ'}" aria-label="Restart chat" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/85 transition-colors hover:bg-white/15 hover:text-white">${SVG.reset}</button>
-            <button type="button" data-dhan="close" aria-label="Close Dhanvantari" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/85 transition-colors hover:bg-white/15 hover:text-white">${SVG.close}</button>
+            <button type="button" data-dhan="close" aria-label="Close Sunshine" class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/85 transition-colors hover:bg-white/15 hover:text-white">${SVG.close}</button>
           </div>
         </div>
         <div id="dhan-messages" aria-live="polite" class="flex-1 space-y-3 overflow-y-auto bg-[#faf6ec] px-3.5 py-3.5">${msgHtml}</div>
         <form id="dhan-form" class="flex shrink-0 items-center gap-2 border-t border-[#e3d9c3] bg-white px-3 py-2.5">
-          <input id="dhan-input" type="text" placeholder="${esc(l === 'en' ? 'Type your problem (e.g. acidity, knee pain)...' : l === 'hi' ? 'अपनी समस्या लिखें (जैसे एसिडिटी, घुटने दर्द)...' : 'તમારી તકલીફ લખો (દા.ત. એસિડિટી, સાંધાનો દુખાવો)...')}" aria-label="Ask Dhanvantari" class="min-h-[42px] min-w-0 flex-1 rounded-xl border border-[#d6ccb4] bg-[#fbfaf6] px-3.5 text-[13.5px] text-[#143f34] placeholder:text-[#7a8f84] focus:border-[#155340] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#155340]/20" />
+          <input id="dhan-input" type="text" placeholder="${esc(l === 'en' ? 'Type your problem (e.g. acidity, knee pain)...' : l === 'hi' ? 'अपनी समस्या लिखें (जैसे एसिडिटी, घुटने दर्द)...' : 'તમારી તકલીફ લખો (દા.ત. એસિડિટી, સાંધાનો દુખાવો)...')}" aria-label="Ask Sunshine" class="min-h-[42px] min-w-0 flex-1 rounded-xl border border-[#d6ccb4] bg-[#fbfaf6] px-3.5 text-[13.5px] text-[#143f34] placeholder:text-[#7a8f84] focus:border-[#155340] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#155340]/20" />
           <button type="submit" aria-label="Send message" class="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-[#155340] text-white transition-colors hover:bg-[#103e32]">${SVG.send}</button>
         </form>
       </section>
@@ -455,12 +497,10 @@
       if (!btn) return;
       const act = btn.getAttribute('data-dhan');
       if (act === 'open') {
-        botOpen = true;
-        renderBot();
+        setBotOpen(true);
         setTimeout(() => document.getElementById('dhan-input')?.focus(), 120);
       } else if (act === 'close') {
-        botOpen = false;
-        renderBot();
+        setBotOpen(false);
       } else if (act === 'reset') {
         messages = [welcomeMsg(botLang)];
         renderBot();
@@ -472,20 +512,25 @@
         renderBot();
       } else if (act === 'book') {
         const topic = btn.getAttribute('data-topic') || '';
-        botOpen = false;
-        renderBot();
+        setBotOpen(false);
         window.dispatchEvent(new CustomEvent('dhanvantari-book-topic', { detail: { topic } }));
       }
     });
 
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && botOpen) {
-        botOpen = false;
-        renderBot();
+        setBotOpen(false);
       }
     });
     window.addEventListener('hashchange', renderBot);
-    window.addEventListener('popstate', renderBot);
+    window.addEventListener('popstate', (e) => {
+      if (botHistoryToken && readModalToken(e.state) !== botHistoryToken) {
+        botClosedByPop = true;
+        setBotOpen(false);
+        return;
+      }
+      renderBot();
+    });
     renderBot();
   }
 

@@ -13,6 +13,7 @@ import {
 import { CLINIC_ASSETS, UI_STRINGS, pickText } from '../data/clinicData';
 import type { AppointmentRecord, ClinicConfig, Lang } from '../types';
 import { format12Hour, formatDisplayDate, getClinicLiveStatus } from '../utils/clinicHelpers';
+import { useBackButtonModal } from '../utils/useBackButtonModal';
 
 interface HeaderHeroProps {
   lang: Lang;
@@ -32,6 +33,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
   onViewTicket,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  useBackButtonModal(mobileMenuOpen, () => setMobileMenuOpen(false));
   const [copied, setCopied] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
 

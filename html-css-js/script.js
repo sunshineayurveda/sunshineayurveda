@@ -707,8 +707,6 @@
     addressCopied: false,
     activeDoctorId: null,
 
-    careCategory: 'all',
-    careQuery: '',
     activeTreatmentId: null,
 
     wellnessTab: 'dosha',
@@ -1032,20 +1030,17 @@
 
           <div class="mx-auto mt-5 grid max-w-[820px] grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
             ${DOCTORS.map((doc) => `
-              <article class="group flex flex-row items-center gap-3 rounded-2xl bg-white p-3 text-left text-[#143f34] sm:flex-col sm:gap-3 sm:p-3.5 sm:text-center">
-                <div class="aspect-square w-20 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e8] min-[380px]:w-24 sm:w-full">
+              <article class="group flex h-full flex-row items-center gap-3.5 rounded-2xl bg-white p-3.5 text-left text-[#143f34] sm:flex-col sm:gap-3 sm:p-4 sm:text-center">
+                <button type="button" data-action="view-doctor" data-id="${doc.id}" aria-label="${doc.displayName}" class="aspect-square w-20 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e8] min-[380px]:w-24 sm:w-full">
                   <img src="${doc.teamPhoto}" alt="${doc.displayName}" loading="lazy" decoding="async" class="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.03]" />
-                </div>
-                <div class="flex min-w-0 flex-1 flex-col sm:items-center sm:pt-2 sm:pb-1">
+                </button>
+                <div class="flex min-w-0 flex-1 flex-col sm:w-full sm:items-center sm:pt-2 sm:pb-1">
                   <h3 class="font-display text-base font-bold leading-snug break-words text-[#143f34] min-[380px]:text-lg sm:text-2xl">${doc.firstName} <span class="italic font-semibold">${doc.lastName}</span></h3>
                   <p class="mt-1 text-xs font-medium break-words text-[#52685a] tabular-nums sm:text-sm">${doc.degree} · <span class="text-[#924811]">${doc.registration}</span></p>
                   <p class="mt-2 hidden text-[14px] leading-relaxed text-[#496157] sm:block">${t(doc.specialty, lang)}</p>
-                  <div class="mt-3 flex flex-wrap items-center gap-2 sm:mt-4 sm:justify-center sm:gap-3">
-                    <button type="button" data-action="book-doctor" data-id="${doc.id}" class="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#155340] px-3.5 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32]">
+                  <div class="mt-3 flex items-center sm:mt-auto sm:w-full sm:justify-center sm:pt-4">
+                    <button type="button" data-action="book-doctor" data-id="${doc.id}" class="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:w-full sm:max-w-[230px] sm:px-5 sm:text-sm">
                       ${ICONS.cal} ${t(UI_STRINGS.team.bookWith, lang)}
-                    </button>
-                    <button type="button" data-action="view-doctor" data-id="${doc.id}" class="min-h-[40px] px-2 text-xs font-semibold text-[#8c440e] underline underline-offset-4 whitespace-nowrap shrink-0 hover:text-[#632f09]">
-                      ${lang === 'en' ? 'View profile' : lang === 'hi' ? 'प्रोफ़ाइल देखें' : 'વિગત જુઓ'}
                     </button>
                   </div>
                 </div>
@@ -1058,22 +1053,9 @@
   }
 
   function renderTreatments() {
-    const { lang, careCategory, careQuery } = state;
-    const q = careQuery.trim().toLowerCase();
-    const filtered = TREATMENTS.filter((item) => {
-      if (careCategory !== 'all' && item.category !== careCategory) return false;
-      if (!q) return true;
-      return [item.title.gu, item.title.en, item.title.hi, item.shortDesc.gu, item.shortDesc.en, item.shortDesc.hi].join(' ').toLowerCase().includes(q);
-    });
-    const core = filtered.filter((tItem) => tItem.isCoreCard);
-    const extended = filtered.filter((tItem) => !tItem.isCoreCard);
-    const tabs = [
-      { id: 'all', l: UI_STRINGS.care.allTab },
-      { id: 'digestive', l: UI_STRINGS.care.digestiveTab },
-      { id: 'women', l: UI_STRINGS.care.womenTab },
-      { id: 'pain', l: UI_STRINGS.care.painTab },
-      { id: 'lifestyle', l: UI_STRINGS.care.lifestyleTab },
-    ];
+    const { lang } = state;
+    const core = TREATMENTS.filter((tItem) => tItem.isCoreCard);
+    const extended = TREATMENTS.filter((tItem) => !tItem.isCoreCard);
 
     return `
       <section id="care" class="bg-[#fffdf8] px-4 py-9 md:px-8 md:py-11">
@@ -1082,56 +1064,39 @@
             <h2 class="text-[clamp(1.7rem,3vw,2.45rem)] font-bold leading-tight text-[#143f34]">${t(UI_STRINGS.care.heading, lang)}</h2>
             <p class="mt-2 text-[15px] leading-relaxed text-[#496157]">${t(UI_STRINGS.care.subheading, lang)}</p>
           </div>
-          <div class="mt-5 flex flex-col items-stretch justify-between gap-3 md:flex-row md:items-center">
-            <div class="flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-[#e6decb] bg-[#f4efe2] p-1 md:flex-nowrap md:overflow-x-auto">
-              ${tabs.map((tab) => `
-                <button type="button" data-action="set-care-cat" data-cat="${tab.id}" class="min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors sm:px-3.5 sm:text-sm ${careCategory === tab.id ? 'bg-white text-[#103e32] shadow-xs' : 'text-[#4c6256] hover:text-[#103e32]'}">${t(tab.l, lang)}</button>
+          ${core.length ? `
+            <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-4">
+              ${core.map((item) => {
+                const idx = item.spriteIndex || 0;
+                const px = `${(idx % 3) * 50}%`;
+                const py = `${Math.floor(idx / 3) * 100}%`;
+                return `
+                  <button type="button" data-action="view-treatment" data-id="${item.id}" class="group flex flex-col items-center rounded-2xl border border-[#ede4d1] bg-white p-3 pb-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-[#cb8d36]">
+                    ${item.image
+                      ? `<img src="${item.image}" alt="${escapeHtml(t(item.title, lang))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="aspect-square w-full rounded-xl bg-[#fff7eb] object-cover" />`
+                      : `<div class="treatment-sprite aspect-square w-full rounded-xl bg-[#fff7eb]" style="background-image: url(${CLINIC_ASSETS.careSprite}); background-position: ${px} ${py};" aria-hidden="true"></div>`}
+                    <span class="mt-3 text-[15px] font-semibold leading-snug text-[#143f34] group-hover:text-[#a95512]">${t(item.title, lang)}</span>
+                    <span class="mt-1 text-xs font-medium text-[#708074]">${lang === 'en' ? 'View guide →' : lang === 'hi' ? 'विवरण देखें →' : 'માહિતી જુઓ →'}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          ` : ''}
+          ${extended.length ? `
+            <div class="mt-4 grid grid-cols-1 gap-3 md:gap-4">
+              ${extended.map((item) => `
+                <button type="button" data-action="view-treatment" data-id="${item.id}" class="group flex h-full flex-col justify-between rounded-2xl border border-[#e6decb] bg-[#f8f5ec] p-4 text-left transition-colors hover:border-[#cb8d36] hover:bg-white">
+                  <div>
+                    <div class="flex items-center justify-between gap-2">
+                      <h3 class="text-[17px] font-bold text-[#143f34] group-hover:text-[#a95512]">${t(item.title, lang)}</h3>
+                      <span class="text-[#8c440e]">${ICONS.arrowRight}</span>
+                    </div>
+                    <p class="mt-2 text-sm leading-relaxed text-[#496157]">${t(item.shortDesc, lang)}</p>
+                  </div>
+                </button>
               `).join('')}
             </div>
-            <div class="relative w-full md:max-w-xs">
-              ${ICONS.search}
-              <input id="care-search" type="search" value="${escapeHtml(careQuery)}" placeholder="${escapeHtml(t(UI_STRINGS.care.searchPlaceholder, lang))}" class="min-h-[44px] w-full rounded-xl border border-[#d6ccb4] bg-white pl-10 pr-4 text-sm text-[#143f34] placeholder:text-[#74847b] focus:border-[#155340] focus:outline-none" />
-            </div>
-          </div>
-
-          ${filtered.length === 0 ? `
-            <div class="mt-6 rounded-2xl border border-[#e6decb] bg-white p-8 text-center">
-              <p class="text-[15px] text-[#496157]">${lang === 'en' ? 'No matching treatment found. Reset your filter to see all conditions.' : lang === 'hi' ? 'कोई परिणाम नहीं मिला। सभी उपचार देखने के लिए फ़िल्टर रीसेट करें।' : 'કોઈ મેળ ખાતી સારવાર મળી નથી. બધી સારવાર જોવા ફિલ્ટર રીસેટ કરો.'}</p>
-              <button type="button" data-action="reset-care" class="mt-4 inline-flex min-h-[42px] items-center rounded-lg border border-[#155340] px-4 py-2 text-sm font-semibold text-[#155340] hover:bg-[#155340] hover:text-white">${lang === 'en' ? 'Reset Filters' : lang === 'hi' ? 'फ़िल्टर रीसेट करें' : 'ફિલ્ટર રીસેટ કરો'}</button>
-            </div>
-          ` : `
-            ${core.length ? `
-              <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
-                ${core.map((item) => {
-                  const idx = item.spriteIndex || 0;
-                  const px = `${(idx % 3) * 50}%`;
-                  const py = `${Math.floor(idx / 3) * 100}%`;
-                  return `
-                    <button type="button" data-action="view-treatment" data-id="${item.id}" class="group flex flex-col items-center rounded-2xl border border-[#ede4d1] bg-white p-3 pb-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-[#cb8d36]">
-                      <div class="treatment-sprite aspect-square w-full rounded-xl bg-[#fff7eb]" style="background-image: url(${CLINIC_ASSETS.careSprite}); background-position: ${px} ${py};" aria-hidden="true"></div>
-                      <span class="mt-3 text-[15px] font-semibold leading-snug text-[#143f34] group-hover:text-[#a95512]">${t(item.title, lang)}</span>
-                      <span class="mt-1 text-xs font-medium text-[#708074]">${lang === 'en' ? 'View guide →' : lang === 'hi' ? 'विवरण देखें →' : 'માહિતી જુઓ →'}</span>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            ` : ''}
-            ${extended.length ? `
-              <div class="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4">
-                ${extended.map((item) => `
-                  <button type="button" data-action="view-treatment" data-id="${item.id}" class="group flex h-full flex-col justify-between rounded-2xl border border-[#e6decb] bg-[#f8f5ec] p-4 text-left transition-colors hover:border-[#cb8d36] hover:bg-white">
-                    <div>
-                      <div class="flex items-center justify-between gap-2">
-                        <h3 class="text-[17px] font-bold text-[#143f34] group-hover:text-[#a95512]">${t(item.title, lang)}</h3>
-                        <span class="text-[#8c440e]">${ICONS.arrowRight}</span>
-                      </div>
-                      <p class="mt-2 text-sm leading-relaxed text-[#496157]">${t(item.shortDesc, lang)}</p>
-                    </div>
-                  </button>
-                `).join('')}
-              </div>
-            ` : ''}
-          `}
+          ` : ''}
         </div>
       </section>
     `;
@@ -2378,31 +2343,19 @@
       renderHeaderHero() +
       renderTeam() +
       renderTreatments() +
+      renderBooking() +
       renderPulse() +
       renderWellness() +
-      renderBooking() +
       renderReviewsShowcase() +
       renderGalleryFaqFooter() +
       renderModals();
 
     bindDynamicListeners();
+    syncPopupBackHistory();
     window.DhanvantariBot?.syncContext(state.lang, state.config);
   }
 
   function bindDynamicListeners() {
-    const careSearch = document.getElementById('care-search');
-    if (careSearch) {
-      careSearch.addEventListener('input', (e) => {
-        state.careQuery = e.target.value;
-        const pos = e.target.selectionStart;
-        render();
-        const nextInput = document.getElementById('care-search');
-        if (nextInput) {
-          nextInput.focus();
-          try { nextInput.setSelectionRange(pos, pos); } catch {}
-        }
-      });
-    }
 
     const adminSearch = document.getElementById('admin-search');
     if (adminSearch) {
@@ -3029,15 +2982,6 @@
         render();
         scrollToId('book');
         break;
-      case 'set-care-cat':
-        state.careCategory = target.getAttribute('data-cat');
-        render();
-        break;
-      case 'reset-care':
-        state.careCategory = 'all';
-        state.careQuery = '';
-        render();
-        break;
       case 'view-treatment':
         state.activeTreatmentId = target.getAttribute('data-id');
         render();
@@ -3387,8 +3331,74 @@
     syncAdminPanelLifecycle();
     render();
   }
+  let popupHistorySeq = 0;
+  let popupHistoryToken = null;
+  let popupInitialHash = '';
+  let popupClosedByPop = false;
+
+  function readModalToken(st) {
+    return st && typeof st === 'object' && typeof st.__sunshineModal === 'string'
+      ? st.__sunshineModal
+      : undefined;
+  }
+
+  function hasAnyOpenPopup() {
+    return Boolean(
+      state.activeDoctorId ||
+      state.activeTreatmentId ||
+      state.historyOpen ||
+      state.lightboxId ||
+      state.studioOpen ||
+      state.mobileMenuOpen
+    );
+  }
+
+  function syncPopupBackHistory() {
+    const isOpen = hasAnyOpenPopup();
+    if (isOpen && !popupHistoryToken) {
+      const token = `sunshine-modal-${++popupHistorySeq}-${Date.now()}`;
+      const base =
+        window.history.state && typeof window.history.state === 'object'
+          ? window.history.state
+          : {};
+      popupHistoryToken = token;
+      popupInitialHash = window.location.hash;
+      popupClosedByPop = false;
+      window.history.pushState({ ...base, __sunshineModal: token }, '');
+    } else if (!isOpen && popupHistoryToken) {
+      const prevToken = popupHistoryToken;
+      const prevHash = popupInitialHash;
+      const wasPop = popupClosedByPop;
+      popupHistoryToken = null;
+      popupClosedByPop = false;
+      if (!wasPop) {
+        window.setTimeout(() => {
+          if (
+            window.location.hash === prevHash &&
+            readModalToken(window.history.state) === prevToken
+          ) {
+            window.history.back();
+          }
+        }, 0);
+      }
+    }
+  }
+
   window.addEventListener('hashchange', handleRouteChange);
-  window.addEventListener('popstate', handleRouteChange);
+  window.addEventListener('popstate', (e) => {
+    if (popupHistoryToken && readModalToken(e.state) !== popupHistoryToken) {
+      popupClosedByPop = true;
+      state.activeDoctorId = null;
+      state.activeTreatmentId = null;
+      state.historyOpen = false;
+      state.lightboxId = null;
+      state.studioOpen = false;
+      state.mobileMenuOpen = false;
+      render();
+      return;
+    }
+    handleRouteChange();
+  });
   window.addEventListener('dhanvantari-book-topic', (e) => {
     const topic = e.detail?.topic || '';
     if (topic) state.form.topic = topic;

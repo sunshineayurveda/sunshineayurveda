@@ -4,12 +4,12 @@ import {
   AlertTriangle,
   Calendar,
   ExternalLink,
-  Leaf,
   MapPin,
   MessageCircle,
   Phone,
   RotateCcw,
   Send,
+  Stethoscope,
   X,
 } from 'lucide-react';
 import type { ClinicConfig, Lang } from '../types';
@@ -20,6 +20,7 @@ import {
   getTopicReply,
   getWelcomeMessage,
 } from '../utils/dhanvantariBot';
+import { useBackButtonModal } from '../utils/useBackButtonModal';
 
 interface DhanvantariChatbotProps {
   lang: Lang;
@@ -28,9 +29,9 @@ interface DhanvantariChatbotProps {
 }
 
 const BOT_NAME: Record<Lang, string> = {
-  gu: 'ધન્વંતરિ',
-  en: 'Dhanvantari',
-  hi: 'धन्वंतरि',
+  gu: 'Sunshine',
+  en: 'Sunshine',
+  hi: 'Sunshine',
 };
 
 const BOT_SUBTITLE: Record<Lang, string> = {
@@ -45,6 +46,7 @@ export const DhanvantariChatbot: React.FC<DhanvantariChatbotProps> = ({
   onBookTopic,
 }) => {
   const [open, setOpen] = useState(false);
+  useBackButtonModal(open, () => setOpen(false));
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<ChatMessage[]>(() => [getWelcomeMessage(lang)]);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
@@ -137,21 +139,21 @@ export const DhanvantariChatbot: React.FC<DhanvantariChatbotProps> = ({
           onClick={() => setOpen(true)}
           aria-label={
             lang === 'en'
-              ? 'Open Dhanvantari Ayurvedic Assistant'
+              ? 'Open Sunshine Ayurvedic Assistant'
               : lang === 'hi'
-                ? 'धन्वंतरि आयुर्वेदिक सहायक खोलें'
-                : 'ધન્વંતરિ આયુર્વેદિક માર્ગદર્શક ખોલો'
+                ? 'Sunshine आयुर्वेदिक सहायक खोलें'
+                : 'Sunshine આયુર્વેદિક માર્ગદર્શક ખોલો'
           }
           className="dhan-launcher gap-2 rounded-2xl border border-[#e3d2ab] bg-[#103e32] px-3.5 py-2.5 text-sm font-semibold text-white shadow-lg transition-transform duration-150 hover:scale-[1.03] hover:bg-[#155340] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a95512] md:px-4"
         >
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#e5cfa0] text-[#103e32]">
-            <Leaf className="h-4 w-4" aria-hidden="true" />
+            <Stethoscope className="h-4 w-4" aria-hidden="true" />
           </span>
           <span className="whitespace-nowrap leading-[1.45]">{BOT_NAME[lang]}</span>
         </button>
       )}
 
-      {/* Dhanvantari Chat Window */}
+      {/* Sunshine Chat Window */}
       {open && (
         <section
           role="dialog"
@@ -163,18 +165,14 @@ export const DhanvantariChatbot: React.FC<DhanvantariChatbotProps> = ({
           <div className="flex shrink-0 items-center justify-between gap-2 border-b border-[#0d3329] bg-[#103e32] px-4 py-3 text-white">
             <div className="flex min-w-0 flex-1 items-center gap-2.5">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#e5cfa0] text-[#103e32]">
-                <Leaf className="h-5 w-5" aria-hidden="true" />
+                <Stethoscope className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="min-w-0 flex-1">
-                <h2
-                  className={`dhan-title text-base font-bold ${
-                    lang === 'en' ? 'font-display' : 'font-sans'
-                  }`}
-                >
+                <h2 className="dhan-title font-display text-base font-bold">
                   {BOT_NAME[lang]}
                 </h2>
                 <p className="text-[11.5px] leading-[1.45] text-[#e5cfa0]">
-                  {BOT_SUBTITLE[lang]} · Sunshine Ayurveda
+                  {BOT_SUBTITLE[lang]}
                 </p>
               </div>
             </div>
@@ -191,7 +189,7 @@ export const DhanvantariChatbot: React.FC<DhanvantariChatbotProps> = ({
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label={lang === 'en' ? 'Close Dhanvantari' : lang === 'hi' ? 'धन्वंतरि बंद करें' : 'ધન્વંતરિ બંધ કરો'}
+                aria-label={lang === 'en' ? 'Close Sunshine' : lang === 'hi' ? 'Sunshine बंद करें' : 'Sunshine બંધ કરો'}
                 className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/85 transition-colors hover:bg-white/15 hover:text-white"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -359,10 +357,10 @@ export const DhanvantariChatbot: React.FC<DhanvantariChatbotProps> = ({
               }
               aria-label={
                 lang === 'en'
-                  ? 'Ask Dhanvantari'
+                  ? 'Ask Sunshine'
                   : lang === 'hi'
-                    ? 'धन्वंतरि से पूछें'
-                    : 'ધન્વંતરિને પૂછો'
+                    ? 'Sunshine से पूछें'
+                    : 'Sunshine ને પૂછો'
               }
               className="min-h-[42px] min-w-0 flex-1 rounded-xl border border-[#d6ccb4] bg-[#fbfaf6] px-3.5 text-[13.5px] text-[#143f34] placeholder:text-[#7a8f84] focus:border-[#155340] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#155340]/20"
             />

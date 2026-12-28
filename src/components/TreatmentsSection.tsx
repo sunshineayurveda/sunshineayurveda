@@ -1,50 +1,23 @@
-import React, { useMemo, useState } from 'react';
-import { ArrowRight, Check, Leaf, Search, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowRight, Check, Leaf, X } from 'lucide-react';
 import { CLINIC_ASSETS, TREATMENTS, UI_STRINGS, pickText } from '../data/clinicData';
 import type { Lang, TreatmentGuide } from '../types';
+import { useBackButtonModal } from '../utils/useBackButtonModal';
 
 interface TreatmentsSectionProps {
   lang: Lang;
   onBookTopic: (topicTitle: string) => void;
 }
 
-type CategoryFilter = 'all' | 'digestive' | 'women' | 'pain' | 'lifestyle';
-
 export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
   lang,
   onBookTopic,
 }) => {
-  const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<CategoryFilter>('all');
   const [selectedTreatment, setSelectedTreatment] = useState<TreatmentGuide | null>(null);
+  useBackButtonModal(selectedTreatment !== null, () => setSelectedTreatment(null));
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return TREATMENTS.filter((item) => {
-      const catMatch = category === 'all' || item.category === category;
-      if (!catMatch) return false;
-      if (!q) return true;
-      const haystack = [
-        item.title.gu,
-        item.title.en,
-        item.title.hi,
-        item.shortDesc.gu,
-        item.shortDesc.en,
-        item.shortDesc.hi,
-      ]
-        .join(' ')
-        .toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [category, query]);
-
-  const filterTabs: { id: CategoryFilter; label: typeof UI_STRINGS.care.allTab }[] = [
-    { id: 'all', label: UI_STRINGS.care.allTab },
-    { id: 'digestive', label: UI_STRINGS.care.digestiveTab },
-    { id: 'women', label: UI_STRINGS.care.womenTab },
-    { id: 'pain', label: UI_STRINGS.care.painTab },
-    { id: 'lifestyle', label: UI_STRINGS.care.lifestyleTab },
-  ];
+  const coreTreatments = TREATMENTS.filter((item) => item.isCoreCard);
+  const extendedTreatments = TREATMENTS.filter((item) => !item.isCoreCard);
 
   return (
     <section id="care" className="bg-[#fffdf8] px-4 py-9 md:px-8 md:py-11">
@@ -58,103 +31,53 @@ export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
           </p>
         </div>
 
-        {/* Interactive Filter Controls + Search Bar */}
-        <div className="mt-5 flex flex-col items-stretch justify-between gap-3 md:flex-row md:items-center">
-          <div className="flex max-w-full flex-wrap items-center gap-1 rounded-xl border border-[#e6decb] bg-[#f4efe2] p-1 md:flex-nowrap md:overflow-x-auto">
-            {filterTabs.map((tab) => (
+        {/* Primary 8 Core Visual Cards */}
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-4">
+          {coreTreatments.map((item) => {
+            const idx = item.spriteIndex ?? 0;
+            const posX = `${(idx % 3) * 50}%`;
+            const posY = `${Math.floor(idx / 3) * 100}%`;
+            return (
               <button
-                key={tab.id}
+                key={item.id}
                 type="button"
-                onClick={() => setCategory(tab.id)}
-                className={`min-h-[38px] rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors sm:px-3.5 sm:text-sm ${
-                  category === tab.id
-                    ? 'bg-white text-[#103e32] shadow-xs'
-                    : 'text-[#4c6256] hover:text-[#103e32]'
-                }`}
+                onClick={() => setSelectedTreatment(item)}
+                className="group flex flex-col items-center rounded-2xl border border-[#ede4d1] bg-white p-3 pb-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-[#cb8d36]"
               >
-                {pickText(tab.label, lang)}
+                {item.image ? (
+                  <img
+                    src={item.image}
+                    alt={pickText(item.title, lang)}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                    className="aspect-square w-full rounded-xl bg-[#fff7eb] object-cover"
+                  />
+                ) : (
+                  <div
+                    className="treatment-sprite aspect-square w-full rounded-xl bg-[#fff7eb]"
+                    style={{
+                      backgroundImage: `url(${CLINIC_ASSETS.careSprite})`,
+                      backgroundPosition: `${posX} ${posY}`,
+                    }}
+                    aria-hidden="true"
+                  />
+                )}
+                <span className="mt-3 text-[15px] font-semibold leading-snug text-[#143f34] group-hover:text-[#a95512]">
+                  {pickText(item.title, lang)}
+                </span>
+                <span className="mt-1 text-xs font-medium text-[#708074]">
+                  {lang === 'en' ? 'View guide →' : lang === 'hi' ? 'विवरण देखें →' : 'માહિતી જુઓ →'}
+                </span>
               </button>
-            ))}
-          </div>
-
-          <div className="relative w-full md:max-w-xs">
-            <Search
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64786c]"
-              aria-hidden="true"
-            />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={pickText(UI_STRINGS.care.searchPlaceholder, lang)}
-              aria-label={pickText(UI_STRINGS.care.searchPlaceholder, lang)}
-              className="min-h-[44px] w-full rounded-xl border border-[#d6ccb4] bg-white pl-10 pr-4 text-sm text-[#143f34] placeholder:text-[#74847b] focus:border-[#155340] focus:outline-none"
-            />
-          </div>
+            );
+          })}
         </div>
 
-        {/* Primary 6 Core Visual Cards + Extended Condition Guides */}
-        {filtered.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-[#e6decb] bg-white p-8 text-center">
-            <p className="text-[15px] text-[#496157]">
-              {lang === 'en'
-                ? 'No matching treatment found. Reset your filter to see all conditions.'
-                : lang === 'hi'
-                  ? 'कोई परिणाम नहीं मिला। सभी उपचार देखने के लिए फ़िल्टर रीसेट करें।'
-                  : 'કોઈ મેળ ખાતી સારવાર મળી નથી. બધી સારવાર જોવા ફિલ્ટર રીસેટ કરો.'}
-            </p>
-            <button
-              type="button"
-              onClick={() => {
-                setQuery('');
-                setCategory('all');
-              }}
-              className="mt-4 inline-flex min-h-[42px] items-center rounded-lg border border-[#155340] px-4 py-2 text-sm font-semibold text-[#155340] hover:bg-[#155340] hover:text-white"
-            >
-              {lang === 'en' ? 'Reset Filters' : lang === 'hi' ? 'फ़िल्टर रीसेट करें' : 'ફિલ્ટર રીસેટ કરો'}
-            </button>
-          </div>
-        ) : (
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
-            {filtered
-              .filter((t) => t.isCoreCard)
-              .map((item) => {
-                const idx = item.spriteIndex ?? 0;
-                const posX = `${(idx % 3) * 50}%`;
-                const posY = `${Math.floor(idx / 3) * 100}%`;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setSelectedTreatment(item)}
-                    className="group flex flex-col items-center rounded-2xl border border-[#ede4d1] bg-white p-3 pb-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-[#cb8d36]"
-                  >
-                    <div
-                      className="treatment-sprite aspect-square w-full rounded-xl bg-[#fff7eb]"
-                      style={{
-                        backgroundImage: `url(${CLINIC_ASSETS.careSprite})`,
-                        backgroundPosition: `${posX} ${posY}`,
-                      }}
-                      aria-hidden="true"
-                    />
-                    <span className="mt-3 text-[15px] font-semibold leading-snug text-[#143f34] group-hover:text-[#a95512]">
-                      {pickText(item.title, lang)}
-                    </span>
-                    <span className="mt-1 text-xs font-medium text-[#708074]">
-                      {lang === 'en' ? 'View guide →' : lang === 'hi' ? 'विवरण देखें →' : 'માહિતી જુઓ →'}
-                    </span>
-                  </button>
-                );
-              })}
-          </div>
-        )}
-
-        {/* Secondary Extended Conditions Strip (clean typographic cards, no pill clutter) */}
-        {filtered.some((t) => !t.isCoreCard) && (
-          <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-4">
-            {filtered
-              .filter((t) => !t.isCoreCard)
-              .map((item) => (
+        {/* Secondary Extended Conditions Strip (clean typographic card, no pill clutter) */}
+        {extendedTreatments.length > 0 && (
+          <div className="mt-4 grid grid-cols-1 gap-3 md:gap-4">
+            {extendedTreatments.map((item) => (
                 <button
                   key={item.id}
                   type="button"

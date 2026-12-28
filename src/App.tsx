@@ -236,16 +236,6 @@ export default function App() {
 
         <TreatmentsSection lang={lang} onBookTopic={handleBookTopic} />
 
-        <NadiParikshanSection lang={lang} />
-
-        <WellnessToolsSection
-          lang={lang}
-          activeTab={wellnessTab}
-          onTabChange={setWellnessTab}
-          onAttachDoshaToBooking={handleAttachDoshaToBooking}
-          onBookWeightConsult={handleBookWeightConsult}
-        />
-
         <BookingSection
           lang={lang}
           config={config}
@@ -259,6 +249,16 @@ export default function App() {
           onAddAppointment={handleAddAppointment}
           onSelectActiveBooking={setActiveBookingId}
           onUpdateAppointmentStatus={handleUpdateAppointmentStatus}
+        />
+
+        <NadiParikshanSection lang={lang} />
+
+        <WellnessToolsSection
+          lang={lang}
+          activeTab={wellnessTab}
+          onTabChange={setWellnessTab}
+          onAttachDoshaToBooking={handleAttachDoshaToBooking}
+          onBookWeightConsult={handleBookWeightConsult}
         />
 
         <ReviewsShowcaseSection

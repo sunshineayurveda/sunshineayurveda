@@ -283,7 +283,7 @@ export const TREATMENTS: TreatmentGuide[] = [
   {
     id: 'joint-pain',
     title: {
-      gu: 'સાંધાનો દુખાવો',
+      gu: 'સાંધા/સ્નાયુ ના દુખાવા',
       en: 'Joint Pain',
       hi: 'जोड़ों का दर्द',
     },
@@ -463,7 +463,7 @@ export const TREATMENTS: TreatmentGuide[] = [
   {
     id: 'acidity',
     title: {
-      gu: 'એસિડિટી અને ગેસ',
+      gu: 'ગેસ અને પેટની સમસ્યા',
       en: 'Acidity & Gas',
       hi: 'एसिडिटी एवं गैस',
     },

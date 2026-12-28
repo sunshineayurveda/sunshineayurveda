@@ -238,7 +238,7 @@ const TREATMENTS = [
   },
   {
     id: 'joint-pain',
-    title: { gu: 'સાંધાનો દુખાવો', en: 'Joint Pain', hi: 'जोड़ों का दर्द' },
+    title: { gu: 'સાંધા/સ્નાયુ ના દુખાવા', en: 'Joint Pain', hi: 'जोड़ों का दर्द' },
     shortDesc: {
       gu: 'ઘૂંટણ, કમર, ગરદન અને સાયટિકાના દુખાવામાં કુદરતી રાહત.',
       en: 'Targeted Ayurvedic care for knee, back, neck stiffness, and sciatic discomfort.',
@@ -398,7 +398,7 @@ const TREATMENTS = [
   },
   {
     id: 'acidity',
-    title: { gu: 'એસિડિટી અને ગેસ', en: 'Acidity & Gas', hi: 'एसिडिटी एवं गैस' },
+    title: { gu: 'ગેસ અને પેટની સમસ્યા', en: 'Acidity & Gas', hi: 'एसिडिटी एवं गैस' },
     shortDesc: {
       gu: 'છાતીમાં બળતરા, ખાટા ઓડકાર અને અપચાથી રાહત માટે સૌમ્ય ઉપાય.',
       en: 'Cooling Ayurvedic guidance for heartburn, sour belching, and indigestion.',

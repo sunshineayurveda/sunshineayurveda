@@ -18,13 +18,17 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
       id="team"
       className="px-4 py-9 text-center text-white md:px-8 md:py-11"
       style={{
-        background: 'radial-gradient(ellipse at 50% 0%, #1a5142 0%, #0a372e 72%)',
+        background:
+          'var(--fest-team-bg, radial-gradient(ellipse at 50% 0%, #1a5142 0%, #0a372e 72%))',
       }}
     >
       <div className="mx-auto max-w-[1060px]">
         {/* Founders Leadership Lockup (exact reference homage) */}
         <div className="mx-auto max-w-[740px]">
-          <p className="font-display text-sm tracking-[0.18em] text-[#ebce94]">
+          <p
+            className="font-display text-sm tracking-[0.18em]"
+            style={{ color: 'var(--fest-team-gold, #ebce94)' }}
+          >
             Sunshine Ayurveda
           </p>
           <p className="mt-2 text-base font-medium text-[#ffedc8]">
@@ -40,10 +44,14 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
             </span>
           </div>
 
-          <div className="mt-3.5 flex items-center justify-center gap-3 text-[#e2bf7b]" aria-hidden="true">
-            <span className="h-px w-[38%] bg-gradient-to-r from-transparent to-[#dfbd78]/70" />
-            <span className="h-2 w-2 rotate-45 bg-[#e2bf7b]" />
-            <span className="h-px w-[38%] bg-gradient-to-l from-transparent to-[#dfbd78]/70" />
+          <div
+            className="mt-3.5 flex items-center justify-center gap-3"
+            style={{ color: 'var(--fest-team-gold, #e2bf7b)' }}
+            aria-hidden="true"
+          >
+            <span className="h-px w-[38%] bg-gradient-to-r from-transparent to-current opacity-65" />
+            <span className="h-2 w-2 rotate-45 bg-current" />
+            <span className="h-px w-[38%] bg-gradient-to-l from-transparent to-current opacity-65" />
           </div>
         </div>
 

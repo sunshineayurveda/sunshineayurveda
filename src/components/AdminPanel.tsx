@@ -111,6 +111,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [festivalTheme, setFestivalTheme] = useState<FestivalThemeId>(
     config.festivalTheme || 'default'
   );
+  const [festivalElements, setFestivalElements] = useState<boolean>(
+    config.festivalElements ?? true
+  );
   const [settingsSavedMsg, setSettingsSavedMsg] = useState('');
 
   // Admin access email input
@@ -132,6 +135,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setBannerEn(config.announcement.en);
     setBannerHi(config.announcement.hi);
     setFestivalTheme(config.festivalTheme || 'default');
+    setFestivalElements(config.festivalElements ?? true);
   }, [config]);
 
   useEffect(() => {
@@ -382,6 +386,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       fee: numericFee,
       announcementEnabled: bannerOn,
       festivalTheme,
+      festivalElements,
       announcement: {
         gu: bannerGu.trim(),
         en: bannerEn.trim(),
@@ -1214,6 +1219,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   );
                 })}
               </div>
+
+              <label className="mt-3 flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#dfd5be] bg-[#fffdf8] px-3.5 py-2.5 text-xs font-semibold text-[#143f34] sm:text-sm">
+                <input
+                  type="checkbox"
+                  checked={festivalElements}
+                  onChange={(e) => setFestivalElements(e.target.checked)}
+                  className="h-4 w-4 accent-[#155340]"
+                />
+                Show festive decorative elements (garlands, motifs &amp; floating accents)
+              </label>
 
               {festivalTheme !== 'default' && (
                 <div

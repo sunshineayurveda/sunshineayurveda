@@ -155,4 +155,5 @@ export interface ClinicConfig {
   announcement: LocalizedText;
   announcementEnabled: boolean;
   festivalTheme?: FestivalThemeId;
+  festivalElements?: boolean;
 }

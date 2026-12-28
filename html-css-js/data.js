@@ -30,6 +30,7 @@ const DEFAULT_CLINIC_CONFIG = {
   mapsUrl: 'https://maps.app.goo.gl/mN8NNS1zcH54LvQd7',
   announcementEnabled: false,
   festivalTheme: 'default',
+  festivalElements: true,
   announcement: {
     gu: 'રવિવાર અને જાહેર રજાના દિવસે ક્લિનિકમાં આવતા પહેલા ફોન કરીને સમય જાણી લેવો.',
     en: 'Please call before visiting on Sundays or public holidays to confirm OPD timings.',

@@ -94,7 +94,7 @@ service cloud.firestore {
         'fee', 'announcementEnabled', 'announcementGu', 'announcementEn', 'announcementHi', 'updatedAt'
       ]) &&
       data.keys().hasOnly([
-        'fee', 'announcementEnabled', 'announcementGu', 'announcementEn', 'announcementHi', 'festivalTheme', 'updatedAt'
+        'fee', 'announcementEnabled', 'announcementGu', 'announcementEn', 'announcementHi', 'festivalTheme', 'festivalElements', 'updatedAt'
       ]) &&
       (data.fee is int || data.fee is float) && data.fee >= 0 && data.fee <= 50000 &&
       data.announcementEnabled is bool &&
@@ -108,6 +108,7 @@ service cloud.firestore {
           'holi', 'rakshabandhan', 'janmashtami', 'navratri', 'diwali'
         ]
       )) &&
+      (!('festivalElements' in data) || data.festivalElements is bool) &&
       data.updatedAt is timestamp;
     }
 

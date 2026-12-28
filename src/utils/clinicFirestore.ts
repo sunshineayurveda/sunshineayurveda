@@ -119,6 +119,10 @@ export async function fetchPublicClinicConfig(
         ].includes(data.festivalTheme)
           ? (data.festivalTheme as ClinicConfig['festivalTheme'])
           : baseConfig.festivalTheme ?? 'default',
+      festivalElements:
+        typeof data.festivalElements === 'boolean'
+          ? data.festivalElements
+          : baseConfig.festivalElements ?? true,
       announcement: {
         gu:
           typeof data.announcementGu === 'string' && data.announcementGu
@@ -405,6 +409,7 @@ export async function saveClinicConfigAdmin(config: ClinicConfig): Promise<void>
       announcementEn: config.announcement.en.slice(0, 300),
       announcementHi: config.announcement.hi.slice(0, 300),
       festivalTheme,
+      festivalElements: config.festivalElements ?? true,
       updatedAt: serverTimestamp(),
     });
   } catch (error) {

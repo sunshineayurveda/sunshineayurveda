@@ -76,7 +76,8 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
       id="reviews"
       className="section-cv px-4 py-9 md:px-8 md:py-11"
       style={{
-        background: 'linear-gradient(115deg, #f4eddc 0%, #ecf4eb 100%)',
+        background:
+          'var(--fest-reviews-bg, linear-gradient(115deg, #f4eddc 0%, #ecf4eb 100%))',
       }}
     >
       <div className="mx-auto max-w-[940px]">

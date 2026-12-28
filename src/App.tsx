@@ -2,6 +2,10 @@ import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { BookingSection } from './components/BookingSection';
 import { DhanvantariChatbot } from './components/DhanvantariChatbot';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import {
+  FestivalAmbientLayer,
+  FestivalSectionDivider,
+} from './components/FestivalElements';
 import { GalleryFaqFooter } from './components/GalleryFaqFooter';
 import { HeaderHero } from './components/HeaderHero';
 import { NadiParikshanSection } from './components/NadiParikshanSection';
@@ -102,6 +106,13 @@ export default function App() {
     document.documentElement.lang = lang;
     saveToStorage(STORAGE_KEYS.lang, lang);
   }, [lang]);
+
+  useEffect(() => {
+    const activeTheme = isAdminRoute
+      ? 'default'
+      : config.festivalTheme || 'default';
+    document.documentElement.dataset.festival = activeTheme;
+  }, [config.festivalTheme, isAdminRoute]);
 
   useEffect(() => {
     saveToStorage(STORAGE_KEYS.reviews, reviews);
@@ -218,9 +229,17 @@ export default function App() {
     scrollToSection('book');
   };
 
+  const activeFestivalTheme = config.festivalTheme || 'default';
+  const showFestElements =
+    activeFestivalTheme !== 'default' && config.festivalElements !== false;
+
   return (
     <ErrorBoundary>
-      <div className="min-h-screen w-full overflow-x-clip bg-[#fffcf6] text-[#143f34]">
+      <div className="relative min-h-screen w-full overflow-x-clip bg-[#fffcf6] text-[#143f34]">
+        {showFestElements && (
+          <FestivalAmbientLayer themeId={activeFestivalTheme} />
+        )}
+
         <HeaderHero
           lang={lang}
           onLangChange={setLang}
@@ -235,7 +254,15 @@ export default function App() {
           onSelectDoctorToBook={handleSelectDoctorToBook}
         />
 
+        {showFestElements && (
+          <FestivalSectionDivider themeId={activeFestivalTheme} />
+        )}
+
         <TreatmentsSection lang={lang} onBookTopic={handleBookTopic} />
+
+        {showFestElements && (
+          <FestivalSectionDivider themeId={activeFestivalTheme} />
+        )}
 
         <BookingSection
           lang={lang}
@@ -253,6 +280,10 @@ export default function App() {
         />
 
         <NadiParikshanSection lang={lang} />
+
+        {showFestElements && (
+          <FestivalSectionDivider themeId={activeFestivalTheme} />
+        )}
 
         <WellnessToolsSection
           lang={lang}

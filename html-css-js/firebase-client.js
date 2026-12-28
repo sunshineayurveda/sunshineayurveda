@@ -202,6 +202,12 @@ async function fetchPublicClinicConfig(baseConfig) {
         typeof data.festivalTheme === 'string' && validThemes.includes(data.festivalTheme)
           ? data.festivalTheme
           : baseConfig.festivalTheme || 'default',
+      festivalElements:
+        typeof data.festivalElements === 'boolean'
+          ? data.festivalElements
+          : baseConfig.festivalElements !== undefined
+            ? baseConfig.festivalElements
+            : true,
       announcement: {
         gu:
           typeof data.announcementGu === 'string' && data.announcementGu
@@ -565,6 +571,7 @@ async function saveClinicConfigAdmin(config) {
       announcementEn: String(config.announcement?.en || '').slice(0, 300),
       announcementHi: String(config.announcement?.hi || '').slice(0, 300),
       festivalTheme,
+      festivalElements: config.festivalElements !== undefined ? Boolean(config.festivalElements) : true,
       updatedAt: serverTimestamp(),
     });
   } catch (error) {

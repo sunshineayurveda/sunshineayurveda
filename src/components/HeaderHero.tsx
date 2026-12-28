@@ -14,6 +14,7 @@ import { CLINIC_ASSETS, UI_STRINGS, getFestivalTheme, pickText } from '../data/c
 import type { AppointmentRecord, ClinicConfig, Lang } from '../types';
 import { formatDisplayDate, getClinicLiveStatus } from '../utils/clinicHelpers';
 import { useBackButtonModal } from '../utils/useBackButtonModal';
+import { FestivalRichElement, FestivalTopGarland } from './FestivalElements';
 import { FestivalMotif } from './FestivalMotif';
 import { PWAInstallButton } from './PWAInstallButton';
 
@@ -45,6 +46,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
     [config.festivalTheme]
   );
   const isFestivalActive = festivalTheme.id !== 'default';
+  const showFestElements = isFestivalActive && config.festivalElements !== false;
 
   const handleCopyAddress = async () => {
     try {
@@ -284,14 +286,23 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
             WebkitMaskImage: 'linear-gradient(90deg, transparent 0%, black 42%)',
           }}
         />
-        {isFestivalActive && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute right-6 top-6 -z-10 hidden opacity-[0.11] md:block"
-            style={{ color: festivalTheme.accentColor }}
-          >
-            <FestivalMotif themeId={festivalTheme.id} className="h-32 w-32" />
-          </div>
+        {showFestElements && <FestivalTopGarland themeId={festivalTheme.id} />}
+        {showFestElements && (
+          <>
+            <div
+              aria-hidden="true"
+              className="fest-float pointer-events-none absolute right-6 top-10 -z-10 opacity-[0.28] md:right-12 md:opacity-[0.38]"
+            >
+              <FestivalRichElement themeId={festivalTheme.id} variant={0} className="h-16 w-16 md:h-24 md:w-24" />
+            </div>
+            <div
+              aria-hidden="true"
+              className="fest-sway pointer-events-none absolute bottom-5 right-[42%] -z-10 hidden opacity-[0.28] lg:block"
+              style={{ animationDelay: '0.9s' }}
+            >
+              <FestivalRichElement themeId={festivalTheme.id} variant={1} className="h-14 w-14" />
+            </div>
+          </>
         )}
 
         <div className="mx-auto grid max-w-[1220px] grid-cols-1 items-center gap-6 px-4 py-6 sm:px-5 sm:py-7 md:px-8 md:py-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-10 lg:py-10">

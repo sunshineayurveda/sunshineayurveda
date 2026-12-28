@@ -130,6 +130,76 @@
     }
   }
 
+  function renderFestivalRichElement(themeId, variant = 0, className = 'h-12 w-12') {
+    const cls = escapeHtml(className);
+    switch (themeId) {
+      case 'diwali':
+        return variant % 2 === 0
+          ? `<svg viewBox="0 0 64 64" fill="none" class="${cls}" aria-hidden="true"><path d="M32 8C37 15 39 20 39 24.5C39 28.6 35.9 32 32 32C28.1 32 25 28.6 25 24.5C25 20 27 15 32 8Z" fill="#F59E0B"/><path d="M32 14C34.8 18.2 36 21 36 23.8C36 26.2 34.2 28 32 28C29.8 28 28 26.2 28 23.8C28 21 29.2 18.2 32 14Z" fill="#FEF08A"/><path d="M10 34C10 47 19.5 55 32 55C44.5 55 54 47 54 34H10Z" fill="#9A3412"/><path d="M14 34C16 40 23 43 32 43C41 43 48 40 50 34H14Z" fill="#D97706" opacity="0.65"/><ellipse cx="32" cy="34" rx="22" ry="4" fill="#B45309"/></svg>`
+          : `<svg viewBox="0 0 64 64" fill="none" class="${cls}" aria-hidden="true"><path d="M32 6L36 26L56 30L36 34L32 54L28 34L8 30L28 26L32 6Z" fill="#F59E0B"/><circle cx="32" cy="30" r="5" fill="#FEF3C7"/></svg>`;
+      case 'uttarayan': {
+        const fills = ['#EA580C', '#0284C7', '#D97706', '#DC2626'];
+        const c = fills[variant % fills.length];
+        return `<svg viewBox="0 0 64 64" fill="none" class="${cls}" aria-hidden="true"><path d="M32 6L54 26L32 48L10 26L32 6Z" fill="${c}" fill-opacity="0.88"/><path d="M32 6V48M10 26C19 21 45 21 54 26" stroke="#FEF9C3" stroke-width="2"/><path d="M27 48L32 44L37 48L34 55H30L27 48Z" fill="#F59E0B"/><path d="M32 55C36 58 31 61 27 63" stroke="${c}" stroke-width="1.8" stroke-linecap="round"/></svg>`;
+      }
+      case 'christmas':
+        return variant % 2 === 0
+          ? `<svg viewBox="0 0 64 64" fill="none" class="${cls}" aria-hidden="true"><path d="M32 8L46 25H38L50 40H39L53 54H11L25 40H14L26 25H18L32 8Z" fill="#15803D"/><rect x="29" y="54" width="6" height="6" rx="1" fill="#78350F"/><circle cx="32" cy="7" r="3" fill="#FBBF24"/><circle cx="28" cy="30" r="2.5" fill="#DC2626"/><circle cx="37" cy="37" r="2.5" fill="#FBBF24"/><circle cx="24" cy="46" r="2.5" fill="#DC2626"/></svg>`
+          : `<svg viewBox="0 0 64 64" fill="none" class="${cls}" aria-hidden="true"><path d="M32 8V56M11 20L53 44M53 20L11 44" stroke="#0F766E" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/><circle cx="32" cy="32" r="5" fill="#DC2626" opacity="0.65"/></svg>`;
+      case 'new-year':
+        return `<svg viewBox="0 0 64 64" fill="none" class="${cls}" aria-hidden="true"><path d="M32 6L36.5 24.5L55 29L36.5 33.5L32 52L27.5 33.5L9 29L27.5 24.5L32 6Z" fill="#D97706"/><circle cx="16" cy="14" r="3" fill="#0F766E"/><circle cx="50" cy="46" r="3.5" fill="#F59E0B"/><circle cx="48" cy="14" r="2" fill="#B45309"/></svg>`;
+      case 'holi': {
+        const c1 = variant % 2 === 0 ? '#DB2777' : '#9333EA';
+        const c2 = variant % 2 === 0 ? '#F59E0B' : '#0EA5E9';
+        return `<svg viewBox="0 0 64 64" fill="none" class="${cls}" aria-hidden="true"><circle cx="32" cy="32" r="14" fill="${c1}" fill-opacity="0.65"/><circle cx="20" cy="20" r="8" fill="${c2}" fill-opacity="0.65"/><circle cx="46" cy="22" r="6" fill="#10B981" fill-opacity="0.55"/><circle cx="44" cy="44" r="7" fill="#F59E0B" fill-opacity="0.65"/><circle cx="16" cy="42" r="4" fill="#EC4899" fill-opacity="0.6"/></svg>`;
+      }
+      case 'rakshabandhan':
+        return `<svg viewBox="0 0 64 64" fill="none" class="${cls}" aria-hidden="true"><path d="M6 32H20M44 32H58" stroke="#991B1B" stroke-width="3.5" stroke-linecap="round"/><circle cx="32" cy="32" r="12" fill="#B91C1C"/><circle cx="32" cy="32" r="8" fill="#F59E0B"/><circle cx="32" cy="32" r="4" fill="#FEF3C7"/><circle cx="17" cy="32" r="2.5" fill="#FBBF24"/><circle cx="47" cy="32" r="2.5" fill="#FBBF24"/></svg>`;
+      case 'janmashtami':
+        return `<svg viewBox="0 0 64 64" fill="none" class="${cls}" aria-hidden="true"><path d="M32 56C18 46 14 34 14 23C14 13.5 22 7 32 7C42 7 50 13.5 50 23C50 34 46 46 32 56Z" fill="#0F766E" fill-opacity="0.75"/><ellipse cx="32" cy="23" rx="10" ry="12" fill="#1D4ED8"/><ellipse cx="32" cy="24" rx="6" ry="7" fill="#F59E0B"/><circle cx="32" cy="25" r="3" fill="#1E1B4B"/><path d="M12 52L52 42" stroke="#D97706" stroke-width="3" stroke-linecap="round"/></svg>`;
+      case 'navratri':
+        return variant % 2 === 0
+          ? `<svg viewBox="0 0 64 64" fill="none" class="${cls}" aria-hidden="true"><path d="M14 50L50 14" stroke="#B91C1C" stroke-width="5" stroke-linecap="round"/><path d="M14 14L50 50" stroke="#D97706" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="32" r="6" fill="#FDE68A" stroke="#9A3412" stroke-width="2"/></svg>`
+          : `<svg viewBox="0 0 64 64" fill="none" class="${cls}" aria-hidden="true"><circle cx="32" cy="32" r="14" fill="#EA580C" fill-opacity="0.78"/><circle cx="32" cy="32" r="9" fill="#F59E0B"/><circle cx="32" cy="32" r="4" fill="#7C2D12"/></svg>`;
+      default:
+        return '';
+    }
+  }
+
+  function renderFestivalTopGarland(themeId) {
+    if (!themeId || themeId === 'default') return '';
+    const cells = [];
+    for (let i = 0; i < 12; i++) {
+      cells.push(`<div class="flex shrink-0 items-center justify-center ${i >= 6 ? 'hidden sm:flex' : ''}">${renderFestivalRichElement(themeId, i, 'h-6 w-6 sm:h-7 sm:w-7')}</div>`);
+    }
+    return `<div aria-hidden="true" class="pointer-events-none relative w-full overflow-hidden py-1.5"><div class="mx-auto flex max-w-[1220px] items-center justify-around gap-3 px-2 opacity-85">${cells.join('')}</div></div>`;
+  }
+
+  function renderFestivalAmbientLayer(themeId) {
+    if (!themeId || themeId === 'default') return '';
+    return `
+      <div aria-hidden="true" class="pointer-events-none fixed inset-0 z-10 overflow-hidden">
+        <div class="fest-float absolute left-3 top-[22%] opacity-[0.22] sm:left-6 sm:opacity-[0.3]">${renderFestivalRichElement(themeId, 0, 'h-10 w-10 sm:h-12 sm:w-12')}</div>
+        <div class="fest-sway absolute right-3 top-[32%] opacity-[0.22] sm:right-8 sm:opacity-[0.3]" style="animation-delay: 1.1s;">${renderFestivalRichElement(themeId, 1, 'h-10 w-10 sm:h-14 sm:w-14')}</div>
+        <div class="fest-twinkle absolute left-4 top-[58%] hidden opacity-[0.26] md:block" style="animation-delay: 0.6s;">${renderFestivalRichElement(themeId, 2, 'h-11 w-11')}</div>
+        <div class="fest-float absolute right-5 top-[66%] hidden opacity-[0.26] md:block" style="animation-delay: 1.8s;">${renderFestivalRichElement(themeId, 3, 'h-11 w-11')}</div>
+        <div class="fest-sway absolute bottom-[14%] left-3 opacity-[0.2] sm:left-7 sm:opacity-[0.26]" style="animation-delay: 2.2s;">${renderFestivalRichElement(themeId, 1, 'h-9 w-9 sm:h-11 sm:w-11')}</div>
+      </div>
+    `;
+  }
+
+  function renderFestivalSectionDivider(themeId) {
+    if (!themeId || themeId === 'default') return '';
+    return `
+      <div aria-hidden="true" class="pointer-events-none flex items-center justify-center gap-3 py-2 opacity-80">
+        <span class="h-px w-20 sm:w-32" style="background: linear-gradient(90deg, transparent, var(--fest-border));"></span>
+        ${renderFestivalRichElement(themeId, 0, 'h-6 w-6 shrink-0')}
+        ${renderFestivalRichElement(themeId, 1, 'h-5 w-5 shrink-0')}
+        <span class="h-px w-20 sm:w-32" style="background: linear-gradient(270deg, transparent, var(--fest-border));"></span>
+      </div>
+    `;
+  }
+
   // Helpers
   function parseMinutes(hhmm) {
     const parts = String(hhmm).split(':').map(Number);
@@ -958,9 +1028,13 @@
 
       <main id="home" class="relative isolate overflow-hidden border-b" style="background: ${festivalTheme.heroBackground}; border-color: ${festivalTheme.headerBorder};">
         <img src="${CLINIC_ASSETS.herbsHero}" alt="" aria-hidden="true" class="pointer-events-none absolute right-0 top-0 -z-10 h-full w-full object-cover opacity-[0.13] md:w-[62%]" style="mask-image: linear-gradient(90deg, transparent 0%, black 42%); -webkit-mask-image: linear-gradient(90deg, transparent 0%, black 42%);" />
-        ${isFestivalActive ? `
-          <div aria-hidden="true" class="pointer-events-none absolute right-6 top-6 -z-10 hidden opacity-[0.11] md:block" style="color: ${festivalTheme.accentColor};">
-            ${renderFestivalMotif(festivalTheme.id, 'h-32 w-32')}
+        ${isFestivalActive && config.festivalElements !== false ? `
+          ${renderFestivalTopGarland(festivalTheme.id)}
+          <div aria-hidden="true" class="fest-float pointer-events-none absolute right-6 top-10 -z-10 opacity-[0.28] md:right-12 md:opacity-[0.38]">
+            ${renderFestivalRichElement(festivalTheme.id, 0, 'h-16 w-16 md:h-24 md:w-24')}
+          </div>
+          <div aria-hidden="true" class="fest-sway pointer-events-none absolute bottom-5 right-[42%] -z-10 hidden opacity-[0.28] lg:block" style="animation-delay: 0.9s;">
+            ${renderFestivalRichElement(festivalTheme.id, 1, 'h-14 w-14')}
           </div>
         ` : ''}
         <div class="mx-auto grid max-w-[1220px] grid-cols-1 items-center gap-6 px-4 py-6 sm:px-5 sm:py-7 md:px-8 md:py-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-10 lg:py-10">
@@ -1052,19 +1126,19 @@
   function renderTeam() {
     const { lang } = state;
     return `
-      <section id="team" class="px-4 py-9 text-center text-white md:px-8 md:py-11" style="background: radial-gradient(ellipse at 50% 0%, #1a5142 0%, #0a372e 72%);">
+      <section id="team" class="px-4 py-9 text-center text-white md:px-8 md:py-11" style="background: var(--fest-team-bg, radial-gradient(ellipse at 50% 0%, #1a5142 0%, #0a372e 72%));">
         <div class="mx-auto max-w-[1060px]">
           <div class="mx-auto max-w-[740px]">
-            <p class="font-display text-sm tracking-[0.18em] text-[#ebce94]">Sunshine Ayurveda</p>
+            <p class="font-display text-sm tracking-[0.18em]" style="color: var(--fest-team-gold, #ebce94);">Sunshine Ayurveda</p>
             <p class="mt-2 text-base font-medium text-[#ffedc8]">${t(UI_STRINGS.team.founderLabel, lang)}</p>
             <div lang="en" class="mt-2.5 grid grid-cols-2 items-center font-display text-[clamp(0.88rem,3.4vw,1.85rem)] font-medium leading-snug text-[#fffdf7] break-words">
               <span class="pr-2 sm:pr-6">${FOUNDERS[0]}</span>
               <span class="border-l border-[#e5c488]/60 pl-2 sm:pl-6">${FOUNDERS[1]}</span>
             </div>
-            <div class="mt-3.5 flex items-center justify-center gap-3 text-[#e2bf7b]" aria-hidden="true">
-              <span class="h-px w-[38%] bg-gradient-to-r from-transparent to-[#dfbd78]/70"></span>
-              <span class="h-2 w-2 rotate-45 bg-[#e2bf7b]"></span>
-              <span class="h-px w-[38%] bg-gradient-to-l from-transparent to-[#dfbd78]/70"></span>
+            <div class="mt-3.5 flex items-center justify-center gap-3" style="color: var(--fest-team-gold, #e2bf7b);" aria-hidden="true">
+              <span class="h-px w-[38%] bg-gradient-to-r from-transparent to-current opacity-65"></span>
+              <span class="h-2 w-2 rotate-45 bg-current"></span>
+              <span class="h-px w-[38%] bg-gradient-to-l from-transparent to-current opacity-65"></span>
             </div>
           </div>
 
@@ -1492,7 +1566,7 @@
     const curRev = visible[safeIdx];
 
     return `
-      <section id="reviews" class="section-cv px-4 py-9 md:px-8 md:py-11" style="background: linear-gradient(115deg, #f4eddc 0%, #ecf4eb 100%);">
+      <section id="reviews" class="section-cv px-4 py-9 md:px-8 md:py-11" style="background: var(--fest-reviews-bg, linear-gradient(115deg, #f4eddc 0%, #ecf4eb 100%));">
         <div class="mx-auto max-w-[940px]">
           <div class="grid grid-cols-1 items-center gap-5 rounded-[22px] border border-[#e3d3b2] bg-white p-4 sm:rounded-[26px] sm:gap-6 sm:p-6 lg:grid-cols-2 lg:p-6">
             <div class="flex min-w-0 flex-col items-center text-center">
@@ -1928,6 +2002,10 @@
                         `;
                       }).join('')}
                     </div>
+                    <label class="mt-2.5 flex cursor-pointer items-center gap-2 rounded-xl border border-[#dfd5be] bg-[#fffdf8] px-3 py-2 text-xs font-semibold text-[#143f34]">
+                      <input name="festivalElements" type="checkbox" ${config.festivalElements !== false ? 'checked' : ''} class="h-4 w-4 accent-[#155340]" />
+                      Show festive decorative elements
+                    </label>
                   </div>
                   <div class="flex items-center gap-4">
                     <button type="submit" class="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#155340] px-5 text-sm font-semibold text-white hover:bg-[#103e32]">${ICONS.checkWhite} Save Changes</button>
@@ -2363,6 +2441,10 @@
                     `;
                   }).join('')}
                 </div>
+                <label class="mt-3 flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#dfd5be] bg-[#fffdf8] px-3.5 py-2.5 text-xs font-semibold text-[#143f34] sm:text-sm">
+                  <input name="festivalElements" type="checkbox" ${config.festivalElements !== false ? 'checked' : ''} class="h-4 w-4 accent-[#155340]" />
+                  Show festive decorative elements (garlands, motifs &amp; floating accents)
+                </label>
                 ${getFestivalTheme(config.festivalTheme).id !== 'default' ? `
                   <div class="mt-3 flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-medium" style="background-color: ${getFestivalTheme(config.festivalTheme).bannerBg}; color: ${getFestivalTheme(config.festivalTheme).bannerText};">
                     ${renderFestivalMotif(getFestivalTheme(config.festivalTheme).id, 'h-4 w-4 shrink-0')}
@@ -2418,20 +2500,29 @@
     const root = document.getElementById('app');
     if (!root) return;
     if (isAdminRoute()) {
+      document.documentElement.dataset.festival = 'default';
       document.title = 'Admin Panel — Sunshine Ayurveda Clinic';
       window.DhanvantariBot?.syncContext(state.lang, state.config);
       root.innerHTML = renderAdminPortal();
       bindDynamicListeners();
       return;
     }
+    const activeFestivalTheme = state.config.festivalTheme || 'default';
+    const showFestElements =
+      activeFestivalTheme !== 'default' && state.config.festivalElements !== false;
+    document.documentElement.dataset.festival = activeFestivalTheme;
     document.title = 'Sunshine Ayurveda Clinic — Ayurvedic Care in Surat';
     document.documentElement.lang = state.lang;
     root.innerHTML =
+      (showFestElements ? renderFestivalAmbientLayer(activeFestivalTheme) : '') +
       renderHeaderHero() +
       renderTeam() +
+      (showFestElements ? renderFestivalSectionDivider(activeFestivalTheme) : '') +
       renderTreatments() +
+      (showFestElements ? renderFestivalSectionDivider(activeFestivalTheme) : '') +
       renderBooking() +
       renderPulse() +
+      (showFestElements ? renderFestivalSectionDivider(activeFestivalTheme) : '') +
       renderWellness() +
       renderReviewsShowcase() +
       renderGalleryFaqFooter() +
@@ -2605,6 +2696,7 @@
           fee: Math.max(0, Number(fd.get('fee')) || 0),
           announcementEnabled: Boolean(fd.get('announcementEnabled')),
           festivalTheme: isValidFestivalThemeId(chosenTheme) ? chosenTheme : 'default',
+          festivalElements: Boolean(fd.get('festivalElements')),
           announcement: {
             gu: String(fd.get('bannerGu') || '').trim(),
             en: String(fd.get('bannerEn') || '').trim(),
@@ -2826,6 +2918,7 @@
           fee: Math.max(0, Number(fd.get('fee')) || state.config.fee),
           announcementEnabled: Boolean(fd.get('announcementEnabled')),
           festivalTheme: isValidFestivalThemeId(chosenTheme) ? chosenTheme : 'default',
+          festivalElements: Boolean(fd.get('festivalElements')),
           announcement: {
             ...state.config.announcement,
             gu: String(fd.get('bannerGu') || ''),

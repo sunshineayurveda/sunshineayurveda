@@ -469,7 +469,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             Sunshine Ayurveda Admin
           </h1>
           <p className="mt-2 text-sm leading-relaxed text-[#4f675b]">
-            Sign in with your authorized clinic Google account or email and password to manage patient bookings, time slots, reviews, and clinic settings.
+            Sign in with your authorized clinic Google account or email and password to manage patient bookings, reviews, and clinic settings.
           </p>
 
           {authError && (
@@ -799,7 +799,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               <div className="space-y-3">
                 {filteredAppointments.map((apt) => {
                   const waReplyText = encodeURIComponent(
-                    `Namaste ${apt.name}, your appointment (${apt.refCode}) at Sunshine Ayurveda Clinic for ${formatDisplayDate(apt.date)} at ${format12Hour(apt.slot)} is confirmed.`
+                    `Namaste ${apt.name}, your appointment (${apt.refCode}) at Sunshine Ayurveda Clinic for ${formatDisplayDate(apt.date)} is confirmed.`
                   );
                   return (
                     <article
@@ -824,7 +824,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               {apt.status}
                             </span>
                             <span className="text-xs font-semibold text-[#155340] tabular-nums">
-                              {formatDisplayDate(apt.date)} · {format12Hour(apt.slot)}
+                              {formatDisplayDate(apt.date)}
                             </span>
                             <span className="text-xs text-[#64786c]">
                               ({getModeLabel(apt.mode, 'en')})

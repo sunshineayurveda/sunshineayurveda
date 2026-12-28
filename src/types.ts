@@ -79,7 +79,7 @@ export interface AppointmentRecord {
   topic: string;
   mode: ConsultationMode;
   date: string;
-  slot: string;
+  slot?: string;
   whatsappTarget: '9537531791' | '9429621753';
   hasReports: boolean;
   doshaResult?: string;

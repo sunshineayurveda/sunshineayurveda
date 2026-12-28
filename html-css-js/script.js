@@ -213,8 +213,7 @@
       rec.doctorName ? `Doctor: ${rec.doctorName}` : '',
       rec.topic ? `Topic: ${rec.topic}` : '',
       `Mode: ${getModeLabel(rec.mode, lang)}`,
-      rec.date ? `Date: ${rec.date}` : '',
-      rec.slot ? `Time Slot: ${format12Hour(rec.slot)}` : '',
+      rec.date ? `Preferred Date: ${rec.date}` : '',
       rec.hasReports ? 'Previous Reports: Yes' : '',
       rec.doshaResult ? `Dosha Self-Check: ${rec.doshaResult}` : '',
       rec.notes ? `Notes: ${rec.notes}` : '',
@@ -347,13 +346,13 @@
     const labels = {
       tagline: lang === 'en' ? 'Authentic Root-Cause Ayurvedic Healing · Sarthana Jakatnaka, Surat' : lang === 'hi' ? 'प्रामाणिक जड़-मूल आयुर्वेदिक चिकित्सा · सरथाना जकातनाका, सूरत' : 'મૂળમાંથી સચોટ આયુર્વેદિક સારવાર · સરથાણા જકાતનાકા, સુરત',
       ticketTag: lang === 'en' ? 'APPOINTMENT TICKET' : lang === 'hi' ? 'अपॉइंटमेंट टिकट' : 'એપોઇન્ટમેન્ટ ટિકિટ',
-      confirmedTitle: lang === 'en' ? 'Your Appointment Slot Is Booked!' : lang === 'hi' ? 'आपका अपॉइंटमेंट स्लॉट बुक हो गया है!' : 'તમારો બુકિંગ સ્લોટ બુક થઈ ગયો છે!',
-      confirmedSub: lang === 'en' ? 'Confirmed digital appointment slip · Present this ticket at reception or keep ready for your call.' : lang === 'hi' ? 'पुष्ट डिजिटल अपॉइंटमेंट स्लिप · क्लिनिक आगमन या ऑनलाइन परामर्श पर यह टिकट साथ रखें।' : 'કન્ફર્મ થયેલ ડિજિટલ એપોઇન્ટમેન્ટ ટિકિટ · મુલાકાત સમયે રિસેપ્શન પર આ ટિકિટ બતાવો.',
+      confirmedTitle: lang === 'en' ? 'Your Appointment Request Is Booked!' : lang === 'hi' ? 'आपका अपॉइंटमेंट बुक हो गया है!' : 'તમારી એપોઇન્ટમેન્ટ બુક થઈ ગઈ છે!',
+      confirmedSub: lang === 'en' ? 'Digital appointment slip · Our clinic team will confirm your exact time via WhatsApp or call.' : lang === 'hi' ? 'डिजिटल अपॉइंटमेंट स्लिप · क्लिनिक टीम WhatsApp या कॉल पर आपका सटीक समय कन्फर्म करेगी।' : 'ડિજિટલ એપોઇન્ટમેન્ટ ટિકિટ · ક્લિનિક ટીમ WhatsApp અથવા કૉલ દ્વારા ચોક્કસ સમય જણાવશે.',
       feeBadge: lang === 'en' ? `Consultation Fee: ₹${config.fee}` : lang === 'hi' ? `परामर्श शुल्क: ₹${config.fee}` : `કન્સલ્ટેશન ફી: ₹${config.fee}`,
       bookingSection: lang === 'en' ? 'PATIENT & APPOINTMENT DETAILS' : lang === 'hi' ? 'रोगी एवं अपॉइंटमेंट विवरण' : 'દર્દી અને એપોઇન્ટમેન્ટની સંપૂર્ણ વિગતો',
       patientName: lang === 'en' ? 'Patient Name' : lang === 'hi' ? 'रोगी का नाम' : 'દર્દીનું નામ',
       mobile: lang === 'en' ? 'Mobile Number' : lang === 'hi' ? 'मोबाइल नंबर' : 'મોબાઇલ નંબર',
-      dateSlot: lang === 'en' ? 'Booked Date & Time Slot' : lang === 'hi' ? 'बुक तारीख एवं समय' : 'બુક કરેલ તારીખ અને સમય',
+      dateSlot: lang === 'en' ? 'Preferred Date' : lang === 'hi' ? 'मुलाकात की तारीख' : 'મુલાકાતની તારીખ',
       mode: lang === 'en' ? 'Consultation Mode' : lang === 'hi' ? 'परामर्श प्रकार' : 'મુલાકાતનો પ્રકાર',
       doctor: lang === 'en' ? 'Consulting Physician' : lang === 'hi' ? 'परामर्श चिकित्सक' : 'ડૉક્ટર',
       topic: lang === 'en' ? 'Consultation Concern' : lang === 'hi' ? 'सलाह का विषय' : 'સલાહનો વિષય',
@@ -361,7 +360,7 @@
       reportsYes: lang === 'en' ? 'Yes (Bring along)' : lang === 'hi' ? 'हाँ (साथ लाएं)' : 'હા (સાથે લાવવા)',
       reportsNo: lang === 'en' ? 'Not specified' : lang === 'hi' ? 'उल्लेखित नहीं' : 'ઉલ્લેખ નથી',
       status: lang === 'en' ? 'Booking Status' : lang === 'hi' ? 'बुकिंग स्थिति' : 'બુકિંગ સ્થિતિ',
-      statusVal: lang === 'en' ? 'Confirmed · Slot Booked' : lang === 'hi' ? 'पुष्ट · स्लॉट बुक' : 'કન્ફર્મ · સ્લોટ બુક',
+      statusVal: lang === 'en' ? 'Confirmed' : lang === 'hi' ? 'बुक हो गया' : 'બુક થઈ ગયું',
       dosha: lang === 'en' ? 'Dosha Self-Check' : lang === 'hi' ? 'दोष जांच विवरण' : 'દોષ / પ્રકૃતિ નોંધ',
       notes: lang === 'en' ? 'Patient Notes' : lang === 'hi' ? 'अतिरिक्त नोट' : 'દર્દીની નોંધ',
       clinicSection: lang === 'en' ? 'CLINIC INFORMATION & VISIT GUIDE' : lang === 'hi' ? 'क्लिनिक जानकारी एवं निर्देश' : 'ક્લિનિકની વિગતો અને મુલાકાત માર્ગદર્શિકા',
@@ -371,20 +370,20 @@
       tipsTitle: lang === 'en' ? 'Helpful Guidelines for Your Consultation' : lang === 'hi' ? 'परामर्श के लिए उपयोगी सुझाव' : 'મુલાકાત માટે ઉપયોગી સૂચનાઓ',
       tips: lang === 'en'
         ? [
-            '1. Please arrive 10 minutes before your slot for smooth registration and Nadi Parikshan.',
+            '1. Our clinic team will confirm your exact consultation time on WhatsApp or call.',
             '2. Bring recent blood reports, sonography, or current medicine list if available.',
-            '3. Need to reschedule? Message us on WhatsApp (+91 95375 31791) with your Ticket Ref.',
+            '3. Need to update your visit date? Message us on WhatsApp (+91 95375 31791) with your Ticket Ref.',
           ]
         : lang === 'hi'
           ? [
-              '1. सुगम पंजीकरण और नाड़ी परीक्षण के लिए समय से 10 मिनट पहले पधारें।',
+              '1. क्लिनिक टीम WhatsApp या कॉल पर आपका सटीक परामर्श समय कन्फर्म करेगी।',
               '2. यदि उपलब्ध हो तो पुरानी जांच रिपोर्ट या वर्तमान दवाइयों की सूची साथ लाएं।',
-              '3. समय बदलने के लिए टिकट रेफरेंस के साथ WhatsApp (+91 95375 31791) पर संदेश भेजें।',
+              '3. तारीख बदलने के लिए टिकट रेफरेंस के साथ WhatsApp (+91 95375 31791) पर संदेश भेजें।',
             ]
           : [
-              '1. નાડી પરીક્ષણ અને રજિસ્ટ્રેશન માટે સમયથી 10 મિનિટ વહેલા આવવા વિનંતી.',
+              '1. ક્લિનિક ટીમ WhatsApp અથવા કૉલ દ્વારા તમારો ચોક્કસ મુલાકાત સમય કન્ફર્મ કરશે.',
               '2. જો કોઈ જૂના રિપોર્ટ, સોનોગ્રાફી કે ચાલુ દવાઓ હોય તો સાથે અવશ્ય લાવશો.',
-              '3. સમય બદલવો હોય તો ટિકિટ નંબર સાથે +91 95375 31791 પર WhatsApp કરશો.',
+              '3. તારીખ બદલવી હોય તો ટિકિટ નંબર સાથે +91 95375 31791 પર WhatsApp કરશો.',
             ],
     };
 
@@ -544,7 +543,7 @@
     rowY += 104;
 
     drawRowRule(rowY);
-    drawField(colLeftX, rowY, colW, labels.dateSlot, `${formatDisplayDate(record.date)} · ${format12Hour(record.slot)}`, true);
+    drawField(colLeftX, rowY, colW, labels.dateSlot, formatDisplayDate(record.date), true);
     drawField(colRightX, rowY, colW, labels.mode, getModeLabel(record.mode, lang));
     rowY += 104;
 
@@ -721,7 +720,6 @@
       topic: '',
       mode: 'clinic',
       date: getTodayISO(),
-      slot: '10:30',
       whatsappTarget: '9537531791',
       hasReports: false,
       notes: '',
@@ -729,7 +727,6 @@
     },
     bookingError: '',
     bookingSubmitting: false,
-    remoteBookedSlotsByDate: {},
     historyOpen: false,
 
     showcasePanel: 'videos',
@@ -815,26 +812,6 @@
     return state.appointments.find((a) => a.status !== 'cancelled' && a.date >= today) || null;
   }
 
-  function getBookedSlotsSet(isoDate) {
-    const set = new Set();
-    const remote = state.remoteBookedSlotsByDate[isoDate];
-    if (remote && typeof remote.forEach === 'function') {
-      remote.forEach((s) => set.add(s));
-    }
-    state.appointments.forEach((a) => {
-      if (a.status !== 'cancelled' && a.date === isoDate) set.add(a.slot);
-    });
-    return set;
-  }
-
-  function ensureAvailableSlot() {
-    const booked = getBookedSlotsSet(state.form.date);
-    if (!booked.has(state.form.slot)) return;
-    const allSlots = [...TIME_SLOTS.morning, ...TIME_SLOTS.evening];
-    const nextOpen = allSlots.find((s) => !booked.has(s));
-    if (nextOpen) state.form.slot = nextOpen;
-  }
-
   function persistAll() {
     document.documentElement.lang = state.lang;
     saveStorage(STORAGE_KEYS.lang, state.lang);
@@ -867,10 +844,10 @@
     const upcomingBooking = getUpcomingBooking();
     const bannerText = upcomingBooking
       ? lang === 'en'
-        ? `<strong>Slot Booked:</strong> ${escapeHtml(formatDisplayDate(upcomingBooking.date))} at <span class="tabular-nums">${format12Hour(upcomingBooking.slot)}</span> (Ticket: <strong class="text-[#8c440e] tabular-nums">${escapeHtml(upcomingBooking.refCode)}</strong>)`
+        ? `<strong>Appointment Booked:</strong> ${escapeHtml(formatDisplayDate(upcomingBooking.date))} (Ticket: <strong class="text-[#8c440e] tabular-nums">${escapeHtml(upcomingBooking.refCode)}</strong>)`
         : lang === 'hi'
-          ? `<strong>आपका स्लॉट बुक हो गया है:</strong> ${escapeHtml(formatDisplayDate(upcomingBooking.date))} · <span class="tabular-nums">${format12Hour(upcomingBooking.slot)}</span> (टिकट: <strong class="text-[#8c440e] tabular-nums">${escapeHtml(upcomingBooking.refCode)}</strong>)`
-          : `<strong>તમારો બુકિંગ સ્લોટ બુક થઈ ગયો છે:</strong> ${escapeHtml(formatDisplayDate(upcomingBooking.date))} · <span class="tabular-nums">${format12Hour(upcomingBooking.slot)}</span> (ટિકિટ: <strong class="text-[#8c440e] tabular-nums">${escapeHtml(upcomingBooking.refCode)}</strong>)`
+          ? `<strong>आपका अपॉइंटमेंट बुक हो गया है:</strong> ${escapeHtml(formatDisplayDate(upcomingBooking.date))} (टिकट: <strong class="text-[#8c440e] tabular-nums">${escapeHtml(upcomingBooking.refCode)}</strong>)`
+          : `<strong>તમારી એપોઇન્ટમેન્ટ બુક થઈ ગઈ છે:</strong> ${escapeHtml(formatDisplayDate(upcomingBooking.date))} (ટિકિટ: <strong class="text-[#8c440e] tabular-nums">${escapeHtml(upcomingBooking.refCode)}</strong>)`
       : '';
 
     return `
@@ -1255,11 +1232,9 @@
   }
 
   function renderBooking() {
-    ensureAvailableSlot();
     const { lang, config, form, bookingError, appointments, returnedFromWhatsApp } = state;
     const activeBooking = getActiveBooking();
     const upcomingBooking = getUpcomingBooking();
-    const bookedSlots = getBookedSlotsSet(form.date);
     const bookedTag = lang === 'en' ? 'Booked' : lang === 'hi' ? 'बुक' : 'બુક';
 
     return `
@@ -1302,21 +1277,21 @@
                     ${ICONS.checkCircle}
                     <div class="min-w-0 flex-1">
                       <div class="flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="text-lg font-bold text-[#143f34] sm:text-xl">${lang === 'en' ? 'Your Booking Slot Is Booked!' : lang === 'hi' ? 'आपका बुकिंग स्लॉट बुक हो गया है!' : 'તમારો બુકિંગ સ્લોટ બુક થઈ ગયો છે!'}</h3>
+                        <h3 class="text-lg font-bold text-[#143f34] sm:text-xl">${lang === 'en' ? 'Your Appointment Is Booked!' : lang === 'hi' ? 'आपका अपॉइंटमेंट बुक हो गया है!' : 'તમારી એપોઇન્ટમેન્ટ બુક થઈ ગઈ છે!'}</h3>
                         <span class="rounded-md bg-[#155340] px-2.5 py-0.5 text-xs font-semibold text-white">${bookedTag}</span>
                       </div>
                       <p class="mt-1 text-sm text-[#2c5243]">
                         ${returnedFromWhatsApp
                           ? (lang === 'en'
-                            ? `Welcome back! Ticket ${escapeHtml(activeBooking.refCode)} for ${escapeHtml(formatDisplayDate(activeBooking.date))} (${format12Hour(activeBooking.slot)}) is saved and confirmed on this page.`
+                            ? `Welcome back! Ticket ${escapeHtml(activeBooking.refCode)} for ${escapeHtml(formatDisplayDate(activeBooking.date))} is saved here. Our clinic team will confirm your exact time via WhatsApp or call.`
                             : lang === 'hi'
-                              ? `वापस आने के लिए धन्यवाद! आपका टिकट ${escapeHtml(activeBooking.refCode)} (${escapeHtml(formatDisplayDate(activeBooking.date))} · ${format12Hour(activeBooking.slot)}) सेव और बुक हो गया है।`
-                              : `પાછા આવવા બદલ આભાર! તમારી ટિકિટ ${escapeHtml(activeBooking.refCode)} (${escapeHtml(formatDisplayDate(activeBooking.date))} · ${format12Hour(activeBooking.slot)}) આ પેજ પર સુરક્ષિત અને બુક થઈ ગઈ છે.`)
+                              ? `वापस आने के लिए धन्यवाद! आपका टिकट ${escapeHtml(activeBooking.refCode)} (${escapeHtml(formatDisplayDate(activeBooking.date))}) यहाँ सेव हो गया है। क्लिनिक टीम WhatsApp या कॉल पर सटीक समय बताएगी।`
+                              : `પાછા આવવા બદલ આભાર! તમારી ટિકિટ ${escapeHtml(activeBooking.refCode)} (${escapeHtml(formatDisplayDate(activeBooking.date))}) અહીં સુરક્ષિત છે. ક્લિનિક ટીમ WhatsApp અથવા કૉલ દ્વારા ચોક્કસ સમય જણાવશે.`)
                           : (lang === 'en'
-                            ? `Ticket ${escapeHtml(activeBooking.refCode)} is generated and shared to WhatsApp. Your booked slot stays saved here whenever you return.`
+                            ? `Ticket ${escapeHtml(activeBooking.refCode)} is generated and shared to WhatsApp. Our clinic team will confirm your exact consultation time shortly.`
                             : lang === 'hi'
-                              ? `टिकट ${escapeHtml(activeBooking.refCode)} बन गया है और WhatsApp पर शेयर किया गया है। जब भी आप इस पेज पर वापस आएंगे, आपका बुक किया हुआ स्लॉट यहाँ दिखाई देगा।`
-                              : `ટિકિટ ${escapeHtml(activeBooking.refCode)} બની ગઈ છે અને WhatsApp પર મેસેજ શેર થઈ ગયો છે. તમે જ્યારે પણ આ વેબપેજ પર પાછા આવશો ત્યારે તમારો બુક કરેલો સ્લોટ અહીં દેખાશે.`)}
+                              ? `टिकट ${escapeHtml(activeBooking.refCode)} बन गया है और WhatsApp पर शेयर किया गया है। क्लिनिक टीम जल्द ही आपका सटीक समय कन्फर्म करेगी।`
+                              : `ટિકિટ ${escapeHtml(activeBooking.refCode)} બની ગઈ છે અને WhatsApp પર મેસેજ શેર થઈ ગયો છે. ક્લિનિક ટીમ ટૂંક સમયમાં તમારો ચોક્કસ સમય કન્ફર્મ કરશે.`)}
                       </p>
                     </div>
                   </div>
@@ -1330,7 +1305,7 @@
                   <dl class="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
                     <div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Patient Name' : lang === 'hi' ? 'रोगी का नाम' : 'દર્દીનું નામ'}</dt><dd class="font-semibold text-[#143f34]">${escapeHtml(activeBooking.name)}</dd></div>
                     <div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Mobile Number' : lang === 'hi' ? 'मोबाइल नंबर' : 'મોબાઇલ નંબર'}</dt><dd class="font-semibold text-[#143f34] tabular-nums">${escapeHtml(activeBooking.phone)}</dd></div>
-                    <div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Booked Date & Time' : lang === 'hi' ? 'बुक तारीख और समय' : 'બુક કરેલ તારીખ અને સમય'}</dt><dd class="font-semibold text-[#155340] tabular-nums">${escapeHtml(formatDisplayDate(activeBooking.date))} · ${format12Hour(activeBooking.slot)}</dd></div>
+                    <div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Preferred Date' : lang === 'hi' ? 'मुलाकात की तारीख' : 'મુલાકાતની તારીખ'}</dt><dd class="font-semibold text-[#155340] tabular-nums">${escapeHtml(formatDisplayDate(activeBooking.date))}</dd></div>
                     <div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Consultation Mode' : lang === 'hi' ? 'परामर्श प्रकार' : 'મુલાકાતનો પ્રકાર'}</dt><dd class="font-semibold text-[#143f34]">${getModeLabel(activeBooking.mode, lang)}</dd></div>
                     ${activeBooking.doctorName ? `<div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Doctor' : lang === 'hi' ? 'डॉक्टर' : 'ડૉક્ટર'}</dt><dd class="font-semibold text-[#143f34]">${escapeHtml(activeBooking.doctorName)}</dd></div>` : ''}
                     ${activeBooking.topic ? `<div><dt class="text-xs text-[#64786c]">${lang === 'en' ? 'Concern' : lang === 'hi' ? 'समस्या' : 'સલાહનો વિષય'}</dt><dd class="font-semibold text-[#143f34]">${escapeHtml(activeBooking.topic)}</dd></div>` : ''}
@@ -1351,7 +1326,7 @@
                 </div>
 
                 <div class="flex flex-wrap items-center justify-between gap-3 border-t border-[#e8e3d6] pt-3">
-                  <button type="button" data-action="new-booking" class="text-sm font-semibold text-[#155340] underline underline-offset-4 hover:text-[#103e32]">${lang === 'en' ? '+ Book another time slot' : lang === 'hi' ? '+ दूसरा समय स्लॉट बुक करें' : '+ બીજો સ્લોટ બુક કરો'}</button>
+                  <button type="button" data-action="new-booking" class="text-sm font-semibold text-[#155340] underline underline-offset-4 hover:text-[#103e32]">${lang === 'en' ? '+ Book another appointment' : lang === 'hi' ? '+ दूसरा अपॉइंटमेंट बुक करें' : '+ બીજી એપોઇન્ટમેન્ટ બુક કરો'}</button>
                   <button type="button" data-action="cancel-apt" data-id="${escapeHtml(activeBooking.id)}" class="inline-flex items-center gap-1 text-xs font-semibold text-[#8f2d14] hover:underline">${ICONS.trash} ${lang === 'en' ? 'Cancel this booking' : lang === 'hi' ? 'यह बुकिंग रद्द करें' : 'આ બુકિંગ રદ કરો'}</button>
                 </div>
               </div>
@@ -1362,10 +1337,10 @@
                     <span class="flex items-center gap-1.5 font-medium">
                       <svg class="h-4 w-4 shrink-0 text-[#155340]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
                       ${lang === 'en'
-                        ? `Booked slot: ${escapeHtml(formatDisplayDate(upcomingBooking.date))} · ${format12Hour(upcomingBooking.slot)} (${escapeHtml(upcomingBooking.refCode)})`
+                        ? `Appointment booked: ${escapeHtml(formatDisplayDate(upcomingBooking.date))} (${escapeHtml(upcomingBooking.refCode)})`
                         : lang === 'hi'
-                          ? `बुक स्लॉट: ${escapeHtml(formatDisplayDate(upcomingBooking.date))} · ${format12Hour(upcomingBooking.slot)} (${escapeHtml(upcomingBooking.refCode)})`
-                          : `બુક થયેલ સ્લોટ: ${escapeHtml(formatDisplayDate(upcomingBooking.date))} · ${format12Hour(upcomingBooking.slot)} (${escapeHtml(upcomingBooking.refCode)})`}
+                          ? `बुक अपॉइंटमेंट: ${escapeHtml(formatDisplayDate(upcomingBooking.date))} (${escapeHtml(upcomingBooking.refCode)})`
+                          : `બુક થયેલ એપોઇન્ટમેન્ટ: ${escapeHtml(formatDisplayDate(upcomingBooking.date))} (${escapeHtml(upcomingBooking.refCode)})`}
                     </span>
                     <button type="button" data-action="view-ticket" data-id="${escapeHtml(upcomingBooking.id)}" class="font-semibold text-[#155340] underline underline-offset-4">${lang === 'en' ? 'View Ticket' : lang === 'hi' ? 'टिकट देखें' : 'ટિકિટ જુઓ'}</button>
                   </div>
@@ -1414,29 +1389,6 @@
                     <input name="date" type="date" min="${getTodayISO()}" value="${escapeHtml(form.date)}" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdcec3] bg-white px-3 text-[15px] tabular-nums focus:border-[#155340] focus:outline-none" />
                   </label>
                 </div>
-                <div>
-                  <p class="flex items-center gap-1.5 text-sm font-medium text-[#143f34]">${ICONS.clock} ${lang === 'en' ? 'Select Preferred Time Slot' : lang === 'hi' ? 'पसंदीदा समय चुनें' : 'અનુકૂળ સમય પસંદ કરો'}</p>
-                  <div class="mt-2.5 space-y-2.5">
-                    <div>
-                      <p class="text-xs font-medium text-[#5a7165]">${lang === 'en' ? 'Morning OPD' : lang === 'hi' ? 'सुबह की OPD' : 'સવારનો સમય'}</p>
-                      <div class="mt-1.5 flex flex-wrap gap-1.5">
-                        ${TIME_SLOTS.morning.map((s) => {
-                          const isBooked = bookedSlots.has(s);
-                          return `<button type="button" ${isBooked ? 'disabled' : ''} data-action="set-slot" data-slot="${s}" class="min-h-[36px] rounded-lg border px-3 py-1 text-xs font-semibold tabular-nums transition-colors ${isBooked ? 'cursor-not-allowed border-[#c5dccb] bg-[#ebf6ee] text-[#155340]/75' : form.slot === s ? 'border-[#155340] bg-[#155340] text-white' : 'border-[#d2ddd5] bg-[#fbfdf9] text-[#2d4a3f] hover:border-[#155340]'}">${format12Hour(s)}${isBooked ? ` <span class="ml-1 text-[10px] font-bold">· ${bookedTag}</span>` : ''}</button>`;
-                        }).join('')}
-                      </div>
-                    </div>
-                    <div>
-                      <p class="text-xs font-medium text-[#5a7165]">${lang === 'en' ? 'Evening OPD' : lang === 'hi' ? 'शाम की OPD' : 'બપોર / સાંજનો સમય'}</p>
-                      <div class="mt-1.5 flex flex-wrap gap-1.5">
-                        ${TIME_SLOTS.evening.map((s) => {
-                          const isBooked = bookedSlots.has(s);
-                          return `<button type="button" ${isBooked ? 'disabled' : ''} data-action="set-slot" data-slot="${s}" class="min-h-[36px] rounded-lg border px-3 py-1 text-xs font-semibold tabular-nums transition-colors ${isBooked ? 'cursor-not-allowed border-[#c5dccb] bg-[#ebf6ee] text-[#155340]/75' : form.slot === s ? 'border-[#155340] bg-[#155340] text-white' : 'border-[#d2ddd5] bg-[#fbfdf9] text-[#2d4a3f] hover:border-[#155340]'}">${format12Hour(s)}${isBooked ? ` <span class="ml-1 text-[10px] font-bold">· ${bookedTag}</span>` : ''}</button>`;
-                        }).join('')}
-                      </div>
-                    </div>
-                  </div>
-                </div>
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <label class="block text-sm font-medium text-[#143f34]">${lang === 'en' ? 'Clinic WhatsApp Number' : lang === 'hi' ? 'क्लिनिक WhatsApp नंबर' : 'ક્લિનિકનો WhatsApp નંબર'}
                     <select name="whatsappTarget" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdcec3] bg-white px-3 text-[15px] tabular-nums focus:border-[#155340] focus:outline-none">
@@ -1454,9 +1406,9 @@
                 </label>
                 ${bookingError ? `<p role="alert" class="rounded-lg bg-[#fbece7] px-3.5 py-2.5 text-sm font-medium text-[#8f2d14]">${escapeHtml(bookingError)}</p>` : ''}
                 <button type="submit" ${state.bookingSubmitting ? 'disabled' : ''} class="inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#103e32] disabled:opacity-60">
-                  ${ICONS.calMd} ${state.bookingSubmitting ? (lang === 'en' ? 'Booking Slot...' : lang === 'hi' ? 'स्लॉट बुक हो रहा है...' : 'સ્લોટ બુક થઈ રહ્યો છે...') : (lang === 'en' ? 'Book Slot & Send on WhatsApp' : lang === 'hi' ? 'स्लॉट बुक करें और WhatsApp पर भेजें' : 'સ્લોટ બુક કરો અને WhatsApp પર મોકલો')}
+                  ${ICONS.calMd} ${state.bookingSubmitting ? (lang === 'en' ? 'Booking...' : lang === 'hi' ? 'बुक हो रहा है...' : 'બુક થઈ રહ્યું છે...') : (lang === 'en' ? 'Book Appointment & Send on WhatsApp' : lang === 'hi' ? 'बुक करें और WhatsApp पर भेजें' : 'બુક કરો અને WhatsApp પર મોકલો')}
                 </button>
-                <p class="text-xs leading-relaxed text-[#52685a]">${lang === 'en' ? 'One click generates your confirmed ticket, books your chosen slot, and opens WhatsApp with your details.' : lang === 'hi' ? 'एक क्लिक करते ही आपका टिकट बन जाएगा, स्लॉट बुक हो जाएगा और WhatsApp में संदेश खुल जाएगा।' : 'એક ક્લિક કરતા જ તમારી ટિકિટ બની જશે, સ્લોટ બુક થઈ જશે અને WhatsAppમાં વિગતો સાથે મેસેજ ખૂલી જશે.'}</p>
+                <p class="text-xs leading-relaxed text-[#52685a]">${lang === 'en' ? 'Our clinic team will confirm your exact consultation time on WhatsApp or call after you submit.' : lang === 'hi' ? 'बुकिंग के बाद हमारी क्लिनिक टीम WhatsApp या कॉल पर आपका सटीक समय कन्फर्म करेगी।' : 'બુકિંગ પછી અમારી ક્લિનિક ટીમ WhatsApp અથવા કૉલ દ્વારા તમારો ચોક્કસ મુલાકાત સમય કન્ફર્મ કરશે.'}</p>
               </form>
             `}
           </div>
@@ -1760,9 +1712,9 @@
                 <div class="rounded-xl border border-[#e3d9c3] bg-white p-4 text-sm">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="font-bold text-[#143f34] tabular-nums">${escapeHtml(apt.refCode)} · ${escapeHtml(apt.name)}</span>
-                    <span class="text-xs font-semibold ${apt.status === 'cancelled' ? 'text-[#8f2d14]' : 'text-[#155340]'}">${apt.status === 'cancelled' ? (lang === 'en' ? 'Cancelled' : lang === 'hi' ? 'रद्द' : 'રદ') : (lang === 'en' ? 'Slot Booked' : lang === 'hi' ? 'स्लॉट बुक' : 'સ્લોટ બુક')}</span>
+                    <span class="text-xs font-semibold ${apt.status === 'cancelled' ? 'text-[#8f2d14]' : 'text-[#155340]'}">${apt.status === 'cancelled' ? (lang === 'en' ? 'Cancelled' : lang === 'hi' ? 'रद्द' : 'રદ') : (lang === 'en' ? 'Booked' : lang === 'hi' ? 'बुक' : 'બુક')}</span>
                   </div>
-                  <p class="mt-1 text-xs text-[#4f675b] tabular-nums">${escapeHtml(formatDisplayDate(apt.date))} · ${format12Hour(apt.slot)} · ${getModeLabel(apt.mode, lang)}${apt.topic ? ` · ${escapeHtml(apt.topic)}` : ''}</p>
+                  <p class="mt-1 text-xs text-[#4f675b] tabular-nums">${escapeHtml(formatDisplayDate(apt.date))} · ${getModeLabel(apt.mode, lang)}${apt.topic ? ` · ${escapeHtml(apt.topic)}` : ''}</p>
                   <div class="mt-3 flex flex-wrap items-center gap-4">
                     ${apt.status !== 'cancelled' ? `<button type="button" data-action="view-ticket" data-id="${escapeHtml(apt.id)}" class="text-xs font-semibold text-[#8c440e] underline underline-offset-4">${lang === 'en' ? 'View Ticket' : lang === 'hi' ? 'टिकट देखें' : 'ટિકિટ જુઓ'}</button><button type="button" data-action="download-pdf" data-id="${escapeHtml(apt.id)}" class="inline-flex items-center gap-1 text-xs font-semibold text-[#155340] underline underline-offset-4">${ICONS.fileDownSm} PDF</button>` : ''}
                     <a href="${buildWhatsAppBookingUrl(apt, lang)}" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-[#155340] underline underline-offset-4">WhatsApp ↗</a>
@@ -1827,7 +1779,7 @@
                 <div class="space-y-3">
                   ${appointments.length === 0 ? `<p class="py-10 text-center text-sm text-[#5a7165]">No appointments recorded in this browser yet.</p>` : appointments.map((apt) => `
                     <div class="flex flex-col justify-between gap-3 rounded-xl border border-[#e5dac2] bg-white p-4 sm:flex-row sm:items-center">
-                      <div class="text-sm"><p class="font-bold text-[#143f34] tabular-nums">${escapeHtml(apt.refCode)} · ${escapeHtml(apt.name)} (${escapeHtml(apt.phone)})</p><p class="mt-0.5 text-xs text-[#4f675b] tabular-nums">${escapeHtml(apt.date)} · ${format12Hour(apt.slot)} · ${getModeLabel(apt.mode, lang)}${apt.topic ? ` · ${escapeHtml(apt.topic)}` : ''}</p></div>
+                      <div class="text-sm"><p class="font-bold text-[#143f34] tabular-nums">${escapeHtml(apt.refCode)} · ${escapeHtml(apt.name)} (${escapeHtml(apt.phone)})</p><p class="mt-0.5 text-xs text-[#4f675b] tabular-nums">${escapeHtml(apt.date)} · ${getModeLabel(apt.mode, lang)}${apt.topic ? ` · ${escapeHtml(apt.topic)}` : ''}</p></div>
                       <select data-action="apt-status" data-id="${apt.id}" class="min-h-[38px] rounded-lg border border-[#c9d4cb] bg-[#fbfdf9] px-3 text-xs font-semibold text-[#143f34]">
                         ${['pending', 'confirmed', 'completed', 'cancelled'].map((st) => `<option value="${st}" ${apt.status === st ? 'selected' : ''}>${st}</option>`).join('')}
                       </select>
@@ -1922,7 +1874,7 @@
             </div>
             <h1 class="mt-3 font-display text-2xl font-bold text-[#143f34]">Sunshine Ayurveda Admin</h1>
             <p class="mt-2 text-sm leading-relaxed text-[#4f675b]">
-              Sign in with your authorized clinic Google account or email and password to manage patient bookings, time slots, reviews, and clinic settings.
+              Sign in with your authorized clinic Google account or email and password to manage patient bookings, reviews, and clinic settings.
             </p>
             ${ad.authError ? `<p role="alert" class="mt-4 rounded-lg bg-[#fbece7] px-3.5 py-2.5 text-xs font-medium text-[#8f2d14]">${escapeHtml(ad.authError)}</p>` : ''}
             <button type="button" ${ad.signingIn || ad.emailSigningIn ? 'disabled' : ''} data-action="admin-google-signin" class="mt-6 inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-xl bg-[#155340] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#103e32] disabled:opacity-60">
@@ -2112,7 +2064,7 @@
               ` : `
                 <div class="space-y-3">
                   ${filtered.map((apt) => {
-                    const waReplyText = encodeURIComponent(`Namaste ${apt.name}, your appointment (${apt.refCode}) at Sunshine Ayurveda Clinic for ${formatDisplayDate(apt.date)} at ${format12Hour(apt.slot)} is confirmed.`);
+                    const waReplyText = encodeURIComponent(`Namaste ${apt.name}, your appointment (${apt.refCode}) at Sunshine Ayurveda Clinic for ${formatDisplayDate(apt.date)} is confirmed.`);
                     const statusBadgeClass = apt.status === 'cancelled'
                       ? 'bg-[#fbece7] text-[#8f2d14]'
                       : apt.status === 'completed'
@@ -2125,7 +2077,7 @@
                             <div class="flex flex-wrap items-center gap-2">
                               <span class="rounded-md bg-[#fbf8f0] px-2.5 py-1 text-xs font-bold text-[#a95512] tabular-nums border border-[#e5dac2]">${escapeHtml(apt.refCode)}</span>
                               <span class="rounded-md px-2.5 py-1 text-xs font-semibold capitalize ${statusBadgeClass}">${escapeHtml(apt.status)}</span>
-                              <span class="text-xs font-semibold text-[#155340] tabular-nums">${escapeHtml(formatDisplayDate(apt.date))} · ${format12Hour(apt.slot)}</span>
+                              <span class="text-xs font-semibold text-[#155340] tabular-nums">${escapeHtml(formatDisplayDate(apt.date))}</span>
                               <span class="text-xs text-[#64786c]">(${getModeLabel(apt.mode, 'en')})</span>
                             </div>
                             <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
@@ -2562,8 +2514,6 @@
         } else if (name && name in state.form) {
           state.form[name] = value;
           if (name === 'date') {
-            resubscribeDateSlots();
-            ensureAvailableSlot();
             render();
           }
         }
@@ -2583,15 +2533,6 @@
           render();
           return;
         }
-        if (getBookedSlotsSet(state.form.date).has(state.form.slot)) {
-          state.bookingError = state.lang === 'en'
-            ? 'This time slot is already booked. Please choose another available time slot.'
-            : state.lang === 'hi'
-              ? 'यह समय स्लॉट पहले से बुक है। कृपया कोई अन्य उपलब्ध समय चुनें।'
-              : 'આ સમય સ્લોટ પહેલેથી જ બુક થઈ ગયો છે. કૃપા કરીને બીજો ઉપલબ્ધ સમય પસંદ કરો.';
-          render();
-          return;
-        }
         state.bookingError = '';
         const matched = DOCTORS.find((d) => d.id === state.form.doctorId);
         const now = Date.now();
@@ -2606,7 +2547,6 @@
           topic: state.form.topic,
           mode: state.form.mode,
           date: state.form.date,
-          slot: state.form.slot,
           whatsappTarget: state.form.whatsappTarget,
           hasReports: state.form.hasReports,
           doshaResult: state.form.doshaResult || undefined,
@@ -2635,10 +2575,10 @@
           console.error(err);
           state.bookingSubmitting = false;
           state.bookingError = state.lang === 'en'
-            ? 'This slot was just booked or your connection failed. Please pick an open slot and try again.'
+            ? 'Connection failed while saving your booking. Please check your internet and try again.'
             : state.lang === 'hi'
-              ? 'यह स्लॉट अभी बुक हो गया है या कनेक्शन त्रुटि हुई। कृपया दूसरा स्लॉट चुनें।'
-              : 'આ સમય સ્લોટ હમણાં જ બુક થઈ ગયો છે અથવા ઇન્ટરનેટ કનેક્શન તપાસીને ફરી પ્રયાસ કરો.';
+              ? 'बुकिंग सेव करते समय कनेक्शन त्रुटि हुई। कृपया इंटरनेट जांचकर फिर प्रयास करें।'
+              : 'બુકિંગ સાચવતી વખતે ઇન્ટરનેટ કનેક્શનમાં તકલીફ આવી. કૃપા કરીને ફરી પ્રયાસ કરો.';
           render();
         }
       });
@@ -3012,10 +2952,6 @@
         state.form.doshaResult = '';
         render();
         break;
-      case 'set-slot':
-        state.form.slot = target.getAttribute('data-slot');
-        render();
-        break;
       case 'download-pdf': {
         if (state.pdfDownloading) break;
         const id = target.getAttribute('data-id');
@@ -3173,32 +3109,15 @@
   });
 
   // --- FIREBASE PUBLIC & ADMIN LIFECYCLE SYNC ---
-  let slotsUnsub = null;
   let publicReviewsUnsub = null;
   let adminAuthUnsub = null;
   let adminAptsUnsub = null;
   let adminReviewsUnsub = null;
   let adminEmailsUnsub = null;
 
-  function resubscribeDateSlots() {
-    if (slotsUnsub) {
-      slotsUnsub();
-      slotsUnsub = null;
-    }
-    if (!window.SunshineFirebase) return;
-    const targetDate = state.form.date;
-    slotsUnsub = window.SunshineFirebase.subscribeBookedSlotsForDate(targetDate, (bookedSet) => {
-      state.remoteBookedSlotsByDate[targetDate] = bookedSet;
-      ensureAvailableSlot();
-      if (!isAdminRoute()) render();
-    });
-  }
-
   function startPublicFirebaseSync() {
     const fb = window.SunshineFirebase;
     if (!fb) return;
-
-    resubscribeDateSlots();
 
     fb.fetchPublicClinicConfig(state.config).then((remoteCfg) => {
       state.config = remoteCfg;

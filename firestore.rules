@@ -46,7 +46,7 @@ service cloud.firestore {
     function isValidAppointmentData(data) {
       return data.keys().hasAll([
         'refCode', 'name', 'phone', 'doctorId', 'doctorName', 'topic',
-        'mode', 'date', 'slot', 'slotKey', 'whatsappTarget', 'hasReports',
+        'mode', 'date', 'whatsappTarget', 'hasReports',
         'notes', 'status', 'createdAt', 'updatedAt'
       ]) &&
       data.keys().hasOnly([
@@ -63,9 +63,12 @@ service cloud.firestore {
       data.topic is string && data.topic.size() <= 100 &&
       data.mode is string && data.mode in ['clinic', 'online', 'call'] &&
       data.date is string && data.date.size() == 10 && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
-      data.slot is string && data.slot.size() == 5 && data.slot.matches('^[0-9]{2}:[0-9]{2}$') &&
-      isValidSlotKey(data.slotKey) &&
-      data.slotKey == data.date + '_' + data.slot[0:2] + '-' + data.slot[3:5] &&
+      (!('slot' in data) || (data.slot is string && data.slot.size() == 5 && data.slot.matches('^[0-9]{2}:[0-9]{2}$'))) &&
+      (!('slotKey' in data) || (
+        isValidSlotKey(data.slotKey) &&
+        ('slot' in data) &&
+        data.slotKey == data.date + '_' + data.slot[0:2] + '-' + data.slot[3:5]
+      )) &&
       data.whatsappTarget is string && data.whatsappTarget in ['9537531791', '9429621753'] &&
       data.hasReports is bool &&
       (!('doshaResult' in data) || (data.doshaResult is string && data.doshaResult.size() <= 120)) &&
@@ -131,8 +134,13 @@ service cloud.firestore {
         incoming().status == 'confirmed' &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        existsAfter(/databases/$(database)/documents/bookedSlots/$(incoming().slotKey)) &&
-        getAfter(/databases/$(database)/documents/bookedSlots/$(incoming().slotKey)).data.appointmentId == appointmentId;
+        (
+          !('slotKey' in incoming()) ||
+          (
+            existsAfter(/databases/$(database)/documents/bookedSlots/$(incoming().slotKey)) &&
+            getAfter(/databases/$(database)/documents/bookedSlots/$(incoming().slotKey)).data.appointmentId == appointmentId
+          )
+        );
       allow update: if isValidId(appointmentId) &&
         isAdmin() &&
         isValidAppointmentData(incoming()) &&

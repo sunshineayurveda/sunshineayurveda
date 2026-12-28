@@ -144,9 +144,7 @@ async function checkIsAuthorizedAdmin(email, emailVerified) {
 
 async function submitBookingToFirestore(record) {
   await ensureReady();
-  const slotKey = buildSlotKey(record.date, record.slot);
   const appointmentRef = doc(db, 'appointments', record.id);
-  const slotRef = doc(db, 'bookedSlots', slotKey);
 
   const payload = {
     refCode: String(record.refCode || '').slice(0, 20),
@@ -157,8 +155,6 @@ async function submitBookingToFirestore(record) {
     topic: String(record.topic || '').slice(0, 100),
     mode: record.mode || 'clinic',
     date: record.date,
-    slot: record.slot,
-    slotKey,
     whatsappTarget: record.whatsappTarget === '9429621753' ? '9429621753' : '9537531791',
     hasReports: Boolean(record.hasReports),
     notes: String(record.notes || '').trim().slice(0, 300),
@@ -171,52 +167,11 @@ async function submitBookingToFirestore(record) {
     payload.doshaResult = String(record.doshaResult).trim().slice(0, 120);
   }
 
-  const batch = writeBatch(db);
-  batch.set(appointmentRef, payload);
-  batch.set(slotRef, {
-    date: record.date,
-    slot: record.slot,
-    appointmentId: record.id,
-    createdAt: serverTimestamp(),
-  });
-
   try {
-    await batch.commit();
+    await setDoc(appointmentRef, payload);
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, `appointments/${record.id}`);
   }
-}
-
-function subscribeBookedSlotsForDate(date, onData) {
-  let active = true;
-  let unsub = null;
-  ensureReady()
-    .then(() => {
-      if (!active) return;
-      const q = query(collection(db, 'bookedSlots'), where('date', '==', date), limit(30));
-      unsub = onSnapshot(
-        q,
-        (snapshot) => {
-          const next = new Set();
-          snapshot.forEach((docSnap) => {
-            const data = docSnap.data();
-            if (typeof data.slot === 'string') {
-              next.add(data.slot);
-            }
-          });
-          onData(next);
-        },
-        (error) => {
-          console.warn('Booked slots listener error:', error);
-        }
-      );
-    })
-    .catch(() => {});
-
-  return () => {
-    active = false;
-    if (unsub) unsub();
-  };
 }
 
 async function fetchPublicClinicConfig(baseConfig) {
@@ -430,7 +385,7 @@ function subscribeAllAppointmentsAdmin(onData, onError) {
               topic: String(d.topic || ''),
               mode: d.mode || 'clinic',
               date: String(d.date || ''),
-              slot: String(d.slot || ''),
+              slot: typeof d.slot === 'string' && d.slot ? d.slot : undefined,
               whatsappTarget: d.whatsappTarget === '9429621753' ? '9429621753' : '9537531791',
               hasReports: Boolean(d.hasReports),
               doshaResult: typeof d.doshaResult === 'string' ? d.doshaResult : undefined,
@@ -461,9 +416,7 @@ function subscribeAllAppointmentsAdmin(onData, onError) {
 async function updateAppointmentAdmin(apt, nextStatus, nextNotes) {
   await ensureReady();
   const path = `appointments/${apt.id}`;
-  const slotKey = buildSlotKey(apt.date, apt.slot);
   const aptRef = doc(db, 'appointments', apt.id);
-  const slotRef = doc(db, 'bookedSlots', slotKey);
 
   const batch = writeBatch(db);
   batch.update(aptRef, {
@@ -472,15 +425,19 @@ async function updateAppointmentAdmin(apt, nextStatus, nextNotes) {
     updatedAt: serverTimestamp(),
   });
 
-  if (nextStatus === 'cancelled') {
-    batch.delete(slotRef);
-  } else if (apt.status === 'cancelled') {
-    batch.set(slotRef, {
-      date: apt.date,
-      slot: apt.slot,
-      appointmentId: apt.id,
-      createdAt: serverTimestamp(),
-    });
+  if (apt.slot && /^[0-9]{2}:[0-9]{2}$/.test(apt.slot)) {
+    const slotKey = buildSlotKey(apt.date, apt.slot);
+    const slotRef = doc(db, 'bookedSlots', slotKey);
+    if (nextStatus === 'cancelled') {
+      batch.delete(slotRef);
+    } else if (apt.status === 'cancelled') {
+      batch.set(slotRef, {
+        date: apt.date,
+        slot: apt.slot,
+        appointmentId: apt.id,
+        createdAt: serverTimestamp(),
+      });
+    }
   }
 
   try {
@@ -493,10 +450,12 @@ async function updateAppointmentAdmin(apt, nextStatus, nextNotes) {
 async function deleteAppointmentAdmin(apt) {
   await ensureReady();
   const path = `appointments/${apt.id}`;
-  const slotKey = buildSlotKey(apt.date, apt.slot);
   const batch = writeBatch(db);
   batch.delete(doc(db, 'appointments', apt.id));
-  batch.delete(doc(db, 'bookedSlots', slotKey));
+  if (apt.slot && /^[0-9]{2}:[0-9]{2}$/.test(apt.slot)) {
+    const slotKey = buildSlotKey(apt.date, apt.slot);
+    batch.delete(doc(db, 'bookedSlots', slotKey));
+  }
   try {
     await batch.commit();
   } catch (error) {
@@ -655,7 +614,6 @@ window.SunshineFirebase = {
   ready: () => readyPromise,
   checkIsAuthorizedAdmin,
   submitBookingToFirestore,
-  subscribeBookedSlotsForDate,
   fetchPublicClinicConfig,
   fetchApprovedReviews,
   subscribeApprovedReviews,

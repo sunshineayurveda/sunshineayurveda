@@ -139,7 +139,6 @@ export function buildWhatsAppBookingUrl(record: AppointmentRecord, lang: Lang): 
     record.topic ? `Topic: ${record.topic}` : '',
     `Mode: ${getModeLabel(record.mode, lang)}`,
     record.date ? `Date: ${record.date}` : '',
-    record.slot ? `Time Slot: ${format12Hour(record.slot)}` : '',
     record.hasReports ? 'Previous Reports: Yes' : '',
     record.doshaResult ? `Dosha Self-Check: ${record.doshaResult}` : '',
     record.notes ? `Notes: ${record.notes}` : '',

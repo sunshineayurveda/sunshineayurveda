@@ -36,11 +36,6 @@ const DEFAULT_CLINIC_CONFIG = {
   },
 };
 
-const TIME_SLOTS = {
-  morning: ['10:00', '10:30', '11:00', '11:30', '12:00'],
-  evening: ['15:30', '16:00', '16:30', '17:00', '17:30', '18:00', '18:30'],
-};
-
 const DOCTORS = [
   {
     id: 'chandrika',

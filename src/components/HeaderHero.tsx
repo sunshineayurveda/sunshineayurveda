@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { CLINIC_ASSETS, UI_STRINGS, pickText } from '../data/clinicData';
 import type { AppointmentRecord, ClinicConfig, Lang } from '../types';
-import { format12Hour, formatDisplayDate, getClinicLiveStatus } from '../utils/clinicHelpers';
+import { formatDisplayDate, getClinicLiveStatus } from '../utils/clinicHelpers';
 import { useBackButtonModal } from '../utils/useBackButtonModal';
 
 interface HeaderHeroProps {
@@ -76,21 +76,18 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
               <p className="min-w-0 font-medium leading-snug">
                 {lang === 'en' ? (
                   <>
-                    <strong>Slot Booked:</strong> {formatDisplayDate(upcomingBooking.date)} at{' '}
-                    <span className="tabular-nums">{format12Hour(upcomingBooking.slot)}</span> (Ticket:{' '}
+                    <strong>Appointment Booked:</strong> {formatDisplayDate(upcomingBooking.date)} (Ticket:{' '}
                     <strong className="text-[#8c440e] tabular-nums">{upcomingBooking.refCode}</strong>)
                   </>
                 ) : lang === 'hi' ? (
                   <>
-                    <strong>आपका स्लॉट बुक हो गया है:</strong> {formatDisplayDate(upcomingBooking.date)} ·{' '}
-                    <span className="tabular-nums">{format12Hour(upcomingBooking.slot)}</span> (टिकट:{' '}
+                    <strong>आपका अपॉइंटमेंट बुक हो गया है:</strong> {formatDisplayDate(upcomingBooking.date)} (टिकट:{' '}
                     <strong className="text-[#8c440e] tabular-nums">{upcomingBooking.refCode}</strong>)
                   </>
                 ) : (
                   <>
-                    <strong>તમારો બુકિંગ સ્લોટ બુક થઈ ગયો છે:</strong>{' '}
-                    {formatDisplayDate(upcomingBooking.date)} ·{' '}
-                    <span className="tabular-nums">{format12Hour(upcomingBooking.slot)}</span> (ટિકિટ:{' '}
+                    <strong>તમારી એપોઇન્ટમેન્ટ બુક થઈ ગઈ છે:</strong>{' '}
+                    {formatDisplayDate(upcomingBooking.date)} (ટિકિટ:{' '}
                     <strong className="text-[#8c440e] tabular-nums">{upcomingBooking.refCode}</strong>)
                   </>
                 )}

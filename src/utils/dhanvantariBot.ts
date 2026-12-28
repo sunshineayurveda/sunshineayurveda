@@ -790,10 +790,10 @@ export function getTopicReply(topicId: string, config: ClinicConfig, lang: Lang)
         title: lang === 'en' ? 'Book Your Appointment' : lang === 'hi' ? 'अपॉइंटमेंट बुक करें' : 'એપોઇન્ટમેન્ટ બુક કરો',
         text:
           lang === 'en'
-            ? 'You can choose your preferred doctor, date, and time slot right on this website in under a minute, or message us on WhatsApp.'
+            ? 'You can choose your preferred doctor and date right on this website in under a minute, or message us on WhatsApp. Our clinic team will confirm your exact time.'
             : lang === 'hi'
-              ? 'आप इसी वेबसाइट पर अपना पसंदीदा डॉक्टर, तारीख और समय चुनकर तुरंत बुकिंग कर सकते हैं, या WhatsApp पर संदेश भेज सकते हैं।'
-              : 'તમે આ વેબસાઇટ પરથી જ તમારા પસંદગીના ડૉક્ટર, તારીખ અને સમય પસંદ કરીને તરત બુક કરી શકો છો, અથવા WhatsApp કરી શકો છો.',
+              ? 'आप इसी वेबसाइट पर अपना पसंदीदा डॉक्टर और तारीख चुनकर तुरंत बुकिंग कर सकते हैं, या WhatsApp पर संदेश भेज सकते हैं। क्लिनिक टीम आपका सटीक समय कन्फर्म करेगी।'
+              : 'તમે આ વેબસાઇટ પરથી જ તમારા પસંદગીના ડૉક્ટર અને તારીખ પસંદ કરીને તરત બુક કરી શકો છો, અથવા WhatsApp કરી શકો છો. ક્લિનિક ટીમ તમારો ચોક્કસ સમય કન્ફર્મ કરશે.',
         bookTopic: '',
         showCall: true,
         whatsappText: 'નમસ્તે, મારે સનશાઇન આયુર્વેદા ક્લિનિકમાં એપોઇન્ટમેન્ટ બુક કરવી છે.',

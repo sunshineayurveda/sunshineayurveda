@@ -174,16 +174,16 @@ export async function downloadTicketPdf(
           : 'એપોઇન્ટમેન્ટ ટિકિટ',
     confirmedTitle:
       lang === 'en'
-        ? 'Your Appointment Slot Is Booked!'
+        ? 'Your Appointment Is Booked!'
         : lang === 'hi'
-          ? 'आपका अपॉइंटमेंट स्लॉट बुक हो गया है!'
-          : 'તમારો બુકિંગ સ્લોટ બુક થઈ ગયો છે!',
+          ? 'आपका अपॉइंटमेंट बुक हो गया है!'
+          : 'તમારી એપોઇન્ટમેન્ટ બુક થઈ ગઈ છે!',
     confirmedSub:
       lang === 'en'
-        ? 'Confirmed digital appointment slip · Present this ticket at reception or keep ready for your call.'
+        ? 'Digital appointment slip · Our clinic team will confirm your exact time via WhatsApp or call.'
         : lang === 'hi'
-          ? 'पुष्ट डिजिटल अपॉइंटमेंट स्लिप · क्लिनिक आगमन या ऑनलाइन परामर्श पर यह टिकट साथ रखें।'
-          : 'કન્ફર્મ થયેલ ડિજિટલ એપોઇન્ટમેન્ટ ટિકિટ · મુલાકાત સમયે રિસેપ્શન પર આ ટિકિટ બતાવો.',
+          ? 'डिजिटल अपॉइंटमेंट स्लिप · क्लिनिक टीम WhatsApp या कॉल पर आपका सटीक समय कन्फर्म करेगी।'
+          : 'ડિજિટલ એપોઇન્ટમેન્ટ ટિકિટ · ક્લિનિક ટીમ WhatsApp અથવા કૉલ દ્વારા ચોક્કસ સમય જણાવશે.',
     feeBadge:
       lang === 'en'
         ? `Consultation Fee: ₹${config.fee}`
@@ -200,10 +200,10 @@ export async function downloadTicketPdf(
     mobile: lang === 'en' ? 'Mobile Number' : lang === 'hi' ? 'मोबाइल नंबर' : 'મોબાઇલ નંબર',
     dateSlot:
       lang === 'en'
-        ? 'Booked Date & Time Slot'
+        ? 'Preferred Date'
         : lang === 'hi'
-          ? 'बुक तारीख एवं समय'
-          : 'બુક કરેલ તારીખ અને સમય',
+          ? 'मुलाकात की तारीख'
+          : 'મુલાકાતની તારીખ',
     mode:
       lang === 'en'
         ? 'Consultation Mode'
@@ -233,10 +233,10 @@ export async function downloadTicketPdf(
     status: lang === 'en' ? 'Booking Status' : lang === 'hi' ? 'बुकिंग स्थिति' : 'બુકિંગ સ્થિતિ',
     statusVal:
       lang === 'en'
-        ? 'Confirmed · Slot Booked'
+        ? 'Confirmed'
         : lang === 'hi'
-          ? 'पुष्ट · स्लॉट बुक'
-          : 'કન્ફર્મ · સ્લોટ બુક',
+          ? 'बुक हो गया'
+          : 'બુક થઈ ગયું',
     dosha: lang === 'en' ? 'Dosha Self-Check' : lang === 'hi' ? 'दोष जांच विवरण' : 'દોષ / પ્રકૃતિ નોંધ',
     notes: lang === 'en' ? 'Patient Notes' : lang === 'hi' ? 'अतिरिक्त नोट' : 'દર્દીની નોંધ',
     clinicSection:
@@ -258,20 +258,20 @@ export async function downloadTicketPdf(
     tips:
       lang === 'en'
         ? [
-            '1. Please arrive 10 minutes before your slot for smooth registration and consultation.',
+            '1. Our clinic team will confirm your exact consultation time on WhatsApp or call.',
             '2. Bring recent blood reports, sonography, or current medicine list if available.',
-            '3. Need to reschedule? Message us on WhatsApp (+91 95375 31791) with your Ticket Ref.',
+            '3. Need to update your visit date? Message us on WhatsApp (+91 95375 31791) with your Ticket Ref.',
           ]
         : lang === 'hi'
           ? [
-              '1. सुगम पंजीकरण और परामर्श के लिए समय से 10 मिनट पहले पधारें।',
+              '1. क्लिनिक टीम WhatsApp या कॉल पर आपका सटीक परामर्श समय कन्फर्म करेगी।',
               '2. यदि उपलब्ध हो तो पुरानी जांच रिपोर्ट या वर्तमान दवाइयों की सूची साथ लाएं।',
-              '3. समय बदलने के लिए टिकट रेफरेंस के साथ WhatsApp (+91 95375 31791) पर संदेश भेजें।',
+              '3. तारीख बदलने के लिए टिकट रेफरेंस के साथ WhatsApp (+91 95375 31791) पर संदेश भेजें।',
             ]
           : [
-              '1. રજિસ્ટ્રેશન અને મુલાકાત માટે સમયથી 10 મિનિટ વહેલા આવવા વિનંતી.',
+              '1. ક્લિનિક ટીમ WhatsApp અથવા કૉલ દ્વારા તમારો ચોક્કસ મુલાકાત સમય કન્ફર્મ કરશે.',
               '2. જો કોઈ જૂના રિપોર્ટ, સોનોગ્રાફી કે ચાલુ દવાઓ હોય તો સાથે અવશ્ય લાવશો.',
-              '3. સમય બદલવો હોય તો ટિકિટ નંબર સાથે +91 95375 31791 પર WhatsApp કરશો.',
+              '3. તારીખ બદલવી હોય તો ટિકિટ નંબર સાથે +91 95375 31791 પર WhatsApp કરશો.',
             ],
   };
 
@@ -423,7 +423,7 @@ export async function downloadTicketPdf(
     { label: labels.mobile, value: `+91 ${record.phone}` },
     {
       label: labels.dateSlot,
-      value: `${formatDisplayDate(record.date)} · ${format12Hour(record.slot)}`,
+      value: formatDisplayDate(record.date),
       highlight: true,
     },
     { label: labels.mode, value: getModeLabel(record.mode, lang) },

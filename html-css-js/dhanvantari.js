@@ -289,10 +289,10 @@
         title: l === 'en' ? 'Book Your Appointment' : l === 'hi' ? 'अपॉइंटमेंट बुक करें' : 'એપોઇન્ટમેન્ટ બુક કરો',
         text:
           l === 'en'
-            ? 'Choose your preferred doctor, date, and time slot right on this website, or message us on WhatsApp.'
+            ? 'Choose your preferred doctor and date right on this website, or message us on WhatsApp. Our clinic team will confirm your exact time.'
             : l === 'hi'
-              ? 'इसी वेबसाइट पर अपना पसंदीदा डॉक्टर, तारीख और समय चुनकर तुरंत बुकिंग करें, या WhatsApp करें।'
-              : 'આ વેબસાઇટ પરથી જ તમારા પસંદગીના ડૉક્ટર, તારીખ અને સમય પસંદ કરીને તરત બુક કરો, અથવા WhatsApp કરો.',
+              ? 'इसी वेबसाइट पर अपना पसंदीदा डॉक्टर और तारीख चुनकर तुरंत बुकिंग करें, या WhatsApp करें। क्लिनिक टीम आपका सटीक समय कन्फर्म करेगी।'
+              : 'આ વેબસાઇટ પરથી જ તમારા પસંદગીના ડૉક્ટર અને તારીખ પસંદ કરીને તરત બુક કરો, અથવા WhatsApp કરો. ક્લિનિક ટીમ તમારો ચોક્કસ સમય કન્ફર્મ કરશે.',
         bookTopic: '',
         showCall: true,
         whatsappText: 'નમસ્તે, મારે સનશાઇન આયુર્વેદા ક્લિનિકમાં એપોઇન્ટમેન્ટ બુક કરવી છે.',

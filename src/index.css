@@ -586,6 +586,8 @@ html[data-festival]:not([data-festival='default']) .dhan-window .bg-\[\#e5cfa0\]
 
 .fest-orb-spin {
   animation: festOrbSpin 42s linear infinite;
+  transform-origin: center center;
+  transform-box: view-box;
 }
 
 @media (prefers-reduced-motion: reduce) {

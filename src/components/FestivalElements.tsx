@@ -299,7 +299,7 @@ export const FestivalOrbFrame: React.FC<FestivalProps> = ({ themeId }) => {
     <svg
       viewBox="0 0 240 240"
       aria-hidden="true"
-      className="fest-orb-spin pointer-events-none absolute -inset-4 h-[calc(100%+2rem)] w-[calc(100%+2rem)] sm:-inset-5 sm:h-[calc(100%+2.5rem)] sm:w-[calc(100%+2.5rem)]"
+      className="fest-orb-spin pointer-events-none absolute inset-0 h-full w-full max-w-none"
     >
       <circle
         cx="120"
@@ -307,9 +307,9 @@ export const FestivalOrbFrame: React.FC<FestivalProps> = ({ themeId }) => {
         r="112"
         fill="none"
         stroke={pal.primary}
-        strokeWidth="1.8"
+        strokeWidth="1.6"
         strokeDasharray="6 6"
-        opacity="0.7"
+        opacity="0.72"
       />
       <circle
         cx="120"
@@ -318,7 +318,7 @@ export const FestivalOrbFrame: React.FC<FestivalProps> = ({ themeId }) => {
         fill="none"
         stroke={pal.secondary}
         strokeWidth="1.2"
-        opacity="0.5"
+        opacity="0.52"
       />
       {Array.from({ length: 16 }).map((_, idx) => {
         const angle = idx * 22.5;
@@ -327,14 +327,14 @@ export const FestivalOrbFrame: React.FC<FestivalProps> = ({ themeId }) => {
           <g key={idx} transform={`rotate(${angle} 120 120)`}>
             {isMajor ? (
               <path
-                d="M120 3 L124 11 L120 18 L116 11 Z"
+                d="M120 5 L123.5 11.5 L120 18 L116.5 11.5 Z"
                 fill={pal.primary}
-                opacity="0.9"
+                opacity="0.92"
               />
             ) : (
-              <circle cx="120" cy="11" r="3.5" fill={pal.secondary} opacity="0.88" />
+              <circle cx="120" cy="11.5" r="3" fill={pal.secondary} opacity="0.88" />
             )}
-            <circle cx="120" cy="11" r="1.4" fill={pal.dot} />
+            <circle cx="120" cy="11.5" r="1.2" fill={pal.dot} />
           </g>
         );
       })}

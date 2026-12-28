@@ -504,7 +504,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
           {/* Right Signature Circular Logo Emblem (Desktop) */}
           <div className="hidden items-center justify-center lg:flex">
             <div
-              className="relative flex aspect-square w-full max-w-[340px] items-center justify-center rounded-full border bg-white/95 p-7 hero-orb-ring"
+              className="relative flex aspect-square w-full max-w-[340px] items-center justify-center overflow-hidden rounded-full border bg-white/95 p-8 hero-orb-ring"
               style={{ borderColor: festivalTheme.orbBorder }}
             >
               {showFestElements && <FestivalOrbFrame themeId={motifThemeId} />}

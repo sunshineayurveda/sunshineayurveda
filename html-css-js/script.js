@@ -273,14 +273,14 @@
     for (let idx = 0; idx < 16; idx++) {
       const angle = idx * 22.5;
       const shape = idx % 2 === 0
-        ? `<path d="M120 3 L124 11 L120 18 L116 11 Z" fill="${pal.primary}" opacity="0.9" />`
-        : `<circle cx="120" cy="11" r="3.5" fill="${pal.secondary}" opacity="0.88" />`;
-      spokes.push(`<g transform="rotate(${angle} 120 120)">${shape}<circle cx="120" cy="11" r="1.4" fill="${pal.dot}" /></g>`);
+        ? `<path d="M120 5 L123.5 11.5 L120 18 L116.5 11.5 Z" fill="${pal.primary}" opacity="0.92" />`
+        : `<circle cx="120" cy="11.5" r="3" fill="${pal.secondary}" opacity="0.88" />`;
+      spokes.push(`<g transform="rotate(${angle} 120 120)">${shape}<circle cx="120" cy="11.5" r="1.2" fill="${pal.dot}" /></g>`);
     }
     return `
-      <svg viewBox="0 0 240 240" aria-hidden="true" class="fest-orb-spin pointer-events-none absolute -inset-4 h-[calc(100%+2rem)] w-[calc(100%+2rem)] sm:-inset-5 sm:h-[calc(100%+2.5rem)] sm:w-[calc(100%+2.5rem)]">
-        <circle cx="120" cy="120" r="112" fill="none" stroke="${pal.primary}" stroke-width="1.8" stroke-dasharray="6 6" opacity="0.7" />
-        <circle cx="120" cy="120" r="105" fill="none" stroke="${pal.secondary}" stroke-width="1.2" opacity="0.5" />
+      <svg viewBox="0 0 240 240" aria-hidden="true" class="fest-orb-spin pointer-events-none absolute inset-0 h-full w-full max-w-none">
+        <circle cx="120" cy="120" r="112" fill="none" stroke="${pal.primary}" stroke-width="1.6" stroke-dasharray="6 6" opacity="0.72" />
+        <circle cx="120" cy="120" r="105" fill="none" stroke="${pal.secondary}" stroke-width="1.2" opacity="0.52" />
         ${spokes.join('')}
       </svg>
     `;
@@ -1252,7 +1252,7 @@
           </div>
 
           <div class="hidden items-center justify-center lg:flex">
-            <div class="relative flex aspect-square w-full max-w-[340px] items-center justify-center rounded-full border bg-white/95 p-7 hero-orb-ring" style="border-color: ${festivalTheme.orbBorder};">
+            <div class="relative flex aspect-square w-full max-w-[340px] items-center justify-center overflow-hidden rounded-full border bg-white/95 p-8 hero-orb-ring" style="border-color: ${festivalTheme.orbBorder};">
               ${isFestivalActive && config.festivalElements !== false ? renderFestivalOrbFrame(motifThemeId) : ''}
               <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda Clinic emblem" class="relative z-10 h-full w-full object-contain" />
             </div>

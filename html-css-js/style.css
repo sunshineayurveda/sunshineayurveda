@@ -450,10 +450,6 @@
     position: sticky;
   }
 
-  .-inset-4 {
-    inset: calc(var(--spacing) * -4);
-  }
-
   .inset-0 {
     inset: 0;
   }
@@ -872,10 +868,6 @@
     height: 190px;
   }
 
-  .h-\[calc\(100\%\+2rem\)\] {
-    height: calc(100% + 2rem);
-  }
-
   .h-full {
     height: 100%;
   }
@@ -1048,10 +1040,6 @@
     width: calc(20% - .4rem);
   }
 
-  .w-\[calc\(100\%\+2rem\)\] {
-    width: calc(100% + 2rem);
-  }
-
   .w-full {
     width: 100%;
   }
@@ -1126,6 +1114,10 @@
 
   .max-w-md {
     max-width: var(--container-md);
+  }
+
+  .max-w-none {
+    max-width: none;
   }
 
   .max-w-sm {
@@ -2142,10 +2134,6 @@
 
   .p-6 {
     padding: calc(var(--spacing) * 6);
-  }
-
-  .p-7 {
-    padding: calc(var(--spacing) * 7);
   }
 
   .p-8 {
@@ -3285,10 +3273,6 @@
   }
 
   @media (min-width: 40rem) {
-    .sm\:-inset-5 {
-      inset: calc(var(--spacing) * -5);
-    }
-
     .sm\:top-3 {
       top: calc(var(--spacing) * 3);
     }
@@ -3365,10 +3349,6 @@
       height: 235px;
     }
 
-    .sm\:h-\[calc\(100\%\+2\.5rem\)\] {
-      height: calc(100% + 2.5rem);
-    }
-
     .sm\:min-h-\[40px\] {
       min-height: 40px;
     }
@@ -3415,10 +3395,6 @@
 
     .sm\:w-\[42px\] {
       width: 42px;
-    }
-
-    .sm\:w-\[calc\(100\%\+2\.5rem\)\] {
-      width: calc(100% + 2.5rem);
     }
 
     .sm\:w-full {
@@ -4354,6 +4330,8 @@ html[data-festival]:not([data-festival="default"]) .dhan-launcher > span:first-c
 }
 
 .fest-orb-spin {
+  transform-origin: center;
+  transform-box: view-box;
   animation: 42s linear infinite festOrbSpin;
 }
 

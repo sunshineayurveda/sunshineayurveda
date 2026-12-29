@@ -23,7 +23,33 @@ import {
   db,
   handleFirestoreError,
 } from '../firebase';
-import type { AppointmentRecord, ClinicConfig, PatientReview } from '../types';
+import type {
+  AppointmentRecord,
+  ClinicConfig,
+  FaqItem,
+  GalleryPhoto,
+  GallerySettings,
+  GuideVideo,
+  PatientReview,
+  SiteContent,
+  TeamContent,
+  TreatmentGuide,
+} from '../types';
+import { cloneDefaultSiteContent, sanitizeSiteContent } from '../data/defaultSiteContent';
+import {
+  cloneDefaultFaqs,
+  cloneDefaultGallerySettings,
+  cloneDefaultTeamContent,
+  sanitizeFaqs,
+  sanitizeGallerySettings,
+  sanitizeTeamContent,
+} from '../data/defaultDirectoryData';
+import {
+  cloneDefaultGuideVideos,
+  cloneDefaultTreatments,
+  sanitizeGuideVideos,
+  sanitizeTreatments,
+} from '../data/defaultPhase3Data';
 import { sanitizeCustomTheme } from './customThemeHelper';
 
 export interface AdminEmailEntry {
@@ -482,3 +508,522 @@ export async function removeAdminEmail(email: string): Promise<void> {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
 }
+
+export async function fetchPublicSiteContent(): Promise<{
+  content: SiteContent;
+  hasCustomOverride: boolean;
+}> {
+  try {
+    const snap = await getDoc(doc(db, 'clinicConfig', 'siteContent'));
+    if (!snap.exists()) {
+      return { content: cloneDefaultSiteContent(), hasCustomOverride: false };
+    }
+    return {
+      content: sanitizeSiteContent(snap.data()),
+      hasCustomOverride: true,
+    };
+  } catch {
+    return { content: cloneDefaultSiteContent(), hasCustomOverride: false };
+  }
+}
+
+export async function fetchSiteContentBackup(): Promise<SiteContent | null> {
+  try {
+    const snap = await getDoc(doc(db, 'clinicConfig', 'siteContentBackup'));
+    if (!snap.exists()) return null;
+    return sanitizeSiteContent(snap.data());
+  } catch {
+    return null;
+  }
+}
+
+export async function saveSiteContentAdmin(content: SiteContent): Promise<SiteContent> {
+  const clean = sanitizeSiteContent(content);
+  const path = 'clinicConfig/siteContent';
+  try {
+    await setDoc(doc(db, 'clinicConfig', 'siteContent'), {
+      clinicInfo: clean.clinicInfo,
+      hero: clean.hero,
+      sections: clean.sections.map((s) => ({ id: s.id, visible: s.visible })),
+      updatedAt: serverTimestamp(),
+    });
+    return clean;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+    throw error;
+  }
+}
+
+export async function saveSiteContentBackupAdmin(content: SiteContent): Promise<SiteContent> {
+  const clean = sanitizeSiteContent(content);
+  const path = 'clinicConfig/siteContentBackup';
+  try {
+    await setDoc(doc(db, 'clinicConfig', 'siteContentBackup'), {
+      clinicInfo: clean.clinicInfo,
+      hero: clean.hero,
+      sections: clean.sections.map((s) => ({ id: s.id, visible: s.visible })),
+      updatedAt: serverTimestamp(),
+    });
+    return clean;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+    throw error;
+  }
+}
+
+export async function resetSiteContentToDefaultAdmin(
+  currentCustom?: SiteContent | null
+): Promise<void> {
+  const path = 'clinicConfig/siteContent';
+  try {
+    if (currentCustom) {
+      await saveSiteContentBackupAdmin(currentCustom);
+    }
+    await deleteDoc(doc(db, 'clinicConfig', 'siteContent'));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+    throw error;
+  }
+}
+
+// ============================================================
+// PHASE 2: DOCTORS & FOUNDERS, FAQs, AND PHOTO GALLERY
+// Strictly separate from immutable default snapshots.
+// ============================================================
+
+export async function fetchPublicTeamContent(): Promise<{
+  team: TeamContent;
+  hasCustomOverride: boolean;
+}> {
+  try {
+    const snap = await getDoc(doc(db, 'clinicConfig', 'doctors'));
+    if (!snap.exists()) {
+      return { team: cloneDefaultTeamContent(), hasCustomOverride: false };
+    }
+    return {
+      team: sanitizeTeamContent(snap.data(), false),
+      hasCustomOverride: true,
+    };
+  } catch {
+    return { team: cloneDefaultTeamContent(), hasCustomOverride: false };
+  }
+}
+
+export async function fetchTeamBackup(): Promise<TeamContent | null> {
+  try {
+    const snap = await getDoc(doc(db, 'clinicConfig', 'doctorsBackup'));
+    if (!snap.exists()) return null;
+    return sanitizeTeamContent(snap.data(), false);
+  } catch {
+    return null;
+  }
+}
+
+export async function saveTeamContentAdmin(team: TeamContent): Promise<TeamContent> {
+  const cleanSave = sanitizeTeamContent(team, true);
+  const path = 'clinicConfig/doctors';
+  try {
+    await setDoc(doc(db, 'clinicConfig', 'doctors'), {
+      founders: cleanSave.founders,
+      doctors: cleanSave.doctors,
+      updatedAt: serverTimestamp(),
+    });
+    return sanitizeTeamContent(cleanSave, false);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+    throw error;
+  }
+}
+
+export async function saveTeamBackupAdmin(team: TeamContent): Promise<void> {
+  const cleanSave = sanitizeTeamContent(team, true);
+  const path = 'clinicConfig/doctorsBackup';
+  try {
+    await setDoc(doc(db, 'clinicConfig', 'doctorsBackup'), {
+      founders: cleanSave.founders,
+      doctors: cleanSave.doctors,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+    throw error;
+  }
+}
+
+export async function resetTeamToDefaultAdmin(
+  currentCustom?: TeamContent | null
+): Promise<void> {
+  const path = 'clinicConfig/doctors';
+  try {
+    if (currentCustom) {
+      await saveTeamBackupAdmin(currentCustom);
+    }
+    await deleteDoc(doc(db, 'clinicConfig', 'doctors'));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+    throw error;
+  }
+}
+
+export async function fetchPublicFaqs(): Promise<{
+  faqs: FaqItem[];
+  hasCustomOverride: boolean;
+}> {
+  try {
+    const snap = await getDoc(doc(db, 'clinicConfig', 'faqs'));
+    if (!snap.exists()) {
+      return { faqs: cloneDefaultFaqs(), hasCustomOverride: false };
+    }
+    return {
+      faqs: sanitizeFaqs(snap.data()),
+      hasCustomOverride: true,
+    };
+  } catch {
+    return { faqs: cloneDefaultFaqs(), hasCustomOverride: false };
+  }
+}
+
+export async function fetchFaqsBackup(): Promise<FaqItem[] | null> {
+  try {
+    const snap = await getDoc(doc(db, 'clinicConfig', 'faqsBackup'));
+    if (!snap.exists()) return null;
+    return sanitizeFaqs(snap.data());
+  } catch {
+    return null;
+  }
+}
+
+export async function saveFaqsAdmin(items: FaqItem[]): Promise<FaqItem[]> {
+  const clean = sanitizeFaqs(items);
+  const path = 'clinicConfig/faqs';
+  try {
+    await setDoc(doc(db, 'clinicConfig', 'faqs'), {
+      items: clean,
+      updatedAt: serverTimestamp(),
+    });
+    return clean;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+    throw error;
+  }
+}
+
+export async function saveFaqsBackupAdmin(items: FaqItem[]): Promise<void> {
+  const clean = sanitizeFaqs(items);
+  const path = 'clinicConfig/faqsBackup';
+  try {
+    await setDoc(doc(db, 'clinicConfig', 'faqsBackup'), {
+      items: clean,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+    throw error;
+  }
+}
+
+export async function resetFaqsToDefaultAdmin(
+  currentCustom?: FaqItem[] | null
+): Promise<void> {
+  const path = 'clinicConfig/faqs';
+  try {
+    if (currentCustom) {
+      await saveFaqsBackupAdmin(currentCustom);
+    }
+    await deleteDoc(doc(db, 'clinicConfig', 'faqs'));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+    throw error;
+  }
+}
+
+export async function fetchPublicGalleryData(): Promise<{
+  settings: GallerySettings;
+  customItems: GalleryPhoto[];
+  hasCustomOverride: boolean;
+}> {
+  let settings = cloneDefaultGallerySettings();
+  let hasCustomOverride = false;
+  let customItems: GalleryPhoto[] = [];
+
+  try {
+    const snap = await getDoc(doc(db, 'clinicConfig', 'gallerySettings'));
+    if (snap.exists()) {
+      settings = sanitizeGallerySettings(snap.data());
+      hasCustomOverride = true;
+    }
+  } catch {
+    // Fallback to untouched default settings
+  }
+
+  try {
+    const q = query(collection(db, 'galleryItems'), orderBy('addedAt', 'desc'), limit(60));
+    const snap = await getDocs(q);
+    const list: GalleryPhoto[] = [];
+    snap.forEach((docSnap) => {
+      const d = docSnap.data();
+      if (typeof d.src !== 'string' || !d.src) return;
+      list.push({
+        id: docSnap.id,
+        title: String(d.title || 'Clinic Photo'),
+        caption: String(d.caption || ''),
+        src: d.src,
+        addedAt: typeof d.addedAt === 'number' ? d.addedAt : toMillis(d.addedAt),
+        aspectClass: typeof d.aspectClass === 'string' && d.aspectClass ? d.aspectClass : 'aspect-[4/5]',
+        objectPositionClass:
+          typeof d.objectPositionClass === 'string' && d.objectPositionClass
+            ? d.objectPositionClass
+            : 'object-center',
+      });
+    });
+    customItems = list;
+  } catch {
+    customItems = [];
+  }
+
+  return { settings, customItems, hasCustomOverride };
+}
+
+export async function fetchGallerySettingsBackup(): Promise<GallerySettings | null> {
+  try {
+    const snap = await getDoc(doc(db, 'clinicConfig', 'gallerySettingsBackup'));
+    if (!snap.exists()) return null;
+    return sanitizeGallerySettings(snap.data());
+  } catch {
+    return null;
+  }
+}
+
+export async function saveGallerySettingsAdmin(
+  settings: GallerySettings
+): Promise<GallerySettings> {
+  const clean = sanitizeGallerySettings(settings);
+  const path = 'clinicConfig/gallerySettings';
+  try {
+    await setDoc(doc(db, 'clinicConfig', 'gallerySettings'), {
+      hiddenDefaultIds: clean.hiddenDefaultIds,
+      order: clean.order,
+      overrides: clean.overrides,
+      updatedAt: serverTimestamp(),
+    });
+    return clean;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+    throw error;
+  }
+}
+
+export async function saveGallerySettingsBackupAdmin(
+  settings: GallerySettings
+): Promise<void> {
+  const clean = sanitizeGallerySettings(settings);
+  const path = 'clinicConfig/gallerySettingsBackup';
+  try {
+    await setDoc(doc(db, 'clinicConfig', 'gallerySettingsBackup'), {
+      hiddenDefaultIds: clean.hiddenDefaultIds,
+      order: clean.order,
+      overrides: clean.overrides,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+    throw error;
+  }
+}
+
+export async function resetGallerySettingsToDefaultAdmin(
+  currentCustom?: GallerySettings | null
+): Promise<void> {
+  const path = 'clinicConfig/gallerySettings';
+  try {
+    if (currentCustom) {
+      await saveGallerySettingsBackupAdmin(currentCustom);
+    }
+    await deleteDoc(doc(db, 'clinicConfig', 'gallerySettings'));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+    throw error;
+  }
+}
+
+export async function saveGalleryItemAdmin(item: GalleryPhoto): Promise<GalleryPhoto> {
+  const id = (item.id || `g_${Date.now()}`).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+  const payload = {
+    title: item.title.trim().slice(0, 120) || 'Clinic Photo',
+    caption: item.caption.trim().slice(0, 240),
+    src: item.src.trim(),
+    addedAt: typeof item.addedAt === 'number' ? item.addedAt : Date.now(),
+    aspectClass: (item.aspectClass || 'aspect-[4/5]').slice(0, 40),
+    objectPositionClass: (item.objectPositionClass || 'object-center').slice(0, 40),
+    updatedAt: serverTimestamp(),
+  };
+  const path = `galleryItems/${id}`;
+  try {
+    await setDoc(doc(db, 'galleryItems', id), payload);
+    return { ...item, id, title: payload.title, caption: payload.caption, addedAt: payload.addedAt };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+    throw error;
+  }
+}
+
+export async function deleteGalleryItemAdmin(id: string): Promise<void> {
+  const path = `galleryItems/${id}`;
+  try {
+    await deleteDoc(doc(db, 'galleryItems', id));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+    throw error;
+  }
+}
+
+// ============================================================
+// PHASE 3: TREATMENTS & GUIDE VIDEOS
+// Strictly separate from immutable default snapshots.
+// ============================================================
+
+export async function fetchPublicTreatments(): Promise<{
+  treatments: TreatmentGuide[];
+  hasCustomOverride: boolean;
+}> {
+  try {
+    const snap = await getDoc(doc(db, 'clinicConfig', 'treatments'));
+    if (!snap.exists()) {
+      return { treatments: cloneDefaultTreatments(), hasCustomOverride: false };
+    }
+    return {
+      treatments: sanitizeTreatments(snap.data(), false),
+      hasCustomOverride: true,
+    };
+  } catch {
+    return { treatments: cloneDefaultTreatments(), hasCustomOverride: false };
+  }
+}
+
+export async function fetchTreatmentsBackup(): Promise<TreatmentGuide[] | null> {
+  try {
+    const snap = await getDoc(doc(db, 'clinicConfig', 'treatmentsBackup'));
+    if (!snap.exists()) return null;
+    return sanitizeTreatments(snap.data(), false);
+  } catch {
+    return null;
+  }
+}
+
+export async function saveTreatmentsAdmin(items: TreatmentGuide[]): Promise<TreatmentGuide[]> {
+  const cleanSave = sanitizeTreatments(items, true);
+  const path = 'clinicConfig/treatments';
+  try {
+    await setDoc(doc(db, 'clinicConfig', 'treatments'), {
+      items: cleanSave,
+      updatedAt: serverTimestamp(),
+    });
+    return sanitizeTreatments(cleanSave, false);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+    throw error;
+  }
+}
+
+export async function saveTreatmentsBackupAdmin(items: TreatmentGuide[]): Promise<void> {
+  const cleanSave = sanitizeTreatments(items, true);
+  const path = 'clinicConfig/treatmentsBackup';
+  try {
+    await setDoc(doc(db, 'clinicConfig', 'treatmentsBackup'), {
+      items: cleanSave,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+    throw error;
+  }
+}
+
+export async function resetTreatmentsToDefaultAdmin(
+  currentCustom?: TreatmentGuide[] | null
+): Promise<void> {
+  const path = 'clinicConfig/treatments';
+  try {
+    if (currentCustom) {
+      await saveTreatmentsBackupAdmin(currentCustom);
+    }
+    await deleteDoc(doc(db, 'clinicConfig', 'treatments'));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+    throw error;
+  }
+}
+
+export async function fetchPublicGuideVideos(): Promise<{
+  guideVideos: GuideVideo[];
+  hasCustomOverride: boolean;
+}> {
+  try {
+    const snap = await getDoc(doc(db, 'clinicConfig', 'guideVideos'));
+    if (!snap.exists()) {
+      return { guideVideos: cloneDefaultGuideVideos(), hasCustomOverride: false };
+    }
+    return {
+      guideVideos: sanitizeGuideVideos(snap.data(), false),
+      hasCustomOverride: true,
+    };
+  } catch {
+    return { guideVideos: cloneDefaultGuideVideos(), hasCustomOverride: false };
+  }
+}
+
+export async function fetchGuideVideosBackup(): Promise<GuideVideo[] | null> {
+  try {
+    const snap = await getDoc(doc(db, 'clinicConfig', 'guideVideosBackup'));
+    if (!snap.exists()) return null;
+    return sanitizeGuideVideos(snap.data(), false);
+  } catch {
+    return null;
+  }
+}
+
+export async function saveGuideVideosAdmin(items: GuideVideo[]): Promise<GuideVideo[]> {
+  const cleanSave = sanitizeGuideVideos(items, true);
+  const path = 'clinicConfig/guideVideos';
+  try {
+    await setDoc(doc(db, 'clinicConfig', 'guideVideos'), {
+      items: cleanSave,
+      updatedAt: serverTimestamp(),
+    });
+    return sanitizeGuideVideos(cleanSave, false);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+    throw error;
+  }
+}
+
+export async function saveGuideVideosBackupAdmin(items: GuideVideo[]): Promise<void> {
+  const cleanSave = sanitizeGuideVideos(items, true);
+  const path = 'clinicConfig/guideVideosBackup';
+  try {
+    await setDoc(doc(db, 'clinicConfig', 'guideVideosBackup'), {
+      items: cleanSave,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+    throw error;
+  }
+}
+
+export async function resetGuideVideosToDefaultAdmin(
+  currentCustom?: GuideVideo[] | null
+): Promise<void> {
+  const path = 'clinicConfig/guideVideos';
+  try {
+    if (currentCustom) {
+      await saveGuideVideosBackupAdmin(currentCustom);
+    }
+    await deleteDoc(doc(db, 'clinicConfig', 'guideVideos'));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+    throw error;
+  }
+}
+
+

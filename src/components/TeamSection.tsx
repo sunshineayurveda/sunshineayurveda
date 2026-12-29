@@ -7,6 +7,8 @@ import { FestivalMotif } from './FestivalMotif';
 
 interface TeamSectionProps {
   lang: Lang;
+  founders?: [string, string];
+  doctors?: DoctorProfile[];
   festivalThemeId?: FestivalThemeId | string;
   showFestElements?: boolean;
   onSelectDoctorToBook: (doctor: DoctorProfile) => void;
@@ -14,10 +16,14 @@ interface TeamSectionProps {
 
 export const TeamSection: React.FC<TeamSectionProps> = ({
   lang,
+  founders,
+  doctors,
   festivalThemeId = 'default',
   showFestElements = false,
   onSelectDoctorToBook,
 }) => {
+  const activeFounders = founders && founders.length === 2 ? founders : FOUNDERS;
+  const activeDoctors = doctors && doctors.length > 0 ? doctors : DOCTORS;
   const isFestivalActive = festivalThemeId !== 'default';
 
   return (
@@ -45,9 +51,9 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
             lang="en"
             className="mt-2.5 grid grid-cols-2 items-center font-display text-[clamp(0.88rem,3.4vw,1.85rem)] font-medium leading-snug text-[#fffdf7] break-words"
           >
-            <span className="pr-2 sm:pr-6">{FOUNDERS[0]}</span>
+            <span className="pr-2 sm:pr-6">{activeFounders[0]}</span>
             <span className="border-l border-[#e5c488]/60 pl-2 sm:pl-6">
-              {FOUNDERS[1]}
+              {activeFounders[1]}
             </span>
           </div>
 
@@ -72,7 +78,7 @@ export const TeamSection: React.FC<TeamSectionProps> = ({
 
         {/* Doctor Profile Cards */}
         <div className="mx-auto mt-5 grid max-w-[820px] grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
-          {DOCTORS.map((doc, idx) => (
+          {activeDoctors.map((doc, idx) => (
             <article
               key={doc.id}
               className="fest-card relative group flex h-full flex-row items-center gap-3.5 rounded-2xl bg-white p-3.5 text-left text-[#143f34] sm:flex-col sm:gap-3 sm:p-4 sm:text-center"

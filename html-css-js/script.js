@@ -732,7 +732,7 @@
     ctx.textAlign = 'left';
     ctx.fillText(labels.bookingSection, 94, y + 45);
 
-    const matchedDoc = DOCTORS.find((d) => d.id === record.doctorId);
+    const matchedDoc = (state.teamContent?.doctors || DOCTORS).find((d) => d.id === record.doctorId) || DOCTORS.find((d) => d.id === record.doctorId);
     const doctorDisplay = matchedDoc
       ? `${t(matchedDoc.name, lang)} (${matchedDoc.degree} · ${matchedDoc.registration})`
       : record.doctorName || (lang === 'en' ? 'Any Available Doctor' : lang === 'hi' ? 'कोई भी उपलब्ध डॉक्टर' : 'કોઈ પણ ઉપલબ્ધ ડૉક્ટર');
@@ -918,6 +918,19 @@
   const state = {
     lang: loadStorage(STORAGE_KEYS.lang, 'gu'),
     config: DEFAULT_CLINIC_CONFIG,
+    siteContent: cloneDefaultSiteContent(),
+    hasCustomSiteOverride: false,
+    teamContent: cloneDefaultTeamContent(),
+    hasCustomTeamOverride: false,
+    customGalleryItems: [],
+    gallerySettings: cloneDefaultGallerySettings(),
+    hasCustomGalleryOverride: false,
+    faqs: cloneDefaultFaqs(),
+    hasCustomFaqsOverride: false,
+    treatments: cloneDefaultTreatments(),
+    hasCustomTreatmentsOverride: false,
+    guideVideos: cloneDefaultGuideVideos(),
+    hasCustomGuideVideosOverride: false,
     reviews: loadStorage(STORAGE_KEYS.reviews, INITIAL_REVIEWS),
     appointments: loadStorage(STORAGE_KEYS.appointments, []),
     activeBookingId: loadStorage(STORAGE_KEYS.activeBooking, null),
@@ -1025,8 +1038,89 @@
       reviewSaving: false,
       reviewMsg: '',
       reviewError: '',
+      contentDraft: cloneDefaultSiteContent(),
+      contentEditLang: 'gu',
+      contentSaving: false,
+      contentStatus: '',
+      contentError: '',
+      contentHasBackup: false,
+      contentConfirmResetAll: false,
+      contentSubTab: 'layout',
+      // Phase 2: Doctors & Founders
+      doctorsDraft: cloneDefaultTeamContent(),
+      doctorsEditLang: 'gu',
+      doctorsSaving: false,
+      doctorsStatus: '',
+      doctorsError: '',
+      doctorsHasBackup: false,
+      doctorsConfirmResetAll: false,
+      // Phase 2: Gallery
+      galleryDraft: cloneDefaultGallerySettings(),
+      gallerySaving: false,
+      galleryStatus: '',
+      galleryError: '',
+      galleryHasBackup: false,
+      galleryConfirmResetAll: false,
+      galleryNewTitle: '',
+      galleryNewCaption: '',
+      galleryNewUrl: '',
+      galleryCustomEdits: {},
+      galleryConfirmDeleteId: null,
+      // Phase 2: FAQs
+      faqsDraft: cloneDefaultFaqs(),
+      faqsEditLang: 'gu',
+      faqsSaving: false,
+      faqsStatus: '',
+      faqsError: '',
+      faqsHasBackup: false,
+      faqsConfirmResetAll: false,
+      // Phase 3: Treatments
+      treatmentsDraft: cloneDefaultTreatments(),
+      treatmentsEditLang: 'gu',
+      treatmentsExpandedId: null,
+      treatmentsSaving: false,
+      treatmentsStatus: '',
+      treatmentsError: '',
+      treatmentsHasBackup: false,
+      treatmentsConfirmResetAll: false,
+      // Phase 3: Guide Videos
+      videosDraft: cloneDefaultGuideVideos(),
+      videosEditLang: 'gu',
+      videosExpandedId: null,
+      videosSaving: false,
+      videosStatus: '',
+      videosError: '',
+      videosHasBackup: false,
+      videosConfirmResetAll: false,
+      // Media Compressor
+      mcMode: 'image',
+      mcImgFile: null,
+      mcImgPreset: 'balanced',
+      mcImgMaxWidth: 960,
+      mcImgQuality: 74,
+      mcImgFormat: 'image/webp',
+      mcImgBusy: false,
+      mcImgResult: null,
+      mcImgError: '',
+      mcVidFile: null,
+      mcVidPreset: 'balanced',
+      mcVidBusy: false,
+      mcVidProgress: 0,
+      mcVidResult: null,
+      mcVidError: '',
+      mcVidAbort: null,
+      mcPosterBusy: false,
+      mcPosterResult: null,
     },
   };
+
+  function getEffectiveConfig() {
+    return mergeConfigWithSiteContent(state.config, state.siteContent);
+  }
+
+  function getEffectiveGallery() {
+    return buildEffectiveGallery(INITIAL_GALLERY, state.customGalleryItems, state.gallerySettings);
+  }
 
   function isAdminRoute() {
     const h = (window.location.hash || '').replace(/\/+$/, '').toLowerCase();
@@ -1076,7 +1170,9 @@
 
   // Render Templates
   function renderHeaderHero() {
-    const { lang, config } = state;
+    const { lang, siteContent } = state;
+    const config = getEffectiveConfig();
+    const heroText = siteContent.hero || cloneDefaultHeroContent();
     const status = getClinicLiveStatus(config);
     const waDirect = `https://wa.me/91${config.primaryPhone}?text=${encodeURIComponent(
       lang === 'en'
@@ -1219,35 +1315,35 @@
                 </div>
               </div>
               <div class="mt-2.5 border-t border-[#e8dec7] pt-2.5">
-                <p class="text-[13px] font-semibold text-[#143f34]">${t(UI_STRINGS.hero.hoursTitle, lang)}</p>
+                <p class="text-[13px] font-semibold text-[#143f34]">${escapeHtml(t(heroText.hoursTitle, lang))}</p>
                 <div class="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-[#355348] tabular-nums">
-                  <span>${t(UI_STRINGS.hero.morning, lang)}</span>
+                  <span>${escapeHtml(t(heroText.morning, lang))}</span>
                   <span aria-hidden="true" class="hidden text-[#b39d76] sm:inline">·</span>
-                  <span>${t(UI_STRINGS.hero.evening, lang)}</span>
+                  <span>${escapeHtml(t(heroText.evening, lang))}</span>
                 </div>
               </div>
             </div>
 
             <h1 class="mt-4 max-w-2xl text-[clamp(1.85rem,5.2vw,3.75rem)] font-bold leading-[1.18] tracking-[-0.015em] text-[#143f34] break-words">
-              ${t(UI_STRINGS.hero.titleLine1, lang)}<br />
-              <span style="color: ${festivalTheme.accentColor};">${t(UI_STRINGS.hero.titleLine2, lang)}</span>
+              ${escapeHtml(t(heroText.titleLine1, lang))}<br />
+              <span style="color: ${festivalTheme.accentColor};">${escapeHtml(t(heroText.titleLine2, lang))}</span>
             </h1>
-            <p class="mt-2.5 max-w-xl text-[15px] leading-[1.65] text-[#3f594e] sm:text-[17px]">${t(UI_STRINGS.hero.subtitle, lang)}</p>
+            <p class="mt-2.5 max-w-xl text-[15px] leading-[1.65] text-[#3f594e] sm:text-[17px]">${escapeHtml(t(heroText.subtitle, lang))}</p>
 
             <div class="mt-4 flex flex-wrap items-center gap-2.5 sm:gap-3">
               <a href="#book" class="fest-cta-btn inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-5 py-3 text-sm font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:min-h-[48px] sm:px-6 sm:text-[15px]">
-                ${isFestivalActive ? renderFestivalMotif(motifThemeId, 'h-4 w-4 shrink-0 text-[#fde68a]') : ''}${t(UI_STRINGS.hero.bookBtn, lang)} ${ICONS.extMd}
+                ${isFestivalActive ? renderFestivalMotif(motifThemeId, 'h-4 w-4 shrink-0 text-[#fde68a]') : ''}${escapeHtml(t(heroText.bookBtn, lang))} ${ICONS.extMd}
               </a>
               <a href="${waDirect}" target="_blank" rel="noopener noreferrer" class="fest-outline-btn inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#b7c8bc] bg-white/90 px-4 py-3 text-sm font-semibold text-[#155340] whitespace-nowrap shrink-0 transition-colors hover:border-[#155340] hover:bg-white sm:min-h-[48px] sm:px-5 sm:text-[15px]">
                 ${ICONS.wa} WhatsApp
               </a>
               <button type="button" data-action="open-dosha" class="inline-flex min-h-[46px] items-center px-2 text-sm font-semibold text-[#8c440e] underline underline-offset-4 whitespace-nowrap shrink-0 transition-colors hover:text-[#663109] sm:min-h-[48px] sm:px-3 sm:text-[15px]">
-                ${t(UI_STRINGS.hero.doshaBtn, lang)} →
+                ${escapeHtml(t(heroText.doshaBtn, lang))} →
               </button>
             </div>
 
             <div class="mt-4 flex flex-wrap items-center gap-2.5 text-[15px] text-[#355348] tabular-nums">
-              <span>${t(UI_STRINGS.hero.feeLine, lang)} <strong class="text-[19px] font-bold" style="color: ${festivalTheme.accentColor};">₹${config.fee}</strong></span>
+              <span>${escapeHtml(t(heroText.feeLine, lang))} <strong class="text-[19px] font-bold" style="color: ${festivalTheme.accentColor};">₹${config.fee}</strong></span>
             </div>
           </div>
 
@@ -1268,6 +1364,12 @@
     const motifThemeId = getMotifThemeId(config);
     const isFestivalActive = festivalTheme.id !== 'default';
     const showFestElements = isFestivalActive && config.festivalElements !== false;
+    const liveFounders = (state.teamContent && state.teamContent.founders && state.teamContent.founders.length >= 2)
+      ? state.teamContent.founders
+      : FOUNDERS;
+    const liveDoctors = (state.teamContent && Array.isArray(state.teamContent.doctors) && state.teamContent.doctors.length)
+      ? state.teamContent.doctors
+      : DOCTORS;
     return `
       <section id="team" class="px-4 py-9 text-center text-white md:px-8 md:py-11" style="background: var(--fest-team-bg, radial-gradient(ellipse at 50% 0%, #1a5142 0%, #0a372e 72%));">
         <div class="mx-auto max-w-[1060px]">
@@ -1275,8 +1377,8 @@
             <p class="font-display text-sm tracking-[0.18em]" style="color: var(--fest-team-gold, #ebce94);">Sunshine Ayurveda</p>
             <p class="mt-2 text-base font-medium text-[#ffedc8]">${t(UI_STRINGS.team.founderLabel, lang)}</p>
             <div lang="en" class="mt-2.5 grid grid-cols-2 items-center font-display text-[clamp(0.88rem,3.4vw,1.85rem)] font-medium leading-snug text-[#fffdf7] break-words">
-              <span class="pr-2 sm:pr-6">${FOUNDERS[0]}</span>
-              <span class="border-l border-[#e5c488]/60 pl-2 sm:pl-6">${FOUNDERS[1]}</span>
+              <span class="pr-2 sm:pr-6">${escapeHtml(liveFounders[0])}</span>
+              <span class="border-l border-[#e5c488]/60 pl-2 sm:pl-6">${escapeHtml(liveFounders[1])}</span>
             </div>
             <div class="mt-3.5 flex items-center justify-center gap-3" style="color: var(--fest-team-gold, #e2bf7b);" aria-hidden="true">
               <span class="h-px w-[38%] bg-gradient-to-r from-transparent to-current opacity-65"></span>
@@ -1288,17 +1390,17 @@
           <h2 class="mt-5 text-[clamp(1.7rem,3vw,2.45rem)] font-bold text-white">${t(UI_STRINGS.team.heading, lang)}</h2>
 
           <div class="mx-auto mt-5 grid max-w-[820px] grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
-            ${DOCTORS.map((doc, idx) => `
+            ${liveDoctors.map((doc, idx) => `
               <article class="fest-card relative group flex h-full flex-row items-center gap-3.5 rounded-2xl bg-white p-3.5 text-left text-[#143f34] sm:flex-col sm:gap-3 sm:p-4 sm:text-center">
                 ${showFestElements ? `<div aria-hidden="true" class="pointer-events-none absolute right-2.5 top-2.5 opacity-80 sm:right-3 sm:top-3">${renderFestivalRichElement(motifThemeId, idx, 'h-6 w-6')}</div>` : ''}
                 <div class="fest-photo-frame aspect-square w-20 shrink-0 overflow-hidden rounded-xl bg-[#f3f0e8] min-[380px]:w-24 sm:w-full">
-                  <img src="${doc.teamPhoto}" alt="${doc.displayName}" loading="lazy" decoding="async" class="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.03]" />
+                  <img src="${escapeHtml(resolveDoctorPhoto(doc.teamPhoto, doc.id))}" alt="${escapeHtml(doc.displayName)}" loading="lazy" decoding="async" class="h-full w-full object-cover object-top transition-transform duration-200 group-hover:scale-[1.03]" />
                 </div>
                 <div class="flex min-w-0 flex-1 flex-col sm:w-full sm:items-center sm:pt-2 sm:pb-1">
-                  <h3 class="font-display text-base font-bold leading-snug break-words text-[#143f34] min-[380px]:text-lg sm:text-2xl">${doc.firstName} <span class="italic font-semibold">${doc.lastName}</span></h3>
-                  <p class="mt-1 text-xs font-medium break-words text-[#52685a] tabular-nums sm:text-sm">${doc.degree} · <span class="text-[#924811]">${doc.registration}</span></p>
+                  <h3 class="font-display text-base font-bold leading-snug break-words text-[#143f34] min-[380px]:text-lg sm:text-2xl">${escapeHtml(doc.firstName)} <span class="italic font-semibold">${escapeHtml(doc.lastName || '')}</span></h3>
+                  <p class="mt-1 text-xs font-medium break-words text-[#52685a] tabular-nums sm:text-sm">${escapeHtml(doc.degree)}${doc.registration ? ` · <span class="text-[#924811]">${escapeHtml(doc.registration)}</span>` : ''}</p>
                   <div class="mt-3 flex items-center sm:mt-4 sm:w-full sm:justify-center">
-                    <button type="button" data-action="book-doctor" data-id="${doc.id}" class="fest-cta-btn inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:w-full sm:max-w-[230px] sm:px-5 sm:text-sm">
+                    <button type="button" data-action="book-doctor" data-id="${escapeHtml(doc.id)}" class="fest-cta-btn inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-[#155340] px-4 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:w-full sm:max-w-[230px] sm:px-5 sm:text-sm">
                       ${isFestivalActive ? renderFestivalMotif(motifThemeId, 'h-3.5 w-3.5 shrink-0 text-[#fde68a]') : ''}${ICONS.cal} ${t(UI_STRINGS.team.bookWith, lang)}
                     </button>
                   </div>
@@ -1313,8 +1415,9 @@
 
   function renderTreatments() {
     const { lang } = state;
-    const core = TREATMENTS.filter((tItem) => tItem.isCoreCard);
-    const extended = TREATMENTS.filter((tItem) => !tItem.isCoreCard);
+    const activeTreatments = state.treatments && state.treatments.length ? state.treatments : TREATMENTS;
+    const core = activeTreatments.filter((tItem) => tItem.isCoreCard);
+    const extended = activeTreatments.filter((tItem) => !tItem.isCoreCard);
 
     return `
       <section id="care" class="fest-section-pattern bg-[#fffdf8] px-4 py-9 md:px-8 md:py-11">
@@ -1516,7 +1619,8 @@
   }
 
   function renderBooking() {
-    const { lang, config, form, bookingError, appointments, returnedFromWhatsApp } = state;
+    const { lang, form, bookingError, appointments, returnedFromWhatsApp } = state;
+    const config = getEffectiveConfig();
     const activeBooking = getActiveBooking();
     const upcomingBooking = getUpcomingBooking();
     const bookedTag = lang === 'en' ? 'Booked' : lang === 'hi' ? 'बुक' : 'બુક';
@@ -1538,8 +1642,8 @@
                 <span class="min-w-0"><span lang="en">${escapeHtml(config.addressEn)}</span> <span class="font-semibold text-[#8c440e] underline underline-offset-4">${t(UI_STRINGS.hero.mapLink, lang)} ↗</span></span>
               </a>
               <div class="border-t border-[#e1e7de] pt-3 text-sm text-[#355348]">
-                <p class="font-semibold text-[#143f34]">${t(UI_STRINGS.hero.hoursTitle, lang)}</p>
-                <p class="mt-1 tabular-nums">${t(UI_STRINGS.hero.morning, lang)} · ${t(UI_STRINGS.hero.evening, lang)}</p>
+                <p class="font-semibold text-[#143f34]">${escapeHtml(t(state.siteContent.hero.hoursTitle, lang))}</p>
+                <p class="mt-1 tabular-nums">${escapeHtml(t(state.siteContent.hero.morning, lang))} · ${escapeHtml(t(state.siteContent.hero.evening, lang))}</p>
               </div>
               <div class="flex flex-wrap items-center gap-4 border-t border-[#e1e7de] pt-3 text-sm font-semibold tabular-nums">
                 <a href="tel:+91${config.primaryPhone}" class="text-[#155340] underline underline-offset-4">${config.primaryPhone}</a>
@@ -1647,13 +1751,13 @@
                   <label class="block text-sm font-medium text-[#143f34]">${lang === 'en' ? 'Preferred Doctor' : lang === 'hi' ? 'डॉक्टर चुनें (वैकल्पिक)' : 'ડૉક્ટર પસંદ કરો (વૈકલ્પિક)'}
                     <select name="doctorId" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdcec3] bg-white px-3 text-[15px] focus:border-[#155340] focus:outline-none">
                       <option value="">${lang === 'en' ? 'Any Doctor' : lang === 'hi' ? 'कोई भी डॉक्टर' : 'કોઈ પણ ડૉક્ટર'}</option>
-                      ${DOCTORS.map((d) => `<option value="${d.id}" ${form.doctorId === d.id ? 'selected' : ''}>${t(d.name, lang)}</option>`).join('')}
+                      ${(state.teamContent?.doctors || DOCTORS).map((d) => `<option value="${escapeHtml(d.id)}" ${form.doctorId === d.id ? 'selected' : ''}>${escapeHtml(t(d.name, lang))}</option>`).join('')}
                     </select>
                   </label>
                   <label class="block text-sm font-medium text-[#143f34]">${lang === 'en' ? 'Consultation Topic' : lang === 'hi' ? 'सलाह का विषय' : 'સલાહનો વિષય (વૈકલ્પિક)'}
                     <select name="topic" class="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdcec3] bg-white px-3 text-[15px] focus:border-[#155340] focus:outline-none">
                       <option value="">${lang === 'en' ? 'Select topic' : lang === 'hi' ? 'विषय चुनें' : 'વિષય પસંદ કરો'}</option>
-                      ${TREATMENTS.map((tr) => {
+                      ${(state.treatments && state.treatments.length ? state.treatments : TREATMENTS).map((tr) => {
                         const val = t(tr.title, lang);
                         return `<option value="${escapeHtml(val)}" ${form.topic === val ? 'selected' : ''}>${escapeHtml(val)}</option>`;
                       }).join('')}
@@ -1705,7 +1809,13 @@
     const { lang, showcasePanel, guideIndex, reviewIndex } = state;
     const visible = state.reviews.filter((r) => r.approved);
     const avg = visible.length ? (visible.reduce((s, r) => s + (r.stars || 5), 0) / visible.length).toFixed(1) : '0';
-    const curGuide = GUIDE_VIDEOS[guideIndex];
+    const videos = Array.isArray(state.guideVideos) ? state.guideVideos : GUIDE_VIDEOS;
+    const safeGuideIdx = videos.length ? guideIndex % videos.length : 0;
+    const curGuide = videos[safeGuideIdx];
+    const curPoster = curGuide
+      ? curGuide.poster || getYouTubeThumbUrl(curGuide.videoUrl) || CLINIC_ASSETS.logoLight
+      : CLINIC_ASSETS.logoLight;
+    const curYtEmbed = curGuide ? getYouTubeEmbedUrl(curGuide.videoUrl) : null;
     const safeIdx = visible.length ? reviewIndex % visible.length : 0;
     const curRev = visible[safeIdx];
 
@@ -1725,22 +1835,28 @@
             </div>
 
             <div class="min-w-0">
-              ${showcasePanel === 'videos' ? `
+              ${showcasePanel === 'videos' ? (!curGuide ? `
+                <div class="rounded-2xl border border-[#e6decb] bg-[#fffdf8] p-10 text-center text-sm text-[#4f675b]">
+                  ${lang === 'en' ? 'Guide videos will appear here once added.' : lang === 'hi' ? 'गाइड वीडियो जोड़े जाने पर यहाँ दिखाई देंगे।' : 'માર્ગદર્શન વિડિયો ઉમેર્યા પછી અહીં દેખાશે.'}
+                </div>
+              ` : `
                 <div>
                   <div class="fest-photo-frame mx-auto max-w-[205px] overflow-hidden rounded-2xl border border-[#e3d3b2]/70 sm:max-w-[225px] ${curGuide.thumbPosition === 'center' ? 'bg-white' : 'bg-[#103e32]'}">
-                    ${state.videoErrors[curGuide.id] ? `
+                    ${state.videoErrors[curGuide.id] && !curYtEmbed ? `
                       <div class="relative aspect-[9/16] w-full">
-                        <img src="${curGuide.poster}" alt="${escapeHtml(t(curGuide.title, lang))}" loading="lazy" decoding="async" class="h-full w-full object-contain" />
+                        <img src="${escapeHtml(curPoster)}" alt="${escapeHtml(t(curGuide.title, lang))}" loading="lazy" decoding="async" class="h-full w-full object-contain" />
                         <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-5 text-white">
                           <p class="text-base font-bold">${t(curGuide.title, lang)}</p>
                           <p class="mt-1 text-xs text-white/85">${t(curGuide.summary, lang)}</p>
                         </div>
                       </div>
-                    ` : state.playingGuideId === curGuide.id ? `
-                      <video id="guide-video" autoplay controls playsinline preload="auto" poster="${curGuide.poster}" src="${curGuide.videoUrl}" class="block aspect-[9/16] w-full ${curGuide.thumbPosition === 'center' ? 'bg-white' : 'bg-[#103e32]'} object-contain"></video>
+                    ` : state.playingGuideId === curGuide.id ? (curYtEmbed ? `
+                      <iframe src="${escapeHtml(curYtEmbed)}" title="${escapeHtml(t(curGuide.title, lang))}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" class="block aspect-[9/16] w-full border-0 bg-black"></iframe>
                     ` : `
-                      <button type="button" data-action="play-guide-video" data-id="${curGuide.id}" aria-label="${lang === 'en' ? 'Play video' : lang === 'hi' ? 'वीडियो चलाएं' : 'વિડિયો જુઓ'}: ${escapeHtml(t(curGuide.title, lang))}" class="group relative block aspect-[9/16] w-full overflow-hidden text-left focus:outline-none">
-                        <img src="${curGuide.poster}" alt="${escapeHtml(t(curGuide.title, lang))}" loading="lazy" decoding="async" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]" />
+                      <video id="guide-video" autoplay controls playsinline preload="auto" poster="${escapeHtml(curPoster)}" src="${escapeHtml(curGuide.videoUrl)}" class="block aspect-[9/16] w-full ${curGuide.thumbPosition === 'center' ? 'bg-white' : 'bg-[#103e32]'} object-contain"></video>
+                    `) : `
+                      <button type="button" data-action="play-guide-video" data-id="${escapeHtml(curGuide.id)}" aria-label="${lang === 'en' ? 'Play video' : lang === 'hi' ? 'वीडियो चलाएं' : 'વિડિયો જુઓ'}: ${escapeHtml(t(curGuide.title, lang))}" class="group relative block aspect-[9/16] w-full overflow-hidden text-left focus:outline-none">
+                        <img src="${escapeHtml(curPoster)}" alt="${escapeHtml(t(curGuide.title, lang))}" loading="lazy" decoding="async" class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]" />
                         <div class="absolute inset-0 flex items-center justify-center bg-black/20 transition-colors group-hover:bg-black/30">
                           <span class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-[#103e32] shadow-lg transition-transform duration-200 group-hover:scale-105">${ICONS.play}</span>
                         </div>
@@ -1755,16 +1871,21 @@
                     <p class="text-sm font-bold text-[#143f34]">${t(curGuide.title, lang)}</p>
                     <p class="mt-0.5 text-xs text-[#536a5e]">${t(curGuide.summary, lang)}</p>
                   </div>
-                  <div class="mt-3 flex items-center justify-center gap-4">
-                    <button type="button" data-action="guide-prev" aria-label="Previous video" class="fest-cta-btn inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]">${ICONS.chevLeft}</button>
-                    <span class="text-sm font-semibold text-[#143f34] tabular-nums">${guideIndex + 1} / ${GUIDE_VIDEOS.length}</span>
-                    <button type="button" data-action="guide-next" aria-label="Next video" class="fest-cta-btn inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]">${ICONS.chevRight}</button>
-                  </div>
-                  <div id="guide-thumb-strip" class="thumb-strip relative mx-auto mt-3 flex max-w-[300px] flex-nowrap gap-2 overflow-x-auto pb-1.5 scroll-smooth snap-x snap-mandatory sm:max-w-[320px]">
-                    ${GUIDE_VIDEOS.map((g, i) => `<button type="button" data-action="guide-set" data-idx="${i}" data-thumb-idx="${i}" class="w-[calc((100%-2rem)/5)] shrink-0 snap-start overflow-hidden rounded-xl border-2 p-0.5 transition-colors ${i === guideIndex ? 'border-[#bd842f]' : 'border-transparent opacity-75 hover:opacity-100'}"><img src="${g.poster}" alt="" loading="lazy" decoding="async" class="aspect-square w-full rounded-lg object-cover ${g.thumbPosition === 'center' ? 'object-center' : 'object-top'}" /></button>`).join('')}
-                  </div>
+                  ${videos.length > 1 ? `
+                    <div class="mt-3 flex items-center justify-center gap-4">
+                      <button type="button" data-action="guide-prev" aria-label="Previous video" class="fest-cta-btn inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]">${ICONS.chevLeft}</button>
+                      <span class="text-sm font-semibold text-[#143f34] tabular-nums">${safeGuideIdx + 1} / ${videos.length}</span>
+                      <button type="button" data-action="guide-next" aria-label="Next video" class="fest-cta-btn inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]">${ICONS.chevRight}</button>
+                    </div>
+                    <div id="guide-thumb-strip" class="thumb-strip relative mx-auto mt-3 flex max-w-[300px] flex-nowrap gap-2 overflow-x-auto pb-1.5 scroll-smooth snap-x snap-mandatory sm:max-w-[320px]">
+                      ${videos.map((g, i) => {
+                        const thumbSrc = g.poster || getYouTubeThumbUrl(g.videoUrl) || CLINIC_ASSETS.logoLight;
+                        return `<button type="button" data-action="guide-set" data-idx="${i}" data-thumb-idx="${i}" class="w-[calc((100%-2rem)/5)] shrink-0 snap-start overflow-hidden rounded-xl border-2 p-0.5 transition-colors ${i === safeGuideIdx ? 'border-[#bd842f]' : 'border-transparent opacity-75 hover:opacity-100'}"><img src="${escapeHtml(thumbSrc)}" alt="" loading="lazy" decoding="async" class="aspect-square w-full rounded-lg object-cover ${g.thumbPosition === 'center' ? 'object-center' : 'object-top'}" /></button>`;
+                      }).join('')}
+                    </div>
+                  ` : ''}
                 </div>
-              ` : `
+              `) : `
                 <div>
                   ${curRev ? `
                     <article class="flex min-h-[230px] flex-col justify-between rounded-2xl border border-[#e6decb] bg-[#fffdf8] p-5 text-center sm:p-6">
@@ -1795,9 +1916,9 @@
     `;
   }
 
-  function renderGalleryFaqFooter() {
-    const { lang, config, gallery, openFaqId } = state;
-    const waUrl = `https://wa.me/91${config.primaryPhone}?text=${encodeURIComponent('નમસ્તે, સનશાઇન આયુર્વેદા ક્લિનિકમાં મુલાકાત માટે માહિતી જોઈએ છે.')}`;
+  function renderGallerySection() {
+    const { lang } = state;
+    const gallery = getEffectiveGallery();
     const rowOneIds = [
       'gal-exhibition-team',
       'gal-exterior',
@@ -1822,9 +1943,9 @@
     });
     const rowTwoHalf = rowTwoRaw.length ? [...rowTwoRaw, ...rowTwoRaw] : [];
     const renderCard = (p) => `
-      <button type="button" data-action="open-lightbox" data-id="${p.id}" aria-label="${escapeHtml(p.title)}" class="group block h-[190px] shrink-0 overflow-hidden rounded-2xl border border-[#e3d9c3] bg-white p-1.5 transition-colors hover:border-[#cb8d36] sm:h-[235px] sm:p-2 md:h-[265px]">
+      <button type="button" data-action="open-lightbox" data-id="${escapeHtml(p.id)}" aria-label="${escapeHtml(p.title)}" class="group block h-[190px] shrink-0 overflow-hidden rounded-2xl border border-[#e3d9c3] bg-white p-1.5 transition-colors hover:border-[#cb8d36] sm:h-[235px] sm:p-2 md:h-[265px]">
         <div class="h-full ${p.aspectClass || 'aspect-[4/5]'} overflow-hidden rounded-xl bg-[#f3efe5]">
-          <img src="${p.src}" alt="${escapeHtml(p.title)}" loading="lazy" decoding="async" class="h-full w-full object-cover ${p.objectPositionClass || 'object-center'} transition-transform duration-300 group-hover:scale-[1.04]" />
+          <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.title)}" loading="lazy" decoding="async" class="h-full w-full object-cover ${p.objectPositionClass || 'object-center'} transition-transform duration-300 group-hover:scale-[1.04]" />
         </div>
       </button>
     `;
@@ -1854,27 +1975,42 @@
           ` : ''}
         </div>
       </section>
+    `;
+  }
 
+  function renderFaqSection() {
+    const { lang, openFaqId } = state;
+    const liveFaqs = Array.isArray(state.faqs) ? state.faqs : FAQS;
+    return `
       <section id="faq" class="fest-section-pattern section-cv bg-[#fffcf6] px-4 py-9 md:px-8 md:py-11">
         <div class="mx-auto max-w-[820px]">
           <h2 class="text-center text-[clamp(1.7rem,3vw,2.35rem)] font-bold text-[#143f34]">${t(UI_STRINGS.faq.heading, lang)}</h2>
           <div class="fest-card mt-5 divide-y divide-[#e5dac2] rounded-2xl border border-[#e5dac2] bg-white">
-            ${FAQS.map((item) => {
+            ${liveFaqs.map((item) => {
               const isOpen = openFaqId === item.id;
               return `
                 <div>
-                  <button type="button" data-action="toggle-faq" data-id="${item.id}" aria-expanded="${isOpen}" class="flex min-h-[52px] w-full items-center justify-between gap-4 px-4 py-3.5 text-left text-[15px] font-semibold text-[#143f34] transition-colors hover:bg-[#fcf9f2] sm:px-5">
-                    <span>${t(item.question, lang)}</span>
+                  <button type="button" data-action="toggle-faq" data-id="${escapeHtml(item.id)}" aria-expanded="${isOpen}" class="flex min-h-[52px] w-full items-center justify-between gap-4 px-4 py-3.5 text-left text-[15px] font-semibold text-[#143f34] transition-colors hover:bg-[#fcf9f2] sm:px-5">
+                    <span>${escapeHtml(t(item.question, lang))}</span>
                     ${ICONS.chevDown(isOpen)}
                   </button>
-                  ${isOpen ? `<div class="px-4 pb-4 text-[14px] leading-relaxed text-[#435b50] sm:px-5 sm:text-[15px]">${t(item.answer, lang)}</div>` : ''}
+                  ${isOpen ? `<div class="px-4 pb-4 text-[14px] leading-relaxed text-[#435b50] sm:px-5 sm:text-[15px]">${escapeHtml(t(item.answer, lang))}</div>` : ''}
                 </div>
               `;
             }).join('')}
           </div>
         </div>
       </section>
+    `;
+  }
 
+  function renderFooterSection() {
+    const { lang, siteContent } = state;
+    const config = getEffectiveConfig();
+    const waUrl = `https://wa.me/91${config.primaryPhone}?text=${encodeURIComponent('નમસ્તે, સનશાઇન આયુર્વેદા ક્લિનિકમાં મુલાકાત માટે માહિતી જોઈએ છે.')}`;
+    const igUrl = config.instagramUrl === undefined ? 'https://www.instagram.com/_sunshine_ayurveda_/?hl=en' : config.instagramUrl;
+    const ytUrl = config.youtubeUrl === undefined ? 'https://www.youtube.com/@SunshineAyurveda1' : config.youtubeUrl;
+    return `
       <footer class="border-t bg-[#fffdf8] px-4 pt-9 pb-20 text-[#143f34] md:px-8 md:pt-10 md:pb-8" style="border-color: ${getFestivalTheme(config.festivalTheme, config.customTheme).headerBorder};">
         <div class="mx-auto max-w-[1220px]">
           <div class="grid grid-cols-1 gap-7 md:grid-cols-[1.25fr_0.9fr_1fr] md:gap-8">
@@ -1902,23 +2038,21 @@
                 <a href="#reviews" class="hover:text-[#a95512] hover:underline hover:underline-offset-4">${t(UI_STRINGS.nav.reviews, lang)}</a>
                 <a href="#faq" class="hover:text-[#a95512] hover:underline hover:underline-offset-4">${lang === 'en' ? 'FAQ' : lang === 'hi' ? 'सवाल-जवाब' : 'પ્રશ્નોત્તરી'}</a>
               </nav>
-              <p class="mt-3.5 text-xs text-[#546b5f] tabular-nums"><strong class="font-semibold text-[#143f34]">OPD:</strong> ${t(UI_STRINGS.hero.morning, lang)} · ${t(UI_STRINGS.hero.evening, lang)}</p>
+              <p class="mt-3.5 text-xs text-[#546b5f] tabular-nums"><strong class="font-semibold text-[#143f34]">OPD:</strong> ${escapeHtml(t(siteContent.hero.morning, lang))} · ${escapeHtml(t(siteContent.hero.evening, lang))}</p>
             </div>
 
             <div class="min-w-0">
               <h3 class="text-xs font-bold uppercase tracking-[0.12em] text-[#8c440e]">${lang === 'en' ? 'Connect With Us' : lang === 'hi' ? 'संपर्क व सोशल मीडिया' : 'સંપર્ક અને સોશિયલ મીડિયા'}</h3>
               <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm font-semibold tabular-nums">
-                <a href="tel:+91${config.primaryPhone}" class="inline-flex items-center gap-1.5 text-[#143f34] underline underline-offset-4 hover:text-[#a95512]">${ICONS.phoneGreenSm}${config.primaryPhone}</a>
-                <a href="tel:+91${config.secondaryPhone}" class="inline-flex items-center gap-1.5 text-[#143f34] underline underline-offset-4 hover:text-[#a95512]">${ICONS.phoneGreenSm}${config.secondaryPhone}</a>
+                <a href="tel:+91${escapeHtml(config.primaryPhone)}" class="inline-flex items-center gap-1.5 text-[#143f34] underline underline-offset-4 hover:text-[#a95512]">${ICONS.phoneGreenSm}${escapeHtml(config.primaryPhone)}</a>
+                <a href="tel:+91${escapeHtml(config.secondaryPhone)}" class="inline-flex items-center gap-1.5 text-[#143f34] underline underline-offset-4 hover:text-[#a95512]">${ICONS.phoneGreenSm}${escapeHtml(config.secondaryPhone)}</a>
               </div>
+              ${igUrl || ytUrl ? `
               <div class="mt-4 flex flex-wrap items-center gap-2.5">
-                <a href="https://www.instagram.com/_sunshine_ayurveda_/?hl=en" target="_blank" rel="noopener noreferrer" aria-label="Sunshine Ayurveda on Instagram" class="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#e3d3b2] bg-white px-3.5 py-2 text-xs font-semibold text-[#143f34] transition-colors hover:border-[#c13584] hover:bg-[#fdf5f9] hover:text-[#a92a6f] sm:text-sm">
-                  ${ICONS.instagram}<span>Instagram</span>
-                </a>
-                <a href="https://www.youtube.com/@SunshineAyurveda1" target="_blank" rel="noopener noreferrer" aria-label="Sunshine Ayurveda on YouTube" class="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#e3d3b2] bg-white px-3.5 py-2 text-xs font-semibold text-[#143f34] transition-colors hover:border-[#d92626] hover:bg-[#fff6f6] hover:text-[#b91c1c] sm:text-sm">
-                  ${ICONS.youtube}<span>YouTube</span>
-                </a>
+                ${igUrl ? `<a href="${escapeHtml(igUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Sunshine Ayurveda on Instagram" class="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#e3d3b2] bg-white px-3.5 py-2 text-xs font-semibold text-[#143f34] transition-colors hover:border-[#c13584] hover:bg-[#fdf5f9] hover:text-[#a92a6f] sm:text-sm">${ICONS.instagram}<span>Instagram</span></a>` : ''}
+                ${ytUrl ? `<a href="${escapeHtml(ytUrl)}" target="_blank" rel="noopener noreferrer" aria-label="Sunshine Ayurveda on YouTube" class="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#e3d3b2] bg-white px-3.5 py-2 text-xs font-semibold text-[#143f34] transition-colors hover:border-[#d92626] hover:bg-[#fff6f6] hover:text-[#b91c1c] sm:text-sm">${ICONS.youtube}<span>YouTube</span></a>` : ''}
               </div>
+              ` : ''}
             </div>
           </div>
 
@@ -1955,7 +2089,7 @@
 
     // Treatment Guide Modal
     if (state.activeTreatmentId) {
-      const tr = TREATMENTS.find((x) => x.id === state.activeTreatmentId);
+      const tr = (state.treatments && state.treatments.length ? state.treatments : TREATMENTS).find((x) => x.id === state.activeTreatmentId);
       if (tr) {
         html += `
           <div data-action="close-modals-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs" role="dialog" aria-modal="true">
@@ -2022,22 +2156,23 @@
 
     // Lightbox Modal
     if (state.lightboxId) {
-      const idx = state.gallery.findIndex((g) => g.id === state.lightboxId);
-      const p = idx >= 0 ? state.gallery[idx] : null;
+      const effGal = getEffectiveGallery();
+      const idx = effGal.findIndex((g) => g.id === state.lightboxId);
+      const p = idx >= 0 ? effGal[idx] : null;
       if (p) {
         html += `
           <div data-action="close-modals-bg" class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-6" role="dialog" aria-modal="true">
             <div class="modal-enter relative w-full max-w-4xl overflow-hidden rounded-2xl bg-white p-3 sm:p-4">
               <button type="button" data-action="close-modals" aria-label="Close" class="absolute right-4 top-4 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/95 text-[#143f34] shadow-sm hover:bg-white">${ICONS.x}</button>
               <div class="relative flex items-center justify-center overflow-hidden rounded-xl bg-[#f7f3e8]">
-                ${state.gallery.length > 1 ? `<button type="button" data-action="lightbox-prev" aria-label="Previous photo" class="absolute left-2.5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#143f34] shadow-sm transition-colors hover:bg-white">${ICONS.chevLeft}</button>` : ''}
-                <img src="${p.src}" alt="${escapeHtml(p.title)}" class="max-h-[72vh] w-full rounded-xl object-contain" />
-                ${state.gallery.length > 1 ? `<button type="button" data-action="lightbox-next" aria-label="Next photo" class="absolute right-2.5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#143f34] shadow-sm transition-colors hover:bg-white">${ICONS.chevRight}</button>` : ''}
+                ${effGal.length > 1 ? `<button type="button" data-action="lightbox-prev" aria-label="Previous photo" class="absolute left-2.5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#143f34] shadow-sm transition-colors hover:bg-white">${ICONS.chevLeft}</button>` : ''}
+                <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.title)}" class="max-h-[72vh] w-full rounded-xl object-contain" />
+                ${effGal.length > 1 ? `<button type="button" data-action="lightbox-next" aria-label="Next photo" class="absolute right-2.5 z-10 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#143f34] shadow-sm transition-colors hover:bg-white">${ICONS.chevRight}</button>` : ''}
               </div>
               <div class="px-2 pt-3 pb-1 text-center">
                 <p class="font-bold text-[#143f34]">${escapeHtml(p.title)}</p>
                 <p class="mt-0.5 text-xs text-[#546b5f]">${escapeHtml(p.caption)}</p>
-                <p class="mt-1 text-[11px] font-medium text-[#8c440e] tabular-nums">${idx + 1} / ${state.gallery.length}</p>
+                <p class="mt-1 text-[11px] font-medium text-[#8c440e] tabular-nums">${idx + 1} / ${effGal.length}</p>
               </div>
             </div>
           </div>
@@ -2338,6 +2473,7 @@
     const tabs = [
       { id: 'bookings', label: `Patient Bookings (${apts.length})` },
       { id: 'reviews', label: `Reviews (${ad.reviews.length})` },
+      { id: 'content', label: 'Website Content' },
       { id: 'settings', label: 'Clinic Settings' },
       ...(ad.isOwner ? [{ id: 'admins', label: 'Admin Access' }] : []),
     ];
@@ -2547,7 +2683,7 @@
                 `).join('')}
               </div>
             </div>
-          ` : ad.tab === 'settings' ? `
+          ` : ad.tab === 'content' ? renderAdminContentTab() : ad.tab === 'settings' ? `
             <form id="admin-settings-form" class="mt-5 max-w-2xl space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6">
               <h2 class="font-display text-xl font-bold text-[#143f34]">Live Clinic Configuration</h2>
               <label class="block text-sm font-medium text-[#143f34]">Consultation Fee (₹)
@@ -2653,48 +2789,986 @@
     `;
   }
 
+  function renderSafeSnapshotBar(opts) {
+    const {
+      title, hasCustomOverride, hasBackup, saving, statusMsg, errorMsg,
+      saveBackupAction, exportAction, importInputId, restoreBackupAction,
+      confirmReset, confirmResetAction, doResetAction, cancelResetAction,
+    } = opts;
+    return `
+      <div class="rounded-2xl border border-[#c7dec9] bg-[#f1faf3] p-4 sm:p-5">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h3 class="font-display text-lg font-bold text-[#143f34]">${escapeHtml(title)}</h3>
+            <p class="mt-1 text-xs leading-relaxed text-[#355348]">
+              Original default data stays separate and untouched. Currently live:
+              <strong class="text-[#103e32]">${hasCustomOverride ? 'Custom Edited Data' : 'Original Default Data'}</strong>.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-action="${saveBackupAction}" ${saving ? 'disabled' : ''} class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#155340] bg-white px-3 text-xs font-semibold text-[#155340] hover:bg-[#e7f4ea] disabled:opacity-60">Save Backup</button>
+            <button type="button" data-action="${exportAction}" class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]">Download JSON</button>
+            <label class="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]">
+              Import JSON
+              <input id="${importInputId}" type="file" accept="application/json,.json" class="sr-only" />
+            </label>
+          </div>
+        </div>
+        <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-[#d6ead9] pt-3">
+          ${hasBackup ? `
+            <button type="button" data-action="${restoreBackupAction}" ${saving ? 'disabled' : ''} class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#a95512] bg-white px-3 text-xs font-semibold text-[#8c440e] hover:bg-[#fdf5ec] disabled:opacity-60">Restore Previous Backup</button>
+          ` : ''}
+          ${confirmReset ? `
+            <span class="text-xs font-semibold text-[#8f2d14]">Auto-backup current data &amp; restore original defaults?</span>
+            <button type="button" data-action="${doResetAction}" ${saving ? 'disabled' : ''} class="inline-flex min-h-[36px] items-center rounded-lg bg-[#8f2d14] px-3 text-xs font-semibold text-white hover:bg-[#70220e] disabled:opacity-60">Yes, Restore Default</button>
+            <button type="button" data-action="${cancelResetAction}" class="inline-flex min-h-[36px] items-center rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#4f675b]">Cancel</button>
+          ` : `
+            <button type="button" data-action="${confirmResetAction}" ${saving ? 'disabled' : ''} class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#e3c8c2] bg-white px-3 text-xs font-semibold text-[#8f2d14] hover:bg-[#fbece7] disabled:opacity-60">Restore Original Default (All)</button>
+          `}
+        </div>
+        ${statusMsg ? `<p role="status" class="mt-2.5 text-xs font-semibold text-[#155340]">${escapeHtml(statusMsg)}</p>` : ''}
+        ${errorMsg ? `<p role="alert" class="mt-2.5 text-xs font-semibold text-[#8f2d14]">${escapeHtml(errorMsg)}</p>` : ''}
+      </div>
+    `;
+  }
+
+  function renderAdminDoctorsSubTab() {
+    const ad = state.admin;
+    const draft = sanitizeTeamContent(ad.doctorsDraft || state.teamContent, false);
+    const editLang = ad.doctorsEditLang || 'gu';
+    return `
+      <div class="space-y-5">
+        ${renderSafeSnapshotBar({
+          title: 'Doctors & Founders — Safe Backup & Default Snapshot',
+          hasCustomOverride: state.hasCustomTeamOverride,
+          hasBackup: ad.doctorsHasBackup,
+          saving: ad.doctorsSaving,
+          statusMsg: ad.doctorsStatus,
+          errorMsg: ad.doctorsError,
+          saveBackupAction: 'doctors-save-backup',
+          exportAction: 'doctors-export-json',
+          importInputId: 'doctors-import-json-input',
+          restoreBackupAction: 'doctors-restore-backup',
+          confirmReset: ad.doctorsConfirmResetAll,
+          confirmResetAction: 'doctors-confirm-reset-all',
+          doResetAction: 'doctors-do-reset-all',
+          cancelResetAction: 'doctors-cancel-reset-all',
+        })}
+        <form id="admin-doctors-form" class="space-y-5">
+          <div class="space-y-3 rounded-2xl border border-[#e3d9c3] bg-white p-5">
+            <h4 class="font-display text-base font-bold text-[#143f34]">Founders Strip</h4>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <label class="block text-xs font-semibold text-[#143f34]">Founder 1 Name
+                <input data-founder="0" type="text" maxlength="80" value="${escapeHtml(draft.founders[0] || '')}" class="mt-1 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-normal" />
+              </label>
+              <label class="block text-xs font-semibold text-[#143f34]">Founder 2 Name
+                <input data-founder="1" type="text" maxlength="80" value="${escapeHtml(draft.founders[1] || '')}" class="mt-1 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-normal" />
+              </label>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex rounded-lg border border-[#dfd5be] bg-[#fbf8f0] p-0.5">
+              ${[{ id: 'gu', label: 'ગુજરાતી' }, { id: 'en', label: 'EN' }, { id: 'hi', label: 'हिंदी' }].map((l) => `
+                <button type="button" data-action="doctors-set-lang" data-lang="${l.id}" class="min-h-[30px] rounded-md px-2.5 text-xs font-semibold ${editLang === l.id ? 'bg-[#103e32] text-white' : 'text-[#4c6256]'}">${l.label}</button>
+              `).join('')}
+            </div>
+            <button type="button" data-action="doctors-add" class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#155340] px-3.5 text-xs font-semibold text-white hover:bg-[#103e32]">+ Add Doctor</button>
+          </div>
+
+          <div class="space-y-4">
+            ${draft.doctors.map((doc, idx) => `
+              <div class="space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#ece5d5] pb-3">
+                  <div class="flex items-center gap-3">
+                    <img src="${escapeHtml(resolveDoctorPhoto(doc.teamPhoto, doc.id))}" alt="${escapeHtml(doc.displayName)}" class="h-12 w-12 rounded-xl border border-[#e3d9c3] object-cover object-top bg-[#f3f0e8]" />
+                    <div>
+                      <p class="font-display text-base font-bold text-[#143f34]">${idx + 1}. ${escapeHtml(doc.displayName)}</p>
+                      <p class="text-[11px] text-[#5a7165]">${escapeHtml(doc.degree)}${doc.registration ? ` · ${escapeHtml(doc.registration)}` : ''}</p>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-action="doctors-move" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#cfc6b2] bg-white text-xs font-bold text-[#143f34] disabled:opacity-40">↑</button>
+                    <button type="button" data-action="doctors-move" data-idx="${idx}" data-dir="1" ${idx === draft.doctors.length - 1 ? 'disabled' : ''} class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#cfc6b2] bg-white text-xs font-bold text-[#143f34] disabled:opacity-40">↓</button>
+                    ${draft.doctors.length > 1 ? `<button type="button" data-action="doctors-remove" data-idx="${idx}" class="inline-flex h-8 items-center rounded-lg border border-[#e3c8c2] bg-white px-2.5 text-xs font-semibold text-[#8f2d14] hover:bg-[#fbece7]">Remove</button>` : ''}
+                  </div>
+                </div>
+                <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <label class="block text-xs font-semibold text-[#143f34]">Display Name
+                    <input data-doc-idx="${idx}" data-doc-field="displayName" type="text" maxlength="80" value="${escapeHtml(doc.displayName)}" class="mt-1 min-h-[40px] w-full rounded-xl border border-[#bdcec3] px-3 text-sm font-normal" />
+                  </label>
+                  <label class="block text-xs font-semibold text-[#143f34]">Localized Name (${editLang.toUpperCase()})
+                    <input data-doc-idx="${idx}" data-doc-loc="name" type="text" maxlength="80" value="${escapeHtml((doc.name && doc.name[editLang]) || '')}" class="mt-1 min-h-[40px] w-full rounded-xl border border-[#bdcec3] px-3 text-sm font-normal" />
+                  </label>
+                  <label class="block text-xs font-semibold text-[#143f34]">First Name (Card Heading)
+                    <input data-doc-idx="${idx}" data-doc-field="firstName" type="text" maxlength="50" value="${escapeHtml(doc.firstName)}" class="mt-1 min-h-[40px] w-full rounded-xl border border-[#bdcec3] px-3 text-sm font-normal" />
+                  </label>
+                  <label class="block text-xs font-semibold text-[#143f34]">Last Name (Italic)
+                    <input data-doc-idx="${idx}" data-doc-field="lastName" type="text" maxlength="50" value="${escapeHtml(doc.lastName || '')}" class="mt-1 min-h-[40px] w-full rounded-xl border border-[#bdcec3] px-3 text-sm font-normal" />
+                  </label>
+                  <label class="block text-xs font-semibold text-[#143f34]">Degree (e.g. BAMS, MD)
+                    <input data-doc-idx="${idx}" data-doc-field="degree" type="text" maxlength="60" value="${escapeHtml(doc.degree)}" class="mt-1 min-h-[40px] w-full rounded-xl border border-[#bdcec3] px-3 text-sm font-normal" />
+                  </label>
+                  <label class="block text-xs font-semibold text-[#143f34]">Registration No.
+                    <input data-doc-idx="${idx}" data-doc-field="registration" type="text" maxlength="60" value="${escapeHtml(doc.registration || '')}" class="mt-1 min-h-[40px] w-full rounded-xl border border-[#bdcec3] px-3 text-sm font-normal" />
+                  </label>
+                  <label class="block text-xs font-semibold text-[#143f34] sm:col-span-2">Specialty (${editLang.toUpperCase()})
+                    <input data-doc-idx="${idx}" data-doc-loc="specialty" type="text" maxlength="160" value="${escapeHtml((doc.specialty && doc.specialty[editLang]) || '')}" class="mt-1 min-h-[40px] w-full rounded-xl border border-[#bdcec3] px-3 text-sm font-normal" />
+                  </label>
+                  <label class="block text-xs font-semibold text-[#143f34]">Experience (${editLang.toUpperCase()})
+                    <input data-doc-idx="${idx}" data-doc-loc="experience" type="text" maxlength="120" value="${escapeHtml((doc.experience && doc.experience[editLang]) || '')}" class="mt-1 min-h-[40px] w-full rounded-xl border border-[#bdcec3] px-3 text-sm font-normal" />
+                  </label>
+                  <label class="block text-xs font-semibold text-[#143f34]">Languages (${editLang.toUpperCase()})
+                    <input data-doc-idx="${idx}" data-doc-loc="languages" type="text" maxlength="120" value="${escapeHtml((doc.languages && doc.languages[editLang]) || '')}" class="mt-1 min-h-[40px] w-full rounded-xl border border-[#bdcec3] px-3 text-sm font-normal" />
+                  </label>
+                  <label class="block text-xs font-semibold text-[#143f34] sm:col-span-2">Bio (${editLang.toUpperCase()})
+                    <textarea data-doc-idx="${idx}" data-doc-loc="bio" rows="2" maxlength="360" class="mt-1 w-full rounded-xl border border-[#bdcec3] px-3 py-2 text-sm font-normal">${escapeHtml((doc.bio && doc.bio[editLang]) || '')}</textarea>
+                  </label>
+                  <div class="sm:col-span-2 flex flex-wrap items-center gap-2 rounded-xl border border-[#e3d9c3] bg-[#fbf8f0] p-3">
+                    <label class="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#155340] bg-white px-3 text-xs font-semibold text-[#155340] hover:bg-[#e7f4ea]">
+                      Upload Portrait
+                      <input type="file" accept="image/jpeg,image/png,image/webp" data-doc-photo-file="${idx}" class="sr-only" />
+                    </label>
+                    <input data-doc-idx="${idx}" data-doc-field="teamPhoto" type="text" placeholder="Or paste https:// image URL" value="${/^data:/i.test(String(doc.teamPhoto || '')) ? '' : escapeHtml(doc.teamPhoto || '')}" class="min-h-[34px] flex-1 min-w-[180px] rounded-lg border border-[#bdcec3] bg-white px-3 text-xs" />
+                    <button type="button" data-action="doctors-reset-photo" data-idx="${idx}" class="inline-flex min-h-[34px] items-center rounded-lg border border-[#cfc6b2] bg-white px-2.5 text-xs font-semibold text-[#4f675b]">Default Photo</button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="submit" ${ad.doctorsSaving ? 'disabled' : ''} class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-6 text-sm font-semibold text-white hover:bg-[#103e32] disabled:opacity-60">
+              ${ICONS.checkWhite} ${ad.doctorsSaving ? 'Saving...' : 'Save Doctors & Founders'}
+            </button>
+            <span class="text-xs text-[#5a7165]">Updates Team section and Booking dropdown live.</span>
+          </div>
+        </form>
+      </div>
+    `;
+  }
+
+  function renderAdminGallerySubTab() {
+    const ad = state.admin;
+    const settings = sanitizeGallerySettings(ad.galleryDraft || state.gallerySettings);
+    const hiddenSet = new Set(settings.hiddenDefaultIds || []);
+    const customItems = Array.isArray(state.customGalleryItems) ? state.customGalleryItems : [];
+    const customIds = new Set(customItems.map((c) => c.id));
+    const allById = new Map();
+    INITIAL_GALLERY.forEach((p) => {
+      const ov = settings.overrides[p.id];
+      allById.set(p.id, {
+        ...p,
+        title: (ov && ov.title) ? ov.title : p.title,
+        caption: (ov && ov.caption) ? ov.caption : p.caption,
+        isDefault: true,
+        hidden: hiddenSet.has(p.id),
+      });
+    });
+    customItems.forEach((c) => {
+      const ed = ad.galleryCustomEdits && ad.galleryCustomEdits[c.id];
+      allById.set(c.id, {
+        ...c,
+        title: ed && typeof ed.title === 'string' ? ed.title : c.title,
+        caption: ed && typeof ed.caption === 'string' ? ed.caption : c.caption,
+        isDefault: false,
+        hidden: false,
+      });
+    });
+    const ordered = [];
+    const seen = new Set();
+    (settings.order || []).forEach((id) => {
+      const p = allById.get(id);
+      if (p && !seen.has(id)) { ordered.push(p); seen.add(id); }
+    });
+    allById.forEach((p, id) => {
+      if (!seen.has(id)) ordered.push(p);
+    });
+
+    return `
+      <div class="space-y-5">
+        ${renderSafeSnapshotBar({
+          title: 'Photo Gallery — Safe Backup & Default Snapshot',
+          hasCustomOverride: state.hasCustomGalleryOverride || customItems.length > 0,
+          hasBackup: ad.galleryHasBackup,
+          saving: ad.gallerySaving,
+          statusMsg: ad.galleryStatus,
+          errorMsg: ad.galleryError,
+          saveBackupAction: 'gallery-save-backup',
+          exportAction: 'gallery-export-json',
+          importInputId: 'gallery-import-json-input',
+          restoreBackupAction: 'gallery-restore-backup',
+          confirmReset: ad.galleryConfirmResetAll,
+          confirmResetAction: 'gallery-confirm-reset-all',
+          doResetAction: 'gallery-do-reset-all',
+          cancelResetAction: 'gallery-cancel-reset-all',
+        })}
+
+        <div class="space-y-3 rounded-2xl border border-[#e3d9c3] bg-white p-5">
+          <h4 class="font-display text-base font-bold text-[#143f34]">Add New Gallery Photo</h4>
+          <p class="text-xs text-[#5a7165]">Upload a photo (auto-compressed) or add an HTTPS image URL. Original 9 default photos always stay untouched.</p>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <label class="block text-xs font-semibold text-[#143f34]">Photo Title
+              <input id="gal-new-title" type="text" maxlength="120" value="${escapeHtml(ad.galleryNewTitle || '')}" placeholder="e.g. Clinic Seminar" class="mt-1 min-h-[40px] w-full rounded-xl border border-[#bdcec3] px-3 text-sm font-normal" />
+            </label>
+            <label class="block text-xs font-semibold text-[#143f34]">Caption (optional)
+              <input id="gal-new-caption" type="text" maxlength="240" value="${escapeHtml(ad.galleryNewCaption || '')}" placeholder="Short photo description" class="mt-1 min-h-[40px] w-full rounded-xl border border-[#bdcec3] px-3 text-sm font-normal" />
+            </label>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl bg-[#155340] px-4 text-xs font-semibold text-white hover:bg-[#103e32]">
+              Upload Photo File
+              <input id="gal-new-upload-file" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+            </label>
+            <span class="text-xs text-[#5a7165]">or</span>
+            <input id="gal-new-url" type="url" maxlength="500" value="${escapeHtml(ad.galleryNewUrl || '')}" placeholder="https://example.com/photo.jpg" class="min-h-[38px] flex-1 min-w-[200px] rounded-xl border border-[#bdcec3] px-3 text-xs" />
+            <button type="button" data-action="gallery-add-url" ${ad.gallerySaving ? 'disabled' : ''} class="inline-flex min-h-[38px] items-center rounded-xl border border-[#155340] bg-white px-3.5 text-xs font-semibold text-[#155340] hover:bg-[#e7f4ea] disabled:opacity-60">Add URL Photo</button>
+          </div>
+        </div>
+
+        <form id="admin-gallery-form" class="space-y-4">
+          <div class="space-y-2.5 rounded-2xl border border-[#e3d9c3] bg-white p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#ece5d5] pb-3">
+              <div>
+                <h4 class="font-display text-base font-bold text-[#143f34]">All Photos (${ordered.length})</h4>
+                <p class="text-xs text-[#5a7165]">Reorder with ↑/↓, edit title/caption, hide defaults safely, or delete custom uploads.</p>
+              </div>
+              <button type="submit" ${ad.gallerySaving ? 'disabled' : ''} class="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#155340] px-4 text-xs font-semibold text-white hover:bg-[#103e32] disabled:opacity-60">
+                ${ICONS.checkWhite} ${ad.gallerySaving ? 'Saving...' : 'Save Gallery Order & Labels'}
+              </button>
+            </div>
+            <div class="space-y-2.5">
+              ${ordered.map((p, idx) => `
+                <div class="flex flex-col gap-3 rounded-xl border p-3 sm:flex-row sm:items-center ${p.hidden ? 'border-[#e5c2b9] bg-[#fdf5f3] opacity-75' : 'border-[#d8dfd9] bg-[#fbfdf9]'}">
+                  <img src="${escapeHtml(p.src)}" alt="${escapeHtml(p.title)}" class="h-16 w-16 shrink-0 rounded-lg border border-[#e3d9c3] object-cover bg-[#f3efe5]" />
+                  <div class="min-w-0 flex-1 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <input data-gal-id="${escapeHtml(p.id)}" data-gal-default="${p.isDefault ? '1' : '0'}" data-gal-field="title" type="text" maxlength="120" value="${escapeHtml(p.title)}" placeholder="Title" class="min-h-[36px] rounded-lg border border-[#bdcec3] bg-white px-2.5 text-xs font-semibold text-[#143f34]" />
+                    <input data-gal-id="${escapeHtml(p.id)}" data-gal-default="${p.isDefault ? '1' : '0'}" data-gal-field="caption" type="text" maxlength="240" value="${escapeHtml(p.caption || '')}" placeholder="Caption" class="min-h-[36px] rounded-lg border border-[#bdcec3] bg-white px-2.5 text-xs text-[#4f675b]" />
+                    <p class="sm:col-span-2 text-[10px] font-semibold uppercase tracking-wide ${p.isDefault ? 'text-[#155340]' : 'text-[#924811]'}">${p.isDefault ? 'Default Photo' : 'Custom Upload'}${p.hidden ? ' · Hidden' : ''}</p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <button type="button" data-action="gallery-move" data-id="${escapeHtml(p.id)}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#cfc6b2] bg-white text-xs font-bold text-[#143f34] disabled:opacity-40">↑</button>
+                    <button type="button" data-action="gallery-move" data-id="${escapeHtml(p.id)}" data-dir="1" ${idx === ordered.length - 1 ? 'disabled' : ''} class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#cfc6b2] bg-white text-xs font-bold text-[#143f34] disabled:opacity-40">↓</button>
+                    ${p.isDefault ? `
+                      <button type="button" data-action="gallery-toggle-hide" data-id="${escapeHtml(p.id)}" class="inline-flex min-h-[32px] items-center rounded-lg px-2.5 text-xs font-semibold ${p.hidden ? 'bg-[#155340] text-white' : 'bg-[#8f2d14] text-white'}">${p.hidden ? 'Show' : 'Hide'}</button>
+                    ` : (customIds.has(p.id) && ad.galleryConfirmDeleteId === p.id ? `
+                      <button type="button" data-action="gallery-do-delete" data-id="${escapeHtml(p.id)}" class="inline-flex min-h-[32px] items-center rounded-lg bg-[#8f2d14] px-2.5 text-xs font-semibold text-white">Confirm</button>
+                      <button type="button" data-action="gallery-cancel-delete" class="inline-flex min-h-[32px] items-center rounded-lg border border-[#cfc6b2] bg-white px-2 text-xs font-semibold text-[#4f675b]">No</button>
+                    ` : `
+                      <button type="button" data-action="gallery-confirm-delete" data-id="${escapeHtml(p.id)}" class="inline-flex min-h-[32px] items-center rounded-lg border border-[#e3c8c2] bg-white px-2.5 text-xs font-semibold text-[#8f2d14] hover:bg-[#fbece7]">Delete</button>
+                    `)}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </form>
+      </div>
+    `;
+  }
+
+  function renderAdminFaqsSubTab() {
+    const ad = state.admin;
+    const items = sanitizeFaqs(ad.faqsDraft || state.faqs);
+    const editLang = ad.faqsEditLang || 'gu';
+    return `
+      <div class="space-y-5">
+        ${renderSafeSnapshotBar({
+          title: 'FAQs — Safe Backup & Default Snapshot',
+          hasCustomOverride: state.hasCustomFaqsOverride,
+          hasBackup: ad.faqsHasBackup,
+          saving: ad.faqsSaving,
+          statusMsg: ad.faqsStatus,
+          errorMsg: ad.faqsError,
+          saveBackupAction: 'faqs-save-backup',
+          exportAction: 'faqs-export-json',
+          importInputId: 'faqs-import-json-input',
+          restoreBackupAction: 'faqs-restore-backup',
+          confirmReset: ad.faqsConfirmResetAll,
+          confirmResetAction: 'faqs-confirm-reset-all',
+          doResetAction: 'faqs-do-reset-all',
+          cancelResetAction: 'faqs-cancel-reset-all',
+        })}
+        <form id="admin-faqs-form" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex rounded-lg border border-[#dfd5be] bg-[#fbf8f0] p-0.5">
+              ${[{ id: 'gu', label: 'ગુજરાતી' }, { id: 'en', label: 'EN' }, { id: 'hi', label: 'हिंदी' }].map((l) => `
+                <button type="button" data-action="faqs-set-lang" data-lang="${l.id}" class="min-h-[30px] rounded-md px-2.5 text-xs font-semibold ${editLang === l.id ? 'bg-[#103e32] text-white' : 'text-[#4c6256]'}">${l.label}</button>
+              `).join('')}
+            </div>
+            <button type="button" data-action="faqs-add" class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#155340] px-3.5 text-xs font-semibold text-white hover:bg-[#103e32]">+ Add FAQ</button>
+          </div>
+          <div class="space-y-3">
+            ${items.length === 0 ? `<div class="rounded-2xl border border-[#e3d9c3] bg-white p-6 text-center text-sm text-[#5a7165]">No FAQs yet. Click "+ Add FAQ" or restore original defaults.</div>` : ''}
+            ${items.map((item, idx) => `
+              <div class="space-y-3 rounded-2xl border border-[#e3d9c3] bg-white p-4">
+                <div class="flex items-center justify-between gap-2 border-b border-[#ece5d5] pb-2">
+                  <span class="text-xs font-bold text-[#143f34]">FAQ #${idx + 1}</span>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" data-action="faqs-move" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#cfc6b2] bg-white text-xs font-bold text-[#143f34] disabled:opacity-40">↑</button>
+                    <button type="button" data-action="faqs-move" data-idx="${idx}" data-dir="1" ${idx === items.length - 1 ? 'disabled' : ''} class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#cfc6b2] bg-white text-xs font-bold text-[#143f34] disabled:opacity-40">↓</button>
+                    <button type="button" data-action="faqs-remove" data-idx="${idx}" class="inline-flex h-8 items-center rounded-lg border border-[#e3c8c2] bg-white px-2.5 text-xs font-semibold text-[#8f2d14] hover:bg-[#fbece7]">Delete</button>
+                  </div>
+                </div>
+                <label class="block text-xs font-semibold text-[#143f34]">Question (${editLang.toUpperCase()})
+                  <input data-faq-idx="${idx}" data-faq-field="question" type="text" maxlength="200" value="${escapeHtml(item.question[editLang])}" class="mt-1 min-h-[40px] w-full rounded-xl border border-[#bdcec3] px-3 text-sm font-normal" />
+                </label>
+                <label class="block text-xs font-semibold text-[#143f34]">Answer (${editLang.toUpperCase()})
+                  <textarea data-faq-idx="${idx}" data-faq-field="answer" rows="2" maxlength="700" class="mt-1 w-full rounded-xl border border-[#bdcec3] px-3 py-2 text-sm font-normal">${escapeHtml(item.answer[editLang])}</textarea>
+                </label>
+              </div>
+            `).join('')}
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="submit" ${ad.faqsSaving ? 'disabled' : ''} class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-6 text-sm font-semibold text-white hover:bg-[#103e32] disabled:opacity-60">
+              ${ICONS.checkWhite} ${ad.faqsSaving ? 'Saving...' : 'Save FAQs'}
+            </button>
+            <span class="text-xs text-[#5a7165]">Original default FAQs stay untouched.</span>
+          </div>
+        </form>
+      </div>
+    `;
+  }
+
+  function _p3LinesToLocArray(existing, text, editLang) {
+    const lines = String(text || '').split('\n');
+    const next = [];
+    for (let i = 0; i < lines.length; i++) {
+      const val = lines[i].trim();
+      if (!val) continue;
+      const prev = (existing && existing[i]) || { gu: '', en: '', hi: '' };
+      next.push({
+        gu: editLang === 'gu' ? val : prev.gu || val,
+        en: editLang === 'en' ? val : prev.en || val,
+        hi: editLang === 'hi' ? val : prev.hi || val,
+      });
+    }
+    return next;
+  }
+
+  function renderAdminTreatmentsSubTab() {
+    const ad = state.admin;
+    const items = sanitizeTreatments(ad.treatmentsDraft || state.treatments, false);
+    const editLang = ad.treatmentsEditLang || 'gu';
+    const expandedId = ad.treatmentsExpandedId || (items[0] ? items[0].id : null);
+    const categories = [
+      { id: 'core', label: 'Core Care' },
+      { id: 'digestive', label: 'Digestive' },
+      { id: 'lifestyle', label: 'Lifestyle' },
+      { id: 'women', label: "Women's Health" },
+      { id: 'pain', label: 'Pain & Joints' },
+    ];
+    return `
+      <div class="space-y-5">
+        ${renderSafeSnapshotBar({
+          title: 'Treatments — Safe Backup & Default Snapshot',
+          hasCustomOverride: state.hasCustomTreatmentsOverride,
+          hasBackup: ad.treatmentsHasBackup,
+          saving: ad.treatmentsSaving,
+          statusMsg: ad.treatmentsStatus,
+          errorMsg: ad.treatmentsError,
+          saveBackupAction: 'tr-save-backup',
+          exportAction: 'tr-export-json',
+          importInputId: 'treatments-import-json-input',
+          restoreBackupAction: 'tr-restore-backup',
+          confirmReset: ad.treatmentsConfirmResetAll,
+          confirmResetAction: 'tr-confirm-reset-all',
+          doResetAction: 'tr-do-reset-all',
+          cancelResetAction: 'tr-cancel-reset-all',
+        })}
+        <form id="admin-treatments-form" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex rounded-lg border border-[#dfd5be] bg-[#fbf8f0] p-0.5">
+              ${[{ id: 'gu', label: 'ગુજરાતી' }, { id: 'en', label: 'EN' }, { id: 'hi', label: 'हिंदी' }].map((l) => `
+                <button type="button" data-action="tr-set-lang" data-lang="${l.id}" class="min-h-[30px] rounded-md px-2.5 text-xs font-semibold ${editLang === l.id ? 'bg-[#103e32] text-white' : 'text-[#4c6256]'}">${l.label}</button>
+              `).join('')}
+            </div>
+            <button type="button" data-action="tr-add" class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#155340] px-3.5 text-xs font-semibold text-white hover:bg-[#103e32]">+ Add Treatment</button>
+          </div>
+          <div class="space-y-3">
+            ${items.map((item, idx) => {
+              const isOpen = expandedId === item.id;
+              const previewImg = item.image ? resolveTreatmentImage(item.image, item.id) : '';
+              const spriteIdx = typeof item.spriteIndex === 'number' ? item.spriteIndex : 0;
+              return `
+                <div class="overflow-hidden rounded-2xl border border-[#e3d9c3] bg-white">
+                  <div class="flex flex-wrap items-center justify-between gap-2 bg-[#fbf8f0] px-4 py-3">
+                    <button type="button" data-action="tr-toggle" data-id="${escapeHtml(item.id)}" class="flex min-w-0 flex-1 items-center gap-2.5 text-left">
+                      <span class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#e3d9c3] bg-[#fff7eb]">
+                        ${previewImg
+                          ? `<img src="${escapeHtml(previewImg)}" alt="" class="h-full w-full object-cover" />`
+                          : `<span class="treatment-sprite block h-full w-full" style="background-image:url(${CLINIC_ASSETS.careSprite});background-position:${(spriteIdx % 3) * 50}% ${Math.floor(spriteIdx / 3) * 100}%;"></span>`}
+                      </span>
+                      <span class="min-w-0 flex-1">
+                        <span class="block truncate text-sm font-bold text-[#143f34]">${escapeHtml(item.title[editLang] || item.title.en)}</span>
+                        <span class="block text-[11px] text-[#5a7165]">${item.isCoreCard ? 'Visual Card' : 'Extended Strip'} · ${escapeHtml(item.category)}</span>
+                      </span>
+                      <span class="text-xs font-semibold text-[#155340]">${isOpen ? 'Hide' : 'Edit'}</span>
+                    </button>
+                    <div class="flex items-center gap-1">
+                      <button type="button" data-action="tr-move" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#cfc6b2] bg-white text-xs font-bold text-[#143f34] disabled:opacity-40">↑</button>
+                      <button type="button" data-action="tr-move" data-idx="${idx}" data-dir="1" ${idx === items.length - 1 ? 'disabled' : ''} class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#cfc6b2] bg-white text-xs font-bold text-[#143f34] disabled:opacity-40">↓</button>
+                      <button type="button" data-action="tr-remove" data-idx="${idx}" ${items.length <= 1 ? 'disabled' : ''} class="inline-flex h-8 items-center rounded-lg border border-[#e3c8c2] bg-white px-2.5 text-xs font-semibold text-[#8f2d14] disabled:opacity-40">Del</button>
+                    </div>
+                  </div>
+                  ${isOpen ? `
+                    <div class="grid grid-cols-1 gap-3 border-t border-[#ece5d5] p-4 sm:grid-cols-2">
+                      <label class="block text-xs font-semibold text-[#143f34]">Title (${editLang.toUpperCase()})
+                        <input data-tr-idx="${idx}" data-tr-field="title" type="text" maxlength="90" value="${escapeHtml(item.title[editLang])}" class="mt-1 min-h-[40px] w-full rounded-xl border border-[#bdcec3] px-3 text-sm font-normal" />
+                      </label>
+                      <div class="grid grid-cols-2 gap-2.5">
+                        <label class="block text-xs font-semibold text-[#143f34]">Category
+                          <select data-tr-idx="${idx}" data-tr-field="category" class="mt-1 min-h-[40px] w-full rounded-xl border border-[#bdcec3] bg-white px-2.5 text-xs font-normal">
+                            ${categories.map((c) => `<option value="${c.id}" ${item.category === c.id ? 'selected' : ''}>${c.label}</option>`).join('')}
+                          </select>
+                        </label>
+                        <label class="block text-xs font-semibold text-[#143f34]">Display Style
+                          <select data-tr-idx="${idx}" data-tr-field="isCoreCard" class="mt-1 min-h-[40px] w-full rounded-xl border border-[#bdcec3] bg-white px-2.5 text-xs font-normal">
+                            <option value="card" ${item.isCoreCard ? 'selected' : ''}>Visual Card</option>
+                            <option value="strip" ${!item.isCoreCard ? 'selected' : ''}>Extended Strip</option>
+                          </select>
+                        </label>
+                      </div>
+                      <label class="block text-xs font-semibold text-[#143f34] sm:col-span-2">Short Description (${editLang.toUpperCase()})
+                        <textarea data-tr-idx="${idx}" data-tr-field="shortDesc" rows="2" maxlength="260" class="mt-1 w-full rounded-xl border border-[#bdcec3] px-3 py-2 text-sm font-normal">${escapeHtml(item.shortDesc[editLang])}</textarea>
+                      </label>
+                      <label class="block text-xs font-semibold text-[#143f34] sm:col-span-2">Dosha / Root-Cause Note (${editLang.toUpperCase()})
+                        <textarea data-tr-idx="${idx}" data-tr-field="doshaNote" rows="2" maxlength="240" class="mt-1 w-full rounded-xl border border-[#bdcec3] px-3 py-2 text-sm font-normal">${escapeHtml(item.doshaNote[editLang])}</textarea>
+                      </label>
+                      <label class="block text-xs font-semibold text-[#143f34]">Symptoms — 1 per line (${editLang.toUpperCase()})
+                        <textarea data-tr-idx="${idx}" data-tr-field="symptoms" rows="3" class="mt-1 w-full rounded-xl border border-[#bdcec3] px-3 py-2 text-xs font-normal leading-relaxed">${escapeHtml(item.symptoms.map((s) => s[editLang]).join('\n'))}</textarea>
+                      </label>
+                      <label class="block text-xs font-semibold text-[#143f34]">Care Approach — 1 per line (${editLang.toUpperCase()})
+                        <textarea data-tr-idx="${idx}" data-tr-field="careApproach" rows="3" class="mt-1 w-full rounded-xl border border-[#bdcec3] px-3 py-2 text-xs font-normal leading-relaxed">${escapeHtml(item.careApproach.map((s) => s[editLang]).join('\n'))}</textarea>
+                      </label>
+                      <label class="block text-xs font-semibold text-[#143f34]">Helpful Foods / Pathya — 1 per line (${editLang.toUpperCase()})
+                        <textarea data-tr-idx="${idx}" data-tr-field="prefer" rows="2" class="mt-1 w-full rounded-xl border border-[#bdcec3] px-3 py-2 text-xs font-normal leading-relaxed">${escapeHtml(item.dietTips.prefer.map((s) => s[editLang]).join('\n'))}</textarea>
+                      </label>
+                      <label class="block text-xs font-semibold text-[#143f34]">Limit / Apathya — 1 per line (${editLang.toUpperCase()})
+                        <textarea data-tr-idx="${idx}" data-tr-field="avoid" rows="2" class="mt-1 w-full rounded-xl border border-[#bdcec3] px-3 py-2 text-xs font-normal leading-relaxed">${escapeHtml(item.dietTips.avoid.map((s) => s[editLang]).join('\n'))}</textarea>
+                      </label>
+                      <label class="block text-xs font-semibold text-[#143f34] sm:col-span-2">Duration Note (${editLang.toUpperCase()})
+                        <input data-tr-idx="${idx}" data-tr-field="durationNote" type="text" maxlength="200" value="${escapeHtml(item.durationNote[editLang])}" class="mt-1 min-h-[40px] w-full rounded-xl border border-[#bdcec3] px-3 text-xs font-normal" />
+                      </label>
+                      <div class="space-y-2 rounded-xl border border-[#e6decb] bg-[#fbf8f0] p-3 sm:col-span-2">
+                        <p class="text-xs font-semibold text-[#143f34]">Card Image / Default Icon</p>
+                        <div class="flex flex-wrap items-center gap-2">
+                          <label class="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#155340] bg-white px-3 text-xs font-semibold text-[#155340] hover:bg-[#edf5f0]">
+                            Upload Image
+                            <input type="file" accept="image/jpeg,image/png,image/webp" data-tr-upload-idx="${idx}" class="hidden" />
+                          </label>
+                          <input data-tr-idx="${idx}" data-tr-field="image" type="text" placeholder="Or paste https:// image URL" value="${escapeHtml(item.image && !item.image.startsWith('data:') ? item.image : '')}" class="min-h-[34px] min-w-[180px] flex-1 rounded-lg border border-[#bdcec3] bg-white px-2.5 text-xs font-normal" />
+                          <select data-tr-idx="${idx}" data-tr-field="spriteIndex" class="min-h-[34px] rounded-lg border border-[#bdcec3] bg-white px-2 text-xs font-normal">
+                            ${[0, 1, 2, 3, 4, 5].map((s) => `<option value="${s}" ${spriteIdx === s ? 'selected' : ''}>Default Icon #${s + 1}</option>`).join('')}
+                          </select>
+                          ${item.image ? `<button type="button" data-action="tr-clear-img" data-idx="${idx}" class="inline-flex min-h-[34px] items-center rounded-lg border border-[#cfc6b2] bg-white px-2.5 text-xs font-semibold text-[#4f675b]">Use Icon</button>` : ''}
+                        </div>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="submit" ${ad.treatmentsSaving ? 'disabled' : ''} class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-6 text-sm font-semibold text-white hover:bg-[#103e32] disabled:opacity-60">
+              ${ICONS.checkWhite} ${ad.treatmentsSaving ? 'Saving...' : 'Save Treatments'}
+            </button>
+            <span class="text-xs text-[#5a7165]">Updates Treatment cards, guides &amp; Booking topic dropdown live.</span>
+          </div>
+        </form>
+      </div>
+    `;
+  }
+
+  function renderAdminGuideVideosSubTab() {
+    const ad = state.admin;
+    const items = sanitizeGuideVideos(ad.videosDraft || state.guideVideos, false);
+    const editLang = ad.videosEditLang || 'gu';
+    const expandedId = ad.videosExpandedId || (items[0] ? items[0].id : null);
+    const treatments = state.treatments && state.treatments.length ? state.treatments : TREATMENTS;
+    return `
+      <div class="space-y-5">
+        ${renderSafeSnapshotBar({
+          title: 'Guide Videos — Safe Backup & Default Snapshot',
+          hasCustomOverride: state.hasCustomGuideVideosOverride,
+          hasBackup: ad.videosHasBackup,
+          saving: ad.videosSaving,
+          statusMsg: ad.videosStatus,
+          errorMsg: ad.videosError,
+          saveBackupAction: 'vid-save-backup',
+          exportAction: 'vid-export-json',
+          importInputId: 'videos-import-json-input',
+          restoreBackupAction: 'vid-restore-backup',
+          confirmReset: ad.videosConfirmResetAll,
+          confirmResetAction: 'vid-confirm-reset-all',
+          doResetAction: 'vid-do-reset-all',
+          cancelResetAction: 'vid-cancel-reset-all',
+        })}
+        <form id="admin-videos-form" class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex rounded-lg border border-[#dfd5be] bg-[#fbf8f0] p-0.5">
+              ${[{ id: 'gu', label: 'ગુજરાતી' }, { id: 'en', label: 'EN' }, { id: 'hi', label: 'हिंदी' }].map((l) => `
+                <button type="button" data-action="vid-set-lang" data-lang="${l.id}" class="min-h-[30px] rounded-md px-2.5 text-xs font-semibold ${editLang === l.id ? 'bg-[#103e32] text-white' : 'text-[#4c6256]'}">${l.label}</button>
+              `).join('')}
+            </div>
+            <button type="button" data-action="vid-add" class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg bg-[#155340] px-3.5 text-xs font-semibold text-white hover:bg-[#103e32]">+ Add Video</button>
+          </div>
+          <div class="space-y-3">
+            ${items.length === 0 ? `<div class="rounded-2xl border border-[#e3d9c3] bg-white p-6 text-center text-sm text-[#5a7165]">No guide videos yet. Click "+ Add Video" or restore original defaults.</div>` : ''}
+            ${items.map((item, idx) => {
+              const isOpen = expandedId === item.id;
+              const isYt = Boolean(getYouTubeId(item.videoUrl));
+              const posterSrc = item.poster || getYouTubeThumbUrl(item.videoUrl) || CLINIC_ASSETS.logoLight;
+              return `
+                <div class="overflow-hidden rounded-2xl border border-[#e3d9c3] bg-white">
+                  <div class="flex flex-wrap items-center justify-between gap-2 bg-[#fbf8f0] px-4 py-3">
+                    <button type="button" data-action="vid-toggle" data-id="${escapeHtml(item.id)}" class="flex min-w-0 flex-1 items-center gap-2.5 text-left">
+                      <img src="${escapeHtml(posterSrc)}" alt="" class="h-10 w-10 shrink-0 rounded-lg border border-[#e3d9c3] object-cover ${item.thumbPosition === 'center' ? 'object-center' : 'object-top'}" />
+                      <span class="min-w-0 flex-1">
+                        <span class="block truncate text-sm font-bold text-[#143f34]">${escapeHtml(item.title[editLang] || item.title.en)}</span>
+                        <span class="block text-[11px] text-[#5a7165]">${escapeHtml(item.duration)} · ${isYt ? 'YouTube / Shorts' : 'Direct MP4 / Default'}</span>
+                      </span>
+                      <span class="text-xs font-semibold text-[#155340]">${isOpen ? 'Hide' : 'Edit'}</span>
+                    </button>
+                    <div class="flex items-center gap-1">
+                      <button type="button" data-action="vid-move" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#cfc6b2] bg-white text-xs font-bold text-[#143f34] disabled:opacity-40">↑</button>
+                      <button type="button" data-action="vid-move" data-idx="${idx}" data-dir="1" ${idx === items.length - 1 ? 'disabled' : ''} class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#cfc6b2] bg-white text-xs font-bold text-[#143f34] disabled:opacity-40">↓</button>
+                      <button type="button" data-action="vid-remove" data-idx="${idx}" class="inline-flex h-8 items-center rounded-lg border border-[#e3c8c2] bg-white px-2.5 text-xs font-semibold text-[#8f2d14]">Del</button>
+                    </div>
+                  </div>
+                  ${isOpen ? `
+                    <div class="grid grid-cols-1 gap-3 border-t border-[#ece5d5] p-4 sm:grid-cols-2">
+                      <label class="block text-xs font-semibold text-[#143f34] sm:col-span-2">Title (${editLang.toUpperCase()})
+                        <input data-vid-idx="${idx}" data-vid-field="title" type="text" maxlength="120" value="${escapeHtml(item.title[editLang])}" class="mt-1 min-h-[40px] w-full rounded-xl border border-[#bdcec3] px-3 text-sm font-normal" />
+                      </label>
+                      <label class="block text-xs font-semibold text-[#143f34] sm:col-span-2">Summary (${editLang.toUpperCase()})
+                        <textarea data-vid-idx="${idx}" data-vid-field="summary" rows="2" maxlength="280" class="mt-1 w-full rounded-xl border border-[#bdcec3] px-3 py-2 text-sm font-normal">${escapeHtml(item.summary[editLang])}</textarea>
+                      </label>
+                      <label class="block text-xs font-semibold text-[#143f34] sm:col-span-2">Video URL (YouTube, Shorts, or HTTPS MP4)
+                        <input data-vid-idx="${idx}" data-vid-field="videoUrl" type="text" placeholder="https://youtube.com/shorts/... or https://.../video.mp4" value="${escapeHtml(item.videoUrl)}" class="mt-1 min-h-[40px] w-full rounded-xl border border-[#bdcec3] px-3 text-xs font-normal" />
+                      </label>
+                      <label class="block text-xs font-semibold text-[#143f34]">Duration
+                        <input data-vid-idx="${idx}" data-vid-field="duration" type="text" maxlength="16" placeholder="0:45" value="${escapeHtml(item.duration)}" class="mt-1 min-h-[40px] w-full rounded-xl border border-[#bdcec3] px-3 text-xs font-normal" />
+                      </label>
+                      <label class="block text-xs font-semibold text-[#143f34]">Related Topic
+                        <select data-vid-idx="${idx}" data-vid-field="relatedTopicId" class="mt-1 min-h-[40px] w-full rounded-xl border border-[#bdcec3] bg-white px-2.5 text-xs font-normal">
+                          <option value="">General / All</option>
+                          ${treatments.map((tr) => `<option value="${escapeHtml(tr.id)}" ${item.relatedTopicId === tr.id ? 'selected' : ''}>${escapeHtml(tr.title.en || tr.title.gu)}</option>`).join('')}
+                        </select>
+                      </label>
+                      <div class="space-y-2 rounded-xl border border-[#e6decb] bg-[#fbf8f0] p-3 sm:col-span-2">
+                        <p class="text-xs font-semibold text-[#143f34]">Poster / Thumbnail Image (Auto-filled for YouTube links)</p>
+                        <div class="flex flex-wrap items-center gap-2">
+                          <label class="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#155340] bg-white px-3 text-xs font-semibold text-[#155340] hover:bg-[#edf5f0]">
+                            Upload Poster
+                            <input type="file" accept="image/jpeg,image/png,image/webp" data-vid-upload-idx="${idx}" class="hidden" />
+                          </label>
+                          <input data-vid-idx="${idx}" data-vid-field="poster" type="text" placeholder="Optional https:// poster URL" value="${escapeHtml(item.poster && !item.poster.startsWith('data:') ? item.poster : '')}" class="min-h-[34px] min-w-[180px] flex-1 rounded-lg border border-[#bdcec3] bg-white px-2.5 text-xs font-normal" />
+                          <select data-vid-idx="${idx}" data-vid-field="thumbPosition" class="min-h-[34px] rounded-lg border border-[#bdcec3] bg-white px-2 text-xs font-normal">
+                            <option value="top" ${item.thumbPosition !== 'center' ? 'selected' : ''}>Crop: Top</option>
+                            <option value="center" ${item.thumbPosition === 'center' ? 'selected' : ''}>Crop: Center</option>
+                          </select>
+                        </div>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="submit" ${ad.videosSaving ? 'disabled' : ''} class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-6 text-sm font-semibold text-white hover:bg-[#103e32] disabled:opacity-60">
+              ${ICONS.checkWhite} ${ad.videosSaving ? 'Saving...' : 'Save Guide Videos'}
+            </button>
+            <span class="text-xs text-[#5a7165]">Supports YouTube, YouTube Shorts &amp; direct HTTPS MP4 links.</span>
+          </div>
+        </form>
+      </div>
+    `;
+  }
+
+  function renderAdminCompressorSubTab() {
+    const ad = state.admin;
+    const mode = ad.mcMode || 'image';
+    const imgRes = ad.mcImgResult;
+    const vidRes = ad.mcVidResult;
+    const posterRes = ad.mcPosterResult;
+    const vidSupported = isVideoCompressionSupported();
+    return `
+      <div class="space-y-5">
+        <div class="rounded-2xl border border-[#e3d9c3] bg-white p-5">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 class="font-display text-xl font-bold text-[#143f34]">Media Compressor (Image &amp; Video)</h2>
+              <p class="mt-1 text-xs leading-relaxed text-[#5a7165]">Compress images and videos directly in your browser before uploading so the clinic webpage loads faster and stays smooth. Every uploaded photo in Doctors, Gallery, Treatments &amp; Posters is also compressed automatically.</p>
+            </div>
+            <div class="inline-flex rounded-xl border border-[#dfd5be] bg-[#fbf8f0] p-1">
+              <button type="button" data-action="mc-set-mode" data-mode="image" class="min-h-[36px] rounded-lg px-3.5 text-xs font-semibold ${mode === 'image' ? 'bg-[#155340] text-white' : 'text-[#4c6256] hover:bg-white'}">Image</button>
+              <button type="button" data-action="mc-set-mode" data-mode="video" class="min-h-[36px] rounded-lg px-3.5 text-xs font-semibold ${mode === 'video' ? 'bg-[#155340] text-white' : 'text-[#4c6256] hover:bg-white'}">Video</button>
+            </div>
+          </div>
+        </div>
+        ${mode === 'image' ? `
+          <div class="space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5">
+            <label class="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#c9d6cd] bg-[#f7faf8] px-4 py-7 text-center hover:border-[#155340] hover:bg-[#edf5f0]">
+              <span class="text-sm font-semibold text-[#143f34]">${ad.mcImgFile ? escapeHtml(ad.mcImgFile.name) : 'Choose an image to compress (JPG, PNG, WebP)'}</span>
+              <span class="mt-1 text-xs text-[#5a7165]">${ad.mcImgFile ? `Original: ${formatFileSize(ad.mcImgFile.size)} · Click to pick another` : 'Runs locally in your browser'}</span>
+              <input id="mc-img-input" type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" />
+            </label>
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              ${IMAGE_COMPRESS_PRESETS.map((p) => `
+                <button type="button" data-action="mc-img-preset" data-preset="${p.id}" class="rounded-xl border px-3.5 py-2.5 text-left ${ad.mcImgPreset === p.id ? 'border-[#155340] bg-[#edf5f0]' : 'border-[#e3d9c3] bg-[#fbf8f0] hover:bg-white'}">
+                  <span class="block text-xs font-bold text-[#143f34]">${p.label}</span>
+                  <span class="mt-0.5 block text-[11px] text-[#5a7165]">${p.hint}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-1 gap-4 rounded-xl border border-[#ece5d5] bg-[#fbf8f0] p-4 sm:grid-cols-3">
+              <label class="block text-xs font-semibold text-[#143f34]">Quality: <span id="mc-img-quality-label" class="tabular-nums text-[#155340]">${ad.mcImgQuality}%</span>
+                <input id="mc-img-quality" type="range" min="35" max="92" step="1" value="${ad.mcImgQuality}" class="mt-2 w-full accent-[#155340]" />
+              </label>
+              <label class="block text-xs font-semibold text-[#143f34]">Max Dimension
+                <select id="mc-img-width" class="mt-1.5 min-h-[38px] w-full rounded-lg border border-[#bdcec3] bg-white px-2.5 text-xs font-normal">
+                  <option value="480" ${Number(ad.mcImgMaxWidth) === 480 ? 'selected' : ''}>480 px (Cards / Posters)</option>
+                  <option value="640" ${Number(ad.mcImgMaxWidth) === 640 ? 'selected' : ''}>640 px (Doctor Cards)</option>
+                  <option value="960" ${Number(ad.mcImgMaxWidth) === 960 ? 'selected' : ''}>960 px (Gallery / Hero)</option>
+                  <option value="1280" ${Number(ad.mcImgMaxWidth) === 1280 ? 'selected' : ''}>1280 px (HD Banner)</option>
+                </select>
+              </label>
+              <label class="block text-xs font-semibold text-[#143f34]">Output Format
+                <select id="mc-img-format" class="mt-1.5 min-h-[38px] w-full rounded-lg border border-[#bdcec3] bg-white px-2.5 text-xs font-normal">
+                  <option value="image/webp" ${ad.mcImgFormat === 'image/webp' ? 'selected' : ''}>WebP (Smallest &amp; Fastest)</option>
+                  <option value="image/jpeg" ${ad.mcImgFormat === 'image/jpeg' ? 'selected' : ''}>JPEG (Universal)</option>
+                </select>
+              </label>
+            </div>
+            ${ad.mcImgFile ? `<button type="button" data-action="mc-img-run" ${ad.mcImgBusy ? 'disabled' : ''} class="inline-flex min-h-[40px] items-center rounded-xl bg-[#155340] px-4 text-xs font-semibold text-white hover:bg-[#103e32] disabled:opacity-60">${ad.mcImgBusy ? 'Compressing...' : 'Apply & Re-compress'}</button>` : ''}
+            ${ad.mcImgError ? `<p class="rounded-xl bg-[#fbece7] px-3.5 py-2.5 text-xs font-semibold text-[#8f2d14]">${escapeHtml(ad.mcImgError)}</p>` : ''}
+            ${imgRes ? `
+              <div class="grid grid-cols-1 gap-4 rounded-2xl border border-[#b8dac3] bg-[#edf8f0] p-4 sm:grid-cols-[160px_1fr] sm:items-center">
+                <div class="overflow-hidden rounded-xl border border-[#cfe3d4] bg-white"><img src="${imgRes.dataUrl}" alt="Compressed preview" class="aspect-square w-full object-contain" /></div>
+                <div class="space-y-3">
+                  <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                    <div class="rounded-xl bg-white p-2.5 text-center"><span class="block text-[10px] font-semibold text-[#5a7165]">Original</span><span class="block text-sm font-bold text-[#143f34] tabular-nums">${formatFileSize(imgRes.originalBytes)}</span></div>
+                    <div class="rounded-xl bg-white p-2.5 text-center"><span class="block text-[10px] font-semibold text-[#5a7165]">Compressed</span><span class="block text-sm font-bold text-[#155340] tabular-nums">${formatFileSize(imgRes.compressedBytes)}</span></div>
+                    <div class="rounded-xl bg-white p-2.5 text-center"><span class="block text-[10px] font-semibold text-[#5a7165]">Saved</span><span class="block text-sm font-bold text-[#a95512] tabular-nums">${imgRes.savedPct}%</span></div>
+                    <div class="rounded-xl bg-white p-2.5 text-center"><span class="block text-[10px] font-semibold text-[#5a7165]">Size</span><span class="block text-sm font-bold text-[#143f34] tabular-nums">${imgRes.width}×${imgRes.height}</span></div>
+                  </div>
+                  <button type="button" data-action="mc-img-download" class="inline-flex min-h-[40px] items-center rounded-xl bg-[#155340] px-4 text-xs font-semibold text-white hover:bg-[#103e32]">Download .${imgRes.ext}</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        ` : `
+          <div class="space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5">
+            ${!vidSupported ? `<p class="rounded-xl border border-[#efd7a8] bg-[#fff7e6] px-3.5 py-2.5 text-xs font-medium text-[#7a4a12]">In-browser video compression requires Chrome, Edge, or Firefox on desktop/Android.</p>` : ''}
+            <label class="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#c9d6cd] bg-[#f7faf8] px-4 py-7 text-center hover:border-[#155340] hover:bg-[#edf5f0]">
+              <span class="text-sm font-semibold text-[#143f34]">${ad.mcVidFile ? escapeHtml(ad.mcVidFile.name) : 'Choose a video to compress (MP4, MOV, WebM)'}</span>
+              <span class="mt-1 text-xs text-[#5a7165]">${ad.mcVidFile ? `Original: ${formatFileSize(ad.mcVidFile.size)} · Click to pick another` : 'Re-encodes video locally with audio preserved'}</span>
+              <input id="mc-vid-input" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" class="sr-only" />
+            </label>
+            <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+              ${VIDEO_COMPRESS_PRESETS.map((p) => `
+                <button type="button" data-action="mc-vid-preset" data-preset="${p.id}" ${ad.mcVidBusy ? 'disabled' : ''} class="rounded-xl border px-3.5 py-2.5 text-left disabled:opacity-60 ${ad.mcVidPreset === p.id ? 'border-[#155340] bg-[#edf5f0]' : 'border-[#e3d9c3] bg-[#fbf8f0] hover:bg-white'}">
+                  <span class="block text-xs font-bold text-[#143f34]">${p.label}</span>
+                  <span class="mt-0.5 block text-[11px] text-[#5a7165]">${p.hint}</span>
+                </button>
+              `).join('')}
+            </div>
+            ${ad.mcVidFile ? `
+              <div class="flex flex-wrap items-center gap-2.5">
+                ${!ad.mcVidBusy ? `
+                  <button type="button" data-action="mc-vid-run" ${!vidSupported ? 'disabled' : ''} class="inline-flex min-h-[42px] items-center rounded-xl bg-[#155340] px-5 text-xs font-semibold text-white hover:bg-[#103e32] disabled:opacity-60">Compress Video Now</button>
+                  <button type="button" data-action="mc-vid-poster" ${ad.mcPosterBusy ? 'disabled' : ''} class="inline-flex min-h-[42px] items-center rounded-xl border border-[#155340] bg-white px-4 text-xs font-semibold text-[#155340] hover:bg-[#edf5f0] disabled:opacity-60">${ad.mcPosterBusy ? 'Capturing...' : 'Extract Compressed Poster'}</button>
+                ` : `
+                  <button type="button" data-action="mc-vid-cancel" class="inline-flex min-h-[42px] items-center rounded-xl border border-[#e3c8c2] bg-[#fbece7] px-4 text-xs font-semibold text-[#8f2d14]">Cancel Compression</button>
+                `}
+              </div>
+            ` : ''}
+            ${ad.mcVidBusy ? `
+              <div class="space-y-1.5 rounded-xl border border-[#cfe3d4] bg-[#edf8f0] p-4">
+                <div class="flex items-center justify-between text-xs font-semibold text-[#143f34]"><span>Compressing video locally...</span><span class="tabular-nums">${ad.mcVidProgress}%</span></div>
+                <div class="h-2.5 w-full overflow-hidden rounded-full bg-white"><div class="h-full rounded-full bg-[#155340]" style="width:${Math.max(2, ad.mcVidProgress)}%"></div></div>
+              </div>
+            ` : ''}
+            ${ad.mcVidError ? `<p class="rounded-xl bg-[#fbece7] px-3.5 py-2.5 text-xs font-semibold text-[#8f2d14]">${escapeHtml(ad.mcVidError)}</p>` : ''}
+            ${posterRes ? `
+              <div class="flex flex-wrap items-center gap-3 rounded-xl border border-[#e3d9c3] bg-[#fbf8f0] p-3.5">
+                <img src="${posterRes.dataUrl}" alt="Poster frame" class="h-16 w-16 rounded-lg border border-[#dcd2bc] bg-white object-cover" />
+                <div class="min-w-0 flex-1 text-xs"><p class="font-bold text-[#143f34]">Compressed Poster Ready</p><p class="text-[#5a7165] tabular-nums">${formatFileSize(posterRes.compressedBytes)} · ${posterRes.width}×${posterRes.height} (${posterRes.ext.toUpperCase()})</p></div>
+                <button type="button" data-action="mc-poster-download" class="inline-flex min-h-[36px] items-center rounded-lg bg-[#155340] px-3.5 text-xs font-semibold text-white">Download Poster</button>
+              </div>
+            ` : ''}
+            ${vidRes ? `
+              <div class="space-y-4 rounded-2xl border border-[#b8dac3] bg-[#edf8f0] p-4">
+                <video src="${vidRes.objectUrl}" controls playsinline class="mx-auto max-h-[320px] w-full rounded-xl bg-black"></video>
+                <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  <div class="rounded-xl bg-white p-2.5 text-center"><span class="block text-[10px] font-semibold text-[#5a7165]">Original</span><span class="block text-sm font-bold text-[#143f34] tabular-nums">${formatFileSize(vidRes.originalBytes)}</span></div>
+                  <div class="rounded-xl bg-white p-2.5 text-center"><span class="block text-[10px] font-semibold text-[#5a7165]">Compressed</span><span class="block text-sm font-bold text-[#155340] tabular-nums">${formatFileSize(vidRes.compressedBytes)}</span></div>
+                  <div class="rounded-xl bg-white p-2.5 text-center"><span class="block text-[10px] font-semibold text-[#5a7165]">Saved</span><span class="block text-sm font-bold text-[#a95512] tabular-nums">${vidRes.savedPct}%</span></div>
+                  <div class="rounded-xl bg-white p-2.5 text-center"><span class="block text-[10px] font-semibold text-[#5a7165]">Output</span><span class="block text-sm font-bold text-[#143f34] tabular-nums">${vidRes.width}×${vidRes.height} · ${vidRes.ext.toUpperCase()}</span></div>
+                </div>
+                <div class="flex flex-wrap items-center gap-3">
+                  <button type="button" data-action="mc-vid-download" class="inline-flex min-h-[42px] items-center rounded-xl bg-[#155340] px-5 text-xs font-semibold text-white">Download Compressed Video (.${vidRes.ext})</button>
+                  <span class="text-xs text-[#2c5243]">${vidRes.hasAudio ? 'Audio preserved' : 'Video track only'} · Upload to YouTube or your video host and paste the link in Guide Videos.</span>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  function renderAdminContentTab() {
+    const ad = state.admin;
+    const subTab = ad.contentSubTab || 'layout';
+    const subTabs = [
+      { id: 'layout', label: 'Clinic & Layout' },
+      { id: 'doctors', label: 'Doctors & Founders' },
+      { id: 'gallery', label: 'Photo Gallery' },
+      { id: 'faqs', label: 'FAQs' },
+      { id: 'treatments', label: `Treatments (${(state.treatments || TREATMENTS).length})` },
+      { id: 'videos', label: `Guide Videos (${(state.guideVideos || GUIDE_VIDEOS).length})` },
+      { id: 'compressor', label: 'Compress Media' },
+    ];
+    const subNavHtml = `
+      <div class="mb-5 flex max-w-full flex-nowrap gap-1.5 overflow-x-auto rounded-2xl border border-[#e3d9c3] bg-[#fbf8f0] p-1.5">
+        ${subTabs.map((st) => `
+          <button type="button" data-action="content-set-subtab" data-subtab="${st.id}" class="min-h-[38px] shrink-0 whitespace-nowrap rounded-xl px-3.5 text-xs font-semibold transition-colors sm:text-sm ${subTab === st.id ? 'bg-[#103e32] text-white' : 'text-[#4c6256] hover:bg-white'}">${st.label}</button>
+        `).join('')}
+      </div>
+    `;
+    if (subTab === 'doctors') return `<div class="mt-5 max-w-4xl">${subNavHtml}${renderAdminDoctorsSubTab()}</div>`;
+    if (subTab === 'gallery') return `<div class="mt-5 max-w-4xl">${subNavHtml}${renderAdminGallerySubTab()}</div>`;
+    if (subTab === 'faqs') return `<div class="mt-5 max-w-4xl">${subNavHtml}${renderAdminFaqsSubTab()}</div>`;
+    if (subTab === 'treatments') return `<div class="mt-5 max-w-4xl">${subNavHtml}${renderAdminTreatmentsSubTab()}</div>`;
+    if (subTab === 'videos') return `<div class="mt-5 max-w-4xl">${subNavHtml}${renderAdminGuideVideosSubTab()}</div>`;
+    if (subTab === 'compressor') return `<div class="mt-5 max-w-4xl">${subNavHtml}${renderAdminCompressorSubTab()}</div>`;
+
+    const draft = sanitizeSiteContent(ad.contentDraft || state.siteContent);
+    const editLang = ad.contentEditLang || 'gu';
+    const info = draft.clinicInfo;
+    const heroFields = [
+      { key: 'titleLine1', label: 'Headline Line 1', maxLen: 120 },
+      { key: 'titleLine2', label: 'Headline Line 2 (Accent Color)', maxLen: 120 },
+      { key: 'subtitle', label: 'Subtitle Description', multiline: true, maxLen: 320 },
+      { key: 'bookBtn', label: 'Primary Book Button', maxLen: 60 },
+      { key: 'doshaBtn', label: 'Dosha Check Link', maxLen: 60 },
+      { key: 'hoursTitle', label: 'OPD Hours Heading', maxLen: 80 },
+      { key: 'morning', label: 'Morning Timing Text', maxLen: 80 },
+      { key: 'evening', label: 'Evening Timing Text', maxLen: 80 },
+      { key: 'feeLine', label: 'Fee Label Text', maxLen: 80 },
+    ];
+    return `
+      <div class="mt-5 max-w-4xl space-y-5">
+        ${subNavHtml}
+        <div class="rounded-2xl border border-[#c7dec9] bg-[#f1faf3] p-4 sm:p-5">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h2 class="font-display text-lg font-bold text-[#143f34]">Separate Default Data &amp; Safe Backup</h2>
+              <p class="mt-1 text-xs leading-relaxed text-[#355348]">
+                Original clinic details are stored separately and are never overwritten. Currently live:
+                <strong class="text-[#103e32]">${state.hasCustomSiteOverride ? 'Custom Edited Data' : 'Original Default Data'}</strong>.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-action="content-save-backup" ${ad.contentSaving ? 'disabled' : ''} class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#155340] bg-white px-3 text-xs font-semibold text-[#155340] hover:bg-[#e7f4ea] disabled:opacity-60">Save Backup</button>
+              <button type="button" data-action="content-export-json" class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]">Download JSON</button>
+              <label class="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]">
+                Import JSON
+                <input id="content-import-json-input" type="file" accept="application/json,.json" class="sr-only" />
+              </label>
+            </div>
+          </div>
+          <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-[#d6ead9] pt-3">
+            ${ad.contentHasBackup ? `
+              <button type="button" data-action="content-restore-backup" ${ad.contentSaving ? 'disabled' : ''} class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#a95512] bg-white px-3 text-xs font-semibold text-[#8c440e] hover:bg-[#fdf5ec] disabled:opacity-60">Restore Previous Backup</button>
+            ` : ''}
+            ${ad.contentConfirmResetAll ? `
+              <span class="text-xs font-semibold text-[#8f2d14]">Auto-backup current data &amp; restore original defaults?</span>
+              <button type="button" data-action="content-do-reset-all" ${ad.contentSaving ? 'disabled' : ''} class="inline-flex min-h-[36px] items-center rounded-lg bg-[#8f2d14] px-3 text-xs font-semibold text-white hover:bg-[#70220e] disabled:opacity-60">Yes, Restore Default</button>
+              <button type="button" data-action="content-cancel-reset-all" class="inline-flex min-h-[36px] items-center rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#4f675b]">Cancel</button>
+            ` : `
+              <button type="button" data-action="content-confirm-reset-all" ${ad.contentSaving ? 'disabled' : ''} class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#e3c8c2] bg-white px-3 text-xs font-semibold text-[#8f2d14] hover:bg-[#fbece7] disabled:opacity-60">Restore Original Default (All)</button>
+            `}
+          </div>
+          ${ad.contentStatus ? `<p role="status" class="mt-2.5 text-xs font-semibold text-[#155340]">${escapeHtml(ad.contentStatus)}</p>` : ''}
+          ${ad.contentError ? `<p role="alert" class="mt-2.5 text-xs font-semibold text-[#8f2d14]">${escapeHtml(ad.contentError)}</p>` : ''}
+        </div>
+
+        <form id="admin-content-form" class="space-y-5">
+          <div class="space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#ece5d5] pb-3">
+              <div>
+                <h3 class="font-display text-lg font-bold text-[#143f34]">1. Clinic Info, OPD &amp; Social Links</h3>
+                <p class="text-xs text-[#5a7165]">Updates header, hero card, booking timings, footer &amp; mobile bar.</p>
+              </div>
+              <button type="button" data-action="content-reset-info" class="inline-flex min-h-[34px] items-center rounded-lg border border-[#d6ccb4] bg-[#fbf8f0] px-3 text-xs font-semibold text-[#4c6256] hover:bg-[#f2ebda]">Load Default</button>
+            </div>
+            <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              <label class="block text-xs font-semibold text-[#143f34] sm:col-span-2">Clinic Name
+                <input data-ci="clinicName" type="text" maxlength="100" value="${escapeHtml(info.clinicName)}" class="mt-1 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-normal" />
+              </label>
+              <label class="block text-xs font-semibold text-[#143f34]">Primary Phone (WhatsApp / Call)
+                <input data-ci="primaryPhone" type="tel" maxlength="12" value="${escapeHtml(info.primaryPhone)}" class="mt-1 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-normal tabular-nums" />
+              </label>
+              <label class="block text-xs font-semibold text-[#143f34]">Secondary Phone
+                <input data-ci="secondaryPhone" type="tel" maxlength="12" value="${escapeHtml(info.secondaryPhone)}" class="mt-1 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-normal tabular-nums" />
+              </label>
+              <label class="block text-xs font-semibold text-[#143f34] sm:col-span-2">Clinic Address
+                <textarea data-ci="addressEn" rows="2" maxlength="300" class="mt-1 w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 py-2.5 text-sm font-normal">${escapeHtml(info.addressEn)}</textarea>
+              </label>
+              <label class="block text-xs font-semibold text-[#143f34] sm:col-span-2">Google Maps Link (https://...)
+                <input data-ci="mapsUrl" type="url" maxlength="400" value="${escapeHtml(info.mapsUrl)}" class="mt-1 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-normal" />
+              </label>
+              <label class="block text-xs font-semibold text-[#143f34]">Morning Start
+                <input data-ci="morningStart" type="time" value="${escapeHtml(info.morningStart)}" class="mt-1 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-normal tabular-nums" />
+              </label>
+              <label class="block text-xs font-semibold text-[#143f34]">Morning End
+                <input data-ci="morningEnd" type="time" value="${escapeHtml(info.morningEnd)}" class="mt-1 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-normal tabular-nums" />
+              </label>
+              <label class="block text-xs font-semibold text-[#143f34]">Evening Start
+                <input data-ci="eveningStart" type="time" value="${escapeHtml(info.eveningStart)}" class="mt-1 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-normal tabular-nums" />
+              </label>
+              <label class="block text-xs font-semibold text-[#143f34]">Evening End
+                <input data-ci="eveningEnd" type="time" value="${escapeHtml(info.eveningEnd)}" class="mt-1 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-normal tabular-nums" />
+              </label>
+              <label class="block text-xs font-semibold text-[#143f34]">Instagram URL (blank to hide)
+                <input data-ci="instagramUrl" type="url" maxlength="400" value="${escapeHtml(info.instagramUrl)}" class="mt-1 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-normal" />
+              </label>
+              <label class="block text-xs font-semibold text-[#143f34]">YouTube URL (blank to hide)
+                <input data-ci="youtubeUrl" type="url" maxlength="400" value="${escapeHtml(info.youtubeUrl)}" class="mt-1 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-normal" />
+              </label>
+            </div>
+          </div>
+
+          <div class="space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#ece5d5] pb-3">
+              <div>
+                <h3 class="font-display text-lg font-bold text-[#143f34]">2. Hero Section Text</h3>
+                <p class="text-xs text-[#5a7165]">Edit Gujarati, English &amp; Hindi headlines, buttons and timing labels.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <div class="inline-flex rounded-lg border border-[#dfd5be] bg-[#fbf8f0] p-0.5">
+                  ${[{ id: 'gu', label: 'ગુજરાતી' }, { id: 'en', label: 'EN' }, { id: 'hi', label: 'हिंदी' }].map((l) => `
+                    <button type="button" data-action="content-set-lang" data-lang="${l.id}" class="min-h-[30px] rounded-md px-2.5 text-xs font-semibold ${editLang === l.id ? 'bg-[#103e32] text-white' : 'text-[#4c6256]'}">${l.label}</button>
+                  `).join('')}
+                </div>
+                <button type="button" data-action="content-reset-hero" class="inline-flex min-h-[34px] items-center rounded-lg border border-[#d6ccb4] bg-[#fbf8f0] px-3 text-xs font-semibold text-[#4c6256] hover:bg-[#f2ebda]">Load Default</button>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+              ${heroFields.map((f) => `
+                <label class="block text-xs font-semibold text-[#143f34] ${f.multiline ? 'sm:col-span-2' : ''}">${f.label} (${editLang.toUpperCase()})
+                  ${f.multiline
+                    ? `<textarea data-hero="${f.key}" rows="2" maxlength="${f.maxLen}" class="mt-1 w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 py-2.5 text-sm font-normal">${escapeHtml(draft.hero[f.key][editLang])}</textarea>`
+                    : `<input data-hero="${f.key}" type="text" maxlength="${f.maxLen}" value="${escapeHtml(draft.hero[f.key][editLang])}" class="mt-1 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-normal" />`}
+                </label>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#ece5d5] pb-3">
+              <div>
+                <h3 class="font-display text-lg font-bold text-[#143f34]">3. Page Sections Order &amp; Visibility</h3>
+                <p class="text-xs text-[#5a7165]">Hide/show sections or move them up and down. Footer stays anchored at the bottom.</p>
+              </div>
+              <button type="button" data-action="content-reset-sections" class="inline-flex min-h-[34px] items-center rounded-lg border border-[#d6ccb4] bg-[#fbf8f0] px-3 text-xs font-semibold text-[#4c6256] hover:bg-[#f2ebda]">Load Default</button>
+            </div>
+            <div class="space-y-2">
+              ${draft.sections.map((sec, idx) => {
+                const lbl = SECTION_LABELS[sec.id] || { en: sec.id, gu: sec.id };
+                return `
+                  <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 ${sec.visible ? 'border-[#d2ddd5] bg-[#fbfdf9]' : 'border-[#e5c2b9] bg-[#fdf5f3] opacity-80'}">
+                    <div class="min-w-0">
+                      <p class="text-sm font-bold text-[#143f34]">${idx + 1}. ${escapeHtml(lbl.en)}</p>
+                      <p class="text-xs text-[#5a7165]">${escapeHtml(lbl.gu)}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" data-action="content-move-sec" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#cfc6b2] bg-white text-xs font-bold text-[#143f34] disabled:opacity-40">↑</button>
+                      <button type="button" data-action="content-move-sec" data-idx="${idx}" data-dir="1" ${idx === draft.sections.length - 1 ? 'disabled' : ''} class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#cfc6b2] bg-white text-xs font-bold text-[#143f34] disabled:opacity-40">↓</button>
+                      <button type="button" data-action="content-toggle-sec" data-id="${sec.id}" class="inline-flex min-h-[32px] items-center rounded-lg px-2.5 text-xs font-semibold ${sec.visible ? 'bg-[#155340] text-white' : 'bg-[#8f2d14] text-white'}">${sec.visible ? 'Visible' : 'Hidden'}</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="submit" ${ad.contentSaving ? 'disabled' : ''} class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-6 text-sm font-semibold text-white hover:bg-[#103e32] disabled:opacity-60">
+              ${ICONS.checkWhite} ${ad.contentSaving ? 'Saving...' : 'Save Website Content'}
+            </button>
+            <span class="text-xs text-[#5a7165]">Changes go live immediately across the public site. Original defaults stay untouched.</span>
+          </div>
+        </form>
+      </div>
+    `;
+  }
+
   function render() {
     const root = document.getElementById('app');
     if (!root) return;
+    const effConfig = getEffectiveConfig();
     if (isAdminRoute()) {
       document.documentElement.dataset.festival = 'default';
       applyCustomFestivalCssVars(null);
       document.title = 'Admin Panel — Sunshine Ayurveda Clinic';
-      window.DhanvantariBot?.syncContext(state.lang, state.config);
+      window.DhanvantariBot?.syncContext(state.lang, effConfig);
       root.innerHTML = renderAdminPortal();
       bindDynamicListeners();
       return;
     }
-    const activeFestivalTheme = state.config.festivalTheme || 'default';
-    const motifThemeId = getMotifThemeId(state.config);
+    const activeFestivalTheme = effConfig.festivalTheme || 'default';
+    const motifThemeId = getMotifThemeId(effConfig);
     const showFestElements =
-      activeFestivalTheme !== 'default' && state.config.festivalElements !== false;
+      activeFestivalTheme !== 'default' && effConfig.festivalElements !== false;
     document.documentElement.dataset.festival = activeFestivalTheme;
     applyCustomFestivalCssVars(
       activeFestivalTheme === 'custom'
-        ? state.config.customTheme || DEFAULT_CUSTOM_THEME
+        ? effConfig.customTheme || DEFAULT_CUSTOM_THEME
         : null
     );
     document.title = 'Sunshine Ayurveda Clinic — Ayurvedic Care in Surat';
     document.documentElement.lang = state.lang;
+
+    const visibleSections = (state.siteContent.sections || DEFAULT_SECTIONS).filter((s) => s.visible);
+    const dividerAfter = new Set(['team', 'treatments', 'nadi']);
+    const sectionHtmlMap = {
+      team: renderTeam,
+      treatments: renderTreatments,
+      booking: renderBooking,
+      nadi: renderPulse,
+      wellness: renderWellness,
+      reviews: renderReviewsShowcase,
+      gallery: renderGallerySection,
+      faq: renderFaqSection,
+    };
+    const bodyHtml = visibleSections
+      .map((sec, idx) => {
+        const fn = sectionHtmlMap[sec.id];
+        if (!fn) return '';
+        const div =
+          showFestElements && dividerAfter.has(sec.id) && idx < visibleSections.length - 1
+            ? renderFestivalSectionDivider(motifThemeId)
+            : '';
+        return fn() + div;
+      })
+      .join('');
+
     root.innerHTML =
       (showFestElements ? renderFestivalAmbientLayer(motifThemeId) : '') +
       renderHeaderHero() +
-      renderTeam() +
-      (showFestElements ? renderFestivalSectionDivider(motifThemeId) : '') +
-      renderTreatments() +
-      (showFestElements ? renderFestivalSectionDivider(motifThemeId) : '') +
-      renderBooking() +
-      renderPulse() +
-      (showFestElements ? renderFestivalSectionDivider(motifThemeId) : '') +
-      renderWellness() +
-      renderReviewsShowcase() +
-      renderGalleryFaqFooter() +
+      bodyHtml +
+      renderFooterSection() +
       renderModals();
 
     bindDynamicListeners();
     syncPopupBackHistory();
-    window.DhanvantariBot?.syncContext(state.lang, state.config);
+    window.DhanvantariBot?.syncContext(state.lang, effConfig);
   }
 
   function bindDynamicListeners() {
@@ -2848,6 +3922,618 @@
       });
     }
 
+    const adminContentForm = document.getElementById('admin-content-form');
+    if (adminContentForm) {
+      adminContentForm.querySelectorAll('[data-ci]').forEach((el) => {
+        el.addEventListener('input', (e) => {
+          const key = e.target.getAttribute('data-ci');
+          if (!state.admin.contentDraft) state.admin.contentDraft = sanitizeSiteContent(state.siteContent);
+          state.admin.contentDraft.clinicInfo[key] = e.target.value;
+        });
+      });
+      adminContentForm.querySelectorAll('[data-hero]').forEach((el) => {
+        el.addEventListener('input', (e) => {
+          const key = e.target.getAttribute('data-hero');
+          const langKey = state.admin.contentEditLang || 'gu';
+          if (!state.admin.contentDraft) state.admin.contentDraft = sanitizeSiteContent(state.siteContent);
+          state.admin.contentDraft.hero[key][langKey] = e.target.value;
+        });
+      });
+      adminContentForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fb = window.SunshineFirebase;
+        if (!fb) return;
+        state.admin.contentSaving = true;
+        state.admin.contentError = '';
+        state.admin.contentStatus = '';
+        render();
+        try {
+          const saved = await fb.saveSiteContentAdmin(state.admin.contentDraft || state.siteContent);
+          state.siteContent = saved;
+          state.hasCustomSiteOverride = true;
+          state.admin.contentDraft = sanitizeSiteContent(saved);
+          state.admin.contentStatus = 'Website content saved & published live!';
+        } catch (err) {
+          console.error(err);
+          state.admin.contentError = 'Failed to save website content. Check admin access and try again.';
+        } finally {
+          state.admin.contentSaving = false;
+          render();
+        }
+      });
+    }
+
+    const contentImportInput = document.getElementById('content-import-json-input');
+    if (contentImportInput) {
+      contentImportInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            state.admin.contentDraft = sanitizeSiteContent(parsed);
+            state.admin.contentError = '';
+            state.admin.contentStatus = 'Backup JSON loaded into editor. Click "Save Website Content" to publish.';
+          } catch {
+            state.admin.contentError = 'Invalid JSON backup file.';
+          }
+          render();
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+    }
+
+    // --- Phase 2: Doctors Form & Import ---
+    const adminDoctorsForm = document.getElementById('admin-doctors-form');
+    if (adminDoctorsForm) {
+      const ensureDraft = () => {
+        if (!state.admin.doctorsDraft) state.admin.doctorsDraft = sanitizeTeamContent(state.teamContent, false);
+        return state.admin.doctorsDraft;
+      };
+      adminDoctorsForm.querySelectorAll('[data-founder]').forEach((el) => {
+        el.addEventListener('input', (e) => {
+          const i = Number(e.target.getAttribute('data-founder'));
+          ensureDraft().founders[i] = e.target.value;
+        });
+      });
+      adminDoctorsForm.querySelectorAll('[data-doc-field]').forEach((el) => {
+        el.addEventListener('input', (e) => {
+          const i = Number(e.target.getAttribute('data-doc-idx'));
+          const f = e.target.getAttribute('data-doc-field');
+          const d = ensureDraft();
+          if (d.doctors[i]) d.doctors[i][f] = e.target.value;
+        });
+      });
+      adminDoctorsForm.querySelectorAll('[data-doc-loc]').forEach((el) => {
+        el.addEventListener('input', (e) => {
+          const i = Number(e.target.getAttribute('data-doc-idx'));
+          const f = e.target.getAttribute('data-doc-loc');
+          const l = state.admin.doctorsEditLang || 'gu';
+          const d = ensureDraft();
+          if (d.doctors[i]) {
+            if (!d.doctors[i][f]) d.doctors[i][f] = { gu: '', en: '', hi: '' };
+            d.doctors[i][f][l] = e.target.value;
+          }
+        });
+      });
+      adminDoctorsForm.querySelectorAll('[data-doc-photo-file]').forEach((el) => {
+        el.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          const i = Number(e.target.getAttribute('data-doc-photo-file'));
+          if (!file) return;
+          try {
+            const res = await compressPhotoWithStats(file, 640, 140000);
+            const d = ensureDraft();
+            if (d.doctors[i]) {
+              d.doctors[i].teamPhoto = res.dataUrl;
+              d.doctors[i].cardPhoto = res.dataUrl;
+            }
+            const fmt = res.mimeType === 'image/webp' ? 'WebP' : 'JPEG';
+            state.admin.doctorsStatus = `Portrait compressed (${fmt}): ${formatSavingsLabel(res.originalBytes, res.compressedBytes)}. Click "Save Doctors & Founders" to publish.`;
+            state.admin.doctorsError = '';
+          } catch {
+            state.admin.doctorsError = 'Could not process image. Use a JPG/PNG/WebP under 5MB.';
+          }
+          render();
+        });
+      });
+      adminDoctorsForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fb = window.SunshineFirebase;
+        if (!fb) return;
+        state.admin.doctorsSaving = true;
+        state.admin.doctorsError = '';
+        state.admin.doctorsStatus = '';
+        render();
+        try {
+          const saved = await fb.saveTeamContentAdmin(ensureDraft());
+          state.teamContent = saved;
+          state.hasCustomTeamOverride = true;
+          state.admin.doctorsDraft = sanitizeTeamContent(saved, false);
+          state.admin.doctorsStatus = 'Doctors & Founders saved & published live!';
+        } catch (err) {
+          console.error(err);
+          state.admin.doctorsError = 'Failed to save doctors data. Check admin access and try again.';
+        } finally {
+          state.admin.doctorsSaving = false;
+          render();
+        }
+      });
+    }
+
+    const doctorsImportInput = document.getElementById('doctors-import-json-input');
+    if (doctorsImportInput) {
+      doctorsImportInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            state.admin.doctorsDraft = sanitizeTeamContent(JSON.parse(String(reader.result || '{}')), false);
+            state.admin.doctorsError = '';
+            state.admin.doctorsStatus = 'Backup JSON loaded. Click "Save Doctors & Founders" to publish.';
+          } catch {
+            state.admin.doctorsError = 'Invalid JSON backup file.';
+          }
+          render();
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+    }
+
+    // --- Phase 2: Gallery Inputs, Upload, Form & Import ---
+    const galNewTitle = document.getElementById('gal-new-title');
+    if (galNewTitle) galNewTitle.addEventListener('input', (e) => { state.admin.galleryNewTitle = e.target.value; });
+    const galNewCaption = document.getElementById('gal-new-caption');
+    if (galNewCaption) galNewCaption.addEventListener('input', (e) => { state.admin.galleryNewCaption = e.target.value; });
+    const galNewUrl = document.getElementById('gal-new-url');
+    if (galNewUrl) galNewUrl.addEventListener('input', (e) => { state.admin.galleryNewUrl = e.target.value; });
+
+    const galUploadFile = document.getElementById('gal-new-upload-file');
+    if (galUploadFile) {
+      galUploadFile.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        const fb = window.SunshineFirebase;
+        if (!file || !fb) return;
+        state.admin.gallerySaving = true;
+        state.admin.galleryError = '';
+        state.admin.galleryStatus = '';
+        render();
+        try {
+          const res = await compressPhotoWithStats(file, 900, 220000);
+          const title = (state.admin.galleryNewTitle || file.name.replace(/\.[^.]+$/, '') || 'Clinic Photo').trim().slice(0, 120);
+          const caption = (state.admin.galleryNewCaption || '').trim().slice(0, 240);
+          const saved = await fb.saveGalleryItemAdmin({
+            id: `g_${Date.now()}`,
+            title,
+            caption,
+            src: res.dataUrl,
+            addedAt: Date.now(),
+            aspectClass: 'aspect-[4/5]',
+            objectPositionClass: 'object-center',
+          });
+          state.customGalleryItems = [saved, ...state.customGalleryItems];
+          const draft = sanitizeGallerySettings(state.admin.galleryDraft || state.gallerySettings);
+          draft.order = [saved.id, ...draft.order.filter((id) => id !== saved.id)];
+          const savedSettings = await fb.saveGallerySettingsAdmin(draft);
+          state.gallerySettings = savedSettings;
+          state.hasCustomGalleryOverride = true;
+          state.admin.galleryDraft = sanitizeGallerySettings(savedSettings);
+          state.admin.galleryNewTitle = '';
+          state.admin.galleryNewCaption = '';
+          const fmt = res.mimeType === 'image/webp' ? 'WebP' : 'JPEG';
+          state.admin.galleryStatus = `Photo live in gallery! Compressed (${fmt}): ${formatSavingsLabel(res.originalBytes, res.compressedBytes)}`;
+        } catch (err) {
+          console.error(err);
+          state.admin.galleryError = 'Upload failed. Please use a JPG/PNG/WebP image under 5MB.';
+        } finally {
+          state.admin.gallerySaving = false;
+          render();
+        }
+      });
+    }
+
+    const adminGalleryForm = document.getElementById('admin-gallery-form');
+    if (adminGalleryForm) {
+      adminGalleryForm.querySelectorAll('[data-gal-id]').forEach((el) => {
+        el.addEventListener('input', (e) => {
+          const id = e.target.getAttribute('data-gal-id');
+          const field = e.target.getAttribute('data-gal-field');
+          const isDef = e.target.getAttribute('data-gal-default') === '1';
+          if (isDef) {
+            const draft = sanitizeGallerySettings(state.admin.galleryDraft || state.gallerySettings);
+            if (!draft.overrides[id]) {
+              const base = INITIAL_GALLERY.find((p) => p.id === id);
+              draft.overrides[id] = { title: base ? base.title : '', caption: base ? base.caption : '' };
+            }
+            draft.overrides[id][field] = e.target.value;
+            state.admin.galleryDraft = draft;
+          } else {
+            if (!state.admin.galleryCustomEdits) state.admin.galleryCustomEdits = {};
+            const base = state.customGalleryItems.find((c) => c.id === id);
+            if (!state.admin.galleryCustomEdits[id]) {
+              state.admin.galleryCustomEdits[id] = { title: base ? base.title : '', caption: base ? base.caption : '' };
+            }
+            state.admin.galleryCustomEdits[id][field] = e.target.value;
+          }
+        });
+      });
+      adminGalleryForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fb = window.SunshineFirebase;
+        if (!fb) return;
+        state.admin.gallerySaving = true;
+        state.admin.galleryError = '';
+        state.admin.galleryStatus = '';
+        render();
+        try {
+          const edits = state.admin.galleryCustomEdits || {};
+          for (const [id, ed] of Object.entries(edits)) {
+            const item = state.customGalleryItems.find((c) => c.id === id);
+            if (!item) continue;
+            const updated = await fb.saveGalleryItemAdmin({ ...item, title: ed.title, caption: ed.caption });
+            state.customGalleryItems = state.customGalleryItems.map((c) => (c.id === id ? updated : c));
+          }
+          state.admin.galleryCustomEdits = {};
+          const saved = await fb.saveGallerySettingsAdmin(state.admin.galleryDraft || state.gallerySettings);
+          state.gallerySettings = saved;
+          state.hasCustomGalleryOverride = true;
+          state.admin.galleryDraft = sanitizeGallerySettings(saved);
+          state.admin.galleryStatus = 'Gallery order & labels saved live!';
+        } catch (err) {
+          console.error(err);
+          state.admin.galleryError = 'Failed to save gallery settings.';
+        } finally {
+          state.admin.gallerySaving = false;
+          render();
+        }
+      });
+    }
+
+    const galleryImportInput = document.getElementById('gallery-import-json-input');
+    if (galleryImportInput) {
+      galleryImportInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            state.admin.galleryDraft = sanitizeGallerySettings(JSON.parse(String(reader.result || '{}')));
+            state.admin.galleryError = '';
+            state.admin.galleryStatus = 'Gallery settings JSON loaded. Click "Save Gallery Order & Labels" to publish.';
+          } catch {
+            state.admin.galleryError = 'Invalid JSON backup file.';
+          }
+          render();
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+    }
+
+    // --- Phase 2: FAQs Form & Import ---
+    const adminFaqsForm = document.getElementById('admin-faqs-form');
+    if (adminFaqsForm) {
+      const ensureDraft = () => {
+        if (!state.admin.faqsDraft) state.admin.faqsDraft = sanitizeFaqs(state.faqs);
+        return state.admin.faqsDraft;
+      };
+      adminFaqsForm.querySelectorAll('[data-faq-field]').forEach((el) => {
+        el.addEventListener('input', (e) => {
+          const idx = Number(e.target.getAttribute('data-faq-idx'));
+          const f = e.target.getAttribute('data-faq-field');
+          const l = state.admin.faqsEditLang || 'gu';
+          const items = ensureDraft();
+          if (items[idx]) items[idx][f][l] = e.target.value;
+        });
+      });
+      adminFaqsForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fb = window.SunshineFirebase;
+        if (!fb) return;
+        state.admin.faqsSaving = true;
+        state.admin.faqsError = '';
+        state.admin.faqsStatus = '';
+        render();
+        try {
+          const saved = await fb.saveFaqsAdmin(ensureDraft());
+          state.faqs = saved;
+          state.hasCustomFaqsOverride = true;
+          state.admin.faqsDraft = sanitizeFaqs(saved);
+          state.admin.faqsStatus = 'FAQs saved & published live!';
+        } catch (err) {
+          console.error(err);
+          state.admin.faqsError = 'Failed to save FAQs. Check admin access and try again.';
+        } finally {
+          state.admin.faqsSaving = false;
+          render();
+        }
+      });
+    }
+
+    const faqsImportInput = document.getElementById('faqs-import-json-input');
+    if (faqsImportInput) {
+      faqsImportInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            state.admin.faqsDraft = sanitizeFaqs(JSON.parse(String(reader.result || '[]')));
+            state.admin.faqsError = '';
+            state.admin.faqsStatus = 'FAQs JSON loaded. Click "Save FAQs" to publish.';
+          } catch {
+            state.admin.faqsError = 'Invalid JSON backup file.';
+          }
+          render();
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+    }
+
+    // --- Phase 3: Treatments Form, Upload & Import ---
+    const adminTrForm = document.getElementById('admin-treatments-form');
+    if (adminTrForm) {
+      const ensureTrDraft = () => {
+        if (!state.admin.treatmentsDraft) state.admin.treatmentsDraft = sanitizeTreatments(state.treatments, false);
+        return state.admin.treatmentsDraft;
+      };
+      adminTrForm.querySelectorAll('[data-tr-field]').forEach((el) => {
+        const evtName = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evtName, (e) => {
+          const idx = Number(e.target.getAttribute('data-tr-idx'));
+          const f = e.target.getAttribute('data-tr-field');
+          const l = state.admin.treatmentsEditLang || 'gu';
+          const items = ensureTrDraft();
+          const it = items[idx];
+          if (!it) return;
+          if (f === 'title' || f === 'shortDesc' || f === 'doshaNote' || f === 'durationNote') it[f][l] = e.target.value;
+          else if (f === 'category') it.category = e.target.value;
+          else if (f === 'isCoreCard') it.isCoreCard = e.target.value === 'card';
+          else if (f === 'image') it.image = e.target.value;
+          else if (f === 'spriteIndex') it.spriteIndex = Number(e.target.value);
+          else if (f === 'symptoms') it.symptoms = _p3LinesToLocArray(it.symptoms, e.target.value, l);
+          else if (f === 'careApproach') it.careApproach = _p3LinesToLocArray(it.careApproach, e.target.value, l);
+          else if (f === 'prefer') it.dietTips.prefer = _p3LinesToLocArray(it.dietTips.prefer, e.target.value, l);
+          else if (f === 'avoid') it.dietTips.avoid = _p3LinesToLocArray(it.dietTips.avoid, e.target.value, l);
+        });
+      });
+      adminTrForm.querySelectorAll('[data-tr-upload-idx]').forEach((el) => {
+        el.addEventListener('change', async (e) => {
+          const idx = Number(e.target.getAttribute('data-tr-upload-idx'));
+          const file = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (!file) return;
+          try {
+            const res = await compressPhotoWithStats(file, 480, 65000);
+            const items = ensureTrDraft();
+            if (items[idx]) {
+              items[idx].image = res.dataUrl;
+              const fmt = res.mimeType === 'image/webp' ? 'WebP' : 'JPEG';
+              state.admin.treatmentsStatus = `Image compressed (${fmt}): ${formatSavingsLabel(res.originalBytes, res.compressedBytes)}. Click "Save Treatments" to publish.`;
+              state.admin.treatmentsError = '';
+            }
+          } catch {
+            state.admin.treatmentsError = 'Could not process image. Use a smaller JPG, PNG, or WebP.';
+          }
+          render();
+        });
+      });
+      adminTrForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fb = window.SunshineFirebase;
+        if (!fb) return;
+        const forCheck = sanitizeTreatments(ensureTrDraft(), true);
+        if (JSON.stringify({ items: forCheck }).length > 850000) {
+          state.admin.treatmentsError = 'Total Treatments data exceeds Firestore limit. Use smaller images or HTTPS URLs.';
+          render();
+          return;
+        }
+        state.admin.treatmentsSaving = true;
+        state.admin.treatmentsError = '';
+        state.admin.treatmentsStatus = '';
+        render();
+        try {
+          const saved = await fb.saveTreatmentsAdmin(ensureTrDraft());
+          state.treatments = saved;
+          state.hasCustomTreatmentsOverride = true;
+          state.admin.treatmentsDraft = sanitizeTreatments(saved, false);
+          state.admin.treatmentsStatus = 'Treatments saved & published live!';
+        } catch (err) {
+          console.error(err);
+          state.admin.treatmentsError = 'Failed to save Treatments. Check admin access and try again.';
+        } finally {
+          state.admin.treatmentsSaving = false;
+          render();
+        }
+      });
+    }
+
+    const trImportInput = document.getElementById('treatments-import-json-input');
+    if (trImportInput) {
+      trImportInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            state.admin.treatmentsDraft = sanitizeTreatments(JSON.parse(String(reader.result || '[]')), false);
+            state.admin.treatmentsError = '';
+            state.admin.treatmentsStatus = 'Treatments JSON loaded. Click "Save Treatments" to publish.';
+          } catch {
+            state.admin.treatmentsError = 'Invalid JSON backup file.';
+          }
+          render();
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+    }
+
+    // --- Phase 3: Guide Videos Form, Upload & Import ---
+    const adminVidForm = document.getElementById('admin-videos-form');
+    if (adminVidForm) {
+      const ensureVidDraft = () => {
+        if (!state.admin.videosDraft) state.admin.videosDraft = sanitizeGuideVideos(state.guideVideos, false);
+        return state.admin.videosDraft;
+      };
+      adminVidForm.querySelectorAll('[data-vid-field]').forEach((el) => {
+        const evtName = el.tagName === 'SELECT' ? 'change' : 'input';
+        el.addEventListener(evtName, (e) => {
+          const idx = Number(e.target.getAttribute('data-vid-idx'));
+          const f = e.target.getAttribute('data-vid-field');
+          const l = state.admin.videosEditLang || 'gu';
+          const items = ensureVidDraft();
+          const it = items[idx];
+          if (!it) return;
+          if (f === 'title' || f === 'summary') it[f][l] = e.target.value;
+          else it[f] = e.target.value;
+        });
+      });
+      adminVidForm.querySelectorAll('[data-vid-upload-idx]').forEach((el) => {
+        el.addEventListener('change', async (e) => {
+          const idx = Number(e.target.getAttribute('data-vid-upload-idx'));
+          const file = e.target.files && e.target.files[0];
+          e.target.value = '';
+          if (!file) return;
+          try {
+            const res = await compressPhotoWithStats(file, 480, 60000);
+            const items = ensureVidDraft();
+            if (items[idx]) {
+              items[idx].poster = res.dataUrl;
+              const fmt = res.mimeType === 'image/webp' ? 'WebP' : 'JPEG';
+              state.admin.videosStatus = `Poster compressed (${fmt}): ${formatSavingsLabel(res.originalBytes, res.compressedBytes)}. Click "Save Guide Videos" to publish.`;
+              state.admin.videosError = '';
+            }
+          } catch {
+            state.admin.videosError = 'Could not process poster image. Use a smaller JPG, PNG, or WebP.';
+          }
+          render();
+        });
+      });
+
+      adminVidForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fb = window.SunshineFirebase;
+        if (!fb) return;
+        const forCheck = sanitizeGuideVideos(ensureVidDraft(), true);
+        if (JSON.stringify({ items: forCheck }).length > 850000) {
+          state.admin.videosError = 'Total Guide Videos data exceeds Firestore limit. Use smaller posters or URLs.';
+          render();
+          return;
+        }
+        state.admin.videosSaving = true;
+        state.admin.videosError = '';
+        state.admin.videosStatus = '';
+        render();
+        try {
+          const saved = await fb.saveGuideVideosAdmin(ensureVidDraft());
+          state.guideVideos = saved;
+          state.hasCustomGuideVideosOverride = true;
+          state.admin.videosDraft = sanitizeGuideVideos(saved, false);
+          state.admin.videosStatus = 'Guide Videos saved & published live!';
+        } catch (err) {
+          console.error(err);
+          state.admin.videosError = 'Failed to save Guide Videos. Check admin access and try again.';
+        } finally {
+          state.admin.videosSaving = false;
+          render();
+        }
+      });
+    }
+
+    const vidImportInput = document.getElementById('videos-import-json-input');
+    if (vidImportInput) {
+      vidImportInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            state.admin.videosDraft = sanitizeGuideVideos(JSON.parse(String(reader.result || '[]')), false);
+            state.admin.videosError = '';
+            state.admin.videosStatus = 'Guide Videos JSON loaded. Click "Save Guide Videos" to publish.';
+          } catch {
+            state.admin.videosError = 'Invalid JSON backup file.';
+          }
+          render();
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+    }
+
+    // --- Media Compressor Input Listeners ---
+    const mcImgInput = document.getElementById('mc-img-input');
+    if (mcImgInput) {
+      mcImgInput.addEventListener('change', async (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        if (!/^image\/(jpeg|jpg|png|webp)$/i.test(file.type)) {
+          state.admin.mcImgError = 'Please choose a JPG, PNG, or WebP image.';
+          render();
+          return;
+        }
+        state.admin.mcImgFile = file;
+        state.admin.mcImgBusy = true;
+        state.admin.mcImgError = '';
+        render();
+        try {
+          state.admin.mcImgResult = await compressImageAdvanced(file, {
+            maxWidth: Number(state.admin.mcImgMaxWidth) || 960,
+            quality: (Number(state.admin.mcImgQuality) || 74) / 100,
+            format: state.admin.mcImgFormat || 'image/webp',
+          });
+        } catch {
+          state.admin.mcImgResult = null;
+          state.admin.mcImgError = 'Could not compress this image.';
+        } finally {
+          state.admin.mcImgBusy = false;
+          render();
+        }
+      });
+    }
+    const mcImgQuality = document.getElementById('mc-img-quality');
+    if (mcImgQuality) {
+      mcImgQuality.addEventListener('input', (e) => {
+        const val = Number(e.target.value);
+        state.admin.mcImgQuality = val;
+        const lbl = document.getElementById('mc-img-quality-label');
+        if (lbl) lbl.textContent = `${val}%`;
+      });
+    }
+    const mcImgWidth = document.getElementById('mc-img-width');
+    if (mcImgWidth) mcImgWidth.addEventListener('change', (e) => { state.admin.mcImgMaxWidth = Number(e.target.value); });
+    const mcImgFormat = document.getElementById('mc-img-format');
+    if (mcImgFormat) mcImgFormat.addEventListener('change', (e) => { state.admin.mcImgFormat = e.target.value; });
+    const mcVidInput = document.getElementById('mc-vid-input');
+    if (mcVidInput) {
+      mcVidInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        if (!String(file.type || '').startsWith('video/')) {
+          state.admin.mcVidError = 'Please choose a valid video file (MP4, MOV, or WebM).';
+          render();
+          return;
+        }
+        if (state.admin.mcVidResult && state.admin.mcVidResult.objectUrl) {
+          URL.revokeObjectURL(state.admin.mcVidResult.objectUrl);
+        }
+        state.admin.mcVidFile = file;
+        state.admin.mcVidResult = null;
+        state.admin.mcPosterResult = null;
+        state.admin.mcVidError = '';
+        state.admin.mcVidProgress = 0;
+        render();
+      });
+    }
+
     const adminSettingsForm = document.getElementById('admin-settings-form');
     if (adminSettingsForm) {
       const readAdminDraftCustom = () => {
@@ -2896,7 +4582,10 @@
               heroImageDataUrl: extracted.heroImageDataUrl,
               useHeroImage: true,
             });
-            state.admin.refImgMsg = 'Colors & hero background extracted! Click "Save Changes" to publish.';
+            const savedMsg = extracted.heroImageDataUrl
+              ? ` (${formatSavingsLabel(file.size, getDataUrlByteSize(extracted.heroImageDataUrl))})`
+              : '';
+            state.admin.refImgMsg = `Colors & compressed hero background extracted${savedMsg}! Click "Save Changes" to publish.`;
           } catch {
             state.admin.refImgMsg = 'Could not process this image. Please try another photo or screenshot.';
           }
@@ -3049,7 +4738,7 @@
           return;
         }
         state.bookingError = '';
-        const matched = DOCTORS.find((d) => d.id === state.form.doctorId);
+        const matched = (state.teamContent?.doctors || DOCTORS).find((d) => d.id === state.form.doctorId) || DOCTORS.find((d) => d.id === state.form.doctorId);
         const now = Date.now();
         const rand = Math.floor(1000 + Math.random() * 9000);
         const rec = {
@@ -3102,9 +4791,12 @@
     const guideVideo = document.getElementById('guide-video');
     if (guideVideo) {
       guideVideo.addEventListener('error', () => {
-        const cur = GUIDE_VIDEOS[state.guideIndex];
-        state.videoErrors[cur.id] = true;
-        render();
+        const videos = Array.isArray(state.guideVideos) ? state.guideVideos : GUIDE_VIDEOS;
+        const cur = videos[videos.length ? state.guideIndex % videos.length : 0];
+        if (cur) {
+          state.videoErrors[cur.id] = true;
+          render();
+        }
       });
     }
 
@@ -3211,7 +4903,10 @@
               heroImageDataUrl: extracted.heroImageDataUrl,
               useHeroImage: true,
             });
-            state.studioRefImgMsg = 'Colors extracted! Click "Save Changes".';
+            const savedMsg = extracted.heroImageDataUrl
+              ? ` (${formatSavingsLabel(file.size, getDataUrlByteSize(extracted.heroImageDataUrl))})`
+              : '';
+            state.studioRefImgMsg = `Colors & compressed image extracted${savedMsg}! Click "Save Changes".`;
           } catch {
             state.studioRefImgMsg = 'Could not process this image.';
           }
@@ -3383,8 +5078,1061 @@
         break;
       case 'admin-set-tab':
         state.admin.tab = target.getAttribute('data-tab');
+        if (state.admin.tab === 'content') {
+          state.admin.contentDraft = sanitizeSiteContent(state.siteContent);
+          state.admin.contentStatus = '';
+          state.admin.contentError = '';
+          state.admin.contentConfirmResetAll = false;
+          state.admin.doctorsDraft = sanitizeTeamContent(state.teamContent, false);
+          state.admin.doctorsStatus = '';
+          state.admin.doctorsError = '';
+          state.admin.doctorsConfirmResetAll = false;
+          state.admin.galleryDraft = sanitizeGallerySettings(state.gallerySettings);
+          state.admin.galleryCustomEdits = {};
+          state.admin.galleryStatus = '';
+          state.admin.galleryError = '';
+          state.admin.galleryConfirmResetAll = false;
+          state.admin.faqsDraft = sanitizeFaqs(state.faqs);
+          state.admin.faqsStatus = '';
+          state.admin.faqsError = '';
+          state.admin.faqsConfirmResetAll = false;
+          state.admin.treatmentsDraft = sanitizeTreatments(state.treatments, false);
+          state.admin.treatmentsStatus = '';
+          state.admin.treatmentsError = '';
+          state.admin.treatmentsConfirmResetAll = false;
+          state.admin.videosDraft = sanitizeGuideVideos(state.guideVideos, false);
+          state.admin.videosStatus = '';
+          state.admin.videosError = '';
+          state.admin.videosConfirmResetAll = false;
+        }
         render();
         break;
+      case 'content-set-subtab':
+        state.admin.contentSubTab = target.getAttribute('data-subtab') || 'layout';
+        render();
+        break;
+      case 'content-set-lang':
+        state.admin.contentEditLang = target.getAttribute('data-lang') || 'gu';
+        render();
+        break;
+      case 'content-reset-info':
+        state.admin.contentDraft = { ...sanitizeSiteContent(state.admin.contentDraft), clinicInfo: cloneDefaultSiteInfo() };
+        state.admin.contentStatus = 'Original default clinic info loaded. Click "Save Website Content" to publish.';
+        state.admin.contentError = '';
+        render();
+        break;
+      case 'content-reset-hero':
+        state.admin.contentDraft = { ...sanitizeSiteContent(state.admin.contentDraft), hero: cloneDefaultHeroContent() };
+        state.admin.contentStatus = 'Original default hero text loaded. Click "Save Website Content" to publish.';
+        state.admin.contentError = '';
+        render();
+        break;
+      case 'content-reset-sections':
+        state.admin.contentDraft = { ...sanitizeSiteContent(state.admin.contentDraft), sections: cloneDefaultSections() };
+        state.admin.contentStatus = 'Original default section order & visibility loaded. Click "Save Website Content" to publish.';
+        state.admin.contentError = '';
+        render();
+        break;
+      case 'content-move-sec': {
+        const idx = Number(target.getAttribute('data-idx'));
+        const dir = Number(target.getAttribute('data-dir'));
+        const draft = sanitizeSiteContent(state.admin.contentDraft || state.siteContent);
+        const nextIdx = idx + dir;
+        if (nextIdx >= 0 && nextIdx < draft.sections.length) {
+          const tmp = draft.sections[idx];
+          draft.sections[idx] = draft.sections[nextIdx];
+          draft.sections[nextIdx] = tmp;
+          state.admin.contentDraft = draft;
+          render();
+        }
+        break;
+      }
+      case 'content-toggle-sec': {
+        const id = target.getAttribute('data-id');
+        const draft = sanitizeSiteContent(state.admin.contentDraft || state.siteContent);
+        draft.sections = draft.sections.map((s) => (s.id === id ? { ...s, visible: !s.visible } : s));
+        state.admin.contentDraft = draft;
+        render();
+        break;
+      }
+      case 'content-save-backup': {
+        const fb = window.SunshineFirebase;
+        if (!fb) break;
+        state.admin.contentSaving = true;
+        state.admin.contentError = '';
+        render();
+        try {
+          await fb.saveSiteContentBackupAdmin(state.admin.contentDraft || state.siteContent);
+          state.admin.contentHasBackup = true;
+          state.admin.contentStatus = 'Backup snapshot saved safely.';
+        } catch {
+          state.admin.contentError = 'Failed to save backup snapshot.';
+        } finally {
+          state.admin.contentSaving = false;
+          render();
+        }
+        break;
+      }
+      case 'content-restore-backup': {
+        const fb = window.SunshineFirebase;
+        if (!fb) break;
+        state.admin.contentSaving = true;
+        state.admin.contentError = '';
+        render();
+        try {
+          const bak = await fb.fetchSiteContentBackup();
+          if (bak) {
+            state.admin.contentDraft = sanitizeSiteContent(bak);
+            state.admin.contentStatus = 'Previous backup loaded into editor. Click "Save Website Content" to publish.';
+          } else {
+            state.admin.contentHasBackup = false;
+            state.admin.contentError = 'No backup snapshot found.';
+          }
+        } catch {
+          state.admin.contentError = 'Failed to load backup snapshot.';
+        } finally {
+          state.admin.contentSaving = false;
+          render();
+        }
+        break;
+      }
+      case 'content-confirm-reset-all':
+        state.admin.contentConfirmResetAll = true;
+        render();
+        break;
+      case 'content-cancel-reset-all':
+        state.admin.contentConfirmResetAll = false;
+        render();
+        break;
+      case 'content-do-reset-all': {
+        const fb = window.SunshineFirebase;
+        if (!fb) break;
+        state.admin.contentSaving = true;
+        state.admin.contentError = '';
+        render();
+        try {
+          await fb.resetSiteContentToDefaultAdmin(state.hasCustomSiteOverride ? state.siteContent : null);
+          if (state.hasCustomSiteOverride) state.admin.contentHasBackup = true;
+          const fresh = cloneDefaultSiteContent();
+          state.siteContent = fresh;
+          state.hasCustomSiteOverride = false;
+          state.admin.contentDraft = sanitizeSiteContent(fresh);
+          state.admin.contentConfirmResetAll = false;
+          state.admin.contentStatus = 'Restored original default website data! Your previous edits were backed up.';
+        } catch {
+          state.admin.contentError = 'Failed to restore original default data.';
+        } finally {
+          state.admin.contentSaving = false;
+          render();
+        }
+        break;
+      }
+      case 'content-export-json': {
+        const clean = sanitizeSiteContent(state.admin.contentDraft || state.siteContent);
+        const blob = new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `sunshine-site-content-${getTodayISO()}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        state.admin.contentStatus = 'Backup JSON downloaded.';
+        render();
+        break;
+      }
+      // --- Phase 2: Doctors Actions ---
+      case 'doctors-set-lang':
+        state.admin.doctorsEditLang = target.getAttribute('data-lang') || 'gu';
+        render();
+        break;
+      case 'doctors-add': {
+        const draft = sanitizeTeamContent(state.admin.doctorsDraft || state.teamContent, false);
+        if (draft.doctors.length >= 12) {
+          state.admin.doctorsError = 'Maximum 12 doctors allowed.';
+          render();
+          break;
+        }
+        const nid = `doc_${Date.now()}`;
+        draft.doctors.push({
+          id: nid,
+          displayName: 'Dr. New Doctor',
+          firstName: 'Dr. New',
+          lastName: 'Doctor',
+          name: { gu: 'ડૉ. નવા ડૉક્ટર', en: 'Dr. New Doctor', hi: 'डॉ. नए डॉक्टर' },
+          degree: 'BAMS',
+          registration: '',
+          specialty: { gu: 'આયુર્વેદિક પરામર્શ અને નાડી પરીક્ષણ', en: 'Ayurvedic Consultation & Nadi Parikshan', hi: 'आयुर्वेदिक परामर्श एवं नाड़ी परीक्षण' },
+          experience: { gu: 'અનુભવી આયુર્વેદ ચિકિત્સક', en: 'Experienced Ayurvedic Physician', hi: 'अनुभवी आयुर्वेद चिकित्सक' },
+          languages: { gu: 'ગુજરાતી · હિન્દી · અંગ્રેજી', en: 'Gujarati · Hindi · English', hi: 'गुजराती · हिन्दी · अंग्रेज़ी' },
+          teamPhoto: '',
+          cardPhoto: '',
+          bio: { gu: 'વ્યક્તિગત આયુર્વેદિક સારવાર.', en: 'Personalized root-cause Ayurvedic consultation.', hi: 'व्यक्तिगत आयुर्वेदिक उपचार।' },
+          focusAreas: [],
+        });
+        state.admin.doctorsDraft = draft;
+        render();
+        break;
+      }
+      case 'doctors-remove': {
+        const idx = Number(target.getAttribute('data-idx'));
+        const draft = sanitizeTeamContent(state.admin.doctorsDraft || state.teamContent, false);
+        if (draft.doctors.length > 1) {
+          draft.doctors.splice(idx, 1);
+          state.admin.doctorsDraft = draft;
+          render();
+        }
+        break;
+      }
+      case 'doctors-move': {
+        const idx = Number(target.getAttribute('data-idx'));
+        const dir = Number(target.getAttribute('data-dir'));
+        const draft = sanitizeTeamContent(state.admin.doctorsDraft || state.teamContent, false);
+        const nextIdx = idx + dir;
+        if (nextIdx >= 0 && nextIdx < draft.doctors.length) {
+          const tmp = draft.doctors[idx];
+          draft.doctors[idx] = draft.doctors[nextIdx];
+          draft.doctors[nextIdx] = tmp;
+          state.admin.doctorsDraft = draft;
+          render();
+        }
+        break;
+      }
+      case 'doctors-reset-photo': {
+        const idx = Number(target.getAttribute('data-idx'));
+        const draft = sanitizeTeamContent(state.admin.doctorsDraft || state.teamContent, false);
+        if (draft.doctors[idx]) {
+          draft.doctors[idx].teamPhoto = resolveDoctorPhoto('', draft.doctors[idx].id);
+          draft.doctors[idx].cardPhoto = draft.doctors[idx].teamPhoto;
+          state.admin.doctorsDraft = draft;
+          render();
+        }
+        break;
+      }
+      case 'doctors-save-backup': {
+        const fb = window.SunshineFirebase;
+        if (!fb) break;
+        state.admin.doctorsSaving = true;
+        state.admin.doctorsError = '';
+        render();
+        try {
+          await fb.saveTeamBackupAdmin(state.admin.doctorsDraft || state.teamContent);
+          state.admin.doctorsHasBackup = true;
+          state.admin.doctorsStatus = 'Doctors backup snapshot saved safely.';
+        } catch {
+          state.admin.doctorsError = 'Failed to save doctors backup.';
+        } finally {
+          state.admin.doctorsSaving = false;
+          render();
+        }
+        break;
+      }
+      case 'doctors-restore-backup': {
+        const fb = window.SunshineFirebase;
+        if (!fb) break;
+        state.admin.doctorsSaving = true;
+        state.admin.doctorsError = '';
+        render();
+        try {
+          const bak = await fb.fetchTeamBackup();
+          if (bak) {
+            state.admin.doctorsDraft = sanitizeTeamContent(bak, false);
+            state.admin.doctorsStatus = 'Backup loaded into editor. Click "Save Doctors & Founders" to publish.';
+          } else {
+            state.admin.doctorsHasBackup = false;
+            state.admin.doctorsError = 'No backup snapshot found.';
+          }
+        } catch {
+          state.admin.doctorsError = 'Failed to load backup.';
+        } finally {
+          state.admin.doctorsSaving = false;
+          render();
+        }
+        break;
+      }
+      case 'doctors-confirm-reset-all':
+        state.admin.doctorsConfirmResetAll = true;
+        render();
+        break;
+      case 'doctors-cancel-reset-all':
+        state.admin.doctorsConfirmResetAll = false;
+        render();
+        break;
+      case 'doctors-do-reset-all': {
+        const fb = window.SunshineFirebase;
+        if (!fb) break;
+        state.admin.doctorsSaving = true;
+        state.admin.doctorsError = '';
+        render();
+        try {
+          await fb.resetTeamToDefaultAdmin(state.hasCustomTeamOverride ? state.teamContent : null);
+          if (state.hasCustomTeamOverride) state.admin.doctorsHasBackup = true;
+          const fresh = cloneDefaultTeamContent();
+          state.teamContent = fresh;
+          state.hasCustomTeamOverride = false;
+          state.admin.doctorsDraft = sanitizeTeamContent(fresh, false);
+          state.admin.doctorsConfirmResetAll = false;
+          state.admin.doctorsStatus = 'Restored original default Doctors & Founders! Previous edits were backed up.';
+        } catch {
+          state.admin.doctorsError = 'Failed to restore original default data.';
+        } finally {
+          state.admin.doctorsSaving = false;
+          render();
+        }
+        break;
+      }
+      case 'doctors-export-json': {
+        const clean = sanitizeTeamContent(state.admin.doctorsDraft || state.teamContent, true);
+        const blob = new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `sunshine-doctors-${getTodayISO()}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        state.admin.doctorsStatus = 'Doctors backup JSON downloaded.';
+        render();
+        break;
+      }
+      // --- Phase 2: Gallery Actions ---
+      case 'gallery-add-url': {
+        const fb = window.SunshineFirebase;
+        if (!fb) break;
+        const rawUrl = String(state.admin.galleryNewUrl || '').trim();
+        if (!/^https:\/\//i.test(rawUrl)) {
+          state.admin.galleryError = 'Please enter a valid https:// image URL.';
+          render();
+          break;
+        }
+        state.admin.gallerySaving = true;
+        state.admin.galleryError = '';
+        state.admin.galleryStatus = '';
+        render();
+        try {
+          const title = (state.admin.galleryNewTitle || 'Clinic Photo').trim().slice(0, 120);
+          const caption = (state.admin.galleryNewCaption || '').trim().slice(0, 240);
+          const saved = await fb.saveGalleryItemAdmin({
+            id: `g_${Date.now()}`,
+            title,
+            caption,
+            src: rawUrl,
+            addedAt: Date.now(),
+            aspectClass: 'aspect-[4/5]',
+            objectPositionClass: 'object-center',
+          });
+          state.customGalleryItems = [saved, ...state.customGalleryItems];
+          const draft = sanitizeGallerySettings(state.admin.galleryDraft || state.gallerySettings);
+          draft.order = [saved.id, ...draft.order.filter((id) => id !== saved.id)];
+          const savedSettings = await fb.saveGallerySettingsAdmin(draft);
+          state.gallerySettings = savedSettings;
+          state.hasCustomGalleryOverride = true;
+          state.admin.galleryDraft = sanitizeGallerySettings(savedSettings);
+          state.admin.galleryNewTitle = '';
+          state.admin.galleryNewCaption = '';
+          state.admin.galleryNewUrl = '';
+          state.admin.galleryStatus = 'Photo URL added & published live!';
+        } catch {
+          state.admin.galleryError = 'Failed to add photo URL.';
+        } finally {
+          state.admin.gallerySaving = false;
+          render();
+        }
+        break;
+      }
+      case 'gallery-move': {
+        const id = target.getAttribute('data-id');
+        const dir = Number(target.getAttribute('data-dir'));
+        const draft = sanitizeGallerySettings(state.admin.galleryDraft || state.gallerySettings);
+        const allIds = [];
+        const seenIds = new Set();
+        draft.order.forEach((x) => { if (!seenIds.has(x)) { allIds.push(x); seenIds.add(x); } });
+        INITIAL_GALLERY.forEach((p) => { if (!seenIds.has(p.id)) { allIds.push(p.id); seenIds.add(p.id); } });
+        state.customGalleryItems.forEach((c) => { if (!seenIds.has(c.id)) { allIds.push(c.id); seenIds.add(c.id); } });
+        const idx = allIds.indexOf(id);
+        const nextIdx = idx + dir;
+        if (idx >= 0 && nextIdx >= 0 && nextIdx < allIds.length) {
+          const tmp = allIds[idx];
+          allIds[idx] = allIds[nextIdx];
+          allIds[nextIdx] = tmp;
+          draft.order = allIds;
+          state.admin.galleryDraft = draft;
+          render();
+        }
+        break;
+      }
+      case 'gallery-toggle-hide': {
+        const id = target.getAttribute('data-id');
+        const draft = sanitizeGallerySettings(state.admin.galleryDraft || state.gallerySettings);
+        if (draft.hiddenDefaultIds.includes(id)) {
+          draft.hiddenDefaultIds = draft.hiddenDefaultIds.filter((x) => x !== id);
+        } else {
+          draft.hiddenDefaultIds = [...draft.hiddenDefaultIds, id];
+        }
+        state.admin.galleryDraft = draft;
+        render();
+        break;
+      }
+      case 'gallery-confirm-delete':
+        state.admin.galleryConfirmDeleteId = target.getAttribute('data-id');
+        render();
+        break;
+      case 'gallery-cancel-delete':
+        state.admin.galleryConfirmDeleteId = null;
+        render();
+        break;
+      case 'gallery-do-delete': {
+        const id = target.getAttribute('data-id');
+        const fb = window.SunshineFirebase;
+        if (!id || !fb) break;
+        state.admin.gallerySaving = true;
+        render();
+        try {
+          await fb.deleteGalleryItemAdmin(id);
+          state.customGalleryItems = state.customGalleryItems.filter((c) => c.id !== id);
+          const draft = sanitizeGallerySettings(state.admin.galleryDraft || state.gallerySettings);
+          draft.order = draft.order.filter((x) => x !== id);
+          const savedSettings = await fb.saveGallerySettingsAdmin(draft);
+          state.gallerySettings = savedSettings;
+          state.admin.galleryDraft = sanitizeGallerySettings(savedSettings);
+          state.admin.galleryConfirmDeleteId = null;
+          state.admin.galleryStatus = 'Custom photo deleted.';
+        } catch {
+          state.admin.galleryError = 'Could not delete custom photo.';
+        } finally {
+          state.admin.gallerySaving = false;
+          render();
+        }
+        break;
+      }
+      case 'gallery-save-backup': {
+        const fb = window.SunshineFirebase;
+        if (!fb) break;
+        state.admin.gallerySaving = true;
+        state.admin.galleryError = '';
+        render();
+        try {
+          await fb.saveGallerySettingsBackupAdmin(state.admin.galleryDraft || state.gallerySettings);
+          state.admin.galleryHasBackup = true;
+          state.admin.galleryStatus = 'Gallery settings backup saved safely.';
+        } catch {
+          state.admin.galleryError = 'Failed to save gallery backup.';
+        } finally {
+          state.admin.gallerySaving = false;
+          render();
+        }
+        break;
+      }
+      case 'gallery-restore-backup': {
+        const fb = window.SunshineFirebase;
+        if (!fb) break;
+        state.admin.gallerySaving = true;
+        state.admin.galleryError = '';
+        render();
+        try {
+          const bak = await fb.fetchGallerySettingsBackup();
+          if (bak) {
+            state.admin.galleryDraft = sanitizeGallerySettings(bak);
+            state.admin.galleryStatus = 'Backup loaded into editor. Click "Save Gallery Order & Labels" to publish.';
+          } else {
+            state.admin.galleryHasBackup = false;
+            state.admin.galleryError = 'No backup snapshot found.';
+          }
+        } catch {
+          state.admin.galleryError = 'Failed to load backup.';
+        } finally {
+          state.admin.gallerySaving = false;
+          render();
+        }
+        break;
+      }
+      case 'gallery-confirm-reset-all':
+        state.admin.galleryConfirmResetAll = true;
+        render();
+        break;
+      case 'gallery-cancel-reset-all':
+        state.admin.galleryConfirmResetAll = false;
+        render();
+        break;
+      case 'gallery-do-reset-all': {
+        const fb = window.SunshineFirebase;
+        if (!fb) break;
+        state.admin.gallerySaving = true;
+        state.admin.galleryError = '';
+        render();
+        try {
+          await fb.resetGallerySettingsToDefaultAdmin(state.hasCustomGalleryOverride ? state.gallerySettings : null);
+          if (state.hasCustomGalleryOverride) state.admin.galleryHasBackup = true;
+          const fresh = cloneDefaultGallerySettings();
+          state.gallerySettings = fresh;
+          state.hasCustomGalleryOverride = false;
+          state.admin.galleryDraft = sanitizeGallerySettings(fresh);
+          state.admin.galleryConfirmResetAll = false;
+          state.admin.galleryStatus = 'Restored default gallery order, visibility & labels! Previous edits were backed up.';
+        } catch {
+          state.admin.galleryError = 'Failed to restore gallery defaults.';
+        } finally {
+          state.admin.gallerySaving = false;
+          render();
+        }
+        break;
+      }
+      case 'gallery-export-json': {
+        const clean = sanitizeGallerySettings(state.admin.galleryDraft || state.gallerySettings);
+        const blob = new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `sunshine-gallery-settings-${getTodayISO()}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        state.admin.galleryStatus = 'Gallery settings JSON downloaded.';
+        render();
+        break;
+      }
+      // --- Phase 2: FAQs Actions ---
+      case 'faqs-set-lang':
+        state.admin.faqsEditLang = target.getAttribute('data-lang') || 'gu';
+        render();
+        break;
+      case 'faqs-add': {
+        const items = sanitizeFaqs(state.admin.faqsDraft || state.faqs);
+        if (items.length >= 40) {
+          state.admin.faqsError = 'Maximum 40 FAQs allowed.';
+          render();
+          break;
+        }
+        items.push({
+          id: `faq_${Date.now()}`,
+          question: { gu: 'નવો પ્રશ્ન', en: 'New Question', hi: 'नया प्रश्न' },
+          answer: { gu: 'જવાબ અહીં લખો.', en: 'Enter answer here.', hi: 'यहाँ उत्तर लिखें।' },
+        });
+        state.admin.faqsDraft = items;
+        render();
+        break;
+      }
+      case 'faqs-remove': {
+        const idx = Number(target.getAttribute('data-idx'));
+        const items = sanitizeFaqs(state.admin.faqsDraft || state.faqs);
+        items.splice(idx, 1);
+        state.admin.faqsDraft = items;
+        render();
+        break;
+      }
+      case 'faqs-move': {
+        const idx = Number(target.getAttribute('data-idx'));
+        const dir = Number(target.getAttribute('data-dir'));
+        const items = sanitizeFaqs(state.admin.faqsDraft || state.faqs);
+        const nextIdx = idx + dir;
+        if (nextIdx >= 0 && nextIdx < items.length) {
+          const tmp = items[idx];
+          items[idx] = items[nextIdx];
+          items[nextIdx] = tmp;
+          state.admin.faqsDraft = items;
+          render();
+        }
+        break;
+      }
+      case 'faqs-save-backup': {
+        const fb = window.SunshineFirebase;
+        if (!fb) break;
+        state.admin.faqsSaving = true;
+        state.admin.faqsError = '';
+        render();
+        try {
+          await fb.saveFaqsBackupAdmin(state.admin.faqsDraft || state.faqs);
+          state.admin.faqsHasBackup = true;
+          state.admin.faqsStatus = 'FAQs backup snapshot saved safely.';
+        } catch {
+          state.admin.faqsError = 'Failed to save FAQs backup.';
+        } finally {
+          state.admin.faqsSaving = false;
+          render();
+        }
+        break;
+      }
+      case 'faqs-restore-backup': {
+        const fb = window.SunshineFirebase;
+        if (!fb) break;
+        state.admin.faqsSaving = true;
+        state.admin.faqsError = '';
+        render();
+        try {
+          const bak = await fb.fetchFaqsBackup();
+          if (bak) {
+            state.admin.faqsDraft = sanitizeFaqs(bak);
+            state.admin.faqsStatus = 'Backup loaded into editor. Click "Save FAQs" to publish.';
+          } else {
+            state.admin.faqsHasBackup = false;
+            state.admin.faqsError = 'No backup snapshot found.';
+          }
+        } catch {
+          state.admin.faqsError = 'Failed to load backup.';
+        } finally {
+          state.admin.faqsSaving = false;
+          render();
+        }
+        break;
+      }
+      case 'faqs-confirm-reset-all':
+        state.admin.faqsConfirmResetAll = true;
+        render();
+        break;
+      case 'faqs-cancel-reset-all':
+        state.admin.faqsConfirmResetAll = false;
+        render();
+        break;
+      case 'faqs-do-reset-all': {
+        const fb = window.SunshineFirebase;
+        if (!fb) break;
+        state.admin.faqsSaving = true;
+        state.admin.faqsError = '';
+        render();
+        try {
+          await fb.resetFaqsToDefaultAdmin(state.hasCustomFaqsOverride ? state.faqs : null);
+          if (state.hasCustomFaqsOverride) state.admin.faqsHasBackup = true;
+          const fresh = cloneDefaultFaqs();
+          state.faqs = fresh;
+          state.hasCustomFaqsOverride = false;
+          state.admin.faqsDraft = sanitizeFaqs(fresh);
+          state.admin.faqsConfirmResetAll = false;
+          state.admin.faqsStatus = 'Restored original default FAQs! Previous edits were backed up.';
+        } catch {
+          state.admin.faqsError = 'Failed to restore original default FAQs.';
+        } finally {
+          state.admin.faqsSaving = false;
+          render();
+        }
+        break;
+      }
+      case 'faqs-export-json': {
+        const clean = sanitizeFaqs(state.admin.faqsDraft || state.faqs);
+        const blob = new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `sunshine-faqs-${getTodayISO()}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        state.admin.faqsStatus = 'FAQs backup JSON downloaded.';
+        render();
+        break;
+      }
+      // --- Phase 3: Treatments Actions ---
+      case 'tr-set-lang':
+        state.admin.treatmentsEditLang = target.getAttribute('data-lang') || 'gu';
+        render();
+        break;
+      case 'tr-toggle': {
+        const id = target.getAttribute('data-id');
+        state.admin.treatmentsExpandedId = state.admin.treatmentsExpandedId === id ? null : id;
+        render();
+        break;
+      }
+      case 'tr-add': {
+        const items = sanitizeTreatments(state.admin.treatmentsDraft || state.treatments, false);
+        const id = `tr_${Date.now()}`;
+        items.push({
+          id,
+          title: { gu: 'નવી સારવાર', en: 'New Treatment', hi: 'नया उपचार' },
+          shortDesc: { gu: 'ટૂંકી માહિતી અહીં લખો.', en: 'Short description here.', hi: 'संक्षिप्त विवरण।' },
+          category: 'core',
+          spriteIndex: items.length % 6,
+          isCoreCard: true,
+          doshaNote: { gu: 'પ્રકૃતિ અનુસાર વ્યક્તિગત માર્ગદર્શન.', en: 'Personalized Prakriti guidance.', hi: 'प्रकृति अनुसार मार्गदर्शन।' },
+          symptoms: [],
+          careApproach: [],
+          dietTips: { prefer: [], avoid: [] },
+          durationNote: { gu: 'ડૉક્ટરની સલાહ મુજબ સમયગાળો.', en: 'Guided by physician review.', hi: 'चिकित्सक परामर्श अनुसार।' },
+        });
+        state.admin.treatmentsDraft = items;
+        state.admin.treatmentsExpandedId = id;
+        render();
+        break;
+      }
+      case 'tr-remove': {
+        const idx = Number(target.getAttribute('data-idx'));
+        const items = sanitizeTreatments(state.admin.treatmentsDraft || state.treatments, false);
+        if (items.length <= 1) break;
+        items.splice(idx, 1);
+        state.admin.treatmentsDraft = items;
+        render();
+        break;
+      }
+      case 'tr-move': {
+        const idx = Number(target.getAttribute('data-idx'));
+        const dir = Number(target.getAttribute('data-dir'));
+        const items = sanitizeTreatments(state.admin.treatmentsDraft || state.treatments, false);
+        const nextIdx = idx + dir;
+        if (nextIdx >= 0 && nextIdx < items.length) {
+          const tmp = items[idx];
+          items[idx] = items[nextIdx];
+          items[nextIdx] = tmp;
+          state.admin.treatmentsDraft = items;
+          render();
+        }
+        break;
+      }
+      case 'tr-clear-img': {
+        const idx = Number(target.getAttribute('data-idx'));
+        const items = sanitizeTreatments(state.admin.treatmentsDraft || state.treatments, false);
+        if (items[idx]) {
+          delete items[idx].image;
+          state.admin.treatmentsDraft = items;
+          render();
+        }
+        break;
+      }
+      case 'tr-save-backup': {
+        const fb = window.SunshineFirebase;
+        if (!fb) break;
+        state.admin.treatmentsSaving = true;
+        state.admin.treatmentsError = '';
+        render();
+        try {
+          await fb.saveTreatmentsBackupAdmin(state.admin.treatmentsDraft || state.treatments);
+          state.admin.treatmentsHasBackup = true;
+          state.admin.treatmentsStatus = 'Treatments backup snapshot saved!';
+        } catch {
+          state.admin.treatmentsError = 'Failed to save Treatments backup.';
+        } finally {
+          state.admin.treatmentsSaving = false;
+          render();
+        }
+        break;
+      }
+      case 'tr-restore-backup': {
+        const fb = window.SunshineFirebase;
+        if (!fb) break;
+        state.admin.treatmentsSaving = true;
+        state.admin.treatmentsError = '';
+        render();
+        try {
+          const bak = await fb.fetchTreatmentsBackup();
+          if (bak) {
+            state.admin.treatmentsDraft = sanitizeTreatments(bak, false);
+            state.admin.treatmentsStatus = 'Backup loaded into editor. Click "Save Treatments" to publish.';
+          } else {
+            state.admin.treatmentsHasBackup = false;
+            state.admin.treatmentsError = 'No backup snapshot found.';
+          }
+        } catch {
+          state.admin.treatmentsError = 'Failed to load backup.';
+        } finally {
+          state.admin.treatmentsSaving = false;
+          render();
+        }
+        break;
+      }
+      case 'tr-confirm-reset-all':
+        state.admin.treatmentsConfirmResetAll = true;
+        render();
+        break;
+      case 'tr-cancel-reset-all':
+        state.admin.treatmentsConfirmResetAll = false;
+        render();
+        break;
+      case 'tr-do-reset-all': {
+        const fb = window.SunshineFirebase;
+        if (!fb) break;
+        state.admin.treatmentsSaving = true;
+        state.admin.treatmentsError = '';
+        render();
+        try {
+          await fb.resetTreatmentsToDefaultAdmin(state.hasCustomTreatmentsOverride ? state.treatments : null);
+          if (state.hasCustomTreatmentsOverride) state.admin.treatmentsHasBackup = true;
+          const fresh = cloneDefaultTreatments();
+          state.treatments = fresh;
+          state.hasCustomTreatmentsOverride = false;
+          state.admin.treatmentsDraft = sanitizeTreatments(fresh, false);
+          state.admin.treatmentsConfirmResetAll = false;
+          state.admin.treatmentsStatus = 'Restored original default Treatments! Previous edits were backed up.';
+        } catch {
+          state.admin.treatmentsError = 'Failed to restore original default Treatments.';
+        } finally {
+          state.admin.treatmentsSaving = false;
+          render();
+        }
+        break;
+      }
+      case 'tr-export-json': {
+        const clean = sanitizeTreatments(state.admin.treatmentsDraft || state.treatments, true);
+        const blob = new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `sunshine-treatments-${getTodayISO()}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        state.admin.treatmentsStatus = 'Treatments backup JSON downloaded.';
+        render();
+        break;
+      }
+      // --- Phase 3: Guide Videos Actions ---
+      case 'vid-set-lang':
+        state.admin.videosEditLang = target.getAttribute('data-lang') || 'gu';
+        render();
+        break;
+      case 'vid-toggle': {
+        const id = target.getAttribute('data-id');
+        state.admin.videosExpandedId = state.admin.videosExpandedId === id ? null : id;
+        render();
+        break;
+      }
+      case 'vid-add': {
+        const items = sanitizeGuideVideos(state.admin.videosDraft || state.guideVideos, false);
+        const id = `vid_${Date.now()}`;
+        items.push({
+          id,
+          title: { gu: 'નવો વિડિયો', en: 'New Video', hi: 'नया वीडियो' },
+          summary: { gu: 'દર્દીનો અનુભવ વિડિયો.', en: 'Patient experience video.', hi: 'मरीज़ का अनुभव वीडियो।' },
+          duration: '0:45',
+          poster: '',
+          videoUrl: '',
+          relatedTopicId: '',
+          thumbPosition: 'top',
+        });
+        state.admin.videosDraft = items;
+        state.admin.videosExpandedId = id;
+        render();
+        break;
+      }
+      case 'vid-remove': {
+        const idx = Number(target.getAttribute('data-idx'));
+        const items = sanitizeGuideVideos(state.admin.videosDraft || state.guideVideos, false);
+        items.splice(idx, 1);
+        state.admin.videosDraft = items;
+        render();
+        break;
+      }
+      case 'vid-move': {
+        const idx = Number(target.getAttribute('data-idx'));
+        const dir = Number(target.getAttribute('data-dir'));
+        const items = sanitizeGuideVideos(state.admin.videosDraft || state.guideVideos, false);
+        const nextIdx = idx + dir;
+        if (nextIdx >= 0 && nextIdx < items.length) {
+          const tmp = items[idx];
+          items[idx] = items[nextIdx];
+          items[nextIdx] = tmp;
+          state.admin.videosDraft = items;
+          render();
+        }
+        break;
+      }
+      case 'vid-save-backup': {
+        const fb = window.SunshineFirebase;
+        if (!fb) break;
+        state.admin.videosSaving = true;
+        state.admin.videosError = '';
+        render();
+        try {
+          await fb.saveGuideVideosBackupAdmin(state.admin.videosDraft || state.guideVideos);
+          state.admin.videosHasBackup = true;
+          state.admin.videosStatus = 'Guide Videos backup snapshot saved!';
+        } catch {
+          state.admin.videosError = 'Failed to save Guide Videos backup.';
+        } finally {
+          state.admin.videosSaving = false;
+          render();
+        }
+        break;
+      }
+      case 'vid-restore-backup': {
+        const fb = window.SunshineFirebase;
+        if (!fb) break;
+        state.admin.videosSaving = true;
+        state.admin.videosError = '';
+        render();
+        try {
+          const bak = await fb.fetchGuideVideosBackup();
+          if (bak) {
+            state.admin.videosDraft = sanitizeGuideVideos(bak, false);
+            state.admin.videosStatus = 'Backup loaded into editor. Click "Save Guide Videos" to publish.';
+          } else {
+            state.admin.videosHasBackup = false;
+            state.admin.videosError = 'No backup snapshot found.';
+          }
+        } catch {
+          state.admin.videosError = 'Failed to load backup.';
+        } finally {
+          state.admin.videosSaving = false;
+          render();
+        }
+        break;
+      }
+      case 'vid-confirm-reset-all':
+        state.admin.videosConfirmResetAll = true;
+        render();
+        break;
+      case 'vid-cancel-reset-all':
+        state.admin.videosConfirmResetAll = false;
+        render();
+        break;
+      case 'vid-do-reset-all': {
+        const fb = window.SunshineFirebase;
+        if (!fb) break;
+        state.admin.videosSaving = true;
+        state.admin.videosError = '';
+        render();
+        try {
+          await fb.resetGuideVideosToDefaultAdmin(state.hasCustomGuideVideosOverride ? state.guideVideos : null);
+          if (state.hasCustomGuideVideosOverride) state.admin.videosHasBackup = true;
+          const fresh = cloneDefaultGuideVideos();
+          state.guideVideos = fresh;
+          state.hasCustomGuideVideosOverride = false;
+          state.admin.videosDraft = sanitizeGuideVideos(fresh, false);
+          state.admin.videosConfirmResetAll = false;
+          state.admin.videosStatus = 'Restored original default Guide Videos! Previous edits were backed up.';
+        } catch {
+          state.admin.videosError = 'Failed to restore original default Guide Videos.';
+        } finally {
+          state.admin.videosSaving = false;
+          render();
+        }
+        break;
+      }
+      case 'vid-export-json': {
+        const clean = sanitizeGuideVideos(state.admin.videosDraft || state.guideVideos, true);
+        const blob = new Blob([JSON.stringify(clean, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `sunshine-guide-videos-${getTodayISO()}.json`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        state.admin.videosStatus = 'Guide Videos backup JSON downloaded.';
+        render();
+        break;
+      }
+      // --- Media Compressor Actions ---
+      case 'mc-set-mode':
+        state.admin.mcMode = target.getAttribute('data-mode') || 'image';
+        render();
+        break;
+      case 'mc-img-preset': {
+        const pid = target.getAttribute('data-preset');
+        const p = IMAGE_COMPRESS_PRESETS.find((x) => x.id === pid);
+        if (!p) break;
+        state.admin.mcImgPreset = pid;
+        state.admin.mcImgMaxWidth = p.maxWidth;
+        state.admin.mcImgQuality = Math.round(p.quality * 100);
+        if (state.admin.mcImgFile) {
+          state.admin.mcImgBusy = true;
+          state.admin.mcImgError = '';
+          render();
+          compressImageAdvanced(state.admin.mcImgFile, {
+            maxWidth: p.maxWidth,
+            quality: p.quality,
+            format: state.admin.mcImgFormat || 'image/webp',
+          }).then((res) => { state.admin.mcImgResult = res; })
+            .catch(() => { state.admin.mcImgError = 'Could not compress image.'; })
+            .finally(() => { state.admin.mcImgBusy = false; render(); });
+        } else {
+          render();
+        }
+        break;
+      }
+      case 'mc-img-run': {
+        if (!state.admin.mcImgFile) break;
+        state.admin.mcImgBusy = true;
+        state.admin.mcImgError = '';
+        render();
+        try {
+          state.admin.mcImgResult = await compressImageAdvanced(state.admin.mcImgFile, {
+            maxWidth: Number(state.admin.mcImgMaxWidth) || 960,
+            quality: (Number(state.admin.mcImgQuality) || 74) / 100,
+            format: state.admin.mcImgFormat || 'image/webp',
+          });
+        } catch {
+          state.admin.mcImgError = 'Could not compress image.';
+        } finally {
+          state.admin.mcImgBusy = false;
+          render();
+        }
+        break;
+      }
+      case 'mc-img-download': {
+        const r = state.admin.mcImgResult;
+        const f = state.admin.mcImgFile;
+        if (!r || !f) break;
+        const base = f.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 48) || 'image';
+        triggerBlobDownload(r.blob, `${base}-compressed.${r.ext}`);
+        break;
+      }
+      case 'mc-vid-preset':
+        state.admin.mcVidPreset = target.getAttribute('data-preset') || 'balanced';
+        render();
+        break;
+      case 'mc-vid-run': {
+        const f = state.admin.mcVidFile;
+        if (!f || state.admin.mcVidBusy) break;
+        const p = VIDEO_COMPRESS_PRESETS.find((x) => x.id === state.admin.mcVidPreset) || VIDEO_COMPRESS_PRESETS[1];
+        if (state.admin.mcVidResult && state.admin.mcVidResult.objectUrl) {
+          URL.revokeObjectURL(state.admin.mcVidResult.objectUrl);
+        }
+        state.admin.mcVidResult = null;
+        state.admin.mcVidError = '';
+        state.admin.mcVidProgress = 0;
+        state.admin.mcVidBusy = true;
+        const ac = new AbortController();
+        state.admin.mcVidAbort = ac;
+        render();
+        try {
+          state.admin.mcVidResult = await compressVideoInBrowser(
+            f,
+            { maxSide: p.maxSide, videoBitsPerSecond: p.videoBitsPerSecond, audioBitsPerSecond: p.audioBitsPerSecond, fps: p.fps },
+            (pct) => { state.admin.mcVidProgress = pct; render(); },
+            ac.signal
+          );
+        } catch (err) {
+          const msg = err && err.message ? err.message : 'Video compression failed.';
+          if (msg !== 'Compression cancelled.') state.admin.mcVidError = msg;
+        } finally {
+          state.admin.mcVidBusy = false;
+          state.admin.mcVidAbort = null;
+          render();
+        }
+        break;
+      }
+      case 'mc-vid-cancel':
+        if (state.admin.mcVidAbort) {
+          state.admin.mcVidAbort.abort();
+          state.admin.mcVidAbort = null;
+        }
+        state.admin.mcVidBusy = false;
+        state.admin.mcVidProgress = 0;
+        render();
+        break;
+      case 'mc-vid-poster': {
+        const f = state.admin.mcVidFile;
+        if (!f) break;
+        state.admin.mcPosterBusy = true;
+        state.admin.mcVidError = '';
+        render();
+        try {
+          state.admin.mcPosterResult = await captureVideoPoster(f, 0.5, 480);
+        } catch {
+          state.admin.mcVidError = 'Could not extract poster frame from this video.';
+        } finally {
+          state.admin.mcPosterBusy = false;
+          render();
+        }
+        break;
+      }
+      case 'mc-poster-download': {
+        const r = state.admin.mcPosterResult;
+        const f = state.admin.mcVidFile;
+        if (!r || !f) break;
+        const base = f.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 48) || 'poster';
+        triggerBlobDownload(r.blob, `${base}-poster.${r.ext}`);
+        break;
+      }
+      case 'mc-vid-download': {
+        const r = state.admin.mcVidResult;
+        const f = state.admin.mcVidFile;
+        if (!r || !f) break;
+        const base = f.name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '-').slice(0, 48) || 'video';
+        triggerBlobDownload(r.blob, `${base}-compressed.${r.ext}`);
+        break;
+      }
       case 'admin-set-date-mode':
         state.admin.dateFilterMode = target.getAttribute('data-mode');
         render();
@@ -3620,18 +6368,26 @@
         state.playingGuideId = target.getAttribute('data-id');
         render();
         break;
-      case 'guide-prev':
-        state.playingGuideId = null;
-        state.guideIndex = (state.guideIndex - 1 + GUIDE_VIDEOS.length) % GUIDE_VIDEOS.length;
-        state.shouldScrollGuideThumb = true;
+      case 'guide-prev': {
+        const videos = Array.isArray(state.guideVideos) ? state.guideVideos : GUIDE_VIDEOS;
+        if (videos.length) {
+          state.playingGuideId = null;
+          state.guideIndex = (state.guideIndex - 1 + videos.length) % videos.length;
+          state.shouldScrollGuideThumb = true;
+        }
         render();
         break;
-      case 'guide-next':
-        state.playingGuideId = null;
-        state.guideIndex = (state.guideIndex + 1) % GUIDE_VIDEOS.length;
-        state.shouldScrollGuideThumb = true;
+      }
+      case 'guide-next': {
+        const videos = Array.isArray(state.guideVideos) ? state.guideVideos : GUIDE_VIDEOS;
+        if (videos.length) {
+          state.playingGuideId = null;
+          state.guideIndex = (state.guideIndex + 1) % videos.length;
+          state.shouldScrollGuideThumb = true;
+        }
         render();
         break;
+      }
       case 'guide-set':
         state.playingGuideId = null;
         state.guideIndex = Number(target.getAttribute('data-idx'));
@@ -3661,19 +6417,21 @@
         render();
         break;
       case 'lightbox-prev': {
-        const len = state.gallery.length;
-        const idx = state.gallery.findIndex((g) => g.id === state.lightboxId);
+        const effGal = getEffectiveGallery();
+        const len = effGal.length;
+        const idx = effGal.findIndex((g) => g.id === state.lightboxId);
         if (len && idx >= 0) {
-          state.lightboxId = state.gallery[(idx - 1 + len) % len].id;
+          state.lightboxId = effGal[(idx - 1 + len) % len].id;
           render();
         }
         break;
       }
       case 'lightbox-next': {
-        const len = state.gallery.length;
-        const idx = state.gallery.findIndex((g) => g.id === state.lightboxId);
+        const effGal = getEffectiveGallery();
+        const len = effGal.length;
+        const idx = effGal.findIndex((g) => g.id === state.lightboxId);
         if (len && idx >= 0) {
-          state.lightboxId = state.gallery[(idx + 1) % len].id;
+          state.lightboxId = effGal[(idx + 1) % len].id;
           render();
         }
         break;
@@ -3754,6 +6512,50 @@
       if (!isAdminRoute()) render();
     }).catch(() => {});
 
+    fb.fetchPublicSiteContent().then((res) => {
+      state.siteContent = res.content;
+      state.hasCustomSiteOverride = res.hasCustomOverride;
+      if (!isAdminRoute()) render();
+    }).catch(() => {});
+
+    fb.fetchPublicTeamContent().then((res) => {
+      state.teamContent = res.team;
+      state.hasCustomTeamOverride = res.hasCustomOverride;
+      if (!isAdminRoute()) render();
+    }).catch(() => {});
+
+    fb.fetchPublicGalleryData().then((res) => {
+      state.gallerySettings = res.settings;
+      state.customGalleryItems = res.customItems;
+      state.hasCustomGalleryOverride = res.hasCustomOverride;
+      if (!isAdminRoute()) render();
+    }).catch(() => {});
+
+    fb.fetchPublicFaqs().then((res) => {
+      state.faqs = res.faqs;
+      state.hasCustomFaqsOverride = res.hasCustomOverride;
+      if (state.faqs.length && !state.faqs.some((f) => f.id === state.openFaqId)) {
+        state.openFaqId = state.faqs[0].id;
+      }
+      if (!isAdminRoute()) render();
+    }).catch(() => {});
+
+    fb.fetchPublicTreatments().then((res) => {
+      state.treatments = res.treatments;
+      state.hasCustomTreatmentsOverride = res.hasCustomOverride;
+      if (!isAdminRoute()) render();
+    }).catch(() => {});
+
+    fb.fetchPublicGuideVideos().then((res) => {
+      state.guideVideos = res.guideVideos;
+      state.hasCustomGuideVideosOverride = res.hasCustomOverride;
+      if (state.guideVideos.length && state.guideIndex >= state.guideVideos.length) {
+        state.guideIndex = 0;
+        state.playingGuideId = null;
+      }
+      if (!isAdminRoute()) render();
+    }).catch(() => {});
+
     if (publicReviewsUnsub) {
       publicReviewsUnsub();
       publicReviewsUnsub = null;
@@ -3777,6 +6579,30 @@
     const fb = window.SunshineFirebase;
     if (!fb) return;
     state.admin.dataError = '';
+    fb.fetchSiteContentBackup().then((bak) => {
+      state.admin.contentHasBackup = Boolean(bak);
+      if (isAdminRoute() && state.admin.tab === 'content') render();
+    }).catch(() => {});
+    fb.fetchTeamBackup().then((bak) => {
+      state.admin.doctorsHasBackup = Boolean(bak);
+      if (isAdminRoute() && state.admin.tab === 'content') render();
+    }).catch(() => {});
+    fb.fetchGallerySettingsBackup().then((bak) => {
+      state.admin.galleryHasBackup = Boolean(bak);
+      if (isAdminRoute() && state.admin.tab === 'content') render();
+    }).catch(() => {});
+    fb.fetchFaqsBackup().then((bak) => {
+      state.admin.faqsHasBackup = Boolean(bak);
+      if (isAdminRoute() && state.admin.tab === 'content') render();
+    }).catch(() => {});
+    fb.fetchTreatmentsBackup().then((bak) => {
+      state.admin.treatmentsHasBackup = Boolean(bak);
+      if (isAdminRoute() && state.admin.tab === 'content') render();
+    }).catch(() => {});
+    fb.fetchGuideVideosBackup().then((bak) => {
+      state.admin.videosHasBackup = Boolean(bak);
+      if (isAdminRoute() && state.admin.tab === 'content') render();
+    }).catch(() => {});
     adminAptsUnsub = fb.subscribeAllAppointmentsAdmin(
       (items) => {
         state.admin.appointments = items;
@@ -3948,16 +6774,17 @@
 
   window.addEventListener('keydown', (e) => {
     if (!state.lightboxId) return;
-    const len = state.gallery.length;
-    const idx = state.gallery.findIndex((g) => g.id === state.lightboxId);
+    const effGal = getEffectiveGallery();
+    const len = effGal.length;
+    const idx = effGal.findIndex((g) => g.id === state.lightboxId);
     if (e.key === 'Escape') {
       state.lightboxId = null;
       render();
     } else if (e.key === 'ArrowRight' && len && idx >= 0) {
-      state.lightboxId = state.gallery[(idx + 1) % len].id;
+      state.lightboxId = effGal[(idx + 1) % len].id;
       render();
     } else if (e.key === 'ArrowLeft' && len && idx >= 0) {
-      state.lightboxId = state.gallery[(idx - 1 + len) % len].id;
+      state.lightboxId = effGal[(idx - 1 + len) % len].id;
       render();
     }
   });

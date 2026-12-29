@@ -154,6 +154,69 @@ export interface FestivalThemeMeta {
   heroImage?: string;
 }
 
+export type SectionKey =
+  | 'team'
+  | 'treatments'
+  | 'booking'
+  | 'nadi'
+  | 'wellness'
+  | 'reviews'
+  | 'gallery'
+  | 'faq';
+
+export interface SectionSetting {
+  id: SectionKey;
+  visible: boolean;
+}
+
+export interface SiteInfoContent {
+  clinicName: string;
+  primaryPhone: string;
+  secondaryPhone: string;
+  addressEn: string;
+  mapsUrl: string;
+  morningStart: string;
+  morningEnd: string;
+  eveningStart: string;
+  eveningEnd: string;
+  instagramUrl: string;
+  youtubeUrl: string;
+}
+
+export interface HeroContent {
+  titleLine1: LocalizedText;
+  titleLine2: LocalizedText;
+  subtitle: LocalizedText;
+  bookBtn: LocalizedText;
+  doshaBtn: LocalizedText;
+  hoursTitle: LocalizedText;
+  morning: LocalizedText;
+  evening: LocalizedText;
+  feeLine: LocalizedText;
+}
+
+export interface SiteContent {
+  clinicInfo: SiteInfoContent;
+  hero: HeroContent;
+  sections: SectionSetting[];
+}
+
+export interface TeamContent {
+  founders: [string, string];
+  doctors: DoctorProfile[];
+}
+
+export interface GalleryOverride {
+  title: string;
+  caption: string;
+}
+
+export interface GallerySettings {
+  hiddenDefaultIds: string[];
+  order: string[];
+  overrides: Record<string, GalleryOverride>;
+}
+
 export interface ClinicConfig {
   clinicName: string;
   fee: number;
@@ -161,10 +224,12 @@ export interface ClinicConfig {
   morningEnd: string;
   eveningStart: string;
   eveningEnd: string;
-  primaryPhone: '9537531791';
-  secondaryPhone: '9429621753';
+  primaryPhone: string;
+  secondaryPhone: string;
   addressEn: string;
   mapsUrl: string;
+  instagramUrl?: string;
+  youtubeUrl?: string;
   announcement: LocalizedText;
   announcementEnabled: boolean;
   festivalTheme?: FestivalThemeId;

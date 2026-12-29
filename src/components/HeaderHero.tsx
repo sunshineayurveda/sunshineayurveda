@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { CLINIC_ASSETS, UI_STRINGS, getFestivalTheme, pickText } from '../data/clinicData';
-import type { AppointmentRecord, ClinicConfig, Lang } from '../types';
+import type { AppointmentRecord, ClinicConfig, HeroContent, Lang } from '../types';
 import { formatDisplayDate, getClinicLiveStatus } from '../utils/clinicHelpers';
 import { useBackButtonModal } from '../utils/useBackButtonModal';
 import {
@@ -27,6 +27,7 @@ interface HeaderHeroProps {
   lang: Lang;
   onLangChange: (lang: Lang) => void;
   config: ClinicConfig;
+  heroContent?: HeroContent;
   onOpenDosha: () => void;
   upcomingBooking: AppointmentRecord | null;
   onViewTicket: (id: string) => void;
@@ -36,10 +37,22 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
   lang,
   onLangChange,
   config,
+  heroContent,
   onOpenDosha,
   upcomingBooking,
   onViewTicket,
 }) => {
+  const heroText = {
+    titleLine1: heroContent?.titleLine1 ?? UI_STRINGS.hero.titleLine1,
+    titleLine2: heroContent?.titleLine2 ?? UI_STRINGS.hero.titleLine2,
+    subtitle: heroContent?.subtitle ?? UI_STRINGS.hero.subtitle,
+    bookBtn: heroContent?.bookBtn ?? UI_STRINGS.hero.bookBtn,
+    doshaBtn: heroContent?.doshaBtn ?? UI_STRINGS.hero.doshaBtn,
+    hoursTitle: heroContent?.hoursTitle ?? UI_STRINGS.hero.hoursTitle,
+    morning: heroContent?.morning ?? UI_STRINGS.hero.morning,
+    evening: heroContent?.evening ?? UI_STRINGS.hero.evening,
+    feeLine: heroContent?.feeLine ?? UI_STRINGS.hero.feeLine,
+  };
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   useBackButtonModal(mobileMenuOpen, () => setMobileMenuOpen(false));
   const [copied, setCopied] = useState(false);
@@ -427,29 +440,29 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
 
               <div className="mt-2.5 border-t border-[#e8dec7] pt-2.5">
                 <p className="text-[13px] font-semibold text-[#143f34]">
-                  {pickText(UI_STRINGS.hero.hoursTitle, lang)}
+                  {pickText(heroText.hoursTitle, lang)}
                 </p>
                 <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-[#355348] tabular-nums">
-                  <span>{pickText(UI_STRINGS.hero.morning, lang)}</span>
+                  <span>{pickText(heroText.morning, lang)}</span>
                   <span aria-hidden="true" className="hidden text-[#b39d76] sm:inline">
                     ·
                   </span>
-                  <span>{pickText(UI_STRINGS.hero.evening, lang)}</span>
+                  <span>{pickText(heroText.evening, lang)}</span>
                 </div>
               </div>
             </div>
 
             {/* Hero Display Headline */}
             <h1 className="mt-4 max-w-2xl text-[clamp(1.85rem,5.2vw,3.75rem)] font-bold leading-[1.18] tracking-[-0.015em] text-[#143f34] break-words">
-              {pickText(UI_STRINGS.hero.titleLine1, lang)}
+              {pickText(heroText.titleLine1, lang)}
               <br />
               <span style={{ color: festivalTheme.accentColor }}>
-                {pickText(UI_STRINGS.hero.titleLine2, lang)}
+                {pickText(heroText.titleLine2, lang)}
               </span>
             </h1>
 
             <p className="mt-2.5 max-w-xl text-[15px] leading-[1.65] text-[#3f594e] sm:text-[17px]">
-              {pickText(UI_STRINGS.hero.subtitle, lang)}
+              {pickText(heroText.subtitle, lang)}
             </p>
 
             {/* Primary & Secondary Actions */}
@@ -464,7 +477,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
                     className="h-4 w-4 shrink-0 text-[#fde68a]"
                   />
                 )}
-                {pickText(UI_STRINGS.hero.bookBtn, lang)}
+                {pickText(heroText.bookBtn, lang)}
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
               </a>
 
@@ -483,14 +496,14 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
                 onClick={onOpenDosha}
                 className="inline-flex min-h-[46px] items-center px-2 text-sm font-semibold text-[#8c440e] underline underline-offset-4 whitespace-nowrap shrink-0 transition-colors hover:text-[#663109] sm:min-h-[48px] sm:px-3 sm:text-[15px]"
               >
-                {pickText(UI_STRINGS.hero.doshaBtn, lang)} →
+                {pickText(heroText.doshaBtn, lang)} →
               </button>
             </div>
 
             {/* Quiet Unboxed Fee Line */}
             <div className="mt-4 flex flex-wrap items-center gap-2.5 text-[15px] text-[#355348] tabular-nums">
               <span>
-                {pickText(UI_STRINGS.hero.feeLine, lang)}{' '}
+                {pickText(heroText.feeLine, lang)}{' '}
                 <strong
                   className="text-[19px] font-bold"
                   style={{ color: festivalTheme.accentColor }}

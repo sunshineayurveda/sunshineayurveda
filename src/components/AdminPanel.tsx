@@ -37,10 +37,17 @@ import type {
   AppointmentRecord,
   ClinicConfig,
   CustomFestivalTheme,
+  FaqItem,
   FestivalMotifId,
   FestivalThemeId,
+  GalleryPhoto,
+  GallerySettings,
+  GuideVideo,
   Lang,
   PatientReview,
+  SiteContent,
+  TeamContent,
+  TreatmentGuide,
 } from '../types';
 import {
   VALID_FESTIVAL_MOTIFS,
@@ -49,6 +56,18 @@ import {
   sanitizeCustomTheme,
 } from '../utils/customThemeHelper';
 import { FestivalMotif } from './FestivalMotif';
+import { SiteContentAdminTab } from './SiteContentAdminTab';
+import {
+  DoctorsAdminEditor,
+  FaqsAdminEditor,
+  GalleryAdminEditor,
+} from './Phase2AdminEditors';
+import {
+  GuideVideosAdminEditor,
+  TreatmentsAdminEditor,
+} from './Phase3AdminEditors';
+import { MediaCompressorTab } from './MediaCompressorTab';
+import { formatSavingsLabel, getDataUrlByteSize } from '../utils/mediaCompressor';
 import {
   type AdminEmailEntry,
   addAdminEmail,
@@ -74,15 +93,53 @@ import { downloadTicketPdf } from '../utils/ticketPdf';
 
 interface AdminPanelProps {
   config: ClinicConfig;
+  siteContent: SiteContent;
+  hasCustomSiteOverride: boolean;
+  teamContent: TeamContent;
+  hasCustomTeamOverride: boolean;
+  customGalleryItems: GalleryPhoto[];
+  gallerySettings: GallerySettings;
+  hasCustomGalleryOverride: boolean;
+  faqs: FaqItem[];
+  hasCustomFaqsOverride: boolean;
+  treatments: TreatmentGuide[];
+  hasCustomTreatmentsOverride: boolean;
+  guideVideos: GuideVideo[];
+  hasCustomGuideVideosOverride: boolean;
   lang: Lang;
   onConfigSaved: (next: ClinicConfig) => void;
+  onSiteContentSaved: (next: SiteContent, hasCustomOverride: boolean) => void;
+  onTeamSaved: (next: TeamContent, hasCustomOverride: boolean) => void;
+  onGalleryUpdated: (nextCustom: GalleryPhoto[], nextSettings: GallerySettings, hasCustomOverride: boolean) => void;
+  onFaqsSaved: (next: FaqItem[], hasCustomOverride: boolean) => void;
+  onTreatmentsSaved: (next: TreatmentGuide[], hasCustomOverride: boolean) => void;
+  onGuideVideosSaved: (next: GuideVideo[], hasCustomOverride: boolean) => void;
   onExitAdmin: () => void;
 }
 
 export const AdminPanel: React.FC<AdminPanelProps> = ({
   config,
+  siteContent,
+  hasCustomSiteOverride,
+  teamContent,
+  hasCustomTeamOverride,
+  customGalleryItems,
+  gallerySettings,
+  hasCustomGalleryOverride,
+  faqs,
+  hasCustomFaqsOverride,
+  treatments,
+  hasCustomTreatmentsOverride,
+  guideVideos,
+  hasCustomGuideVideosOverride,
   lang,
   onConfigSaved,
+  onSiteContentSaved,
+  onTeamSaved,
+  onGalleryUpdated,
+  onFaqsSaved,
+  onTreatmentsSaved,
+  onGuideVideosSaved,
   onExitAdmin,
 }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -97,7 +154,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [verifyMsg, setVerifyMsg] = useState('');
   const [verifyBusy, setVerifyBusy] = useState(false);
 
-  const [tab, setTab] = useState<'bookings' | 'reviews' | 'settings' | 'admins'>('bookings');
+  const [tab, setTab] = useState<'bookings' | 'reviews' | 'content' | 'settings' | 'admins'>('bookings');
+  const [contentSubTab, setContentSubTab] = useState<'layout' | 'doctors' | 'gallery' | 'faqs' | 'treatments' | 'videos' | 'compressor'>('layout');
   const [appointments, setAppointments] = useState<AppointmentRecord[]>([]);
   const [reviews, setReviews] = useState<PatientReview[]>([]);
   const [adminEmails, setAdminEmails] = useState<AdminEmailEntry[]>([]);
@@ -415,7 +473,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         heroImageDataUrl: extracted.heroImageDataUrl,
         useHeroImage: true,
       }));
-      setRefImgMsg('Colors & hero background extracted! Click "Save Changes" to publish.');
+      const compBytes = getDataUrlByteSize(extracted.heroImageDataUrl);
+      setRefImgMsg(
+        `Colors extracted & image compressed: ${formatSavingsLabel(file.size, compBytes)}. Click "Save Changes" to publish.`
+      );
     } catch {
       setRefImgMsg('Could not process this image. Please try another photo or screenshot.');
     } finally {
@@ -793,6 +854,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             [
               { id: 'bookings', label: `Patient Bookings (${appointments.length})` },
               { id: 'reviews', label: `Reviews (${reviews.length})` },
+              { id: 'content', label: 'Website Content' },
               { id: 'settings', label: 'Clinic Settings' },
               ...(isOwner ? [{ id: 'admins', label: 'Admin Access' }] : []),
             ] as const
@@ -1498,6 +1560,84 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               )}
             </div>
           </form>
+        )}
+
+        {/* WEBSITE CONTENT TAB (PHASE 1, PHASE 2 & PHASE 3) */}
+        {tab === 'content' && (
+          <div className="mt-5 space-y-4">
+            <div className="flex max-w-full items-center gap-1.5 overflow-x-auto rounded-xl border border-[#dcd2bc] bg-white p-1.5">
+              {(
+                [
+                  { id: 'layout', label: 'Clinic & Layout' },
+                  { id: 'doctors', label: `Doctors & Founders (${teamContent.doctors.length})` },
+                  { id: 'gallery', label: 'Photo Gallery' },
+                  { id: 'faqs', label: `FAQs (${faqs.length})` },
+                  { id: 'treatments', label: `Treatments (${treatments.length})` },
+                  { id: 'videos', label: `Guide Videos (${guideVideos.length})` },
+                  { id: 'compressor', label: 'Compress Media' },
+                ] as const
+              ).map((sub) => (
+                <button
+                  key={sub.id}
+                  type="button"
+                  onClick={() => setContentSubTab(sub.id)}
+                  className={`min-h-[38px] rounded-lg px-3.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:text-sm ${
+                    contentSubTab === sub.id
+                      ? 'bg-[#155340] text-white'
+                      : 'text-[#4c6256] hover:bg-[#f2ebda] hover:text-[#103e32]'
+                  }`}
+                >
+                  {sub.label}
+                </button>
+              ))}
+            </div>
+
+            {contentSubTab === 'layout' && (
+              <SiteContentAdminTab
+                siteContent={siteContent}
+                hasCustomOverride={hasCustomSiteOverride}
+                onSiteContentSaved={onSiteContentSaved}
+              />
+            )}
+            {contentSubTab === 'doctors' && (
+              <DoctorsAdminEditor
+                teamContent={teamContent}
+                hasCustomOverride={hasCustomTeamOverride}
+                onTeamSaved={onTeamSaved}
+              />
+            )}
+            {contentSubTab === 'gallery' && (
+              <GalleryAdminEditor
+                customItems={customGalleryItems}
+                settings={gallerySettings}
+                hasCustomOverride={hasCustomGalleryOverride}
+                onGalleryUpdated={onGalleryUpdated}
+              />
+            )}
+            {contentSubTab === 'faqs' && (
+              <FaqsAdminEditor
+                faqs={faqs}
+                hasCustomOverride={hasCustomFaqsOverride}
+                onFaqsSaved={onFaqsSaved}
+              />
+            )}
+            {contentSubTab === 'treatments' && (
+              <TreatmentsAdminEditor
+                treatments={treatments}
+                hasCustomOverride={hasCustomTreatmentsOverride}
+                onTreatmentsSaved={onTreatmentsSaved}
+              />
+            )}
+            {contentSubTab === 'videos' && (
+              <GuideVideosAdminEditor
+                guideVideos={guideVideos}
+                treatments={treatments}
+                hasCustomOverride={hasCustomGuideVideosOverride}
+                onGuideVideosSaved={onGuideVideosSaved}
+              />
+            )}
+            {contentSubTab === 'compressor' && <MediaCompressorTab />}
+          </div>
         )}
 
         {/* ADMIN ACCESS TAB (OWNER ONLY) */}

@@ -1,17 +1,21 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Play, Star } from 'lucide-react';
 import { CLINIC_ASSETS, GUIDE_VIDEOS, UI_STRINGS, pickText } from '../data/clinicData';
-import type { Lang, PatientReview } from '../types';
+import { getYouTubeEmbedUrl, getYouTubeThumbUrl } from '../data/defaultPhase3Data';
+import type { GuideVideo, Lang, PatientReview } from '../types';
 
 interface ReviewsShowcaseSectionProps {
   lang: Lang;
   reviews: PatientReview[];
+  guideVideos?: GuideVideo[];
 }
 
 export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
   lang,
   reviews,
+  guideVideos,
 }) => {
+  const videos = guideVideos ?? GUIDE_VIDEOS;
   const [panel, setPanel] = useState<'videos' | 'reviews'>('videos');
   const [guideIndex, setGuideIndex] = useState(0);
   const [playingGuideId, setPlayingGuideId] = useState<string | null>(null);
@@ -22,10 +26,19 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
   const thumbStripRef = useRef<HTMLDivElement | null>(null);
   const thumbItemRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
+  const safeGuideIdx = videos.length ? guideIndex % videos.length : 0;
+
+  useEffect(() => {
+    if (guideIndex >= videos.length && videos.length > 0) {
+      setGuideIndex(0);
+      setPlayingGuideId(null);
+    }
+  }, [guideIndex, videos.length]);
+
   useEffect(() => {
     if (panel !== 'videos') return;
     const container = thumbStripRef.current;
-    const activeBtn = thumbItemRefs.current[guideIndex];
+    const activeBtn = thumbItemRefs.current[safeGuideIdx];
     if (!container || !activeBtn) return;
     const elLeft = activeBtn.offsetLeft;
     const elRight = elLeft + activeBtn.offsetWidth;
@@ -36,7 +49,7 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
     } else if (elRight > viewRight) {
       container.scrollTo({ left: elRight - container.clientWidth, behavior: 'smooth' });
     }
-  }, [guideIndex, panel]);
+  }, [safeGuideIdx, panel]);
 
   const visibleReviews = useMemo(
     () => reviews.filter((r) => r.approved),
@@ -50,7 +63,11 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
     return { avg: Number((total / count).toFixed(1)), count };
   }, [visibleReviews]);
 
-  const currentGuide = GUIDE_VIDEOS[guideIndex];
+  const currentGuide = videos[safeGuideIdx];
+  const currentPoster = currentGuide
+    ? currentGuide.poster || getYouTubeThumbUrl(currentGuide.videoUrl) || CLINIC_ASSETS.logoLight
+    : CLINIC_ASSETS.logoLight;
+  const currentYtEmbedUrl = currentGuide ? getYouTubeEmbedUrl(currentGuide.videoUrl) : null;
   const safeReviewIdx = visibleReviews.length
     ? reviewIndex % visibleReviews.length
     : 0;
@@ -58,12 +75,12 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
 
   const handleSwipe = (deltaX: number, type: 'guide' | 'review') => {
     if (Math.abs(deltaX) < 48) return;
-    if (type === 'guide') {
+    if (type === 'guide' && videos.length > 1) {
       setPlayingGuideId(null);
       setGuideIndex((prev) =>
-        (prev + (deltaX < 0 ? 1 : -1) + GUIDE_VIDEOS.length) % GUIDE_VIDEOS.length
+        (prev + (deltaX < 0 ? 1 : -1) + videos.length) % videos.length
       );
-    } else if (visibleReviews.length > 1) {
+    } else if (type === 'review' && visibleReviews.length > 1) {
       setReviewIndex((prev) =>
         (prev + (deltaX < 0 ? 1 : -1) + visibleReviews.length) %
         visibleReviews.length
@@ -155,6 +172,15 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
           {/* Interactive Viewer Column */}
           <div className="min-w-0">
             {panel === 'videos' ? (
+              !currentGuide ? (
+                <div className="rounded-2xl border border-[#e6decb] bg-[#fffdf8] p-10 text-center text-sm text-[#4f675b]">
+                  {lang === 'en'
+                    ? 'Guide videos will appear here once added.'
+                    : lang === 'hi'
+                      ? 'गाइड वीडियो जोड़े जाने पर यहाँ दिखाई देंगे।'
+                      : 'માર્ગદર્શન વિડિયો ઉમેર્યા પછી અહીં દેખાશે.'}
+                </div>
+              ) : (
               <div
                 onTouchStart={(e) => {
                   touchStartX.current = e.touches[0].clientX;
@@ -171,10 +197,10 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                     currentGuide.thumbPosition === 'center' ? 'bg-white' : 'bg-[#103e32]'
                   }`}
                 >
-                  {videoErrorMap[currentGuide.id] ? (
+                  {videoErrorMap[currentGuide.id] && !currentYtEmbedUrl ? (
                     <div className="relative aspect-[9/16] w-full">
                       <img
-                        src={currentGuide.poster}
+                        src={currentPoster}
                         alt={pickText(currentGuide.title, lang)}
                         loading="lazy"
                         decoding="async"
@@ -191,22 +217,34 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                       </div>
                     </div>
                   ) : playingGuideId === currentGuide.id ? (
-                    <video
-                      key={currentGuide.id}
-                      autoPlay
-                      controls
-                      playsInline
-                      preload="auto"
-                      poster={currentGuide.poster}
-                      src={currentGuide.videoUrl}
-                      aria-label={pickText(currentGuide.title, lang)}
-                      onError={() =>
-                        setVideoErrorMap((prev) => ({ ...prev, [currentGuide.id]: true }))
-                      }
-                      className={`block aspect-[9/16] w-full object-contain ${
-                        currentGuide.thumbPosition === 'center' ? 'bg-white' : 'bg-[#103e32]'
-                      }`}
-                    />
+                    currentYtEmbedUrl ? (
+                      <iframe
+                        key={currentGuide.id}
+                        src={currentYtEmbedUrl}
+                        title={pickText(currentGuide.title, lang)}
+                        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                        allowFullScreen
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        className="block aspect-[9/16] w-full border-0 bg-black"
+                      />
+                    ) : (
+                      <video
+                        key={currentGuide.id}
+                        autoPlay
+                        controls
+                        playsInline
+                        preload="auto"
+                        poster={currentPoster}
+                        src={currentGuide.videoUrl}
+                        aria-label={pickText(currentGuide.title, lang)}
+                        onError={() =>
+                          setVideoErrorMap((prev) => ({ ...prev, [currentGuide.id]: true }))
+                        }
+                        className={`block aspect-[9/16] w-full object-contain ${
+                          currentGuide.thumbPosition === 'center' ? 'bg-white' : 'bg-[#103e32]'
+                        }`}
+                      />
+                    )
                   ) : (
                     <button
                       type="button"
@@ -215,7 +253,7 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                       className="group relative block aspect-[9/16] w-full overflow-hidden text-left focus:outline-none"
                     >
                       <img
-                        src={currentGuide.poster}
+                        src={currentPoster}
                         alt={pickText(currentGuide.title, lang)}
                         loading="lazy"
                         decoding="async"
@@ -244,74 +282,83 @@ export const ReviewsShowcaseSection: React.FC<ReviewsShowcaseSectionProps> = ({
                   </p>
                 </div>
 
-                <div className="mt-3 flex items-center justify-center gap-4">
-                  <button
-                    type="button"
-                    aria-label="Previous video"
-                    onClick={() => {
-                      setPlayingGuideId(null);
-                      setGuideIndex(
-                        (prev) => (prev - 1 + GUIDE_VIDEOS.length) % GUIDE_VIDEOS.length
-                      );
-                    }}
-                    className="fest-cta-btn inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]"
-                  >
-                    <ChevronLeft className="h-5 w-5" />
-                  </button>
-                  <span className="text-sm font-semibold text-[#143f34] tabular-nums">
-                    {guideIndex + 1} / {GUIDE_VIDEOS.length}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label="Next video"
-                    onClick={() => {
-                      setPlayingGuideId(null);
-                      setGuideIndex((prev) => (prev + 1) % GUIDE_VIDEOS.length);
-                    }}
-                    className="fest-cta-btn inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]"
-                  >
-                    <ChevronRight className="h-5 w-5" />
-                  </button>
-                </div>
-
-                {/* Single-line scrollable thumbnail strip (5 visible at a time) */}
-                <div
-                  ref={thumbStripRef}
-                  className="thumb-strip relative mx-auto mt-3 flex max-w-[300px] flex-nowrap gap-2 overflow-x-auto pb-1.5 scroll-smooth snap-x snap-mandatory sm:max-w-[320px]"
-                >
-                  {GUIDE_VIDEOS.map((g, i) => (
+                {videos.length > 1 && (
+                  <div className="mt-3 flex items-center justify-center gap-4">
                     <button
-                      key={g.id}
-                      ref={(el) => {
-                        thumbItemRefs.current[i] = el;
-                      }}
                       type="button"
-                      aria-label={pickText(g.title, lang)}
-                      aria-pressed={i === guideIndex}
+                      aria-label="Previous video"
                       onClick={() => {
                         setPlayingGuideId(null);
-                        setGuideIndex(i);
+                        setGuideIndex(
+                          (prev) => (prev - 1 + videos.length) % videos.length
+                        );
                       }}
-                      className={`w-[calc((100%-2rem)/5)] shrink-0 snap-start overflow-hidden rounded-xl border-2 p-0.5 transition-colors ${
-                        i === guideIndex
-                          ? 'border-[#bd842f]'
-                          : 'border-transparent opacity-75 hover:opacity-100'
-                      }`}
+                      className="fest-cta-btn inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]"
                     >
-                      <img
-                        src={g.poster}
-                        alt=""
-                        loading="lazy"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                        className={`aspect-square w-full rounded-lg object-cover ${
-                          g.thumbPosition === 'center' ? 'object-center' : 'object-top'
-                        }`}
-                      />
+                      <ChevronLeft className="h-5 w-5" />
                     </button>
-                  ))}
-                </div>
+                    <span className="text-sm font-semibold text-[#143f34] tabular-nums">
+                      {safeGuideIdx + 1} / {videos.length}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Next video"
+                      onClick={() => {
+                        setPlayingGuideId(null);
+                        setGuideIndex((prev) => (prev + 1) % videos.length);
+                      }}
+                      className="fest-cta-btn inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#155340] text-white hover:bg-[#103e32]"
+                    >
+                      <ChevronRight className="h-5 w-5" />
+                    </button>
+                  </div>
+                )}
+
+                {/* Single-line scrollable thumbnail strip (5 visible at a time) */}
+                {videos.length > 1 && (
+                  <div
+                    ref={thumbStripRef}
+                    className="thumb-strip relative mx-auto mt-3 flex max-w-[300px] flex-nowrap gap-2 overflow-x-auto pb-1.5 scroll-smooth snap-x snap-mandatory sm:max-w-[320px]"
+                  >
+                    {videos.map((g, i) => {
+                      const thumbSrc =
+                        g.poster || getYouTubeThumbUrl(g.videoUrl) || CLINIC_ASSETS.logoLight;
+                      return (
+                        <button
+                          key={g.id}
+                          ref={(el) => {
+                            thumbItemRefs.current[i] = el;
+                          }}
+                          type="button"
+                          aria-label={pickText(g.title, lang)}
+                          aria-pressed={i === safeGuideIdx}
+                          onClick={() => {
+                            setPlayingGuideId(null);
+                            setGuideIndex(i);
+                          }}
+                          className={`w-[calc((100%-2rem)/5)] shrink-0 snap-start overflow-hidden rounded-xl border-2 p-0.5 transition-colors ${
+                            i === safeGuideIdx
+                              ? 'border-[#bd842f]'
+                              : 'border-transparent opacity-75 hover:opacity-100'
+                          }`}
+                        >
+                          <img
+                            src={thumbSrc}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            referrerPolicy="no-referrer"
+                            className={`aspect-square w-full rounded-lg object-cover ${
+                              g.thumbPosition === 'center' ? 'object-center' : 'object-top'
+                            }`}
+                          />
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
+              )
             ) : (
               <div
                 onTouchStart={(e) => {

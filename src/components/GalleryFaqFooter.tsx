@@ -15,21 +15,32 @@ import {
 } from 'lucide-react';
 import { CLINIC_ASSETS, FAQS, UI_STRINGS, getFestivalTheme, pickText } from '../data/clinicData';
 import { useBackButtonModal } from '../utils/useBackButtonModal';
-import type { ClinicConfig, GalleryPhoto, Lang } from '../types';
+import type { ClinicConfig, FaqItem, GalleryPhoto, HeroContent, Lang } from '../types';
 import { FestivalMotif } from './FestivalMotif';
 
 interface GalleryFaqFooterProps {
   lang: Lang;
   config: ClinicConfig;
   gallery: GalleryPhoto[];
+  faqs?: FaqItem[];
+  heroContent?: HeroContent;
+  showGallery?: boolean;
+  showFaq?: boolean;
+  showFooter?: boolean;
 }
 
 export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
   lang,
   config,
   gallery,
+  faqs,
+  heroContent,
+  showGallery = true,
+  showFaq = true,
+  showFooter = true,
 }) => {
-  const [openFaqId, setOpenFaqId] = useState<string>(FAQS[0].id);
+  const activeFaqs = faqs && faqs.length > 0 ? faqs : FAQS;
+  const [openFaqId, setOpenFaqId] = useState<string>(activeFaqs[0]?.id || '');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   useBackButtonModal(lightboxIndex !== null, () => setLightboxIndex(null));
   const festivalTheme = getFestivalTheme(config.festivalTheme, config.customTheme);
@@ -42,7 +53,7 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
   const lightboxPhoto = lightboxIndex !== null ? gallery[lightboxIndex] ?? null : null;
 
   useEffect(() => {
-    if (lightboxIndex === null) return;
+    if (!showGallery || lightboxIndex === null) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setLightboxIndex(null);
@@ -56,7 +67,7 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxIndex, gallery.length]);
+  }, [showGallery, lightboxIndex, gallery.length]);
 
   const rowOneIds = [
     'gal-exhibition-team',
@@ -119,9 +130,21 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
     'નમસ્તે, સનશાઇન આયુર્વેદા ક્લિનિકમાં મુલાકાત માટે માહિતી જોઈએ છે.'
   )}`;
 
+  const instagramUrl =
+    config.instagramUrl === undefined
+      ? 'https://www.instagram.com/_sunshine_ayurveda_/?hl=en'
+      : config.instagramUrl;
+  const youtubeUrl =
+    config.youtubeUrl === undefined
+      ? 'https://www.youtube.com/@SunshineAyurveda1'
+      : config.youtubeUrl;
+  const morningLabel = heroContent?.morning ?? UI_STRINGS.hero.morning;
+  const eveningLabel = heroContent?.evening ?? UI_STRINGS.hero.evening;
+
   return (
     <>
       {/* Clinic Gallery — 2-Row Auto Horizontal Scroll */}
+      {showGallery && (
       <section id="gallery" className="fest-section-pattern section-cv overflow-x-clip bg-[#f7f3e8] py-9 md:py-11">
         <div className="mx-auto max-w-[1220px] px-4 md:px-8">
           <h2 className="text-center text-[clamp(1.7rem,3vw,2.35rem)] font-bold text-[#143f34]">
@@ -172,8 +195,10 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
           )}
         </div>
       </section>
+      )}
 
       {/* FAQ Accordion */}
+      {showFaq && (
       <section id="faq" className="fest-section-pattern section-cv bg-[#fffcf6] px-4 py-9 md:px-8 md:py-11">
         <div className="mx-auto max-w-[820px]">
           <h2 className="text-center text-[clamp(1.7rem,3vw,2.35rem)] font-bold text-[#143f34]">
@@ -181,7 +206,7 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
           </h2>
 
           <div className="fest-card mt-5 divide-y divide-[#e5dac2] rounded-2xl border border-[#e5dac2] bg-white">
-            {FAQS.map((item) => {
+            {activeFaqs.map((item) => {
               const isOpen = openFaqId === item.id;
               return (
                 <div key={item.id}>
@@ -210,8 +235,11 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
           </div>
         </div>
       </section>
+      )}
 
       {/* Proper Editorial Footer with Clinic Info, Quick Links, Phone & Social Platforms */}
+      {showFooter && (
+      <>
       <footer
         className="border-t bg-[#fffdf8] px-4 pt-9 pb-20 text-[#143f34] md:px-8 md:pt-10 md:pb-8"
         style={{ borderColor: festivalTheme.headerBorder }}
@@ -290,7 +318,7 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
 
               <p className="mt-3.5 text-xs text-[#546b5f] tabular-nums">
                 <strong className="font-semibold text-[#143f34]">OPD:</strong>{' '}
-                {pickText(UI_STRINGS.hero.morning, lang)} · {pickText(UI_STRINGS.hero.evening, lang)}
+                {pickText(morningLabel, lang)} · {pickText(eveningLabel, lang)}
               </p>
             </div>
 
@@ -317,29 +345,35 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
                 </a>
               </div>
 
-              <div className="mt-4 flex flex-wrap items-center gap-2.5">
-                <a
-                  href="https://www.instagram.com/_sunshine_ayurveda_/?hl=en"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Sunshine Ayurveda on Instagram"
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#e3d3b2] bg-white px-3.5 py-2 text-xs font-semibold text-[#143f34] transition-colors hover:border-[#c13584] hover:bg-[#fdf5f9] hover:text-[#a92a6f] sm:text-sm"
-                >
-                  <Instagram className="h-4 w-4 text-[#c13584]" aria-hidden="true" />
-                  <span>Instagram</span>
-                </a>
+              {(instagramUrl || youtubeUrl) && (
+                <div className="mt-4 flex flex-wrap items-center gap-2.5">
+                  {instagramUrl && (
+                    <a
+                      href={instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Sunshine Ayurveda on Instagram"
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#e3d3b2] bg-white px-3.5 py-2 text-xs font-semibold text-[#143f34] transition-colors hover:border-[#c13584] hover:bg-[#fdf5f9] hover:text-[#a92a6f] sm:text-sm"
+                    >
+                      <Instagram className="h-4 w-4 text-[#c13584]" aria-hidden="true" />
+                      <span>Instagram</span>
+                    </a>
+                  )}
 
-                <a
-                  href="https://www.youtube.com/@SunshineAyurveda1"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label="Sunshine Ayurveda on YouTube"
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#e3d3b2] bg-white px-3.5 py-2 text-xs font-semibold text-[#143f34] transition-colors hover:border-[#d92626] hover:bg-[#fff6f6] hover:text-[#b91c1c] sm:text-sm"
-                >
-                  <Youtube className="h-4 w-4 text-[#dc2626]" aria-hidden="true" />
-                  <span>YouTube</span>
-                </a>
-              </div>
+                  {youtubeUrl && (
+                    <a
+                      href={youtubeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label="Sunshine Ayurveda on YouTube"
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#e3d3b2] bg-white px-3.5 py-2 text-xs font-semibold text-[#143f34] transition-colors hover:border-[#d92626] hover:bg-[#fff6f6] hover:text-[#b91c1c] sm:text-sm"
+                    >
+                      <Youtube className="h-4 w-4 text-[#dc2626]" aria-hidden="true" />
+                      <span>YouTube</span>
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
@@ -402,9 +436,11 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
           </a>
         </div>
       </div>
+      </>
+      )}
 
       {/* Gallery Lightbox Modal */}
-      {lightboxPhoto && lightboxIndex !== null && (
+      {showGallery && lightboxPhoto && lightboxIndex !== null && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-3 sm:p-6"
           role="dialog"

@@ -365,11 +365,17 @@ export function extractPaletteFromImageFile(file: File): Promise<{
           oCtx.fillRect(0, 0, outW, outH);
           oCtx.drawImage(img, 0, 0, outW, outH);
 
-          let heroImageDataUrl = outCanvas.toDataURL('image/jpeg', 0.72);
-          if (heroImageDataUrl.length > 290000) {
-            heroImageDataUrl = outCanvas.toDataURL('image/jpeg', 0.55);
+          const encodeBest = (c: HTMLCanvasElement, q: number): string => {
+            const webp = c.toDataURL('image/webp', q);
+            const jpg = c.toDataURL('image/jpeg', q);
+            return webp.startsWith('data:image/webp') && webp.length < jpg.length ? webp : jpg;
+          };
+
+          let heroImageDataUrl = encodeBest(outCanvas, 0.72);
+          if (heroImageDataUrl.length > 260000) {
+            heroImageDataUrl = encodeBest(outCanvas, 0.56);
           }
-          if (heroImageDataUrl.length > 320000) {
+          if (heroImageDataUrl.length > 300000) {
             const smallScale = 0.72;
             const sCanvas = document.createElement('canvas');
             sCanvas.width = Math.max(1, Math.round(outW * smallScale));
@@ -379,7 +385,7 @@ export function extractPaletteFromImageFile(file: File): Promise<{
               ctx2.fillStyle = '#fffdf9';
               ctx2.fillRect(0, 0, sCanvas.width, sCanvas.height);
               ctx2.drawImage(outCanvas, 0, 0, sCanvas.width, sCanvas.height);
-              heroImageDataUrl = sCanvas.toDataURL('image/jpeg', 0.58);
+              heroImageDataUrl = encodeBest(sCanvas, 0.58);
             }
           }
 

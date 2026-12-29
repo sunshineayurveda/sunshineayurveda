@@ -145,6 +145,126 @@ service cloud.firestore {
       data.updatedAt is timestamp;
     }
 
+    function isValidLocalized(obj, maxLen) {
+      return obj is map &&
+        obj.keys().hasAll(['gu', 'en', 'hi']) &&
+        obj.keys().hasOnly(['gu', 'en', 'hi']) &&
+        obj.gu is string && obj.gu.size() <= maxLen &&
+        obj.en is string && obj.en.size() <= maxLen &&
+        obj.hi is string && obj.hi.size() <= maxLen;
+    }
+
+    function isValidSiteInfo(info) {
+      return info is map &&
+        info.keys().hasAll([
+          'clinicName', 'primaryPhone', 'secondaryPhone', 'addressEn', 'mapsUrl',
+          'morningStart', 'morningEnd', 'eveningStart', 'eveningEnd',
+          'instagramUrl', 'youtubeUrl'
+        ]) &&
+        info.keys().hasOnly([
+          'clinicName', 'primaryPhone', 'secondaryPhone', 'addressEn', 'mapsUrl',
+          'morningStart', 'morningEnd', 'eveningStart', 'eveningEnd',
+          'instagramUrl', 'youtubeUrl'
+        ]) &&
+        info.clinicName is string && info.clinicName.size() >= 1 && info.clinicName.size() <= 100 &&
+        info.primaryPhone is string && info.primaryPhone.matches('^[0-9]{10,12}$') &&
+        info.secondaryPhone is string && info.secondaryPhone.matches('^[0-9]{10,12}$') &&
+        info.addressEn is string && info.addressEn.size() >= 5 && info.addressEn.size() <= 300 &&
+        info.mapsUrl is string && info.mapsUrl.size() <= 400 &&
+        (info.mapsUrl == '' || info.mapsUrl.matches('^https://.*')) &&
+        info.morningStart is string && info.morningStart.matches('^[0-2][0-9]:[0-5][0-9]$') &&
+        info.morningEnd is string && info.morningEnd.matches('^[0-2][0-9]:[0-5][0-9]$') &&
+        info.eveningStart is string && info.eveningStart.matches('^[0-2][0-9]:[0-5][0-9]$') &&
+        info.eveningEnd is string && info.eveningEnd.matches('^[0-2][0-9]:[0-5][0-9]$') &&
+        info.instagramUrl is string && info.instagramUrl.size() <= 400 &&
+        (info.instagramUrl == '' || info.instagramUrl.matches('^https://.*')) &&
+        info.youtubeUrl is string && info.youtubeUrl.size() <= 400 &&
+        (info.youtubeUrl == '' || info.youtubeUrl.matches('^https://.*'));
+    }
+
+    function isValidHeroContent(hero) {
+      return hero is map &&
+        hero.keys().hasAll([
+          'titleLine1', 'titleLine2', 'subtitle', 'bookBtn', 'doshaBtn',
+          'hoursTitle', 'morning', 'evening', 'feeLine'
+        ]) &&
+        hero.keys().hasOnly([
+          'titleLine1', 'titleLine2', 'subtitle', 'bookBtn', 'doshaBtn',
+          'hoursTitle', 'morning', 'evening', 'feeLine'
+        ]) &&
+        isValidLocalized(hero.titleLine1, 120) &&
+        isValidLocalized(hero.titleLine2, 120) &&
+        isValidLocalized(hero.subtitle, 320) &&
+        isValidLocalized(hero.bookBtn, 60) &&
+        isValidLocalized(hero.doshaBtn, 60) &&
+        isValidLocalized(hero.hoursTitle, 80) &&
+        isValidLocalized(hero.morning, 80) &&
+        isValidLocalized(hero.evening, 80) &&
+        isValidLocalized(hero.feeLine, 80);
+    }
+
+    function isValidSiteContentDoc(data) {
+      return data.keys().hasAll(['clinicInfo', 'hero', 'sections', 'updatedAt']) &&
+        data.keys().hasOnly(['clinicInfo', 'hero', 'sections', 'updatedAt']) &&
+        isValidSiteInfo(data.clinicInfo) &&
+        isValidHeroContent(data.hero) &&
+        data.sections is list && data.sections.size() >= 1 && data.sections.size() <= 12 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTeamDoc(data) {
+      return data.keys().hasAll(['founders', 'doctors', 'updatedAt']) &&
+        data.keys().hasOnly(['founders', 'doctors', 'updatedAt']) &&
+        data.founders is list && data.founders.size() == 2 &&
+        data.doctors is list && data.doctors.size() >= 1 && data.doctors.size() <= 12 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFaqDoc(data) {
+      return data.keys().hasAll(['items', 'updatedAt']) &&
+        data.keys().hasOnly(['items', 'updatedAt']) &&
+        data.items is list && data.items.size() <= 40 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTreatmentsDoc(data) {
+      return data.keys().hasAll(['items', 'updatedAt']) &&
+        data.keys().hasOnly(['items', 'updatedAt']) &&
+        data.items is list && data.items.size() >= 1 && data.items.size() <= 24 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGuideVideosDoc(data) {
+      return data.keys().hasAll(['items', 'updatedAt']) &&
+        data.keys().hasOnly(['items', 'updatedAt']) &&
+        data.items is list && data.items.size() <= 30 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGallerySettingsDoc(data) {
+      return data.keys().hasAll(['hiddenDefaultIds', 'order', 'overrides', 'updatedAt']) &&
+        data.keys().hasOnly(['hiddenDefaultIds', 'order', 'overrides', 'updatedAt']) &&
+        data.hiddenDefaultIds is list && data.hiddenDefaultIds.size() <= 40 &&
+        data.order is list && data.order.size() <= 100 &&
+        data.overrides is map && data.overrides.size() <= 40 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGalleryItemDoc(data) {
+      return data.keys().hasAll(['title', 'caption', 'src', 'addedAt', 'updatedAt']) &&
+        data.keys().hasOnly([
+          'title', 'caption', 'src', 'addedAt', 'aspectClass', 'objectPositionClass', 'updatedAt'
+        ]) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.caption is string && data.caption.size() <= 240 &&
+        data.src is string && data.src.size() >= 10 && data.src.size() <= 350000 &&
+        (data.src.matches('^https://.*') || data.src.matches('^data:image/(jpeg|jpg|png|webp);base64,.*')) &&
+        (data.addedAt is int || data.addedAt is float) &&
+        (!('aspectClass' in data) || (data.aspectClass is string && data.aspectClass.size() <= 40)) &&
+        (!('objectPositionClass' in data) || (data.objectPositionClass is string && data.objectPositionClass.size() <= 40)) &&
+        data.updatedAt is timestamp;
+    }
+
     function isValidReviewData(data) {
       return data.keys().hasAll(['author', 'stars', 'body', 'approved', 'verifiedByClinic', 'createdAt']) &&
         data.keys().hasOnly(['author', 'stars', 'body', 'topic', 'approved', 'verifiedByClinic', 'createdAt']) &&
@@ -207,16 +327,46 @@ service cloud.firestore {
       allow get: if isValidId(configId);
       allow list: if false;
       allow create: if isValidId(configId) &&
-        configId == 'main' &&
         isAdmin() &&
-        isValidClinicConfig(incoming()) &&
-        incoming().updatedAt == request.time;
+        incoming().updatedAt == request.time &&
+        (
+          (configId == 'main' && isValidClinicConfig(incoming())) ||
+          ((configId == 'siteContent' || configId == 'siteContentBackup') && isValidSiteContentDoc(incoming())) ||
+          ((configId == 'doctors' || configId == 'doctorsBackup') && isValidTeamDoc(incoming())) ||
+          ((configId == 'faqs' || configId == 'faqsBackup') && isValidFaqDoc(incoming())) ||
+          ((configId == 'gallerySettings' || configId == 'gallerySettingsBackup') && isValidGallerySettingsDoc(incoming())) ||
+          ((configId == 'treatments' || configId == 'treatmentsBackup') && isValidTreatmentsDoc(incoming())) ||
+          ((configId == 'guideVideos' || configId == 'guideVideosBackup') && isValidGuideVideosDoc(incoming()))
+        );
       allow update: if isValidId(configId) &&
-        configId == 'main' &&
         isAdmin() &&
-        isValidClinicConfig(incoming()) &&
+        incoming().updatedAt == request.time &&
+        (
+          (configId == 'main' && isValidClinicConfig(incoming())) ||
+          ((configId == 'siteContent' || configId == 'siteContentBackup') && isValidSiteContentDoc(incoming())) ||
+          ((configId == 'doctors' || configId == 'doctorsBackup') && isValidTeamDoc(incoming())) ||
+          ((configId == 'faqs' || configId == 'faqsBackup') && isValidFaqDoc(incoming())) ||
+          ((configId == 'gallerySettings' || configId == 'gallerySettingsBackup') && isValidGallerySettingsDoc(incoming())) ||
+          ((configId == 'treatments' || configId == 'treatmentsBackup') && isValidTreatmentsDoc(incoming())) ||
+          ((configId == 'guideVideos' || configId == 'guideVideosBackup') && isValidGuideVideosDoc(incoming()))
+        );
+      allow delete: if isValidId(configId) &&
+        isAdmin() &&
+        configId in ['siteContent', 'doctors', 'faqs', 'gallerySettings', 'treatments', 'guideVideos'];
+    }
+
+    match /galleryItems/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isValidId(itemId) &&
+        isAdmin() &&
+        isValidGalleryItemDoc(incoming()) &&
         incoming().updatedAt == request.time;
-      allow delete: if false;
+      allow update: if isValidId(itemId) &&
+        isAdmin() &&
+        isValidGalleryItemDoc(incoming()) &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(itemId) && isAdmin();
     }
 
     match /reviews/{reviewId} {

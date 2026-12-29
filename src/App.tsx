@@ -20,16 +20,43 @@ import {
   INITIAL_REVIEWS,
   pickText,
 } from './data/clinicData';
+import {
+  cloneDefaultSiteContent,
+  mergeConfigWithSiteContent,
+} from './data/defaultSiteContent';
+import {
+  buildEffectiveGallery,
+  cloneDefaultFaqs,
+  cloneDefaultGallerySettings,
+  cloneDefaultTeamContent,
+} from './data/defaultDirectoryData';
+import {
+  cloneDefaultGuideVideos,
+  cloneDefaultTreatments,
+} from './data/defaultPhase3Data';
 import type {
   AppointmentRecord,
   ClinicConfig,
   DoctorProfile,
+  FaqItem,
   GalleryPhoto,
+  GallerySettings,
+  GuideVideo,
   Lang,
   PatientReview,
+  SectionKey,
+  SiteContent,
+  TeamContent,
+  TreatmentGuide,
 } from './types';
 import {
   fetchPublicClinicConfig,
+  fetchPublicFaqs,
+  fetchPublicGalleryData,
+  fetchPublicGuideVideos,
+  fetchPublicSiteContent,
+  fetchPublicTeamContent,
+  fetchPublicTreatments,
   subscribeApprovedReviews,
 } from './utils/clinicFirestore';
 import { getTodayISO, loadFromStorage, saveToStorage } from './utils/clinicHelpers';
@@ -62,6 +89,29 @@ export default function App() {
     loadFromStorage<Lang>(STORAGE_KEYS.lang, 'gu')
   );
   const [config, setConfig] = useState<ClinicConfig>(DEFAULT_CLINIC_CONFIG);
+  const [siteContent, setSiteContent] = useState<SiteContent>(() =>
+    cloneDefaultSiteContent()
+  );
+  const [hasCustomSiteOverride, setHasCustomSiteOverride] = useState(false);
+  const [teamContent, setTeamContent] = useState<TeamContent>(() =>
+    cloneDefaultTeamContent()
+  );
+  const [hasCustomTeamOverride, setHasCustomTeamOverride] = useState(false);
+  const [customGalleryItems, setCustomGalleryItems] = useState<GalleryPhoto[]>([]);
+  const [gallerySettings, setGallerySettings] = useState<GallerySettings>(() =>
+    cloneDefaultGallerySettings()
+  );
+  const [hasCustomGalleryOverride, setHasCustomGalleryOverride] = useState(false);
+  const [faqs, setFaqs] = useState<FaqItem[]>(() => cloneDefaultFaqs());
+  const [hasCustomFaqsOverride, setHasCustomFaqsOverride] = useState(false);
+  const [treatments, setTreatments] = useState<TreatmentGuide[]>(() =>
+    cloneDefaultTreatments()
+  );
+  const [hasCustomTreatmentsOverride, setHasCustomTreatmentsOverride] = useState(false);
+  const [guideVideos, setGuideVideos] = useState<GuideVideo[]>(() =>
+    cloneDefaultGuideVideos()
+  );
+  const [hasCustomGuideVideosOverride, setHasCustomGuideVideosOverride] = useState(false);
   const [reviews, setReviews] = useState<PatientReview[]>(() =>
     loadFromStorage<PatientReview[]>(STORAGE_KEYS.reviews, INITIAL_REVIEWS)
   );
@@ -71,7 +121,10 @@ export default function App() {
   const [activeBookingId, setActiveBookingId] = useState<string | null>(() =>
     loadFromStorage<string | null>(STORAGE_KEYS.activeBooking, null)
   );
-  const gallery: GalleryPhoto[] = INITIAL_GALLERY;
+  const gallery = useMemo(
+    () => buildEffectiveGallery(INITIAL_GALLERY, customGalleryItems, gallerySettings),
+    [customGalleryItems, gallerySettings]
+  );
 
   const [wellnessTab, setWellnessTab] = useState<'dosha' | 'bmi'>('dosha');
   const [selectedDoctorId, setSelectedDoctorId] = useState('');
@@ -93,6 +146,37 @@ export default function App() {
     let active = true;
     fetchPublicClinicConfig(DEFAULT_CLINIC_CONFIG).then((nextConfig) => {
       if (active) setConfig(nextConfig);
+    });
+    fetchPublicSiteContent().then((res) => {
+      if (!active) return;
+      setSiteContent(res.content);
+      setHasCustomSiteOverride(res.hasCustomOverride);
+    });
+    fetchPublicTeamContent().then((res) => {
+      if (!active) return;
+      setTeamContent(res.team);
+      setHasCustomTeamOverride(res.hasCustomOverride);
+    });
+    fetchPublicGalleryData().then((res) => {
+      if (!active) return;
+      setGallerySettings(res.settings);
+      setCustomGalleryItems(res.customItems);
+      setHasCustomGalleryOverride(res.hasCustomOverride);
+    });
+    fetchPublicFaqs().then((res) => {
+      if (!active) return;
+      setFaqs(res.faqs);
+      setHasCustomFaqsOverride(res.hasCustomOverride);
+    });
+    fetchPublicTreatments().then((res) => {
+      if (!active) return;
+      setTreatments(res.treatments);
+      setHasCustomTreatmentsOverride(res.hasCustomOverride);
+    });
+    fetchPublicGuideVideos().then((res) => {
+      if (!active) return;
+      setGuideVideos(res.guideVideos);
+      setHasCustomGuideVideosOverride(res.hasCustomOverride);
     });
     const unsubReviews = subscribeApprovedReviews((remoteReviews) => {
       if (!active) return;
@@ -148,6 +232,16 @@ export default function App() {
     );
   }, [appointments]);
 
+  const mergedConfig = useMemo(
+    () => mergeConfigWithSiteContent(config, siteContent),
+    [config, siteContent]
+  );
+
+  const handleSiteContentSaved = (next: SiteContent, hasOverride: boolean) => {
+    setSiteContent(next);
+    setHasCustomSiteOverride(hasOverride);
+  };
+
   const handleExitAdmin = () => {
     if (window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/admin') {
       window.history.pushState({}, '', '/');
@@ -168,9 +262,44 @@ export default function App() {
           }
         >
           <AdminPanel
-            config={config}
+            config={mergedConfig}
+            siteContent={siteContent}
+            hasCustomSiteOverride={hasCustomSiteOverride}
+            teamContent={teamContent}
+            hasCustomTeamOverride={hasCustomTeamOverride}
+            customGalleryItems={customGalleryItems}
+            gallerySettings={gallerySettings}
+            hasCustomGalleryOverride={hasCustomGalleryOverride}
+            faqs={faqs}
+            hasCustomFaqsOverride={hasCustomFaqsOverride}
+            treatments={treatments}
+            hasCustomTreatmentsOverride={hasCustomTreatmentsOverride}
+            guideVideos={guideVideos}
+            hasCustomGuideVideosOverride={hasCustomGuideVideosOverride}
             lang={lang}
             onConfigSaved={setConfig}
+            onSiteContentSaved={handleSiteContentSaved}
+            onTeamSaved={(next, hasOv) => {
+              setTeamContent(next);
+              setHasCustomTeamOverride(hasOv);
+            }}
+            onGalleryUpdated={(nextCustom, nextSettings, hasOv) => {
+              setCustomGalleryItems(nextCustom);
+              setGallerySettings(nextSettings);
+              setHasCustomGalleryOverride(hasOv);
+            }}
+            onFaqsSaved={(next, hasOv) => {
+              setFaqs(next);
+              setHasCustomFaqsOverride(hasOv);
+            }}
+            onTreatmentsSaved={(next, hasOv) => {
+              setTreatments(next);
+              setHasCustomTreatmentsOverride(hasOv);
+            }}
+            onGuideVideosSaved={(next, hasOv) => {
+              setGuideVideos(next);
+              setHasCustomGuideVideosOverride(hasOv);
+            }}
             onExitAdmin={handleExitAdmin}
           />
         </Suspense>
@@ -256,81 +385,140 @@ export default function App() {
         <HeaderHero
           lang={lang}
           onLangChange={setLang}
-          config={config}
+          config={mergedConfig}
+          heroContent={siteContent.hero}
           onOpenDosha={handleOpenDosha}
           upcomingBooking={upcomingBooking}
           onViewTicket={handleViewTicket}
         />
 
-        <TeamSection
-          lang={lang}
-          festivalThemeId={effectiveMotifTheme}
-          showFestElements={showFestElements}
-          onSelectDoctorToBook={handleSelectDoctorToBook}
-        />
+        {(() => {
+          const visibleSections = siteContent.sections.filter((s) => s.visible);
+          const dividerAfter = new Set<SectionKey>(['team', 'treatments', 'nadi']);
 
-        {showFestElements && (
-          <FestivalSectionDivider themeId={effectiveMotifTheme} />
-        )}
+          const renderSection = (key: SectionKey) => {
+            switch (key) {
+              case 'team':
+                return (
+                  <TeamSection
+                    lang={lang}
+                    founders={teamContent.founders}
+                    doctors={teamContent.doctors}
+                    festivalThemeId={effectiveMotifTheme}
+                    showFestElements={showFestElements}
+                    onSelectDoctorToBook={handleSelectDoctorToBook}
+                  />
+                );
+              case 'treatments':
+                return (
+                  <TreatmentsSection
+                    lang={lang}
+                    treatments={treatments}
+                    festivalThemeId={effectiveMotifTheme}
+                    onBookTopic={handleBookTopic}
+                  />
+                );
+              case 'booking':
+                return (
+                  <BookingSection
+                    lang={lang}
+                    config={mergedConfig}
+                    doctors={teamContent.doctors}
+                    treatments={treatments}
+                    selectedDoctorId={selectedDoctorId}
+                    selectedTopic={selectedTopic}
+                    attachedDosha={attachedDosha}
+                    onClearDosha={() => setAttachedDosha('')}
+                    appointments={appointments}
+                    activeBooking={activeBooking}
+                    upcomingBooking={upcomingBooking}
+                    onAddAppointment={handleAddAppointment}
+                    onSelectActiveBooking={setActiveBookingId}
+                    onUpdateAppointmentStatus={handleUpdateAppointmentStatus}
+                  />
+                );
+              case 'nadi':
+                return (
+                  <NadiParikshanSection
+                    lang={lang}
+                    festivalThemeId={effectiveMotifTheme}
+                    showFestElements={showFestElements}
+                  />
+                );
+              case 'wellness':
+                return (
+                  <WellnessToolsSection
+                    lang={lang}
+                    festivalThemeId={effectiveMotifTheme}
+                    activeTab={wellnessTab}
+                    onTabChange={setWellnessTab}
+                    onAttachDoshaToBooking={handleAttachDoshaToBooking}
+                    onBookWeightConsult={handleBookWeightConsult}
+                  />
+                );
+              case 'reviews':
+                return (
+                  <ReviewsShowcaseSection
+                    lang={lang}
+                    reviews={reviews}
+                    guideVideos={guideVideos}
+                  />
+                );
+              case 'gallery':
+                return (
+                  <GalleryFaqFooter
+                    lang={lang}
+                    config={mergedConfig}
+                    gallery={gallery}
+                    heroContent={siteContent.hero}
+                    showGallery
+                    showFaq={false}
+                    showFooter={false}
+                  />
+                );
+              case 'faq':
+                return (
+                  <GalleryFaqFooter
+                    lang={lang}
+                    config={mergedConfig}
+                    gallery={gallery}
+                    faqs={faqs}
+                    heroContent={siteContent.hero}
+                    showGallery={false}
+                    showFaq
+                    showFooter={false}
+                  />
+                );
+              default:
+                return null;
+            }
+          };
 
-        <TreatmentsSection
-          lang={lang}
-          festivalThemeId={effectiveMotifTheme}
-          onBookTopic={handleBookTopic}
-        />
-
-        {showFestElements && (
-          <FestivalSectionDivider themeId={effectiveMotifTheme} />
-        )}
-
-        <BookingSection
-          lang={lang}
-          config={config}
-          selectedDoctorId={selectedDoctorId}
-          selectedTopic={selectedTopic}
-          attachedDosha={attachedDosha}
-          onClearDosha={() => setAttachedDosha('')}
-          appointments={appointments}
-          activeBooking={activeBooking}
-          upcomingBooking={upcomingBooking}
-          onAddAppointment={handleAddAppointment}
-          onSelectActiveBooking={setActiveBookingId}
-          onUpdateAppointmentStatus={handleUpdateAppointmentStatus}
-        />
-
-        <NadiParikshanSection
-          lang={lang}
-          festivalThemeId={effectiveMotifTheme}
-          showFestElements={showFestElements}
-        />
-
-        {showFestElements && (
-          <FestivalSectionDivider themeId={effectiveMotifTheme} />
-        )}
-
-        <WellnessToolsSection
-          lang={lang}
-          festivalThemeId={effectiveMotifTheme}
-          activeTab={wellnessTab}
-          onTabChange={setWellnessTab}
-          onAttachDoshaToBooking={handleAttachDoshaToBooking}
-          onBookWeightConsult={handleBookWeightConsult}
-        />
-
-        <ReviewsShowcaseSection
-          lang={lang}
-          reviews={reviews}
-        />
+          return visibleSections.map((sec, idx) => (
+            <React.Fragment key={sec.id}>
+              {renderSection(sec.id)}
+              {showFestElements &&
+                dividerAfter.has(sec.id) &&
+                idx < visibleSections.length - 1 && (
+                  <FestivalSectionDivider themeId={effectiveMotifTheme} />
+                )}
+            </React.Fragment>
+          ));
+        })()}
 
         <GalleryFaqFooter
           lang={lang}
-          config={config}
+          config={mergedConfig}
           gallery={gallery}
+          heroContent={siteContent.hero}
+          showGallery={false}
+          showFaq={false}
+          showFooter
         />
 
         <DhanvantariChatbot
           lang={lang}
-          config={config}
+          config={mergedConfig}
           onBookTopic={handleBookTopic}
         />
 

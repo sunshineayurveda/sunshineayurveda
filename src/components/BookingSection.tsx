@@ -22,7 +22,9 @@ import type {
   AppointmentRecord,
   ClinicConfig,
   ConsultationMode,
+  DoctorProfile,
   Lang,
+  TreatmentGuide,
 } from '../types';
 import {
   buildWhatsAppBookingUrl,
@@ -38,6 +40,8 @@ import { FestivalMotif } from './FestivalMotif';
 interface BookingSectionProps {
   lang: Lang;
   config: ClinicConfig;
+  doctors?: DoctorProfile[];
+  treatments?: TreatmentGuide[];
   selectedDoctorId: string;
   selectedTopic: string;
   attachedDosha: string;
@@ -53,6 +57,8 @@ interface BookingSectionProps {
 export const BookingSection: React.FC<BookingSectionProps> = ({
   lang,
   config,
+  doctors,
+  treatments,
   selectedDoctorId,
   selectedTopic,
   attachedDosha,
@@ -64,6 +70,8 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   onSelectActiveBooking,
   onUpdateAppointmentStatus,
 }) => {
+  const activeDoctors = doctors && doctors.length > 0 ? doctors : DOCTORS;
+  const activeTreatments = treatments && treatments.length > 0 ? treatments : TREATMENTS;
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [doctorId, setDoctorId] = useState(selectedDoctorId || '');
@@ -156,7 +164,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
     }
     setFormError('');
     setSubmitting(true);
-    const matchedDoc = DOCTORS.find((d) => d.id === doctorId);
+    const matchedDoc = activeDoctors.find((d) => d.id === doctorId);
     const now = Date.now();
     const record: AppointmentRecord = {
       id: `apt_${now}_${Math.floor(1000 + Math.random() * 9000)}`,
@@ -574,7 +582,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     <option value="">
                       {lang === 'en' ? 'Any Doctor' : lang === 'hi' ? 'कोई भी डॉक्टर' : 'કોઈ પણ ડૉક્ટર'}
                     </option>
-                    {DOCTORS.map((d) => (
+                    {activeDoctors.map((d) => (
                       <option key={d.id} value={d.id}>
                         {pickText(d.name, lang)}
                       </option>
@@ -596,7 +604,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     <option value="">
                       {lang === 'en' ? 'Select topic' : lang === 'hi' ? 'विषय चुनें' : 'વિષય પસંદ કરો'}
                     </option>
-                    {TREATMENTS.map((t) => (
+                    {activeTreatments.map((t) => (
                       <option key={t.id} value={pickText(t.title, lang)}>
                         {pickText(t.title, lang)}
                       </option>

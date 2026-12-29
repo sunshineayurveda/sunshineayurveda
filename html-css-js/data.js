@@ -1633,3 +1633,1048 @@ function getFestivalTheme(themeId, customTheme) {
   }
   return FESTIVAL_THEMES.find((theme) => theme.id === themeId) || FESTIVAL_THEMES[0];
 }
+
+// ============================================================
+// IMMUTABLE ORIGINAL DEFAULT SITE CONTENT SNAPSHOT (Phase 1)
+// Strictly separate from live Firestore overrides (`clinicConfig/siteContent`).
+// ============================================================
+const SECTION_LABELS = Object.freeze({
+  team: Object.freeze({ en: 'Founders & Doctors Team', gu: 'ફાઉન્ડર અને ડૉક્ટર્સ ટીમ' }),
+  treatments: Object.freeze({ en: 'Treatments & Guide Videos', gu: 'સારવાર અને ગાઇડ વીડિયો' }),
+  booking: Object.freeze({ en: 'Appointment Booking Form', gu: 'એપોઇન્ટમેન્ટ બુકિંગ ફોર્મ' }),
+  nadi: Object.freeze({ en: 'Nadi Parikshan Section', gu: 'નાડી પરીક્ષણ વિભાગ' }),
+  wellness: Object.freeze({ en: 'Dosha Quiz & BMI Tools', gu: 'પ્રકૃતિ ટેસ્ટ અને BMI ટૂલ' }),
+  reviews: Object.freeze({ en: 'Patient Reviews Showcase', gu: 'દર્દીઓના રિવ્યૂ' }),
+  gallery: Object.freeze({ en: 'Clinic Photo Gallery', gu: 'ક્લિનિક ફોટો ગેલેરી' }),
+  faq: Object.freeze({ en: 'FAQ (Questions & Answers)', gu: 'સવાલ-જવાબ (FAQ)' }),
+});
+
+const DEFAULT_SECTION_KEYS = Object.freeze([
+  'team',
+  'treatments',
+  'booking',
+  'nadi',
+  'wellness',
+  'reviews',
+  'gallery',
+  'faq',
+]);
+
+const DEFAULT_SITE_INFO = Object.freeze({
+  clinicName: 'Sunshine Ayurveda Clinic',
+  primaryPhone: '9537531791',
+  secondaryPhone: '9429621753',
+  addressEn:
+    '3rd Floor, Prime Shoppers, Near Rajpat Party Plot, Opp. Infinity Baug, Sarthana Jakatnaka, Surat - 395013',
+  mapsUrl: 'https://maps.app.goo.gl/mN8NNS1zcH54LvQd7',
+  morningStart: '10:00',
+  morningEnd: '12:30',
+  eveningStart: '15:30',
+  eveningEnd: '19:00',
+  instagramUrl: 'https://www.instagram.com/_sunshine_ayurveda_/?hl=en',
+  youtubeUrl: 'https://www.youtube.com/@SunshineAyurveda1',
+});
+
+const DEFAULT_HERO_CONTENT = Object.freeze({
+  titleLine1: Object.freeze({
+    gu: 'તમારા સ્વાસ્થ્ય માટે',
+    en: 'Authentic Ayurvedic Care',
+    hi: 'आपके स्वास्थ्य के लिए',
+  }),
+  titleLine2: Object.freeze({
+    gu: 'આયુર્વેદિક સંભાળ',
+    en: 'For Your Family',
+    hi: 'आयुर्वेदिक संभाल',
+  }),
+  subtitle: Object.freeze({
+    gu: 'તમારી તકલીફ વિશે ડૉક્ટર સાથે ખુલ્લા મને વાત કરો અને તમારા માટે યોગ્ય સલાહ મેળવો.',
+    en: 'Speak openly with our qualified BAMS doctors and receive root-cause, natural guidance tailored to your body.',
+    hi: 'अपनी स्वास्थ्य समस्या पर डॉक्टर से खुलकर बात करें और प्रकृति अनुसार सही आयुर्वेदिक सलाह पाएं।',
+  }),
+  bookBtn: Object.freeze({
+    gu: 'મુલાકાત બુક કરો',
+    en: 'Book Appointment',
+    hi: 'अपॉइंटमेंट बुक करें',
+  }),
+  doshaBtn: Object.freeze({
+    gu: 'પ્રકૃતિ ટેસ્ટ',
+    en: 'Dosha Check',
+    hi: 'प्रकृति जाँच',
+  }),
+  hoursTitle: Object.freeze({
+    gu: 'ડૉક્ટરને મળવાનો સમય',
+    en: 'Clinic OPD Hours',
+    hi: 'डॉक्टर से मिलने का समय',
+  }),
+  morning: Object.freeze({
+    gu: 'સવારે 10:00 થી 12:30',
+    en: 'Morning 10:00 – 12:30',
+    hi: 'सुबह 10:00 से 12:30',
+  }),
+  evening: Object.freeze({
+    gu: 'બપોરે 3:30 થી સાંજે 7:00',
+    en: 'Evening 3:30 – 7:00',
+    hi: 'दोपहर 3:30 से शाम 7:00',
+  }),
+  feeLine: Object.freeze({
+    gu: 'કન્સલ્ટેશન ફી',
+    en: 'Consultation fee',
+    hi: 'परामर्श शुल्क',
+  }),
+});
+
+const DEFAULT_SECTIONS = Object.freeze(
+  DEFAULT_SECTION_KEYS.map((id) => Object.freeze({ id, visible: true }))
+);
+
+function cloneLocalizedText(src) {
+  return { gu: src.gu, en: src.en, hi: src.hi };
+}
+
+function cloneDefaultSiteInfo() {
+  return { ...DEFAULT_SITE_INFO };
+}
+
+function cloneDefaultHeroContent() {
+  return {
+    titleLine1: cloneLocalizedText(DEFAULT_HERO_CONTENT.titleLine1),
+    titleLine2: cloneLocalizedText(DEFAULT_HERO_CONTENT.titleLine2),
+    subtitle: cloneLocalizedText(DEFAULT_HERO_CONTENT.subtitle),
+    bookBtn: cloneLocalizedText(DEFAULT_HERO_CONTENT.bookBtn),
+    doshaBtn: cloneLocalizedText(DEFAULT_HERO_CONTENT.doshaBtn),
+    hoursTitle: cloneLocalizedText(DEFAULT_HERO_CONTENT.hoursTitle),
+    morning: cloneLocalizedText(DEFAULT_HERO_CONTENT.morning),
+    evening: cloneLocalizedText(DEFAULT_HERO_CONTENT.evening),
+    feeLine: cloneLocalizedText(DEFAULT_HERO_CONTENT.feeLine),
+  };
+}
+
+function cloneDefaultSections() {
+  return DEFAULT_SECTIONS.map((s) => ({ id: s.id, visible: s.visible }));
+}
+
+function cloneDefaultSiteContent() {
+  return {
+    clinicInfo: cloneDefaultSiteInfo(),
+    hero: cloneDefaultHeroContent(),
+    sections: cloneDefaultSections(),
+  };
+}
+
+function sanitizeSiteContent(raw) {
+  const cleanPhone = (val, fb) => {
+    const digits = typeof val === 'string' ? val.replace(/\D/g, '') : '';
+    return digits.length >= 10 && digits.length <= 12 ? digits : fb;
+  };
+  const cleanHttps = (val, fb) => {
+    if (typeof val !== 'string') return fb;
+    const t = val.trim();
+    if (!t) return '';
+    return /^https:\/\//i.test(t) ? t.slice(0, 400) : fb;
+  };
+  const cleanTime = (val, fb) => {
+    if (typeof val !== 'string') return fb;
+    const t = val.trim();
+    return /^[0-2]\d:[0-5]\d$/.test(t) ? t : fb;
+  };
+  const cleanLoc = (val, fb, maxLen) => {
+    const s = val && typeof val === 'object' ? val : {};
+    return {
+      gu: (typeof s.gu === 'string' ? s.gu.trim() : fb.gu).slice(0, maxLen) || fb.gu,
+      en: (typeof s.en === 'string' ? s.en.trim() : fb.en).slice(0, maxLen) || fb.en,
+      hi: (typeof s.hi === 'string' ? s.hi.trim() : fb.hi).slice(0, maxLen) || fb.hi,
+    };
+  };
+
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const ri = src.clinicInfo && typeof src.clinicInfo === 'object' ? src.clinicInfo : {};
+  const rh = src.hero && typeof src.hero === 'object' ? src.hero : {};
+
+  const clinicInfo = {
+    clinicName:
+      (typeof ri.clinicName === 'string' ? ri.clinicName.trim() : DEFAULT_SITE_INFO.clinicName).slice(0, 100) ||
+      DEFAULT_SITE_INFO.clinicName,
+    primaryPhone: cleanPhone(ri.primaryPhone, DEFAULT_SITE_INFO.primaryPhone),
+    secondaryPhone: cleanPhone(ri.secondaryPhone, DEFAULT_SITE_INFO.secondaryPhone),
+    addressEn:
+      (typeof ri.addressEn === 'string' ? ri.addressEn.trim() : DEFAULT_SITE_INFO.addressEn).slice(0, 300) ||
+      DEFAULT_SITE_INFO.addressEn,
+    mapsUrl: cleanHttps(ri.mapsUrl, DEFAULT_SITE_INFO.mapsUrl),
+    morningStart: cleanTime(ri.morningStart, DEFAULT_SITE_INFO.morningStart),
+    morningEnd: cleanTime(ri.morningEnd, DEFAULT_SITE_INFO.morningEnd),
+    eveningStart: cleanTime(ri.eveningStart, DEFAULT_SITE_INFO.eveningStart),
+    eveningEnd: cleanTime(ri.eveningEnd, DEFAULT_SITE_INFO.eveningEnd),
+    instagramUrl: cleanHttps(ri.instagramUrl, DEFAULT_SITE_INFO.instagramUrl),
+    youtubeUrl: cleanHttps(ri.youtubeUrl, DEFAULT_SITE_INFO.youtubeUrl),
+  };
+
+  const hero = {
+    titleLine1: cleanLoc(rh.titleLine1, DEFAULT_HERO_CONTENT.titleLine1, 120),
+    titleLine2: cleanLoc(rh.titleLine2, DEFAULT_HERO_CONTENT.titleLine2, 120),
+    subtitle: cleanLoc(rh.subtitle, DEFAULT_HERO_CONTENT.subtitle, 320),
+    bookBtn: cleanLoc(rh.bookBtn, DEFAULT_HERO_CONTENT.bookBtn, 60),
+    doshaBtn: cleanLoc(rh.doshaBtn, DEFAULT_HERO_CONTENT.doshaBtn, 60),
+    hoursTitle: cleanLoc(rh.hoursTitle, DEFAULT_HERO_CONTENT.hoursTitle, 80),
+    morning: cleanLoc(rh.morning, DEFAULT_HERO_CONTENT.morning, 80),
+    evening: cleanLoc(rh.evening, DEFAULT_HERO_CONTENT.evening, 80),
+    feeLine: cleanLoc(rh.feeLine, DEFAULT_HERO_CONTENT.feeLine, 80),
+  };
+
+  const seen = new Set();
+  const sections = [];
+  if (Array.isArray(src.sections)) {
+    for (const item of src.sections) {
+      if (!item || typeof item !== 'object') continue;
+      if (DEFAULT_SECTION_KEYS.includes(item.id) && !seen.has(item.id)) {
+        seen.add(item.id);
+        sections.push({
+          id: item.id,
+          visible: typeof item.visible === 'boolean' ? item.visible : true,
+        });
+      }
+    }
+  }
+  for (const key of DEFAULT_SECTION_KEYS) {
+    if (!seen.has(key)) sections.push({ id: key, visible: true });
+  }
+
+  return { clinicInfo, hero, sections };
+}
+
+function mergeConfigWithSiteContent(baseConfig, siteContent) {
+  const info = (siteContent && siteContent.clinicInfo) || DEFAULT_SITE_INFO;
+  return {
+    ...baseConfig,
+    clinicName: info.clinicName,
+    primaryPhone: info.primaryPhone,
+    secondaryPhone: info.secondaryPhone,
+    addressEn: info.addressEn,
+    mapsUrl: info.mapsUrl,
+    morningStart: info.morningStart,
+    morningEnd: info.morningEnd,
+    eveningStart: info.eveningStart,
+    eveningEnd: info.eveningEnd,
+    instagramUrl: info.instagramUrl,
+    youtubeUrl: info.youtubeUrl,
+  };
+}
+
+// ============================================================
+// PHASE 2: IMMUTABLE DEFAULTS (Doctors/Founders, Gallery, FAQs)
+// ============================================================
+const DOCTOR_ASSET_MAP = Object.freeze({
+  'asset:chandrika': CLINIC_ASSETS.chandrikaTeam,
+  'asset:feni': CLINIC_ASSETS.feniTeam,
+  'asset:chandrikaCard': CLINIC_ASSETS.chandrikaCard,
+  'asset:feniCard': CLINIC_ASSETS.feniCard,
+});
+
+function resolveDoctorPhoto(raw, fallbackId) {
+  const val = String(raw || '').trim();
+  if (val && DOCTOR_ASSET_MAP[val]) return DOCTOR_ASSET_MAP[val];
+  if (val && (/^https:\/\//i.test(val) || /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(val))) {
+    return val;
+  }
+  if (fallbackId === 'chandrika') return CLINIC_ASSETS.chandrikaTeam;
+  if (fallbackId === 'feni') return CLINIC_ASSETS.feniTeam;
+  return CLINIC_ASSETS.logoLight;
+}
+
+function serializeDoctorPhoto(raw, fallbackId) {
+  const val = String(raw || '').trim();
+  if (!val) {
+    if (fallbackId === 'chandrika') return 'asset:chandrika';
+    if (fallbackId === 'feni') return 'asset:feni';
+    return '';
+  }
+  if (DOCTOR_ASSET_MAP[val]) return val;
+  if (val === CLINIC_ASSETS.chandrikaTeam) return 'asset:chandrika';
+  if (val === CLINIC_ASSETS.feniTeam) return 'asset:feni';
+  if (val === CLINIC_ASSETS.chandrikaCard) return 'asset:chandrikaCard';
+  if (val === CLINIC_ASSETS.feniCard) return 'asset:feniCard';
+  if (/^https:\/\//i.test(val) || /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(val)) {
+    return val;
+  }
+  if (fallbackId === 'chandrika') return 'asset:chandrika';
+  if (fallbackId === 'feni') return 'asset:feni';
+  return '';
+}
+
+function cloneDefaultTeamContent() {
+  return {
+    founders: [FOUNDERS[0], FOUNDERS[1]],
+    doctors: DOCTORS.map((d) => ({
+      ...d,
+      name: cloneLocalizedText(d.name),
+      specialty: cloneLocalizedText(d.specialty),
+      experience: d.experience ? cloneLocalizedText(d.experience) : { gu: 'અનુભવી આયુર્વેદ ચિકિત્સક', en: 'Experienced Ayurvedic Physician', hi: 'अनुभवी आयुर्वेद चिकित्सक' },
+      languages: cloneLocalizedText(d.languages),
+      bio: cloneLocalizedText(d.bio),
+      focusAreas: (d.focusAreas || []).map(cloneLocalizedText),
+    })),
+  };
+}
+
+function sanitizeTeamContent(raw, forFirestore = false) {
+  const cleanTxt = (v, fb, max) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : fb);
+  const cleanLoc = (v, fb, max) => {
+    const o = v && typeof v === 'object' ? v : {};
+    return {
+      gu: (typeof o.gu === 'string' ? o.gu.trim() : fb.gu).slice(0, max) || fb.gu,
+      en: (typeof o.en === 'string' ? o.en.trim() : fb.en).slice(0, max) || fb.en,
+      hi: (typeof o.hi === 'string' ? o.hi.trim() : fb.hi).slice(0, max) || fb.hi,
+    };
+  };
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const rf = Array.isArray(src.founders) ? src.founders : [];
+  const founders = [cleanTxt(rf[0], FOUNDERS[0], 80), cleanTxt(rf[1], FOUNDERS[1], 80)];
+  const rd = Array.isArray(src.doctors) ? src.doctors : [];
+  const doctors = [];
+  const seen = new Set();
+
+  for (let i = 0; i < rd.length && doctors.length < 12; i++) {
+    const item = rd[i];
+    if (!item || typeof item !== 'object') continue;
+    const rawId = typeof item.id === 'string' ? item.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) : '';
+    const id = rawId && !seen.has(rawId) ? rawId : `doc_${Date.now()}_${i}`;
+    seen.add(id);
+    const displayName = cleanTxt(item.displayName, item.name?.en || 'Doctor', 80);
+    const parts = displayName.split(/\s+/);
+    const fbFirst = parts.length > 1 ? parts.slice(0, -1).join(' ') : displayName;
+    const fbLast = parts.length > 1 ? parts[parts.length - 1] : '';
+    const fbLoc = { gu: displayName, en: displayName, hi: displayName };
+    doctors.push({
+      id,
+      displayName,
+      firstName: cleanTxt(item.firstName, fbFirst, 50),
+      lastName: typeof item.lastName === 'string' ? item.lastName.trim().slice(0, 50) : fbLast,
+      name: cleanLoc(item.name, fbLoc, 80),
+      degree: cleanTxt(item.degree, 'BAMS', 60),
+      registration: typeof item.registration === 'string' ? item.registration.trim().slice(0, 60) : '',
+      specialty: cleanLoc(item.specialty, { gu: 'આયુર્વેદિક પરામર્શ અને નાડી પરીક્ષણ', en: 'Ayurvedic Consultation & Nadi Parikshan', hi: 'आयुर्वेदिक परामर्श एवं नाड़ी परीक्षण' }, 160),
+      experience: cleanLoc(item.experience, { gu: 'અનુભવી આયુર્વેદ ચિકિત્સક', en: 'Experienced Ayurvedic Physician', hi: 'अनुभवी आयुर्वेद चिकित्सक' }, 120),
+      languages: cleanLoc(item.languages, { gu: 'ગુજરાતી · હિન્દી · અંગ્રેજી', en: 'Gujarati · Hindi · English', hi: 'गुजराती · हिन्दी · अंग्रेज़ी' }, 120),
+      teamPhoto: forFirestore ? serializeDoctorPhoto(item.teamPhoto, id) : resolveDoctorPhoto(item.teamPhoto, id),
+      cardPhoto: forFirestore ? serializeDoctorPhoto(item.cardPhoto || item.teamPhoto, id) : resolveDoctorPhoto(item.cardPhoto || item.teamPhoto, id),
+      bio: cleanLoc(item.bio, { gu: 'વ્યક્તિગત આયુર્વેદિક સારવાર.', en: 'Personalized root-cause Ayurvedic consultation.', hi: 'व्यक्तिगत आयुर्वेदिक उपचार।' }, 360),
+      focusAreas: Array.isArray(item.focusAreas) ? item.focusAreas.slice(0, 6).map((fa) => cleanLoc(fa, { gu: '', en: '', hi: '' }, 60)).filter((fa) => fa.gu || fa.en || fa.hi) : [],
+    });
+  }
+  if (doctors.length === 0) {
+    const def = cloneDefaultTeamContent();
+    return {
+      founders,
+      doctors: forFirestore
+        ? def.doctors.map((d) => ({ ...d, teamPhoto: serializeDoctorPhoto(d.teamPhoto, d.id), cardPhoto: serializeDoctorPhoto(d.cardPhoto, d.id) }))
+        : def.doctors,
+    };
+  }
+  return { founders, doctors };
+}
+
+function cloneDefaultFaqs() {
+  return FAQS.map((item) => ({
+    id: item.id,
+    question: cloneLocalizedText(item.question),
+    answer: cloneLocalizedText(item.answer),
+  }));
+}
+
+function sanitizeFaqs(raw) {
+  const arr = Array.isArray(raw) ? raw : raw && typeof raw === 'object' && Array.isArray(raw.items) ? raw.items : [];
+  const items = [];
+  const seen = new Set();
+  for (let i = 0; i < arr.length && items.length < 40; i++) {
+    const row = arr[i];
+    if (!row || typeof row !== 'object') continue;
+    const rawId = typeof row.id === 'string' ? row.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) : '';
+    const id = rawId && !seen.has(rawId) ? rawId : `faq_${Date.now()}_${i}`;
+    seen.add(id);
+    const cleanLoc = (v, fb, max) => {
+      const o = v && typeof v === 'object' ? v : {};
+      return {
+        gu: (typeof o.gu === 'string' ? o.gu.trim() : fb.gu).slice(0, max) || fb.gu,
+        en: (typeof o.en === 'string' ? o.en.trim() : fb.en).slice(0, max) || fb.en,
+        hi: (typeof o.hi === 'string' ? o.hi.trim() : fb.hi).slice(0, max) || fb.hi,
+      };
+    };
+    items.push({
+      id,
+      question: cleanLoc(row.question, { gu: 'નવો પ્રશ્ન', en: 'New Question', hi: 'नया प्रश्न' }, 200),
+      answer: cleanLoc(row.answer, { gu: 'જવાબ અહીં લખો.', en: 'Enter answer here.', hi: 'यहाँ उत्तर लिखें।' }, 700),
+    });
+  }
+  return items;
+}
+
+function cloneDefaultGallerySettings() {
+  return {
+    hiddenDefaultIds: [],
+    order: INITIAL_GALLERY.map((p) => p.id),
+    overrides: {},
+  };
+}
+
+function sanitizeGallerySettings(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const hiddenDefaultIds = Array.isArray(src.hiddenDefaultIds)
+    ? Array.from(new Set(src.hiddenDefaultIds.filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim().slice(0, 64)))).slice(0, 40)
+    : [];
+  const order = Array.isArray(src.order)
+    ? Array.from(new Set(src.order.filter((x) => typeof x === 'string' && x.trim()).map((x) => x.trim().slice(0, 64)))).slice(0, 100)
+    : [];
+  const overrides = {};
+  if (src.overrides && typeof src.overrides === 'object') {
+    let count = 0;
+    for (const [k, v] of Object.entries(src.overrides)) {
+      if (count >= 40) break;
+      if (!v || typeof v !== 'object') continue;
+      const key = k.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64);
+      if (!key) continue;
+      overrides[key] = {
+        title: typeof v.title === 'string' ? v.title.trim().slice(0, 120) : '',
+        caption: typeof v.caption === 'string' ? v.caption.trim().slice(0, 240) : '',
+      };
+      count++;
+    }
+  }
+  return { hiddenDefaultIds, order, overrides };
+}
+
+function buildEffectiveGallery(defaultPhotos, customItems, settings) {
+  const hiddenSet = new Set((settings && settings.hiddenDefaultIds) || []);
+  const overrides = (settings && settings.overrides) || {};
+  const byId = new Map();
+  for (const p of defaultPhotos || []) {
+    if (hiddenSet.has(p.id)) continue;
+    const ov = overrides[p.id];
+    byId.set(p.id, { ...p, title: ov && ov.title ? ov.title : p.title, caption: ov && ov.caption ? ov.caption : p.caption });
+  }
+  for (const c of customItems || []) {
+    byId.set(c.id, { ...c });
+  }
+  const ordered = [];
+  const used = new Set();
+  for (const id of (settings && settings.order) || []) {
+    const p = byId.get(id);
+    if (p && !used.has(id)) {
+      ordered.push(p);
+      used.add(id);
+    }
+  }
+  for (const [id, p] of byId.entries()) {
+    if (!used.has(id)) ordered.push(p);
+  }
+  return ordered;
+}
+
+const IMAGE_COMPRESS_PRESETS = [
+  { id: 'light', label: 'Ultra Light', hint: '640px · Smallest file (cards & posters)', maxWidth: 640, quality: 0.62 },
+  { id: 'balanced', label: 'Balanced', hint: '960px · Best mix of speed & clarity', maxWidth: 960, quality: 0.74 },
+  { id: 'sharp', label: 'Sharp HD', hint: '1280px · Higher detail for gallery/banners', maxWidth: 1280, quality: 0.84 },
+];
+
+const VIDEO_COMPRESS_PRESETS = [
+  { id: 'light', label: 'Small File (360p)', hint: 'Fastest loading on mobile data', maxSide: 640, videoBitsPerSecond: 550000, audioBitsPerSecond: 64000, fps: 24 },
+  { id: 'balanced', label: 'Balanced (480p)', hint: 'Smooth & clear for patient reels', maxSide: 854, videoBitsPerSecond: 950000, audioBitsPerSecond: 96000, fps: 24 },
+  { id: 'clear', label: 'Clear (720p)', hint: 'High clarity with smaller bitrate', maxSide: 1280, videoBitsPerSecond: 1700000, audioBitsPerSecond: 128000, fps: 30 },
+];
+
+function formatFileSize(bytes) {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+  if (bytes < 1024) return `${Math.round(bytes)} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb < 10 ? kb.toFixed(1) : Math.round(kb)} KB`;
+  const mb = kb / 1024;
+  return `${mb < 10 ? mb.toFixed(2) : mb.toFixed(1)} MB`;
+}
+
+function getDataUrlByteSize(dataUrl) {
+  const s = String(dataUrl || '');
+  const idx = s.indexOf(',');
+  if (idx === -1) return s.length;
+  const b64 = s.slice(idx + 1);
+  const pad = b64.endsWith('==') ? 2 : b64.endsWith('=') ? 1 : 0;
+  return Math.max(0, Math.floor((b64.length * 3) / 4) - pad);
+}
+
+function formatSavingsLabel(originalBytes, compressedBytes) {
+  const pct = originalBytes > 0 ? Math.max(0, Math.round(((originalBytes - compressedBytes) / originalBytes) * 100)) : 0;
+  if (compressedBytes >= originalBytes && originalBytes > 0) {
+    return `${formatFileSize(originalBytes)} → ${formatFileSize(compressedBytes)} (already compact)`;
+  }
+  return `${formatFileSize(originalBytes)} → ${formatFileSize(compressedBytes)} (${pct}% smaller)`;
+}
+
+function _mcDataUrlToBlob(dataUrl) {
+  const parts = String(dataUrl || '').split(',');
+  const mimeMatch = (parts[0] || '').match(/data:([^;]+);base64/i);
+  const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+  const binary = atob(parts[1] || '');
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type: mime });
+}
+
+function _mcEncodeBest(canvas, preferred, quality) {
+  const q = Math.min(0.95, Math.max(0.25, quality));
+  if (preferred === 'image/webp') {
+    const webp = canvas.toDataURL('image/webp', q);
+    if (webp.startsWith('data:image/webp')) {
+      return { dataUrl: webp, mimeType: 'image/webp' };
+    }
+  }
+  return { dataUrl: canvas.toDataURL('image/jpeg', q), mimeType: 'image/jpeg' };
+}
+
+function compressImageAdvanced(source, options) {
+  const opts = options || {};
+  const preferred = opts.format || 'image/webp';
+  const originalBytes = typeof source === 'string' ? getDataUrlByteSize(source) : (source ? source.size : 0);
+  return new Promise((resolve, reject) => {
+    const startWithUrl = (srcUrl) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onerror = () => reject(new Error('Invalid image'));
+      img.onload = () => {
+        try {
+          const maxSide = Math.max(120, opts.maxWidth || 960);
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height, 1));
+          let w = Math.max(1, Math.round(img.width * scale));
+          let h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          const ctx = canvas.getContext('2d');
+          if (!ctx) { reject(new Error('Canvas unavailable')); return; }
+          const draw = (dw, dh) => {
+            canvas.width = dw;
+            canvas.height = dh;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, dw, dh);
+            ctx.drawImage(img, 0, 0, dw, dh);
+          };
+          draw(w, h);
+          let q = Math.min(0.95, Math.max(0.25, opts.quality || 0.74));
+          let enc = _mcEncodeBest(canvas, preferred, q);
+          const targetMax = opts.targetMaxBytes;
+          if (targetMax && enc.dataUrl.length > targetMax) {
+            for (const nextQ of [0.68, 0.56, 0.46]) {
+              if (enc.dataUrl.length <= targetMax) break;
+              if (nextQ >= q) continue;
+              q = nextQ;
+              enc = _mcEncodeBest(canvas, preferred, q);
+            }
+            let pass = 0;
+            while (enc.dataUrl.length > targetMax && pass < 2 && Math.max(w, h) > 280) {
+              w = Math.max(1, Math.round(w * 0.78));
+              h = Math.max(1, Math.round(h * 0.78));
+              draw(w, h);
+              enc = _mcEncodeBest(canvas, preferred, Math.min(q, 0.58));
+              pass += 1;
+            }
+          }
+          if (enc.mimeType === 'image/webp') {
+            const jpgCheck = canvas.toDataURL('image/jpeg', q);
+            if (jpgCheck.length < enc.dataUrl.length) enc = { dataUrl: jpgCheck, mimeType: 'image/jpeg' };
+          }
+          const blob = _mcDataUrlToBlob(enc.dataUrl);
+          const compressedBytes = blob.size;
+          const savedPct = originalBytes > 0 ? Math.max(0, Math.round(((originalBytes - compressedBytes) / originalBytes) * 100)) : 0;
+          resolve({
+            dataUrl: enc.dataUrl,
+            blob,
+            originalBytes,
+            compressedBytes,
+            savedPct,
+            width: w,
+            height: h,
+            mimeType: enc.mimeType,
+            ext: enc.mimeType === 'image/webp' ? 'webp' : 'jpg',
+          });
+        } catch (err) { reject(err); }
+      };
+      img.src = srcUrl;
+    };
+    if (typeof source === 'string') {
+      startWithUrl(source);
+    } else {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Read error'));
+      reader.onload = () => startWithUrl(String(reader.result || ''));
+      reader.readAsDataURL(source);
+    }
+  });
+}
+
+async function compressPhotoWithStats(file, maxWidth = 900, targetMaxBytes = 240000, quality = 0.78) {
+  if (!/^image\/(jpeg|jpg|png|webp)$/i.test(file.type)) {
+    throw new Error('Unsupported image type');
+  }
+  const res = await compressImageAdvanced(file, { maxWidth, quality, format: 'image/webp', targetMaxBytes });
+  if (res.dataUrl.length > 345000) throw new Error('Image too large');
+  return res;
+}
+
+async function compressPhotoToDataUrl(file, maxWidth = 900, targetMaxBytes = 240000) {
+  const res = await compressPhotoWithStats(file, maxWidth, targetMaxBytes);
+  return res.dataUrl;
+}
+
+function isVideoCompressionSupported() {
+  if (typeof window === 'undefined' || typeof MediaRecorder === 'undefined') return false;
+  const c = document.createElement('canvas');
+  return typeof c.captureStream === 'function';
+}
+
+function _mcGetSupportedVideoMime() {
+  if (typeof MediaRecorder === 'undefined') return { mimeType: '', ext: 'webm' };
+  const list = [
+    { mimeType: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
+    { mimeType: 'video/mp4', ext: 'mp4' },
+    { mimeType: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+    { mimeType: 'video/webm;codecs=vp8,opus', ext: 'webm' },
+    { mimeType: 'video/webm;codecs=vp9', ext: 'webm' },
+    { mimeType: 'video/webm', ext: 'webm' },
+  ];
+  for (const c of list) {
+    try { if (MediaRecorder.isTypeSupported(c.mimeType)) return c; } catch {}
+  }
+  return { mimeType: '', ext: 'webm' };
+}
+
+function triggerBlobDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function captureVideoPoster(file, seekSec = 0.5, maxWidth = 480) {
+  return new Promise((resolve, reject) => {
+    const objectUrl = URL.createObjectURL(file);
+    const video = document.createElement('video');
+    video.muted = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    const cleanup = () => { video.pause(); video.removeAttribute('src'); video.load(); URL.revokeObjectURL(objectUrl); };
+    video.onerror = () => { cleanup(); reject(new Error('Could not read video frame.')); };
+    video.onloadedmetadata = () => {
+      const targetTime = Math.min(Math.max(0.05, seekSec), Math.max(0.05, (video.duration || 1) - 0.1));
+      try { video.currentTime = targetTime; } catch { video.currentTime = 0; }
+    };
+    video.onseeked = async () => {
+      try {
+        const vw = video.videoWidth || 480;
+        const vh = video.videoHeight || 854;
+        const scale = Math.min(1, maxWidth / Math.max(vw, vh, 1));
+        const w = Math.max(1, Math.round(vw * scale));
+        const h = Math.max(1, Math.round(vh * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Canvas unavailable.');
+        ctx.drawImage(video, 0, 0, w, h);
+        const rawUrl = canvas.toDataURL('image/jpeg', 0.88);
+        cleanup();
+        const res = await compressImageAdvanced(rawUrl, { maxWidth, quality: 0.72, format: 'image/webp', targetMaxBytes: 58000 });
+        resolve(res);
+      } catch (err) { cleanup(); reject(err); }
+    };
+    video.src = objectUrl;
+  });
+}
+
+async function compressVideoInBrowser(file, options, onProgress, signal) {
+  if (!isVideoCompressionSupported()) {
+    throw new Error('Your browser does not support in-browser video compression.');
+  }
+  const objectUrl = URL.createObjectURL(file);
+  const video = document.createElement('video');
+  video.src = objectUrl;
+  video.playsInline = true;
+  video.preload = 'auto';
+  video.crossOrigin = 'anonymous';
+  video.muted = false;
+  video.volume = 1;
+  await new Promise((resolve, reject) => {
+    const onMeta = () => { video.removeEventListener('error', onErr); resolve(); };
+    const onErr = () => { video.removeEventListener('loadedmetadata', onMeta); reject(new Error('Could not decode video file.')); };
+    video.addEventListener('loadedmetadata', onMeta, { once: true });
+    video.addEventListener('error', onErr, { once: true });
+  });
+  const durationSec = Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 0;
+  const origW = video.videoWidth || 640;
+  const origH = video.videoHeight || 360;
+  const scale = Math.min(1, Math.max(240, options.maxSide || 854) / Math.max(origW, origH, 1));
+  const outW = Math.max(2, Math.round((origW * scale) / 2) * 2);
+  const outH = Math.max(2, Math.round((origH * scale) / 2) * 2);
+  const canvas = document.createElement('canvas');
+  canvas.width = outW;
+  canvas.height = outH;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) { URL.revokeObjectURL(objectUrl); throw new Error('Canvas unavailable.'); }
+  const fps = Math.max(15, Math.min(30, options.fps || 24));
+  const canvasStream = canvas.captureStream(fps);
+  const combinedTracks = [...canvasStream.getVideoTracks()];
+  let audioCtx = null;
+  let hasAudio = false;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) {
+      audioCtx = new AC();
+      const src = audioCtx.createMediaElementSource(video);
+      const dest = audioCtx.createMediaStreamDestination();
+      src.connect(dest);
+      const aTracks = dest.stream.getAudioTracks();
+      if (aTracks.length > 0) { combinedTracks.push(...aTracks); hasAudio = true; }
+      if (audioCtx.state === 'suspended') await audioCtx.resume().catch(() => {});
+    }
+  } catch {
+    video.muted = true;
+  }
+  const combinedStream = new MediaStream(combinedTracks);
+  const chosen = _mcGetSupportedVideoMime();
+  const recOpts = { videoBitsPerSecond: options.videoBitsPerSecond, ...(hasAudio ? { audioBitsPerSecond: options.audioBitsPerSecond } : {}) };
+  if (chosen.mimeType) recOpts.mimeType = chosen.mimeType;
+  let recorder;
+  try { recorder = new MediaRecorder(combinedStream, recOpts); } catch { recorder = new MediaRecorder(combinedStream); }
+  const chunks = [];
+  let rafId = 0;
+  let finished = false;
+  const cleanup = () => {
+    if (rafId) cancelAnimationFrame(rafId);
+    try { video.pause(); } catch {}
+    combinedStream.getTracks().forEach((tr) => { try { tr.stop(); } catch {} });
+    if (audioCtx) audioCtx.close().catch(() => {});
+    video.removeAttribute('src');
+    video.load();
+    URL.revokeObjectURL(objectUrl);
+  };
+  return new Promise((resolve, reject) => {
+    const onAbort = () => {
+      if (finished) return;
+      finished = true;
+      try { if (recorder.state !== 'inactive') recorder.stop(); } catch {}
+      cleanup();
+      reject(new Error('Compression cancelled.'));
+    };
+    if (signal) signal.addEventListener('abort', onAbort, { once: true });
+    recorder.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+    recorder.onerror = () => {
+      if (finished) return;
+      finished = true;
+      if (signal) signal.removeEventListener('abort', onAbort);
+      cleanup();
+      reject(new Error('Video encoding failed.'));
+    };
+    recorder.onstop = () => {
+      if (finished) return;
+      finished = true;
+      if (signal) signal.removeEventListener('abort', onAbort);
+      const mimeType = recorder.mimeType || chosen.mimeType || 'video/webm';
+      const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+      const blob = new Blob(chunks, { type: mimeType });
+      cleanup();
+      if (!blob.size) { reject(new Error('Compressed video was empty.')); return; }
+      if (onProgress) onProgress(100);
+      const savedPct = file.size > 0 ? Math.max(0, Math.round(((file.size - blob.size) / file.size) * 100)) : 0;
+      resolve({ blob, objectUrl: URL.createObjectURL(blob), mimeType, ext, originalBytes: file.size, compressedBytes: blob.size, savedPct, width: outW, height: outH, durationSec, hasAudio });
+    };
+    const drawLoop = () => {
+      if (finished || video.paused || video.ended) return;
+      ctx.drawImage(video, 0, 0, outW, outH);
+      if (durationSec > 0 && onProgress) onProgress(Math.min(99, Math.round((video.currentTime / durationSec) * 100)));
+      rafId = requestAnimationFrame(drawLoop);
+    };
+    video.onended = () => {
+      ctx.drawImage(video, 0, 0, outW, outH);
+      try { if (recorder.state !== 'inactive') recorder.stop(); } catch {}
+    };
+    try { recorder.start(250); } catch { cleanup(); reject(new Error('Could not start video recorder.')); return; }
+    video.play().then(() => { ctx.drawImage(video, 0, 0, outW, outH); drawLoop(); }).catch(() => {
+      video.muted = true;
+      video.play().then(() => { ctx.drawImage(video, 0, 0, outW, outH); drawLoop(); }).catch(() => {
+        if (finished) return;
+        finished = true;
+        try { if (recorder.state !== 'inactive') recorder.stop(); } catch {}
+        cleanup();
+        reject(new Error('Could not play video for compression.'));
+      });
+    });
+  });
+}
+
+// ============================================================
+// PHASE 3: IMMUTABLE DEFAULTS FOR TREATMENTS & GUIDE VIDEOS
+// ============================================================
+
+const TREATMENT_CATEGORIES = ['core', 'digestive', 'lifestyle', 'women', 'pain'];
+
+const DEFAULT_TREATMENT_IMAGE_BY_ID = Object.fromEntries(
+  TREATMENTS.filter((item) => Boolean(item.image)).map((item) => [item.id, item.image])
+);
+
+const DEFAULT_POSTER_BY_ID = Object.fromEntries(
+  GUIDE_VIDEOS.map((item) => [item.id, item.poster])
+);
+
+const DEFAULT_VIDEO_BY_ID = Object.fromEntries(
+  GUIDE_VIDEOS.map((item) => [item.id, item.videoUrl])
+);
+
+function _p3CleanLoc(raw, fallback, maxLen) {
+  const obj = raw && typeof raw === 'object' ? raw : {};
+  return {
+    gu: (typeof obj.gu === 'string' ? obj.gu.trim() : fallback.gu).slice(0, maxLen) || fallback.gu,
+    en: (typeof obj.en === 'string' ? obj.en.trim() : fallback.en).slice(0, maxLen) || fallback.en,
+    hi: (typeof obj.hi === 'string' ? obj.hi.trim() : fallback.hi).slice(0, maxLen) || fallback.hi,
+  };
+}
+
+function _p3CleanLocArray(raw, maxItems, maxLen) {
+  if (!Array.isArray(raw)) return [];
+  const out = [];
+  for (let i = 0; i < raw.length && out.length < maxItems; i++) {
+    const obj = raw[i] && typeof raw[i] === 'object' ? raw[i] : {};
+    const gu = typeof obj.gu === 'string' ? obj.gu.trim().slice(0, maxLen) : '';
+    const en = typeof obj.en === 'string' ? obj.en.trim().slice(0, maxLen) : '';
+    const hi = typeof obj.hi === 'string' ? obj.hi.trim().slice(0, maxLen) : '';
+    if (gu || en || hi) {
+      out.push({ gu: gu || en || hi, en: en || gu || hi, hi: hi || gu || en });
+    }
+  }
+  return out;
+}
+
+function resolveTreatmentImage(raw, fallbackId) {
+  const val = String(raw || '').trim();
+  if (!val) return '';
+  if (val.startsWith('asset:treatment:')) {
+    const id = val.slice('asset:treatment:'.length);
+    return DEFAULT_TREATMENT_IMAGE_BY_ID[id] || '';
+  }
+  if (/^https:\/\//i.test(val) || /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(val)) {
+    return val;
+  }
+  if (fallbackId && DEFAULT_TREATMENT_IMAGE_BY_ID[fallbackId] && val === DEFAULT_TREATMENT_IMAGE_BY_ID[fallbackId]) {
+    return val;
+  }
+  return '';
+}
+
+function serializeTreatmentImage(raw, fallbackId) {
+  const val = String(raw || '').trim();
+  if (!val) return '';
+  if (val.startsWith('asset:treatment:')) return val;
+  for (const [id, assetUrl] of Object.entries(DEFAULT_TREATMENT_IMAGE_BY_ID)) {
+    if (val === assetUrl) return `asset:treatment:${id}`;
+  }
+  if (fallbackId && DEFAULT_TREATMENT_IMAGE_BY_ID[fallbackId] && val === DEFAULT_TREATMENT_IMAGE_BY_ID[fallbackId]) {
+    return `asset:treatment:${fallbackId}`;
+  }
+  if (/^https:\/\//i.test(val) || /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(val)) {
+    return val;
+  }
+  return '';
+}
+
+function cloneDefaultTreatments() {
+  return TREATMENTS.map((item) => ({
+    id: item.id,
+    title: cloneLocalizedText(item.title),
+    shortDesc: cloneLocalizedText(item.shortDesc),
+    category: item.category,
+    ...(typeof item.spriteIndex === 'number' ? { spriteIndex: item.spriteIndex } : {}),
+    ...(item.image ? { image: item.image } : {}),
+    isCoreCard: Boolean(item.isCoreCard),
+    doshaNote: cloneLocalizedText(item.doshaNote),
+    symptoms: item.symptoms.map(cloneLocalizedText),
+    careApproach: item.careApproach.map(cloneLocalizedText),
+    dietTips: {
+      prefer: item.dietTips.prefer.map(cloneLocalizedText),
+      avoid: item.dietTips.avoid.map(cloneLocalizedText),
+    },
+    durationNote: cloneLocalizedText(item.durationNote),
+  }));
+}
+
+function sanitizeTreatments(raw, forFirestore = false) {
+  const arr = Array.isArray(raw)
+    ? raw
+    : raw && typeof raw === 'object' && Array.isArray(raw.items)
+      ? raw.items
+      : [];
+  const items = [];
+  const seen = new Set();
+
+  for (let i = 0; i < arr.length && items.length < 24; i++) {
+    const row = arr[i];
+    if (!row || typeof row !== 'object') continue;
+    const rawId = typeof row.id === 'string' ? row.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) : '';
+    const id = rawId && !seen.has(rawId) ? rawId : `tr_${Date.now()}_${i}`;
+    seen.add(id);
+
+    const category = TREATMENT_CATEGORIES.includes(row.category) ? row.category : 'core';
+    const img = forFirestore
+      ? serializeTreatmentImage(row.image, id)
+      : resolveTreatmentImage(row.image, id);
+    const spriteIndex =
+      typeof row.spriteIndex === 'number' && row.spriteIndex >= 0 && row.spriteIndex <= 5
+        ? Math.floor(row.spriteIndex)
+        : undefined;
+    const dietSrc = row.dietTips && typeof row.dietTips === 'object' ? row.dietTips : {};
+
+    items.push({
+      id,
+      title: _p3CleanLoc(row.title, { gu: 'નવી સારવાર', en: 'New Treatment', hi: 'नया उपचार' }, 90),
+      shortDesc: _p3CleanLoc(row.shortDesc, { gu: 'ટૂંકી માહિતી અહીં લખો.', en: 'Add short description here.', hi: 'संक्षिप्त विवरण यहाँ लिखें।' }, 260),
+      category,
+      ...(spriteIndex !== undefined ? { spriteIndex } : {}),
+      ...(img ? { image: img } : {}),
+      isCoreCard: row.isCoreCard !== false,
+      doshaNote: _p3CleanLoc(row.doshaNote, { gu: 'પ્રકૃતિ અનુસાર વ્યક્તિગત માર્ગદર્શન.', en: 'Personalized Prakriti-aligned guidance.', hi: 'प्रकृति अनुसार व्यक्तिगत मार्गदर्शन।' }, 240),
+      symptoms: _p3CleanLocArray(row.symptoms, 8, 160),
+      careApproach: _p3CleanLocArray(row.careApproach, 8, 180),
+      dietTips: {
+        prefer: _p3CleanLocArray(dietSrc.prefer, 6, 160),
+        avoid: _p3CleanLocArray(dietSrc.avoid, 6, 160),
+      },
+      durationNote: _p3CleanLoc(row.durationNote, { gu: 'ડૉક્ટરની સલાહ મુજબ સમયગાળો.', en: 'Duration guided by physician review.', hi: 'चिकित्सक परामर्श के अनुसार अवधि।' }, 200),
+    });
+  }
+
+  if (items.length === 0) {
+    const def = cloneDefaultTreatments();
+    return forFirestore
+      ? def.map((it) => (it.image ? { ...it, image: serializeTreatmentImage(it.image, it.id) } : it))
+      : def;
+  }
+  return items;
+}
+
+function getYouTubeId(rawUrl) {
+  const url = String(rawUrl || '').trim();
+  if (!url) return null;
+  const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+  return match ? match[1] : null;
+}
+
+function getYouTubeEmbedUrl(rawUrl) {
+  const id = getYouTubeId(rawUrl);
+  return id ? `https://www.youtube.com/embed/${id}?autoplay=1&rel=0` : null;
+}
+
+function getYouTubeThumbUrl(rawUrl) {
+  const id = getYouTubeId(rawUrl);
+  return id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : null;
+}
+
+function resolveVideoPoster(raw, fallbackId, videoUrl) {
+  const val = String(raw || '').trim();
+  if (val.startsWith('asset:poster:')) {
+    const id = val.slice('asset:poster:'.length);
+    return DEFAULT_POSTER_BY_ID[id] || '';
+  }
+  if (/^https:\/\//i.test(val) || /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(val)) {
+    return val;
+  }
+  if (fallbackId && DEFAULT_POSTER_BY_ID[fallbackId] && (!val || val.startsWith('/assets/') || val.startsWith('./assets/'))) {
+    return DEFAULT_POSTER_BY_ID[fallbackId];
+  }
+  return getYouTubeThumbUrl(videoUrl) || '';
+}
+
+function serializeVideoPoster(raw, fallbackId) {
+  const val = String(raw || '').trim();
+  if (!val) {
+    return fallbackId && DEFAULT_POSTER_BY_ID[fallbackId] ? `asset:poster:${fallbackId}` : '';
+  }
+  if (val.startsWith('asset:poster:')) return val;
+  for (const [id, url] of Object.entries(DEFAULT_POSTER_BY_ID)) {
+    if (val === url) return `asset:poster:${id}`;
+  }
+  if (/^https:\/\//i.test(val) || /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(val)) {
+    return val;
+  }
+  return fallbackId && DEFAULT_POSTER_BY_ID[fallbackId] ? `asset:poster:${fallbackId}` : '';
+}
+
+function resolveVideoUrl(raw, fallbackId) {
+  const val = String(raw || '').trim();
+  if (val.startsWith('asset:video:')) {
+    const id = val.slice('asset:video:'.length);
+    return DEFAULT_VIDEO_BY_ID[id] || '';
+  }
+  if (/^https:\/\//i.test(val)) return val;
+  if (fallbackId && DEFAULT_VIDEO_BY_ID[fallbackId] && (!val || val.startsWith('/assets/') || val.startsWith('./assets/'))) {
+    return DEFAULT_VIDEO_BY_ID[fallbackId];
+  }
+  return '';
+}
+
+function serializeVideoUrl(raw, fallbackId) {
+  const val = String(raw || '').trim();
+  if (!val) {
+    return fallbackId && DEFAULT_VIDEO_BY_ID[fallbackId] ? `asset:video:${fallbackId}` : '';
+  }
+  if (val.startsWith('asset:video:')) return val;
+  for (const [id, url] of Object.entries(DEFAULT_VIDEO_BY_ID)) {
+    if (val === url) return `asset:video:${id}`;
+  }
+  if (/^https:\/\//i.test(val)) return val;
+  return fallbackId && DEFAULT_VIDEO_BY_ID[fallbackId] ? `asset:video:${fallbackId}` : '';
+}
+
+function cloneDefaultGuideVideos() {
+  return GUIDE_VIDEOS.map((item) => ({
+    id: item.id,
+    title: cloneLocalizedText(item.title),
+    summary: cloneLocalizedText(item.summary),
+    duration: item.duration,
+    poster: item.poster,
+    videoUrl: item.videoUrl,
+    relatedTopicId: item.relatedTopicId,
+    ...(item.thumbPosition ? { thumbPosition: item.thumbPosition } : {}),
+  }));
+}
+
+function sanitizeGuideVideos(raw, forFirestore = false) {
+  const arr = Array.isArray(raw)
+    ? raw
+    : raw && typeof raw === 'object' && Array.isArray(raw.items)
+      ? raw.items
+      : [];
+  const items = [];
+  const seen = new Set();
+
+  for (let i = 0; i < arr.length && items.length < 30; i++) {
+    const row = arr[i];
+    if (!row || typeof row !== 'object') continue;
+    const rawId = typeof row.id === 'string' ? row.id.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) : '';
+    const id = rawId && !seen.has(rawId) ? rawId : `vid_${Date.now()}_${i}`;
+    seen.add(id);
+
+    const videoUrl = forFirestore
+      ? serializeVideoUrl(row.videoUrl, id)
+      : resolveVideoUrl(row.videoUrl, id);
+    const poster = forFirestore
+      ? serializeVideoPoster(row.poster, id)
+      : resolveVideoPoster(row.poster, id, videoUrl);
+
+    items.push({
+      id,
+      title: _p3CleanLoc(row.title, { gu: 'નવો વિડિયો', en: 'New Video', hi: 'नया वीडियो' }, 120),
+      summary: _p3CleanLoc(row.summary, { gu: 'દર્દીનો અનુભવ વિડિયો.', en: 'Patient experience video.', hi: 'मरीज़ का अनुभव वीडियो।' }, 280),
+      duration: typeof row.duration === 'string' ? row.duration.trim().slice(0, 16) || '0:30' : '0:30',
+      poster,
+      videoUrl,
+      relatedTopicId: typeof row.relatedTopicId === 'string' ? row.relatedTopicId.trim().slice(0, 40) : '',
+      thumbPosition: row.thumbPosition === 'center' ? 'center' : 'top',
+    });
+  }
+  return items;
+}

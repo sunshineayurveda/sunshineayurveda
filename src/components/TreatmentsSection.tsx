@@ -7,12 +7,14 @@ import { FestivalMotif } from './FestivalMotif';
 
 interface TreatmentsSectionProps {
   lang: Lang;
+  treatments?: TreatmentGuide[];
   festivalThemeId?: FestivalThemeId | string;
   onBookTopic: (topicTitle: string) => void;
 }
 
 export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
   lang,
+  treatments,
   festivalThemeId = 'default',
   onBookTopic,
 }) => {
@@ -20,8 +22,9 @@ export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
   useBackButtonModal(selectedTreatment !== null, () => setSelectedTreatment(null));
   const isFestivalActive = festivalThemeId !== 'default';
 
-  const coreTreatments = TREATMENTS.filter((item) => item.isCoreCard);
-  const extendedTreatments = TREATMENTS.filter((item) => !item.isCoreCard);
+  const activeTreatments = treatments && treatments.length > 0 ? treatments : TREATMENTS;
+  const coreTreatments = activeTreatments.filter((item) => item.isCoreCard);
+  const extendedTreatments = activeTreatments.filter((item) => !item.isCoreCard);
 
   return (
     <section id="care" className="fest-section-pattern bg-[#fffdf8] px-4 py-9 md:px-8 md:py-11">

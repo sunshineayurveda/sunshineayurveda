@@ -892,12 +892,24 @@
     max-height: 88vh;
   }
 
+  .max-h-\[320px\] {
+    max-height: 320px;
+  }
+
   .min-h-\[30px\] {
     min-height: 30px;
   }
 
+  .min-h-\[32px\] {
+    min-height: 32px;
+  }
+
   .min-h-\[34px\] {
     min-height: 34px;
+  }
+
+  .min-h-\[36px\] {
+    min-height: 36px;
   }
 
   .min-h-\[38px\] {
@@ -1134,6 +1146,18 @@
 
   .min-w-0 {
     min-width: 0;
+  }
+
+  .min-w-\[180px\] {
+    min-width: 180px;
+  }
+
+  .min-w-\[200px\] {
+    min-width: 200px;
+  }
+
+  .min-w-\[220px\] {
+    min-width: 220px;
   }
 
   .flex-1 {
@@ -1437,6 +1461,11 @@
     border-width: 1px;
   }
 
+  .border-0 {
+    border-style: var(--tw-border-style);
+    border-width: 0;
+  }
+
   .border-2 {
     border-style: var(--tw-border-style);
     border-width: 2px;
@@ -1475,6 +1504,10 @@
     border-color: #155340;
   }
 
+  .border-\[\#a95512\] {
+    border-color: #a95512;
+  }
+
   .border-\[\#b7c8bc\] {
     border-color: #b7c8bc;
   }
@@ -1499,6 +1532,10 @@
     border-color: #c5dccb;
   }
 
+  .border-\[\#c7dec9\] {
+    border-color: #c7dec9;
+  }
+
   .border-\[\#c8dacb\] {
     border-color: #c8dacb;
   }
@@ -1507,8 +1544,16 @@
     border-color: #c9b996;
   }
 
+  .border-\[\#c9bfab\] {
+    border-color: #c9bfab;
+  }
+
   .border-\[\#c9d4cb\] {
     border-color: #c9d4cb;
+  }
+
+  .border-\[\#c9d6cd\] {
+    border-color: #c9d6cd;
   }
 
   .border-\[\#cfc4aa\] {
@@ -1519,12 +1564,20 @@
     border-color: #cfc6b2;
   }
 
+  .border-\[\#cfe3d4\] {
+    border-color: #cfe3d4;
+  }
+
   .border-\[\#d2dccf\] {
     border-color: #d2dccf;
   }
 
   .border-\[\#d2ddd5\] {
     border-color: #d2ddd5;
+  }
+
+  .border-\[\#d6c9ab\] {
+    border-color: #d6c9ab;
   }
 
   .border-\[\#d6ccb4\] {
@@ -1535,12 +1588,28 @@
     border-color: #d6dfd2;
   }
 
+  .border-\[\#d6ead9\] {
+    border-color: #d6ead9;
+  }
+
   .border-\[\#d7cbb1\] {
     border-color: #d7cbb1;
   }
 
+  .border-\[\#d8dfd9\] {
+    border-color: #d8dfd9;
+  }
+
+  .border-\[\#d8e3da\] {
+    border-color: #d8e3da;
+  }
+
   .border-\[\#d9ceb5\] {
     border-color: #d9ceb5;
+  }
+
+  .border-\[\#dcd2bc\] {
+    border-color: #dcd2bc;
   }
 
   .border-\[\#dce4db\] {
@@ -1553,6 +1622,10 @@
 
   .border-\[\#dde6da\] {
     border-color: #dde6da;
+  }
+
+  .border-\[\#dfbcb3\] {
+    border-color: #dfbcb3;
   }
 
   .border-\[\#dfd5be\] {
@@ -1573,6 +1646,10 @@
 
   .border-\[\#e2d6bc\] {
     border-color: #e2d6bc;
+  }
+
+  .border-\[\#e2ebe4\] {
+    border-color: #e2ebe4;
   }
 
   .border-\[\#e3c8c2\] {
@@ -1615,6 +1692,10 @@
     border-color: #e5dac2;
   }
 
+  .border-\[\#e6ddd0\] {
+    border-color: #e6ddd0;
+  }
+
   .border-\[\#e6decb\] {
     border-color: #e6decb;
   }
@@ -1629,6 +1710,10 @@
 
   .border-\[\#e8e3d6\] {
     border-color: #e8e3d6;
+  }
+
+  .border-\[\#eadec4\] {
+    border-color: #eadec4;
   }
 
   .border-\[\#eadfca\] {
@@ -1649,6 +1734,10 @@
 
   .border-\[\#eee7d8\] {
     border-color: #eee7d8;
+  }
+
+  .border-\[\#efd7a8\] {
+    border-color: #efd7a8;
   }
 
   .border-\[\#efe7d5\] {
@@ -1727,6 +1816,10 @@
     background-color: #edf3ef;
   }
 
+  .bg-\[\#edf5f0\] {
+    background-color: #edf5f0;
+  }
+
   .bg-\[\#edf8f0\] {
     background-color: #edf8f0;
   }
@@ -1751,6 +1844,10 @@
     background-color: #efe9da;
   }
 
+  .bg-\[\#f1faf3\] {
+    background-color: #f1faf3;
+  }
+
   .bg-\[\#f3efe5\] {
     background-color: #f3efe5;
   }
@@ -1767,6 +1864,10 @@
     background-color: #f4efe2;
   }
 
+  .bg-\[\#f4f1ea\] {
+    background-color: #f4f1ea;
+  }
+
   .bg-\[\#f4f7f5\] {
     background-color: #f4f7f5;
   }
@@ -1781,6 +1882,10 @@
 
   .bg-\[\#f7f3e8\] {
     background-color: #f7f3e8;
+  }
+
+  .bg-\[\#f7faf8\] {
+    background-color: #f7faf8;
   }
 
   .bg-\[\#f8f3e5\] {
@@ -1819,16 +1924,32 @@
     background-color: #fcf9f2;
   }
 
+  .bg-\[\#fcfaf4\] {
+    background-color: #fcfaf4;
+  }
+
   .bg-\[\#fdf0ec\] {
     background-color: #fdf0ec;
+  }
+
+  .bg-\[\#fdf5f3\] {
+    background-color: #fdf5f3;
   }
 
   .bg-\[\#fff5f2\] {
     background-color: #fff5f2;
   }
 
+  .bg-\[\#fff7e6\] {
+    background-color: #fff7e6;
+  }
+
   .bg-\[\#fff7eb\] {
     background-color: #fff7eb;
+  }
+
+  .bg-\[\#fffaf0\] {
+    background-color: #fffaf0;
   }
 
   .bg-\[\#fffcf6\] {
@@ -1837,6 +1958,10 @@
 
   .bg-\[\#fffdf8\] {
     background-color: #fffdf8;
+  }
+
+  .bg-black {
+    background-color: var(--color-black);
   }
 
   .bg-black\/20 {
@@ -2216,6 +2341,10 @@
     padding-block: calc(var(--spacing) * 6);
   }
 
+  .py-7 {
+    padding-block: calc(var(--spacing) * 7);
+  }
+
   .py-9 {
     padding-block: calc(var(--spacing) * 9);
   }
@@ -2296,6 +2425,10 @@
     padding-bottom: calc(var(--spacing) * 2.5);
   }
 
+  .pb-3 {
+    padding-bottom: calc(var(--spacing) * 3);
+  }
+
   .pb-3\.5 {
     padding-bottom: calc(var(--spacing) * 3.5);
   }
@@ -2365,6 +2498,10 @@
   .text-xs {
     font-size: var(--text-xs);
     line-height: var(--tw-leading, var(--text-xs--line-height));
+  }
+
+  .text-\[10px\] {
+    font-size: 10px;
   }
 
   .text-\[11\.5px\] {
@@ -2581,6 +2718,10 @@
     color: #4f675b;
   }
 
+  .text-\[\#5a4a2c\] {
+    color: #5a4a2c;
+  }
+
   .text-\[\#5a7165\] {
     color: #5a7165;
   }
@@ -2597,8 +2738,16 @@
     color: #5d7367;
   }
 
+  .text-\[\#6a5f4c\] {
+    color: #6a5f4c;
+  }
+
   .text-\[\#6d200d\] {
     color: #6d200d;
+  }
+
+  .text-\[\#7a4a12\] {
+    color: #7a4a12;
   }
 
   .text-\[\#7a8f84\] {
@@ -3039,6 +3188,10 @@
       border-color: #b7c8bc;
     }
 
+    .hover\:border-\[\#b9a882\]:hover {
+      border-color: #b9a882;
+    }
+
     .hover\:border-\[\#c13584\]:hover {
       border-color: #c13584;
     }
@@ -3079,8 +3232,20 @@
       background-color: #e1f1e6;
     }
 
+    .hover\:bg-\[\#e7f4ea\]:hover {
+      background-color: #e7f4ea;
+    }
+
+    .hover\:bg-\[\#edf5f0\]:hover {
+      background-color: #edf5f0;
+    }
+
     .hover\:bg-\[\#eef4eb\]:hover {
       background-color: #eef4eb;
+    }
+
+    .hover\:bg-\[\#eef7f1\]:hover {
+      background-color: #eef7f1;
     }
 
     .hover\:bg-\[\#f1e9d8\]:hover {
@@ -3095,6 +3260,10 @@
       background-color: #f4efe2;
     }
 
+    .hover\:bg-\[\#f4f8f5\]:hover {
+      background-color: #f4f8f5;
+    }
+
     .hover\:bg-\[\#f6f1e5\]:hover {
       background-color: #f6f1e5;
     }
@@ -3107,12 +3276,20 @@
       background-color: #fbece7;
     }
 
+    .hover\:bg-\[\#fce8e2\]:hover {
+      background-color: #fce8e2;
+    }
+
     .hover\:bg-\[\#fcebe6\]:hover {
       background-color: #fcebe6;
     }
 
     .hover\:bg-\[\#fcf9f2\]:hover {
       background-color: #fcf9f2;
+    }
+
+    .hover\:bg-\[\#fdf5ec\]:hover {
+      background-color: #fdf5ec;
     }
 
     .hover\:bg-\[\#fdf5f9\]:hover {
@@ -3245,12 +3422,20 @@
     outline-color: #a95512;
   }
 
+  .disabled\:opacity-35:disabled {
+    opacity: .35;
+  }
+
   .disabled\:opacity-40:disabled {
     opacity: .4;
   }
 
   .disabled\:opacity-45:disabled {
     opacity: .45;
+  }
+
+  .disabled\:opacity-50:disabled {
+    opacity: .5;
   }
 
   .disabled\:opacity-60:disabled {
@@ -3295,6 +3480,10 @@
 
     .sm\:col-span-2 {
       grid-column: span 2 / span 2;
+    }
+
+    .sm\:col-span-3 {
+      grid-column: span 3 / span 3;
     }
 
     .sm\:mt-4 {
@@ -3433,6 +3622,10 @@
       grid-template-columns: 1fr auto;
     }
 
+    .sm\:grid-cols-\[160px_1fr\] {
+      grid-template-columns: 160px 1fr;
+    }
+
     .sm\:flex-col {
       flex-direction: column;
     }
@@ -3455,6 +3648,14 @@
 
     .sm\:items-end {
       align-items: flex-end;
+    }
+
+    .sm\:items-start {
+      align-items: flex-start;
+    }
+
+    .sm\:justify-between {
+      justify-content: space-between;
     }
 
     .sm\:justify-center {
@@ -3579,6 +3780,11 @@
     .sm\:text-3xl {
       font-size: var(--text-3xl);
       line-height: var(--tw-leading, var(--text-3xl--line-height));
+    }
+
+    .sm\:text-base {
+      font-size: var(--text-base);
+      line-height: var(--tw-leading, var(--text-base--line-height));
     }
 
     .sm\:text-sm {

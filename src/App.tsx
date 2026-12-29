@@ -65,6 +65,7 @@ import {
   DEFAULT_CUSTOM_THEME,
   applyCustomFestivalCssVars,
 } from './utils/customThemeHelper';
+import { resolveActiveFestival } from './utils/festivalScheduler';
 
 const AdminPanel = lazy(() =>
   import('./components/AdminPanel').then((mod) => ({ default: mod.AdminPanel }))
@@ -196,17 +197,22 @@ export default function App() {
     saveToStorage(STORAGE_KEYS.lang, lang);
   }, [lang]);
 
+  const resolvedFestival = useMemo(
+    () => resolveActiveFestival(config),
+    [config]
+  );
+
   useEffect(() => {
     const activeTheme = isAdminRoute
       ? 'default'
-      : config.festivalTheme || 'default';
+      : resolvedFestival.themeId;
     document.documentElement.dataset.festival = activeTheme;
     applyCustomFestivalCssVars(
       !isAdminRoute && activeTheme === 'custom'
         ? config.customTheme || DEFAULT_CUSTOM_THEME
         : null
     );
-  }, [config.festivalTheme, config.customTheme, isAdminRoute]);
+  }, [resolvedFestival.themeId, config.customTheme, isAdminRoute]);
 
   useEffect(() => {
     saveToStorage(STORAGE_KEYS.reviews, reviews);
@@ -237,6 +243,27 @@ export default function App() {
     () => mergeConfigWithSiteContent(config, siteContent),
     [config, siteContent]
   );
+
+  const publicConfig = useMemo(() => {
+    if (!resolvedFestival.bannerOverride) {
+      return {
+        ...mergedConfig,
+        festivalTheme: resolvedFestival.themeId,
+        festivalElements: resolvedFestival.festivalElements,
+      };
+    }
+    return {
+      ...mergedConfig,
+      festivalTheme: resolvedFestival.themeId,
+      festivalElements: resolvedFestival.festivalElements,
+      announcementEnabled: true,
+      announcement: {
+        gu: resolvedFestival.bannerOverride,
+        en: resolvedFestival.bannerOverride,
+        hi: resolvedFestival.bannerOverride,
+      },
+    };
+  }, [mergedConfig, resolvedFestival]);
 
   const handleSiteContentSaved = (next: SiteContent, hasOverride: boolean) => {
     setSiteContent(next);
@@ -368,13 +395,13 @@ export default function App() {
     scrollToSection('book');
   };
 
-  const activeFestivalTheme = config.festivalTheme || 'default';
+  const activeFestivalTheme = resolvedFestival.themeId;
   const effectiveMotifTheme =
     activeFestivalTheme === 'custom'
       ? config.customTheme?.motifStyle || 'diwali'
       : activeFestivalTheme;
   const showFestElements =
-    activeFestivalTheme !== 'default' && config.festivalElements !== false;
+    activeFestivalTheme !== 'default' && resolvedFestival.festivalElements;
 
   return (
     <ErrorBoundary>
@@ -386,7 +413,7 @@ export default function App() {
         <HeaderHero
           lang={lang}
           onLangChange={setLang}
-          config={mergedConfig}
+          config={publicConfig}
           heroContent={siteContent.hero}
           onOpenDosha={handleOpenDosha}
           upcomingBooking={upcomingBooking}

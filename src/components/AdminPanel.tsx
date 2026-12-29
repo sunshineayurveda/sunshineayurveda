@@ -10,6 +10,7 @@ import {
 import {
   ArrowLeft,
   Calendar,
+  CalendarClock,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -80,6 +81,7 @@ import { AdminOverviewTab } from './AdminOverviewTab';
 import { AdminActivityLogTab } from './AdminActivityLogTab';
 import { AdminLivePreview } from './AdminLivePreview';
 import { PrintOpdSheet } from './PrintOpdSheet';
+import { FestivalSchedulerTab } from './FestivalSchedulerTab';
 import {
   DoctorsAdminEditor,
   FaqsAdminEditor,
@@ -192,6 +194,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     | 'faqs'
     | 'fees-banner'
     | 'themes'
+    | 'theme-scheduler'
     | 'compressor'
     | 'activity-log'
     | 'admins';
@@ -892,6 +895,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       items: [
         { id: 'fees-banner', label: 'Fees & Banner', icon: SlidersHorizontal },
         { id: 'themes', label: 'Festival & Custom Theme', icon: Palette },
+        {
+          id: 'theme-scheduler',
+          label: 'Theme Scheduler',
+          badge: config.festivalSchedules?.length || undefined,
+          icon: CalendarClock,
+        },
       ],
     },
     {
@@ -1644,9 +1653,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       Festival &amp; Custom Reference Theme
                     </h2>
                     <p className="mt-0.5 text-xs text-[#5a7165]">
-                      Choose a festival preset or upload a reference image/palette to style the public website automatically.
+                      Choose a fallback preset or upload a reference image/palette. To switch automatically by date, use Theme Scheduler.
                     </p>
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => selectNavItem('appearance', 'theme-scheduler')}
+                    className="inline-flex min-h-[34px] shrink-0 items-center gap-1.5 rounded-lg border border-[#155340] bg-[#eef7f1] px-3 text-xs font-semibold text-[#155340] hover:bg-[#e1f1e6]"
+                  >
+                    <CalendarClock className="h-3.5 w-3.5" aria-hidden="true" />
+                    Auto-Schedule ({config.festivalSchedules?.length || 0})
+                  </button>
                 </div>
 
               <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 2xl:grid-cols-3">
@@ -1959,6 +1976,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             onGuideVideosSaved={onGuideVideosSaved}
           />
         )}
+        {activeNav === 'theme-scheduler' && (
+          <FestivalSchedulerTab
+            config={config}
+            siteContent={siteContent}
+            lang={lang}
+            onConfigSaved={onConfigSaved}
+          />
+        )}
+
         {activeNav === 'compressor' && <MediaCompressorTab />}
 
         {/* ACTIVITY LOG SECTION (ALL VERIFIED ADMINS) */}

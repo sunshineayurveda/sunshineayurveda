@@ -218,6 +218,17 @@ export interface GallerySettings {
   overrides: Record<string, GalleryOverride>;
 }
 
+export interface FestivalScheduleRule {
+  id: string;
+  label: string;
+  themeId: Exclude<FestivalThemeId, 'default'>;
+  startDate: string; // YYYY-MM-DD
+  endDate: string; // YYYY-MM-DD
+  enabled: boolean;
+  showElements: boolean;
+  bannerText: string;
+}
+
 export interface ClinicConfig {
   clinicName: string;
   fee: number;
@@ -236,6 +247,8 @@ export interface ClinicConfig {
   festivalTheme?: FestivalThemeId;
   festivalElements?: boolean;
   customTheme?: CustomFestivalTheme;
+  festivalSchedulerEnabled?: boolean;
+  festivalSchedules?: FestivalScheduleRule[];
 }
 
 export type ActivityLogCategory = 'bookings' | 'reviews' | 'content' | 'settings' | 'security';

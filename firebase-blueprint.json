@@ -173,6 +173,13 @@
           "type": "string",
           "maxLength": 300
         },
+        "festivalSchedulerEnabled": {
+          "type": "boolean"
+        },
+        "festivalSchedules": {
+          "type": "array",
+          "description": "Up to 20 date-range festival theme auto-schedule rules."
+        },
         "updatedAt": {
           "type": "string",
           "format": "date-time"

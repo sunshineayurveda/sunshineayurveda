@@ -54,6 +54,7 @@ import {
   sanitizeTreatments,
 } from '../data/defaultPhase3Data';
 import { sanitizeCustomTheme } from './customThemeHelper';
+import { sanitizeFestivalSchedules } from './festivalScheduler';
 
 export interface AdminEmailEntry {
   email: string;
@@ -154,6 +155,13 @@ export async function fetchPublicClinicConfig(
         typeof data.festivalElements === 'boolean'
           ? data.festivalElements
           : baseConfig.festivalElements ?? true,
+      festivalSchedulerEnabled:
+        typeof data.festivalSchedulerEnabled === 'boolean'
+          ? data.festivalSchedulerEnabled
+          : baseConfig.festivalSchedulerEnabled ?? true,
+      festivalSchedules: Array.isArray(data.festivalSchedules)
+        ? sanitizeFestivalSchedules(data.festivalSchedules)
+        : sanitizeFestivalSchedules(baseConfig.festivalSchedules),
       ...(data.customTheme && typeof data.customTheme === 'object'
         ? { customTheme: sanitizeCustomTheme(data.customTheme) }
         : baseConfig.customTheme
@@ -468,6 +476,8 @@ export async function saveClinicConfigAdmin(config: ClinicConfig): Promise<void>
   const festivalTheme = validThemes.includes(config.festivalTheme || '')
     ? config.festivalTheme
     : 'default';
+  const cleanSchedules = sanitizeFestivalSchedules(config.festivalSchedules);
+  const schedulerEnabled = config.festivalSchedulerEnabled ?? true;
   const payload: Record<string, unknown> = {
     fee: Math.max(0, Math.min(50000, Number(config.fee) || 0)),
     announcementEnabled: Boolean(config.announcementEnabled),
@@ -476,6 +486,8 @@ export async function saveClinicConfigAdmin(config: ClinicConfig): Promise<void>
     announcementHi: config.announcement.hi.slice(0, 300),
     festivalTheme,
     festivalElements: config.festivalElements ?? true,
+    festivalSchedulerEnabled: schedulerEnabled,
+    festivalSchedules: cleanSchedules,
     updatedAt: serverTimestamp(),
   };
   if (config.customTheme || festivalTheme === 'custom') {
@@ -487,7 +499,7 @@ export async function saveClinicConfigAdmin(config: ClinicConfig): Promise<void>
       action: 'settings.save',
       category: 'settings',
       targetLabel: 'Fees, Banner & Theme',
-      summary: `Fee ₹${payload.fee} · Banner ${payload.announcementEnabled ? 'ON' : 'OFF'} · Theme: ${festivalTheme}`,
+      summary: `Fee ₹${payload.fee} · Banner ${payload.announcementEnabled ? 'ON' : 'OFF'} · Theme: ${festivalTheme} · Scheduler ${schedulerEnabled ? 'ON' : 'OFF'} (${cleanSchedules.length} rules)`,
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import {
   onAuthStateChanged,
   sendEmailVerification,
@@ -81,24 +81,7 @@ import {
   sanitizeCustomTheme,
 } from '../utils/customThemeHelper';
 import { FestivalMotif } from './FestivalMotif';
-import { SiteContentAdminTab } from './SiteContentAdminTab';
-import { AdminOverviewTab } from './AdminOverviewTab';
-import { AdminActivityLogTab } from './AdminActivityLogTab';
 import { AdminLivePreview } from './AdminLivePreview';
-import { PrintOpdSheet } from './PrintOpdSheet';
-import { FestivalSchedulerTab } from './FestivalSchedulerTab';
-import { OpdHolidaysTab } from './OpdHolidaysTab';
-import { PathyaApathyaModal } from './PathyaApathyaModal';
-import {
-  DoctorsAdminEditor,
-  FaqsAdminEditor,
-  GalleryAdminEditor,
-} from './Phase2AdminEditors';
-import {
-  GuideVideosAdminEditor,
-  TreatmentsAdminEditor,
-} from './Phase3AdminEditors';
-import { MediaCompressorTab } from './MediaCompressorTab';
 import { formatSavingsLabel, getDataUrlByteSize } from '../utils/mediaCompressor';
 import { exportBookingsToCsv } from '../utils/adminExport';
 import {
@@ -108,9 +91,10 @@ import {
   createReviewAdmin,
   deleteAppointmentAdmin,
   deleteReviewAdmin,
+  fetchActivityLogsAdmin,
+  fetchAllReviewsAdmin,
   removeAdminEmail,
   saveClinicConfigAdmin,
-  subscribeActivityLogsAdmin,
   subscribeAdminEmails,
   subscribeAllAppointmentsAdmin,
   subscribeAllReviewsAdmin,
@@ -118,6 +102,52 @@ import {
   updateAppointmentStaffNotesAdmin,
   updateReviewAdmin,
 } from '../utils/clinicFirestore';
+
+const SiteContentAdminTab = lazy(() =>
+  import('./SiteContentAdminTab').then((m) => ({ default: m.SiteContentAdminTab }))
+);
+const AdminOverviewTab = lazy(() =>
+  import('./AdminOverviewTab').then((m) => ({ default: m.AdminOverviewTab }))
+);
+const AdminActivityLogTab = lazy(() =>
+  import('./AdminActivityLogTab').then((m) => ({ default: m.AdminActivityLogTab }))
+);
+const PrintOpdSheet = lazy(() =>
+  import('./PrintOpdSheet').then((m) => ({ default: m.PrintOpdSheet }))
+);
+const FestivalSchedulerTab = lazy(() =>
+  import('./FestivalSchedulerTab').then((m) => ({ default: m.FestivalSchedulerTab }))
+);
+const OpdHolidaysTab = lazy(() =>
+  import('./OpdHolidaysTab').then((m) => ({ default: m.OpdHolidaysTab }))
+);
+const PathyaApathyaModal = lazy(() =>
+  import('./PathyaApathyaModal').then((m) => ({ default: m.PathyaApathyaModal }))
+);
+const DoctorsAdminEditor = lazy(() =>
+  import('./Phase2AdminEditors').then((m) => ({ default: m.DoctorsAdminEditor }))
+);
+const FaqsAdminEditor = lazy(() =>
+  import('./Phase2AdminEditors').then((m) => ({ default: m.FaqsAdminEditor }))
+);
+const GalleryAdminEditor = lazy(() =>
+  import('./Phase2AdminEditors').then((m) => ({ default: m.GalleryAdminEditor }))
+);
+const GuideVideosAdminEditor = lazy(() =>
+  import('./Phase3AdminEditors').then((m) => ({ default: m.GuideVideosAdminEditor }))
+);
+const TreatmentsAdminEditor = lazy(() =>
+  import('./Phase3AdminEditors').then((m) => ({ default: m.TreatmentsAdminEditor }))
+);
+const MediaCompressorTab = lazy(() =>
+  import('./MediaCompressorTab').then((m) => ({ default: m.MediaCompressorTab }))
+);
+
+const AdminTabFallback = () => (
+  <div className="flex min-h-[240px] items-center justify-center rounded-2xl border border-[#e3d9c3] bg-white text-sm font-medium text-[#52685a]">
+    Loading section...
+  </div>
+);
 import {
   WHATSAPP_TEMPLATE_LABELS,
   buildAdminWhatsAppTemplateUrl,
@@ -308,7 +338,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     user?.emailVerified && user.email?.toLowerCase() === PRIMARY_ADMIN_EMAIL
   );
 
-  // Attach real-time Firestore listeners ONLY after verified admin authorization
+  // Keep ONLY appointments live globally for reception workflow; fetch reviews once for badge counts
   useEffect(() => {
     if (!authReady || !user || !isAdmin) {
       setAppointments([]);
@@ -327,19 +357,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       }
     );
 
-    const unsubReviews = subscribeAllReviewsAdmin(
-      (items) => setReviews(items),
-      (err) => {
-        console.error(err);
-      }
-    );
-
-    const unsubLogs = subscribeActivityLogsAdmin(
-      (items) => setActivityLogs(items),
-      (err) => {
-        console.error(err);
-      }
-    );
+    fetchAllReviewsAdmin()
+      .then((items) => setReviews(items))
+      .catch((err) => console.error(err));
 
     const unsubAdmins = isOwner
       ? subscribeAdminEmails(
@@ -352,11 +372,40 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
     return () => {
       unsubApts();
-      unsubReviews();
-      unsubLogs();
       unsubAdmins();
     };
   }, [authReady, user, isAdmin, isOwner]);
+
+  // Attach live reviews listener ONLY while actively managing the Reviews tab
+  useEffect(() => {
+    if (!authReady || !user || !isAdmin || activeNav !== 'reviews') return;
+    const unsubReviews = subscribeAllReviewsAdmin(
+      (items) => setReviews(items),
+      (err) => console.error(err)
+    );
+    return () => unsubReviews();
+  }, [authReady, user, isAdmin, activeNav]);
+
+  // Load Activity Logs on demand (one-time bounded fetch) only when viewing Overview or Activity Log
+  useEffect(() => {
+    if (
+      !authReady ||
+      !user ||
+      !isAdmin ||
+      (activeNav !== 'overview' && activeNav !== 'activity-log')
+    ) {
+      return;
+    }
+    let active = true;
+    fetchActivityLogsAdmin()
+      .then((items) => {
+        if (active) setActivityLogs(items);
+      })
+      .catch((err) => console.error(err));
+    return () => {
+      active = false;
+    };
+  }, [authReady, user, isAdmin, activeNav]);
 
   const mapEmailAuthError = (err: unknown): string => {
     const code =
@@ -486,8 +535,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     };
   }, [appointments, today]);
 
+  const deferredSearchQuery = useDeferredValue(searchQuery);
+
   const filteredAppointments = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = deferredSearchQuery.trim().toLowerCase();
     return appointments.filter((apt) => {
       if (statusFilter !== 'all' && apt.status !== statusFilter) return false;
       if (dateFilterMode === 'today' && apt.date !== today) return false;
@@ -499,7 +550,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         .toLowerCase()
         .includes(q);
     });
-  }, [appointments, searchQuery, statusFilter, dateFilterMode, customDate, today]);
+  }, [appointments, deferredSearchQuery, statusFilter, dateFilterMode, customDate, today]);
 
   const handleStatusChange = async (
     apt: AppointmentRecord,
@@ -1223,15 +1274,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
             {/* DASHBOARD OVERVIEW SECTION */}
             {activeNav === 'overview' && (
-              <AdminOverviewTab
-                appointments={appointments}
-                reviews={reviews}
-                activityLogs={activityLogs}
-                onNavigate={(groupId, navId) => selectNavItem(groupId, navId)}
-                onOpenPrintOpd={() => setPrintOpdOpen(true)}
-                onQuickComplete={(apt) => handleStatusChange(apt, 'completed')}
-                busyAptId={busyAptId}
-              />
+              <Suspense fallback={<AdminTabFallback />}>
+                <AdminOverviewTab
+                  appointments={appointments}
+                  reviews={reviews}
+                  activityLogs={activityLogs}
+                  onNavigate={(groupId, navId) => selectNavItem(groupId, navId)}
+                  onOpenPrintOpd={() => setPrintOpdOpen(true)}
+                  onQuickComplete={(apt) => handleStatusChange(apt, 'completed')}
+                  busyAptId={busyAptId}
+                />
+              </Suspense>
             )}
 
             {/* BOOKINGS SECTION */}
@@ -2115,75 +2168,73 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           </div>
         )}
 
-        {/* WEBSITE CONTENT & MEDIA TOOLS SECTIONS */}
-        {activeNav === 'layout' && (
-          <SiteContentAdminTab
-            config={config}
-            siteContent={siteContent}
-            hasCustomOverride={hasCustomSiteOverride}
-            onSiteContentSaved={onSiteContentSaved}
-          />
-        )}
-        {activeNav === 'doctors' && (
-          <DoctorsAdminEditor
-            teamContent={teamContent}
-            hasCustomOverride={hasCustomTeamOverride}
-            onTeamSaved={onTeamSaved}
-          />
-        )}
-        {activeNav === 'gallery' && (
-          <GalleryAdminEditor
-            customItems={customGalleryItems}
-            settings={gallerySettings}
-            hasCustomOverride={hasCustomGalleryOverride}
-            onGalleryUpdated={onGalleryUpdated}
-          />
-        )}
-        {activeNav === 'faqs' && (
-          <FaqsAdminEditor
-            faqs={faqs}
-            hasCustomOverride={hasCustomFaqsOverride}
-            onFaqsSaved={onFaqsSaved}
-          />
-        )}
-        {activeNav === 'treatments' && (
-          <TreatmentsAdminEditor
-            treatments={treatments}
-            hasCustomOverride={hasCustomTreatmentsOverride}
-            onTreatmentsSaved={onTreatmentsSaved}
-          />
-        )}
-        {activeNav === 'videos' && (
-          <GuideVideosAdminEditor
-            guideVideos={guideVideos}
-            treatments={treatments}
-            hasCustomOverride={hasCustomGuideVideosOverride}
-            onGuideVideosSaved={onGuideVideosSaved}
-          />
-        )}
-        {activeNav === 'theme-scheduler' && (
-          <FestivalSchedulerTab
-            config={config}
-            siteContent={siteContent}
-            lang={lang}
-            onConfigSaved={onConfigSaved}
-          />
-        )}
-
-        {activeNav === 'opd-holidays' && (
-          <OpdHolidaysTab
-            config={config}
-            saving={holidaysSaving}
-            onSaveHolidays={handleSaveHolidays}
-          />
-        )}
-
-        {activeNav === 'compressor' && <MediaCompressorTab />}
-
-        {/* ACTIVITY LOG SECTION (ALL VERIFIED ADMINS) */}
-        {activeNav === 'activity-log' && (
-          <AdminActivityLogTab logs={activityLogs} />
-        )}
+        {/* WEBSITE CONTENT & MEDIA TOOLS SECTIONS (LAZY-LOADED) */}
+        <Suspense fallback={<AdminTabFallback />}>
+          {activeNav === 'layout' && (
+            <SiteContentAdminTab
+              config={config}
+              siteContent={siteContent}
+              hasCustomOverride={hasCustomSiteOverride}
+              onSiteContentSaved={onSiteContentSaved}
+            />
+          )}
+          {activeNav === 'doctors' && (
+            <DoctorsAdminEditor
+              teamContent={teamContent}
+              hasCustomOverride={hasCustomTeamOverride}
+              onTeamSaved={onTeamSaved}
+            />
+          )}
+          {activeNav === 'gallery' && (
+            <GalleryAdminEditor
+              customItems={customGalleryItems}
+              settings={gallerySettings}
+              hasCustomOverride={hasCustomGalleryOverride}
+              onGalleryUpdated={onGalleryUpdated}
+            />
+          )}
+          {activeNav === 'faqs' && (
+            <FaqsAdminEditor
+              faqs={faqs}
+              hasCustomOverride={hasCustomFaqsOverride}
+              onFaqsSaved={onFaqsSaved}
+            />
+          )}
+          {activeNav === 'treatments' && (
+            <TreatmentsAdminEditor
+              treatments={treatments}
+              hasCustomOverride={hasCustomTreatmentsOverride}
+              onTreatmentsSaved={onTreatmentsSaved}
+            />
+          )}
+          {activeNav === 'videos' && (
+            <GuideVideosAdminEditor
+              guideVideos={guideVideos}
+              treatments={treatments}
+              hasCustomOverride={hasCustomGuideVideosOverride}
+              onGuideVideosSaved={onGuideVideosSaved}
+            />
+          )}
+          {activeNav === 'theme-scheduler' && (
+            <FestivalSchedulerTab
+              config={config}
+              siteContent={siteContent}
+              lang={lang}
+              onConfigSaved={onConfigSaved}
+            />
+          )}
+          {activeNav === 'opd-holidays' && (
+            <OpdHolidaysTab
+              config={config}
+              saving={holidaysSaving}
+              onSaveHolidays={handleSaveHolidays}
+            />
+          )}
+          {activeNav === 'compressor' && <MediaCompressorTab />}
+          {activeNav === 'activity-log' && (
+            <AdminActivityLogTab logs={activityLogs} />
+          )}
+        </Suspense>
 
         {/* ADMIN ACCESS SECTION (OWNER ONLY) */}
         {activeNav === 'admins' && isOwner && (
@@ -2270,22 +2321,26 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
       {/* Printable Daily OPD Sheet Modal */}
       {printOpdOpen && (
-        <PrintOpdSheet
-          appointments={appointments}
-          config={config}
-          initialDate={dateFilterMode === 'custom' ? customDate : today}
-          onClose={() => setPrintOpdOpen(false)}
-        />
+        <Suspense fallback={null}>
+          <PrintOpdSheet
+            appointments={appointments}
+            config={config}
+            initialDate={dateFilterMode === 'custom' ? customDate : today}
+            onClose={() => setPrintOpdOpen(false)}
+          />
+        </Suspense>
       )}
 
       {/* Printable & WhatsApp Pathya-Apathya Diet Slip Modal */}
       {dietSlipApt && (
-        <PathyaApathyaModal
-          apt={dietSlipApt}
-          config={config}
-          defaultLang={waQuickLang}
-          onClose={() => setDietSlipApt(null)}
-        />
+        <Suspense fallback={null}>
+          <PathyaApathyaModal
+            apt={dietSlipApt}
+            config={config}
+            defaultLang={waQuickLang}
+            onClose={() => setDietSlipApt(null)}
+          />
+        </Suspense>
       )}
     </div>
   );

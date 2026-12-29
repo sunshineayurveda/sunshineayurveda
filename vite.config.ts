@@ -122,6 +122,42 @@ export default defineConfig(() => {
         '@': path.resolve(__dirname, '.'),
       },
     },
+    build: {
+      chunkSizeWarningLimit: 700,
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              {
+                name: 'react-vendor',
+                test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+                priority: 30,
+              },
+              {
+                name: 'firebase-auth',
+                test: /node_modules[\\/](@firebase[\\/]auth|firebase[\\/]auth)[\\/]/,
+                priority: 25,
+              },
+              {
+                name: 'firebase-firestore',
+                test: /node_modules[\\/](@firebase[\\/]firestore|firebase[\\/]firestore)[\\/]/,
+                priority: 24,
+              },
+              {
+                name: 'firebase-core',
+                test: /node_modules[\\/](@firebase|firebase)[\\/]/,
+                priority: 20,
+              },
+              {
+                name: 'lucide-icons',
+                test: /node_modules[\\/]lucide-react[\\/]/,
+                priority: 15,
+              },
+            ],
+          },
+        },
+      },
+    },
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.

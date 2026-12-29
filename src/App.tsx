@@ -1,7 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { BodyMapSection } from './components/BodyMapSection';
 import { BookingSection } from './components/BookingSection';
-import { DhanvantariChatbot } from './components/DhanvantariChatbot';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import {
   FestivalAmbientLayer,
@@ -51,6 +50,7 @@ import type {
   TreatmentGuide,
 } from './types';
 import {
+  fetchApprovedReviews,
   fetchPublicClinicConfig,
   fetchPublicFaqs,
   fetchPublicGalleryData,
@@ -58,7 +58,6 @@ import {
   fetchPublicSiteContent,
   fetchPublicTeamContent,
   fetchPublicTreatments,
-  subscribeApprovedReviews,
 } from './utils/clinicFirestore';
 import { getTodayISO, loadFromStorage, saveToStorage } from './utils/clinicHelpers';
 import {
@@ -66,9 +65,15 @@ import {
   applyCustomFestivalCssVars,
 } from './utils/customThemeHelper';
 import { resolveActiveFestival } from './utils/festivalScheduler';
+import { cachedFetch, readPublicCacheStale } from './utils/publicCache';
 
 const AdminPanel = lazy(() =>
   import('./components/AdminPanel').then((mod) => ({ default: mod.AdminPanel }))
+);
+const DhanvantariChatbot = lazy(() =>
+  import('./components/DhanvantariChatbot').then((mod) => ({
+    default: mod.DhanvantariChatbot,
+  }))
 );
 
 const STORAGE_KEYS = {
@@ -90,30 +95,87 @@ export default function App() {
   const [lang, setLang] = useState<Lang>(() =>
     loadFromStorage<Lang>(STORAGE_KEYS.lang, 'gu')
   );
-  const [config, setConfig] = useState<ClinicConfig>(DEFAULT_CLINIC_CONFIG);
-  const [siteContent, setSiteContent] = useState<SiteContent>(() =>
-    cloneDefaultSiteContent()
+  const [config, setConfig] = useState<ClinicConfig>(
+    () => readPublicCacheStale<ClinicConfig>('config') ?? DEFAULT_CLINIC_CONFIG
   );
-  const [hasCustomSiteOverride, setHasCustomSiteOverride] = useState(false);
-  const [teamContent, setTeamContent] = useState<TeamContent>(() =>
-    cloneDefaultTeamContent()
+  const [siteContent, setSiteContent] = useState<SiteContent>(
+    () =>
+      readPublicCacheStale<{ content: SiteContent; hasCustomOverride: boolean }>('siteContent')
+        ?.content ?? cloneDefaultSiteContent()
   );
-  const [hasCustomTeamOverride, setHasCustomTeamOverride] = useState(false);
-  const [customGalleryItems, setCustomGalleryItems] = useState<GalleryPhoto[]>([]);
-  const [gallerySettings, setGallerySettings] = useState<GallerySettings>(() =>
-    cloneDefaultGallerySettings()
+  const [hasCustomSiteOverride, setHasCustomSiteOverride] = useState<boolean>(
+    () =>
+      readPublicCacheStale<{ content: SiteContent; hasCustomOverride: boolean }>('siteContent')
+        ?.hasCustomOverride ?? false
   );
-  const [hasCustomGalleryOverride, setHasCustomGalleryOverride] = useState(false);
-  const [faqs, setFaqs] = useState<FaqItem[]>(() => cloneDefaultFaqs());
-  const [hasCustomFaqsOverride, setHasCustomFaqsOverride] = useState(false);
-  const [treatments, setTreatments] = useState<TreatmentGuide[]>(() =>
-    cloneDefaultTreatments()
+  const [teamContent, setTeamContent] = useState<TeamContent>(
+    () =>
+      readPublicCacheStale<{ team: TeamContent; hasCustomOverride: boolean }>('team')?.team ??
+      cloneDefaultTeamContent()
   );
-  const [hasCustomTreatmentsOverride, setHasCustomTreatmentsOverride] = useState(false);
-  const [guideVideos, setGuideVideos] = useState<GuideVideo[]>(() =>
-    cloneDefaultGuideVideos()
+  const [hasCustomTeamOverride, setHasCustomTeamOverride] = useState<boolean>(
+    () =>
+      readPublicCacheStale<{ team: TeamContent; hasCustomOverride: boolean }>('team')
+        ?.hasCustomOverride ?? false
   );
-  const [hasCustomGuideVideosOverride, setHasCustomGuideVideosOverride] = useState(false);
+  const [customGalleryItems, setCustomGalleryItems] = useState<GalleryPhoto[]>(
+    () =>
+      readPublicCacheStale<{
+        settings: GallerySettings;
+        customItems: GalleryPhoto[];
+        hasCustomOverride: boolean;
+      }>('gallery')?.customItems ?? []
+  );
+  const [gallerySettings, setGallerySettings] = useState<GallerySettings>(
+    () =>
+      readPublicCacheStale<{
+        settings: GallerySettings;
+        customItems: GalleryPhoto[];
+        hasCustomOverride: boolean;
+      }>('gallery')?.settings ?? cloneDefaultGallerySettings()
+  );
+  const [hasCustomGalleryOverride, setHasCustomGalleryOverride] = useState<boolean>(
+    () =>
+      readPublicCacheStale<{
+        settings: GallerySettings;
+        customItems: GalleryPhoto[];
+        hasCustomOverride: boolean;
+      }>('gallery')?.hasCustomOverride ?? false
+  );
+  const [faqs, setFaqs] = useState<FaqItem[]>(
+    () =>
+      readPublicCacheStale<{ faqs: FaqItem[]; hasCustomOverride: boolean }>('faqs')?.faqs ??
+      cloneDefaultFaqs()
+  );
+  const [hasCustomFaqsOverride, setHasCustomFaqsOverride] = useState<boolean>(
+    () =>
+      readPublicCacheStale<{ faqs: FaqItem[]; hasCustomOverride: boolean }>('faqs')
+        ?.hasCustomOverride ?? false
+  );
+  const [treatments, setTreatments] = useState<TreatmentGuide[]>(
+    () =>
+      readPublicCacheStale<{ treatments: TreatmentGuide[]; hasCustomOverride: boolean }>(
+        'treatments'
+      )?.treatments ?? cloneDefaultTreatments()
+  );
+  const [hasCustomTreatmentsOverride, setHasCustomTreatmentsOverride] = useState<boolean>(
+    () =>
+      readPublicCacheStale<{ treatments: TreatmentGuide[]; hasCustomOverride: boolean }>(
+        'treatments'
+      )?.hasCustomOverride ?? false
+  );
+  const [guideVideos, setGuideVideos] = useState<GuideVideo[]>(
+    () =>
+      readPublicCacheStale<{ guideVideos: GuideVideo[]; hasCustomOverride: boolean }>(
+        'guideVideos'
+      )?.guideVideos ?? cloneDefaultGuideVideos()
+  );
+  const [hasCustomGuideVideosOverride, setHasCustomGuideVideosOverride] = useState<boolean>(
+    () =>
+      readPublicCacheStale<{ guideVideos: GuideVideo[]; hasCustomOverride: boolean }>(
+        'guideVideos'
+      )?.hasCustomOverride ?? false
+  );
   const [reviews, setReviews] = useState<PatientReview[]>(() =>
     loadFromStorage<PatientReview[]>(STORAGE_KEYS.reviews, INITIAL_REVIEWS)
   );
@@ -143,54 +205,64 @@ export default function App() {
     };
   }, []);
 
-  // Load live clinic config & subscribe to approved reviews from Firestore
+  // Load live clinic config with TTL cache & deduplication (zero unnecessary repeat reads or idle sockets)
   useEffect(() => {
     let active = true;
-    fetchPublicClinicConfig(DEFAULT_CLINIC_CONFIG).then((nextConfig) => {
-      if (active) setConfig(nextConfig);
-    });
-    fetchPublicSiteContent().then((res) => {
+    const ttl = 3 * 60 * 1000;
+
+    cachedFetch('config', () => fetchPublicClinicConfig(DEFAULT_CLINIC_CONFIG), { ttlMs: ttl }).then(
+      (nextConfig) => {
+        if (active) setConfig(nextConfig);
+      }
+    );
+    cachedFetch('siteContent', fetchPublicSiteContent, { ttlMs: ttl }).then((res) => {
       if (!active) return;
       setSiteContent(res.content);
       setHasCustomSiteOverride(res.hasCustomOverride);
     });
-    fetchPublicTeamContent().then((res) => {
+    cachedFetch('team', fetchPublicTeamContent, { ttlMs: ttl }).then((res) => {
       if (!active) return;
       setTeamContent(res.team);
       setHasCustomTeamOverride(res.hasCustomOverride);
     });
-    fetchPublicGalleryData().then((res) => {
+    cachedFetch('gallery', fetchPublicGalleryData, { ttlMs: ttl }).then((res) => {
       if (!active) return;
       setGallerySettings(res.settings);
       setCustomGalleryItems(res.customItems);
       setHasCustomGalleryOverride(res.hasCustomOverride);
     });
-    fetchPublicFaqs().then((res) => {
+    cachedFetch('faqs', fetchPublicFaqs, { ttlMs: ttl }).then((res) => {
       if (!active) return;
       setFaqs(res.faqs);
       setHasCustomFaqsOverride(res.hasCustomOverride);
     });
-    fetchPublicTreatments().then((res) => {
+    cachedFetch('treatments', fetchPublicTreatments, { ttlMs: ttl }).then((res) => {
       if (!active) return;
       setTreatments(res.treatments);
       setHasCustomTreatmentsOverride(res.hasCustomOverride);
     });
-    fetchPublicGuideVideos().then((res) => {
+    cachedFetch('guideVideos', fetchPublicGuideVideos, { ttlMs: ttl }).then((res) => {
       if (!active) return;
       setGuideVideos(res.guideVideos);
       setHasCustomGuideVideosOverride(res.hasCustomOverride);
     });
-    const unsubReviews = subscribeApprovedReviews((remoteReviews) => {
-      if (!active) return;
-      const seen = new Set(remoteReviews.map((r) => r.id));
-      const seededOnly = INITIAL_REVIEWS.filter((r) => !seen.has(r.id));
-      setReviews([...remoteReviews, ...seededOnly]);
-    });
+
+    // Public reviews use cached one-time fetch instead of persistent WebSocket listener
+    if (!isAdminRoute) {
+      cachedFetch('reviews', fetchApprovedReviews, { ttlMs: 2 * 60 * 1000 }).then(
+        (remoteReviews) => {
+          if (!active) return;
+          const seen = new Set(remoteReviews.map((r) => r.id));
+          const seededOnly = INITIAL_REVIEWS.filter((r) => !seen.has(r.id));
+          setReviews([...remoteReviews, ...seededOnly]);
+        }
+      );
+    }
+
     return () => {
       active = false;
-      unsubReviews();
     };
-  }, []);
+  }, [isAdminRoute]);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -553,11 +625,13 @@ export default function App() {
           showFooter
         />
 
-        <DhanvantariChatbot
-          lang={lang}
-          config={mergedConfig}
-          onBookTopic={handleBookTopic}
-        />
+        <Suspense fallback={null}>
+          <DhanvantariChatbot
+            lang={lang}
+            config={mergedConfig}
+            onBookTopic={handleBookTopic}
+          />
+        </Suspense>
 
         <OfflineIndicator lang={lang} />
       </div>

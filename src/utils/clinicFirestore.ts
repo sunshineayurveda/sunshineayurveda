@@ -56,6 +56,7 @@ import {
 import { sanitizeCustomTheme } from './customThemeHelper';
 import { sanitizeFestivalSchedules } from './festivalScheduler';
 import { sanitizeBlockedDates } from './opdWorkflowHelpers';
+import { invalidatePublicCache } from './publicCache';
 
 export interface AdminEmailEntry {
   email: string;
@@ -273,6 +274,7 @@ export async function createReviewAdmin(input: {
       verifiedByClinic: true,
       createdAt: serverTimestamp(),
     });
+    invalidatePublicCache('reviews');
     void logAdminActivity({
       action: 'review.create',
       category: 'reviews',
@@ -281,6 +283,32 @@ export async function createReviewAdmin(input: {
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function fetchAllReviewsAdmin(): Promise<PatientReview[]> {
+  const path = 'reviews';
+  try {
+    const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(100));
+    const snapshot = await getDocs(q);
+    const list: PatientReview[] = [];
+    snapshot.forEach((docSnap) => {
+      const d = docSnap.data();
+      list.push({
+        id: docSnap.id,
+        author: String(d.author || 'Patient'),
+        stars: typeof d.stars === 'number' ? d.stars : 5,
+        body: String(d.body || ''),
+        topic: typeof d.topic === 'string' ? d.topic : undefined,
+        createdAt: toMillis(d.createdAt),
+        approved: Boolean(d.approved),
+        verifiedByClinic: Boolean(d.verifiedByClinic),
+      });
+    });
+    return list;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+    return [];
   }
 }
 
@@ -462,6 +490,7 @@ export async function updateReviewAdmin(
   const path = `reviews/${id}`;
   try {
     await updateDoc(doc(db, 'reviews', id), { approved, verifiedByClinic });
+    invalidatePublicCache('reviews');
     void logAdminActivity({
       action: 'review.update',
       category: 'reviews',
@@ -477,6 +506,7 @@ export async function deleteReviewAdmin(id: string): Promise<void> {
   const path = `reviews/${id}`;
   try {
     await deleteDoc(doc(db, 'reviews', id));
+    invalidatePublicCache('reviews');
     void logAdminActivity({
       action: 'review.delete',
       category: 'reviews',
@@ -526,6 +556,7 @@ export async function saveClinicConfigAdmin(config: ClinicConfig): Promise<void>
   }
   try {
     await setDoc(doc(db, 'clinicConfig', 'main'), payload);
+    invalidatePublicCache('config');
     void logAdminActivity({
       action: 'settings.save',
       category: 'settings',
@@ -641,6 +672,7 @@ export async function saveSiteContentAdmin(content: SiteContent): Promise<SiteCo
       sections: clean.sections.map((s) => ({ id: s.id, visible: s.visible })),
       updatedAt: serverTimestamp(),
     });
+    invalidatePublicCache('siteContent');
     void logAdminActivity({
       action: 'site.save',
       category: 'content',
@@ -680,6 +712,7 @@ export async function resetSiteContentToDefaultAdmin(
       await saveSiteContentBackupAdmin(currentCustom);
     }
     await deleteDoc(doc(db, 'clinicConfig', 'siteContent'));
+    invalidatePublicCache('siteContent');
     void logAdminActivity({
       action: 'site.reset',
       category: 'content',
@@ -734,6 +767,7 @@ export async function saveTeamContentAdmin(team: TeamContent): Promise<TeamConte
       doctors: cleanSave.doctors,
       updatedAt: serverTimestamp(),
     });
+    invalidatePublicCache('team');
     void logAdminActivity({
       action: 'doctors.save',
       category: 'content',
@@ -771,6 +805,7 @@ export async function resetTeamToDefaultAdmin(
       await saveTeamBackupAdmin(currentCustom);
     }
     await deleteDoc(doc(db, 'clinicConfig', 'doctors'));
+    invalidatePublicCache('team');
     void logAdminActivity({
       action: 'doctors.reset',
       category: 'content',
@@ -819,6 +854,7 @@ export async function saveFaqsAdmin(items: FaqItem[]): Promise<FaqItem[]> {
       items: clean,
       updatedAt: serverTimestamp(),
     });
+    invalidatePublicCache('faqs');
     void logAdminActivity({
       action: 'faqs.save',
       category: 'content',
@@ -855,6 +891,7 @@ export async function resetFaqsToDefaultAdmin(
       await saveFaqsBackupAdmin(currentCustom);
     }
     await deleteDoc(doc(db, 'clinicConfig', 'faqs'));
+    invalidatePublicCache('faqs');
     void logAdminActivity({
       action: 'faqs.reset',
       category: 'content',
@@ -936,6 +973,7 @@ export async function saveGallerySettingsAdmin(
       overrides: clean.overrides,
       updatedAt: serverTimestamp(),
     });
+    invalidatePublicCache('gallery');
     void logAdminActivity({
       action: 'gallery.settings',
       category: 'content',
@@ -976,6 +1014,7 @@ export async function resetGallerySettingsToDefaultAdmin(
       await saveGallerySettingsBackupAdmin(currentCustom);
     }
     await deleteDoc(doc(db, 'clinicConfig', 'gallerySettings'));
+    invalidatePublicCache('gallery');
     void logAdminActivity({
       action: 'gallery.reset',
       category: 'content',
@@ -1002,6 +1041,7 @@ export async function saveGalleryItemAdmin(item: GalleryPhoto): Promise<GalleryP
   const path = `galleryItems/${id}`;
   try {
     await setDoc(doc(db, 'galleryItems', id), payload);
+    invalidatePublicCache('gallery');
     void logAdminActivity({
       action: 'gallery.photo.save',
       category: 'content',
@@ -1019,6 +1059,7 @@ export async function deleteGalleryItemAdmin(id: string): Promise<void> {
   const path = `galleryItems/${id}`;
   try {
     await deleteDoc(doc(db, 'galleryItems', id));
+    invalidatePublicCache('gallery');
     void logAdminActivity({
       action: 'gallery.photo.delete',
       category: 'content',
@@ -1072,6 +1113,7 @@ export async function saveTreatmentsAdmin(items: TreatmentGuide[]): Promise<Trea
       items: cleanSave,
       updatedAt: serverTimestamp(),
     });
+    invalidatePublicCache('treatments');
     void logAdminActivity({
       action: 'treatments.save',
       category: 'content',
@@ -1108,6 +1150,7 @@ export async function resetTreatmentsToDefaultAdmin(
       await saveTreatmentsBackupAdmin(currentCustom);
     }
     await deleteDoc(doc(db, 'clinicConfig', 'treatments'));
+    invalidatePublicCache('treatments');
     void logAdminActivity({
       action: 'treatments.reset',
       category: 'content',
@@ -1156,6 +1199,7 @@ export async function saveGuideVideosAdmin(items: GuideVideo[]): Promise<GuideVi
       items: cleanSave,
       updatedAt: serverTimestamp(),
     });
+    invalidatePublicCache('guideVideos');
     void logAdminActivity({
       action: 'videos.save',
       category: 'content',
@@ -1192,6 +1236,7 @@ export async function resetGuideVideosToDefaultAdmin(
       await saveGuideVideosBackupAdmin(currentCustom);
     }
     await deleteDoc(doc(db, 'clinicConfig', 'guideVideos'));
+    invalidatePublicCache('guideVideos');
     void logAdminActivity({
       action: 'videos.reset',
       category: 'content',
@@ -1235,6 +1280,35 @@ export async function logAdminActivity(input: {
   } catch (error) {
     // Non-fatal: never block a successful primary clinic action if audit logging fails
     console.warn(`Activity log write failed at ${path}:`, error);
+  }
+}
+
+export async function fetchActivityLogsAdmin(): Promise<ActivityLogEntry[]> {
+  const path = 'activityLogs';
+  try {
+    const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(120));
+    const snapshot = await getDocs(q);
+    const list: ActivityLogEntry[] = [];
+    snapshot.forEach((docSnap) => {
+      const d = docSnap.data();
+      const cat = String(d.category || 'content');
+      const validCat: ActivityLogCategory = ['bookings', 'reviews', 'content', 'settings', 'security'].includes(cat)
+        ? (cat as ActivityLogCategory)
+        : 'content';
+      list.push({
+        id: docSnap.id,
+        actorEmail: String(d.actorEmail || ''),
+        action: String(d.action || ''),
+        category: validCat,
+        targetLabel: String(d.targetLabel || ''),
+        summary: String(d.summary || ''),
+        createdAt: toMillis(d.createdAt),
+      });
+    });
+    return list;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+    return [];
   }
 }
 

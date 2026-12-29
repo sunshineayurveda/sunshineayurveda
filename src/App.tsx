@@ -87,7 +87,7 @@ function checkIsAdminRoute(): boolean {
   if (typeof window === 'undefined') return false;
   const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
   const hash = window.location.hash.toLowerCase();
-  return path === '/admin' || hash === '#/admin' || hash === '#admin';
+  return path === '/admin' || path.endsWith('/admin') || hash === '#/admin' || hash === '#admin';
 }
 
 export default function App() {
@@ -343,10 +343,12 @@ export default function App() {
   };
 
   const handleExitAdmin = () => {
-    if (window.location.pathname.replace(/\/+$/, '').toLowerCase() === '/admin') {
-      window.history.pushState({}, '', '/');
+    const baseUrl = import.meta.env.BASE_URL || '/';
+    const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+    if (path === '/admin' || path.endsWith('/admin')) {
+      window.history.pushState({}, '', baseUrl);
     } else if (window.location.hash) {
-      window.history.pushState({}, '', window.location.pathname || '/');
+      window.history.pushState({}, '', window.location.pathname || baseUrl);
     }
     setIsAdminRoute(false);
   };

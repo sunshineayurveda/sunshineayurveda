@@ -205,7 +205,7 @@ export function resolveVideoPoster(raw: string | undefined, fallbackId?: string,
   if (/^https:\/\//i.test(val) || /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(val)) {
     return val;
   }
-  if (fallbackId && DEFAULT_POSTER_BY_ID[fallbackId] && (!val || val.startsWith('/assets/') || val.startsWith('./assets/'))) {
+  if (fallbackId && DEFAULT_POSTER_BY_ID[fallbackId] && (!val || val.includes('/assets/') || val.startsWith('./assets/'))) {
     return DEFAULT_POSTER_BY_ID[fallbackId];
   }
   return getYouTubeThumbUrl(videoUrl) || '';
@@ -233,7 +233,7 @@ export function resolveVideoUrl(raw: string | undefined, fallbackId?: string): s
     return DEFAULT_VIDEO_BY_ID[id] || '';
   }
   if (/^https:\/\//i.test(val)) return val;
-  if (fallbackId && DEFAULT_VIDEO_BY_ID[fallbackId] && (!val || val.startsWith('/assets/') || val.startsWith('./assets/'))) {
+  if (fallbackId && DEFAULT_VIDEO_BY_ID[fallbackId] && (!val || val.includes('/assets/') || val.startsWith('./assets/'))) {
     return DEFAULT_VIDEO_BY_ID[fallbackId];
   }
   return '';

@@ -1076,7 +1076,7 @@ export const GuideVideosAdminEditor: React.FC<GuideVideosAdminEditorProps> = ({
                     <input
                       type="url"
                       placeholder="Or paste https:// poster URL"
-                      value={/^data:/i.test(vid.poster) || vid.poster.startsWith('/assets/') || vid.poster.startsWith('./assets/') ? '' : vid.poster}
+                      value={/^data:/i.test(vid.poster) || vid.poster.includes('/assets/') || vid.poster.startsWith('./assets/') ? '' : vid.poster}
                       onChange={(e) =>
                         updateItem(idx, (it) => ({ ...it, poster: e.target.value }))
                       }

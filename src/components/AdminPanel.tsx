@@ -1107,8 +1107,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         </aside>
 
         {/* Right Main Content Area */}
-        <main className="min-w-0 flex-1 px-4 py-6 md:px-8">
-          <div className="mx-auto max-w-[1040px]">
+        <main className="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-7">
+          <div className="w-full">
             {dataError && (
               <div role="alert" className="mb-4 rounded-xl border border-[#e5c2b9] bg-[#fbece7] px-4 py-3 text-sm font-medium text-[#8f2d14]">
                 {dataError}
@@ -1334,10 +1334,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
         {/* REVIEWS SECTION */}
         {activeNav === 'reviews' && (
-          <div className="space-y-5">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[400px_minmax(0,1fr)] xl:items-start">
             <form
               onSubmit={handleAddReview}
-              className="max-w-2xl space-y-4 rounded-2xl border border-[#d7cbb1] bg-white p-5 sm:p-6"
+              className="space-y-4 rounded-2xl border border-[#d7cbb1] bg-white p-5 sm:p-6 xl:sticky xl:top-[76px]"
             >
               <div>
                 <h2 className="font-display text-xl font-bold text-[#143f34]">
@@ -1348,7 +1348,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto]">
+              <div className="space-y-3.5">
                 <label className="block text-sm font-medium text-[#143f34]">
                   Patient Name
                   <input
@@ -1367,7 +1367,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <div
                     role="radiogroup"
                     aria-label="Star rating"
-                    className="mt-1.5 flex min-h-[42px] items-center gap-1 rounded-xl border border-[#bdcec3] bg-[#fbfdf9] px-2.5"
+                    className="mt-1.5 flex min-h-[42px] w-fit items-center gap-1 rounded-xl border border-[#bdcec3] bg-[#fbfdf9] px-2.5"
                   >
                     {[1, 2, 3, 4, 5].map((value) => (
                       <button
@@ -1399,7 +1399,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 Review
                 <textarea
                   required
-                  rows={3}
+                  rows={4}
                   maxLength={700}
                   value={reviewBody}
                   onChange={(e) => setReviewBody(e.target.value)}
@@ -1495,11 +1495,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         {(activeNav === 'fees-banner' || activeNav === 'themes') && (
           <form
             onSubmit={handleSaveSettings}
-            className="max-w-3xl space-y-5 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6"
+            className="w-full space-y-5 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6"
           >
             {activeNav === 'fees-banner' && (
               <div className="space-y-4">
-                <div>
+                <div className="border-b border-[#ece5d5] pb-3">
                   <h2 className="font-display text-xl font-bold text-[#143f34]">
                     Consultation Fee &amp; Top Banner
                   </h2>
@@ -1508,60 +1508,66 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </p>
                 </div>
 
-                <label className="block text-sm font-medium text-[#143f34]">
-                  Consultation Fee (₹)
-                  <input
-                    type="number"
-                    min={0}
-                    max={50000}
-                    value={fee}
-                    onChange={(e) => setFee(e.target.value)}
-                    className="mt-1.5 min-h-[42px] w-40 rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm tabular-nums"
-                  />
-                </label>
+                <div className="grid grid-cols-1 gap-5 xl:grid-cols-[320px_minmax(0,1fr)]">
+                  <div className="space-y-4 rounded-xl border border-[#ebe3cf] bg-[#fbf9f2] p-4">
+                    <label className="block text-sm font-medium text-[#143f34]">
+                      Consultation Fee (₹)
+                      <input
+                        type="number"
+                        min={0}
+                        max={50000}
+                        value={fee}
+                        onChange={(e) => setFee(e.target.value)}
+                        className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm tabular-nums"
+                      />
+                    </label>
 
-                <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#143f34]">
-                  <input
-                    type="checkbox"
-                    checked={bannerOn}
-                    onChange={(e) => setBannerOn(e.target.checked)}
-                    className="h-4 w-4 accent-[#155340]"
-                  />
-                  Show clinic announcement banner on public website
-                </label>
+                    <label className="flex cursor-pointer items-start gap-2.5 text-sm font-medium text-[#143f34]">
+                      <input
+                        type="checkbox"
+                        checked={bannerOn}
+                        onChange={(e) => setBannerOn(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 accent-[#155340]"
+                      />
+                      <span>Show clinic announcement banner on public website</span>
+                    </label>
+                  </div>
 
-                <label className="block text-sm font-medium text-[#143f34]">
-                  Announcement (Gujarati)
-                  <input
-                    type="text"
-                    maxLength={300}
-                    value={bannerGu}
-                    onChange={(e) => setBannerGu(e.target.value)}
-                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
-                  />
-                </label>
+                  <div className="space-y-3.5">
+                    <label className="block text-sm font-medium text-[#143f34]">
+                      Announcement (Gujarati)
+                      <input
+                        type="text"
+                        maxLength={300}
+                        value={bannerGu}
+                        onChange={(e) => setBannerGu(e.target.value)}
+                        className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
+                      />
+                    </label>
 
-                <label className="block text-sm font-medium text-[#143f34]">
-                  Announcement (English)
-                  <input
-                    type="text"
-                    maxLength={300}
-                    value={bannerEn}
-                    onChange={(e) => setBannerEn(e.target.value)}
-                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
-                  />
-                </label>
+                    <label className="block text-sm font-medium text-[#143f34]">
+                      Announcement (English)
+                      <input
+                        type="text"
+                        maxLength={300}
+                        value={bannerEn}
+                        onChange={(e) => setBannerEn(e.target.value)}
+                        className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
+                      />
+                    </label>
 
-                <label className="block text-sm font-medium text-[#143f34]">
-                  Announcement (Hindi)
-                  <input
-                    type="text"
-                    maxLength={300}
-                    value={bannerHi}
-                    onChange={(e) => setBannerHi(e.target.value)}
-                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
-                  />
-                </label>
+                    <label className="block text-sm font-medium text-[#143f34]">
+                      Announcement (Hindi)
+                      <input
+                        type="text"
+                        maxLength={300}
+                        value={bannerHi}
+                        onChange={(e) => setBannerHi(e.target.value)}
+                        className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
+                      />
+                    </label>
+                  </div>
+                </div>
               </div>
             )}
 
@@ -1578,7 +1584,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </div>
                 </div>
 
-              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
                 {FESTIVAL_THEMES.map((themeOption) => {
                   const selected = festivalTheme === themeOption.id;
                   return (
@@ -1876,63 +1882,81 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
         {/* ADMIN ACCESS SECTION (OWNER ONLY) */}
         {activeNav === 'admins' && isOwner && (
-          <div className="max-w-2xl space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6">
-            <div className="flex items-center gap-2">
+          <div className="w-full space-y-5 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6">
+            <div className="flex items-center gap-2 border-b border-[#ece5d5] pb-3">
               <Users className="h-5 w-5 text-[#155340]" aria-hidden="true" />
-              <h2 className="font-display text-xl font-bold text-[#143f34]">
-                Authorized Admin Accounts
-              </h2>
-            </div>
-
-            <div className="rounded-xl border border-[#b8dac3] bg-[#edf8f0] p-3.5 text-sm">
-              <p className="font-bold text-[#143f34]">{PRIMARY_ADMIN_EMAIL}</p>
-              <p className="text-xs text-[#2c5243]">Primary Clinic Owner (Permanent Access)</p>
-            </div>
-
-            <form onSubmit={handleAddAdmin} className="flex flex-col gap-2.5 sm:flex-row">
-              <input
-                type="email"
-                required
-                maxLength={120}
-                value={newAdminEmail}
-                onChange={(e) => setNewAdminEmail(e.target.value)}
-                placeholder="Add staff Gmail (e.g. doctor@gmail.com)"
-                className="min-h-[42px] flex-1 rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
-              />
-              <button
-                type="submit"
-                className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#155340] px-4 text-sm font-semibold text-white hover:bg-[#103e32]"
-              >
-                <Plus className="h-4 w-4" /> Authorize Email
-              </button>
-            </form>
-
-            {adminMsg && (
-              <p className="text-xs font-medium text-[#155340]">{adminMsg}</p>
-            )}
-
-            {adminEmails.length > 0 && (
-              <div className="space-y-2 border-t border-[#ece5d5] pt-3">
-                {adminEmails.map((entry) => (
-                  <div
-                    key={entry.email}
-                    className="flex items-center justify-between gap-3 rounded-xl border border-[#e3d9c3] bg-[#fbf8f0] px-4 py-2.5 text-sm"
-                  >
-                    <div>
-                      <p className="font-semibold text-[#143f34]">{entry.email}</p>
-                      <p className="text-xs text-[#5a7165]">Added by {entry.addedBy}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => removeAdminEmail(entry.email)}
-                      className="text-xs font-semibold text-[#8f2d14] hover:underline"
-                    >
-                      Revoke
-                    </button>
-                  </div>
-                ))}
+              <div>
+                <h2 className="font-display text-xl font-bold text-[#143f34]">
+                  Authorized Admin Accounts
+                </h2>
+                <p className="text-xs text-[#5a7165]">
+                  Manage clinic staff emails who are allowed to access this portal.
+                </p>
               </div>
-            )}
+            </div>
+
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-2 xl:items-start">
+              <div className="space-y-4">
+                <div className="rounded-xl border border-[#b8dac3] bg-[#edf8f0] p-3.5 text-sm">
+                  <p className="font-bold text-[#143f34]">{PRIMARY_ADMIN_EMAIL}</p>
+                  <p className="text-xs text-[#2c5243]">Primary Clinic Owner (Permanent Access)</p>
+                </div>
+
+                <form onSubmit={handleAddAdmin} className="flex flex-col gap-2.5 sm:flex-row">
+                  <input
+                    type="email"
+                    required
+                    maxLength={120}
+                    value={newAdminEmail}
+                    onChange={(e) => setNewAdminEmail(e.target.value)}
+                    placeholder="Add staff Gmail (e.g. doctor@gmail.com)"
+                    className="min-h-[42px] flex-1 rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#155340] px-4 text-sm font-semibold text-white hover:bg-[#103e32]"
+                  >
+                    <Plus className="h-4 w-4" /> Authorize Email
+                  </button>
+                </form>
+
+                {adminMsg && (
+                  <p className="text-xs font-medium text-[#155340]">{adminMsg}</p>
+                )}
+              </div>
+
+              <div className="space-y-2 rounded-xl border border-[#ece5d5] bg-[#fcfaf4] p-4">
+                <p className="text-xs font-bold text-[#143f34]">
+                  Authorized Staff Accounts ({adminEmails.length})
+                </p>
+                {adminEmails.length > 0 ? (
+                  <div className="space-y-2">
+                    {adminEmails.map((entry) => (
+                      <div
+                        key={entry.email}
+                        className="flex items-center justify-between gap-3 rounded-xl border border-[#e3d9c3] bg-white px-4 py-2.5 text-sm"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate font-semibold text-[#143f34]">{entry.email}</p>
+                          <p className="truncate text-xs text-[#5a7165]">Added by {entry.addedBy}</p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeAdminEmail(entry.email)}
+                          className="shrink-0 text-xs font-semibold text-[#8f2d14] hover:underline"
+                        >
+                          Revoke
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-[#5a7165]">
+                    No additional staff emails added yet. Add a Gmail address to grant access.
+                  </p>
+                )}
+              </div>
+            </div>
           </div>
         )}
           </div>

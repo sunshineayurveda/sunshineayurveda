@@ -272,7 +272,7 @@ export const TreatmentsAdminEditor: React.FC<TreatmentsAdminEditorProps> = ({
   };
 
   return (
-    <div className="max-w-4xl space-y-5">
+    <div className="w-full space-y-5">
       <SafeSnapshotBar
         title="Treatments — Safe Backup & Default Snapshot"
         hasCustomOverride={hasCustomOverride}
@@ -832,7 +832,7 @@ export const GuideVideosAdminEditor: React.FC<GuideVideosAdminEditorProps> = ({
   };
 
   return (
-    <div className="max-w-4xl space-y-5">
+    <div className="w-full space-y-5">
       <SafeSnapshotBar
         title="Guide Videos — Safe Backup & Default Snapshot"
         hasCustomOverride={hasCustomOverride}

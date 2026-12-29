@@ -201,7 +201,7 @@ export const MediaCompressorTab: React.FC = () => {
   const videoSupported = isVideoCompressionSupported();
 
   return (
-    <div className="max-w-4xl space-y-5">
+    <div className="w-full space-y-5">
       <div className="rounded-2xl border border-[#e3d9c3] bg-white p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>

@@ -2834,8 +2834,8 @@
             </div>
           </aside>
 
-          <main class="min-w-0 flex-1 px-4 py-6 md:px-8">
-            <div class="mx-auto max-w-[1040px]">
+          <main class="min-w-0 flex-1 px-4 py-5 sm:px-6 lg:px-7">
+            <div class="w-full">
               ${ad.dataError ? `<div role="alert" class="mb-4 rounded-xl border border-[#e5c2b9] bg-[#fbece7] px-4 py-3 text-sm font-medium text-[#8f2d14]">${escapeHtml(ad.dataError)}</div>` : ''}
 
               ${activeNav === 'bookings' ? `
@@ -2945,19 +2945,19 @@
                   `}
                 </div>
               ` : activeNav === 'reviews' ? `
-                <div class="space-y-5">
-                  <form id="admin-add-review-form" class="max-w-2xl space-y-4 rounded-2xl border border-[#d7cbb1] bg-white p-5 sm:p-6">
+                <div class="grid grid-cols-1 gap-5 xl:grid-cols-[400px_minmax(0,1fr)] xl:items-start">
+                  <form id="admin-add-review-form" class="space-y-4 rounded-2xl border border-[#d7cbb1] bg-white p-5 sm:p-6 xl:sticky xl:top-[76px]">
                     <div>
                       <h2 class="font-display text-xl font-bold text-[#143f34]">Add Patient Review</h2>
                       <p class="mt-1 text-xs text-[#5a7165]">Published reviews appear immediately on the public clinic website. Only admins can add reviews.</p>
                     </div>
-                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto]">
+                    <div class="space-y-3.5">
                       <label class="block text-sm font-medium text-[#143f34]">Patient Name
                         <input id="admin-review-author" name="author" type="text" required maxlength="50" value="${escapeHtml(ad.reviewAuthor)}" placeholder="e.g. Rameshbhai Patel" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm text-[#143f34] focus:border-[#155340] focus:outline-none" />
                       </label>
                       <div class="text-sm font-medium text-[#143f34]">
                         <span>Star Rating</span>
-                        <div role="radiogroup" aria-label="Star rating" class="mt-1.5 flex min-h-[42px] items-center gap-1 rounded-xl border border-[#bdcec3] bg-[#fbfdf9] px-2.5">
+                        <div role="radiogroup" aria-label="Star rating" class="mt-1.5 flex min-h-[42px] w-fit items-center gap-1 rounded-xl border border-[#bdcec3] bg-[#fbfdf9] px-2.5">
                           ${[1, 2, 3, 4, 5].map((value) => `
                             <button type="button" data-action="admin-rev-star" data-star="${value}" role="radio" aria-checked="${ad.reviewStars === value}" aria-label="${value} star${value > 1 ? 's' : ''}" class="rounded-md p-1 transition-transform hover:scale-110">
                               ${value <= ad.reviewStars ? ICONS.starLgFill : ICONS.starLgEmpty}
@@ -2968,7 +2968,7 @@
                       </div>
                     </div>
                     <label class="block text-sm font-medium text-[#143f34]">Review
-                      <textarea id="admin-review-body" name="body" required rows="3" maxlength="700" placeholder="Write patient feedback here..." class="mt-1.5 w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 py-2.5 text-sm text-[#143f34] focus:border-[#155340] focus:outline-none">${escapeHtml(ad.reviewBody)}</textarea>
+                      <textarea id="admin-review-body" name="body" required rows="4" maxlength="700" placeholder="Write patient feedback here..." class="mt-1.5 w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 py-2.5 text-sm text-[#143f34] focus:border-[#155340] focus:outline-none">${escapeHtml(ad.reviewBody)}</textarea>
                     </label>
                     <div class="flex flex-wrap items-center gap-3">
                       <button type="submit" ${ad.reviewSaving ? 'disabled' : ''} class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 text-sm font-semibold text-white hover:bg-[#103e32] disabled:opacity-60">
@@ -3008,29 +3008,35 @@
                   </div>
                 </div>
               ` : ['layout', 'doctors', 'treatments', 'videos', 'gallery', 'faqs', 'compressor'].includes(activeNav) ? renderAdminContentSection(activeNav) : (activeNav === 'fees-banner' || activeNav === 'themes') ? `
-                <form id="admin-settings-form" class="max-w-3xl space-y-5 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6">
+                <form id="admin-settings-form" class="w-full space-y-5 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6">
                   ${activeNav === 'fees-banner' ? `
                     <div class="space-y-4">
-                      <div>
+                      <div class="border-b border-[#ece5d5] pb-3">
                         <h2 class="font-display text-xl font-bold text-[#143f34]">Consultation Fee &amp; Top Banner</h2>
                         <p class="mt-0.5 text-xs text-[#5a7165]">Set live OPD consultation fees and manage the multi-language announcement strip at the top of the clinic page.</p>
                       </div>
-                      <label class="block text-sm font-medium text-[#143f34]">Consultation Fee (₹)
-                        <input name="fee" type="number" min="0" max="50000" value="${escapeHtml(draftFeeVal)}" class="mt-1.5 min-h-[42px] w-40 rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm tabular-nums" />
-                      </label>
-                      <label class="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#143f34]">
-                        <input name="announcementEnabled" type="checkbox" ${draftBannerOnVal ? 'checked' : ''} class="h-4 w-4 accent-[#155340]" />
-                        Show clinic announcement banner on public website
-                      </label>
-                      <label class="block text-sm font-medium text-[#143f34]">Announcement (Gujarati)
-                        <input name="bannerGu" type="text" maxlength="300" value="${escapeHtml(draftBannerGuVal)}" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
-                      </label>
-                      <label class="block text-sm font-medium text-[#143f34]">Announcement (English)
-                        <input name="bannerEn" type="text" maxlength="300" value="${escapeHtml(draftBannerEnVal)}" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
-                      </label>
-                      <label class="block text-sm font-medium text-[#143f34]">Announcement (Hindi)
-                        <input name="bannerHi" type="text" maxlength="300" value="${escapeHtml(draftBannerHiVal)}" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
-                      </label>
+                      <div class="grid grid-cols-1 gap-5 xl:grid-cols-[320px_minmax(0,1fr)]">
+                        <div class="space-y-4 rounded-xl border border-[#ebe3cf] bg-[#fbf9f2] p-4">
+                          <label class="block text-sm font-medium text-[#143f34]">Consultation Fee (₹)
+                            <input name="fee" type="number" min="0" max="50000" value="${escapeHtml(draftFeeVal)}" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm tabular-nums" />
+                          </label>
+                          <label class="flex cursor-pointer items-start gap-2.5 text-sm font-medium text-[#143f34]">
+                            <input name="announcementEnabled" type="checkbox" ${draftBannerOnVal ? 'checked' : ''} class="mt-0.5 h-4 w-4 accent-[#155340]" />
+                            <span>Show clinic announcement banner on public website</span>
+                          </label>
+                        </div>
+                        <div class="space-y-3.5">
+                          <label class="block text-sm font-medium text-[#143f34]">Announcement (Gujarati)
+                            <input name="bannerGu" type="text" maxlength="300" value="${escapeHtml(draftBannerGuVal)}" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
+                          </label>
+                          <label class="block text-sm font-medium text-[#143f34]">Announcement (English)
+                            <input name="bannerEn" type="text" maxlength="300" value="${escapeHtml(draftBannerEnVal)}" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
+                          </label>
+                          <label class="block text-sm font-medium text-[#143f34]">Announcement (Hindi)
+                            <input name="bannerHi" type="text" maxlength="300" value="${escapeHtml(draftBannerHiVal)}" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
+                          </label>
+                        </div>
+                      </div>
                     </div>
                   ` : `
                     <div>
@@ -3038,7 +3044,7 @@
                         <h2 class="font-display text-xl font-bold text-[#143f34]">Festival &amp; Custom Reference Theme</h2>
                         <p class="mt-0.5 text-xs text-[#5a7165]">Choose a festival preset or upload a reference image/palette to style the public website automatically.</p>
                       </div>
-                      <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                      <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
                         ${FESTIVAL_THEMES.map((themeOption) => {
                           const selectedThemeId = ad.draftFestivalTheme || config.festivalTheme || 'default';
                           const checked = selectedThemeId === themeOption.id;
@@ -3087,35 +3093,45 @@
                   </div>
                 </form>
               ` : activeNav === 'admins' && ad.isOwner ? `
-                <div class="max-w-2xl space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6">
-                  <div class="flex items-center gap-2">
+                <div class="w-full space-y-5 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6">
+                  <div class="flex items-center gap-2 border-b border-[#ece5d5] pb-3">
                     ${ICONS.users}
-                    <h2 class="font-display text-xl font-bold text-[#143f34]">Authorized Admin Accounts</h2>
-                  </div>
-                  <div class="rounded-xl border border-[#b8dac3] bg-[#edf8f0] p-3.5 text-sm">
-                    <p class="font-bold text-[#143f34]">${escapeHtml(primaryAdminEmail)}</p>
-                    <p class="text-xs text-[#2c5243]">Primary Clinic Owner (Permanent Access)</p>
-                  </div>
-                  <form id="admin-add-email-form" class="flex flex-col gap-2.5 sm:flex-row">
-                    <input id="admin-new-email-input" name="email" type="email" required maxlength="120" value="${escapeHtml(ad.newAdminEmail)}" placeholder="Add staff Gmail (e.g. doctor@gmail.com)" class="min-h-[42px] flex-1 rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
-                    <button type="submit" class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#155340] px-4 text-sm font-semibold text-white hover:bg-[#103e32]">
-                      ${ICONS.plus} Authorize Email
-                    </button>
-                  </form>
-                  ${ad.adminMsg ? `<p class="text-xs font-medium text-[#155340]">${escapeHtml(ad.adminMsg)}</p>` : ''}
-                  ${ad.adminEmails.length > 0 ? `
-                    <div class="space-y-2 border-t border-[#ece5d5] pt-3">
-                      ${ad.adminEmails.map((entry) => `
-                        <div class="flex items-center justify-between gap-3 rounded-xl border border-[#e3d9c3] bg-[#fbf8f0] px-4 py-2.5 text-sm">
-                          <div>
-                            <p class="font-semibold text-[#143f34]">${escapeHtml(entry.email)}</p>
-                            <p class="text-xs text-[#5a7165]">Added by ${escapeHtml(entry.addedBy)}</p>
-                          </div>
-                          <button type="button" data-action="admin-revoke-email" data-email="${escapeHtml(entry.email)}" class="text-xs font-semibold text-[#8f2d14] hover:underline">Revoke</button>
-                        </div>
-                      `).join('')}
+                    <div>
+                      <h2 class="font-display text-xl font-bold text-[#143f34]">Authorized Admin Accounts</h2>
+                      <p class="text-xs text-[#5a7165]">Manage clinic staff emails who are allowed to access this portal.</p>
                     </div>
-                  ` : ''}
+                  </div>
+                  <div class="grid grid-cols-1 gap-5 xl:grid-cols-2 xl:items-start">
+                    <div class="space-y-4">
+                      <div class="rounded-xl border border-[#b8dac3] bg-[#edf8f0] p-3.5 text-sm">
+                        <p class="font-bold text-[#143f34]">${escapeHtml(primaryAdminEmail)}</p>
+                        <p class="text-xs text-[#2c5243]">Primary Clinic Owner (Permanent Access)</p>
+                      </div>
+                      <form id="admin-add-email-form" class="flex flex-col gap-2.5 sm:flex-row">
+                        <input id="admin-new-email-input" name="email" type="email" required maxlength="120" value="${escapeHtml(ad.newAdminEmail)}" placeholder="Add staff Gmail (e.g. doctor@gmail.com)" class="min-h-[42px] flex-1 rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
+                        <button type="submit" class="inline-flex min-h-[42px] shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#155340] px-4 text-sm font-semibold text-white hover:bg-[#103e32]">
+                          ${ICONS.plus} Authorize Email
+                        </button>
+                      </form>
+                      ${ad.adminMsg ? `<p class="text-xs font-medium text-[#155340]">${escapeHtml(ad.adminMsg)}</p>` : ''}
+                    </div>
+                    <div class="space-y-2 rounded-xl border border-[#ece5d5] bg-[#fcfaf4] p-4">
+                      <p class="text-xs font-bold text-[#143f34]">Authorized Staff Accounts (${ad.adminEmails.length})</p>
+                      ${ad.adminEmails.length > 0 ? `
+                        <div class="space-y-2">
+                          ${ad.adminEmails.map((entry) => `
+                            <div class="flex items-center justify-between gap-3 rounded-xl border border-[#e3d9c3] bg-white px-4 py-2.5 text-sm">
+                              <div class="min-w-0">
+                                <p class="truncate font-semibold text-[#143f34]">${escapeHtml(entry.email)}</p>
+                                <p class="truncate text-xs text-[#5a7165]">Added by ${escapeHtml(entry.addedBy)}</p>
+                              </div>
+                              <button type="button" data-action="admin-revoke-email" data-email="${escapeHtml(entry.email)}" class="shrink-0 text-xs font-semibold text-[#8f2d14] hover:underline">Revoke</button>
+                            </div>
+                          `).join('')}
+                        </div>
+                      ` : '<p class="text-xs text-[#5a7165]">No additional staff emails added yet. Add a Gmail address to grant access.</p>'}
+                    </div>
+                  </div>
                 </div>
               ` : ''}
             </div>
@@ -3133,7 +3149,7 @@
     } = opts;
     return `
       <div class="rounded-2xl border border-[#c7dec9] bg-[#f1faf3] p-4 sm:p-5">
-        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           <div>
             <h3 class="font-display text-lg font-bold text-[#143f34]">${escapeHtml(title)}</h3>
             <p class="mt-1 text-xs leading-relaxed text-[#355348]">
@@ -3141,27 +3157,28 @@
               <strong class="text-[#103e32]">${hasCustomOverride ? 'Custom Edited Data' : 'Original Default Data'}</strong>.
             </p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" data-action="${saveBackupAction}" ${saving ? 'disabled' : ''} class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#155340] bg-white px-3 text-xs font-semibold text-[#155340] hover:bg-[#e7f4ea] disabled:opacity-60">Save Backup</button>
-            <button type="button" data-action="${exportAction}" class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]">Download JSON</button>
-            <label class="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]">
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button type="button" data-action="${saveBackupAction}" ${saving ? 'disabled' : ''} class="inline-flex min-h-[36px] whitespace-nowrap items-center gap-1.5 rounded-lg border border-[#155340] bg-white px-3 text-xs font-semibold text-[#155340] hover:bg-[#e7f4ea] disabled:opacity-60">Save Backup</button>
+            <button type="button" data-action="${exportAction}" class="inline-flex min-h-[36px] whitespace-nowrap items-center gap-1.5 rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]">Download JSON</button>
+            <label class="inline-flex min-h-[36px] whitespace-nowrap cursor-pointer items-center gap-1.5 rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]">
               Import JSON
               <input id="${importInputId}" type="file" accept="application/json,.json" class="sr-only" />
             </label>
+            ${hasBackup ? `
+              <button type="button" data-action="${restoreBackupAction}" ${saving ? 'disabled' : ''} class="inline-flex min-h-[36px] whitespace-nowrap items-center gap-1.5 rounded-lg border border-[#a95512] bg-white px-3 text-xs font-semibold text-[#8c440e] hover:bg-[#fdf5ec] disabled:opacity-60">Restore Backup</button>
+            ` : ''}
+            ${!confirmReset ? `
+              <button type="button" data-action="${confirmResetAction}" ${saving ? 'disabled' : ''} class="inline-flex min-h-[36px] whitespace-nowrap items-center gap-1.5 rounded-lg border border-[#e3c8c2] bg-white px-3 text-xs font-semibold text-[#8f2d14] hover:bg-[#fbece7] disabled:opacity-60">Restore Original Default</button>
+            ` : ''}
           </div>
         </div>
-        <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-[#d6ead9] pt-3">
-          ${hasBackup ? `
-            <button type="button" data-action="${restoreBackupAction}" ${saving ? 'disabled' : ''} class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#a95512] bg-white px-3 text-xs font-semibold text-[#8c440e] hover:bg-[#fdf5ec] disabled:opacity-60">Restore Previous Backup</button>
-          ` : ''}
-          ${confirmReset ? `
+        ${confirmReset ? `
+          <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-[#d6ead9] pt-3">
             <span class="text-xs font-semibold text-[#8f2d14]">Auto-backup current data &amp; restore original defaults?</span>
             <button type="button" data-action="${doResetAction}" ${saving ? 'disabled' : ''} class="inline-flex min-h-[36px] items-center rounded-lg bg-[#8f2d14] px-3 text-xs font-semibold text-white hover:bg-[#70220e] disabled:opacity-60">Yes, Restore Default</button>
             <button type="button" data-action="${cancelResetAction}" class="inline-flex min-h-[36px] items-center rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#4f675b]">Cancel</button>
-          ` : `
-            <button type="button" data-action="${confirmResetAction}" ${saving ? 'disabled' : ''} class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#e3c8c2] bg-white px-3 text-xs font-semibold text-[#8f2d14] hover:bg-[#fbece7] disabled:opacity-60">Restore Original Default (All)</button>
-          `}
-        </div>
+          </div>
+        ` : ''}
         ${statusMsg ? `<p role="status" class="mt-2.5 text-xs font-semibold text-[#155340]">${escapeHtml(statusMsg)}</p>` : ''}
         ${errorMsg ? `<p role="alert" class="mt-2.5 text-xs font-semibold text-[#8f2d14]">${escapeHtml(errorMsg)}</p>` : ''}
       </div>
@@ -3859,12 +3876,12 @@
 
   function renderAdminContentSection(subTab) {
     const ad = state.admin;
-    if (subTab === 'doctors') return `<div class="max-w-4xl">${renderAdminDoctorsSubTab()}</div>`;
-    if (subTab === 'gallery') return `<div class="max-w-4xl">${renderAdminGallerySubTab()}</div>`;
-    if (subTab === 'faqs') return `<div class="max-w-4xl">${renderAdminFaqsSubTab()}</div>`;
-    if (subTab === 'treatments') return `<div class="max-w-4xl">${renderAdminTreatmentsSubTab()}</div>`;
-    if (subTab === 'videos') return `<div class="max-w-4xl">${renderAdminGuideVideosSubTab()}</div>`;
-    if (subTab === 'compressor') return `<div class="max-w-4xl">${renderAdminCompressorSubTab()}</div>`;
+    if (subTab === 'doctors') return `<div class="w-full">${renderAdminDoctorsSubTab()}</div>`;
+    if (subTab === 'gallery') return `<div class="w-full">${renderAdminGallerySubTab()}</div>`;
+    if (subTab === 'faqs') return `<div class="w-full">${renderAdminFaqsSubTab()}</div>`;
+    if (subTab === 'treatments') return `<div class="w-full">${renderAdminTreatmentsSubTab()}</div>`;
+    if (subTab === 'videos') return `<div class="w-full">${renderAdminGuideVideosSubTab()}</div>`;
+    if (subTab === 'compressor') return `<div class="w-full">${renderAdminCompressorSubTab()}</div>`;
 
     const draft = sanitizeSiteContent(ad.contentDraft || state.siteContent);
     const editLang = ad.contentEditLang || 'gu';
@@ -3881,9 +3898,9 @@
       { key: 'feeLine', label: 'Fee Label Text', maxLen: 80 },
     ];
     return `
-      <div class="max-w-4xl space-y-5">
+      <div class="w-full space-y-5">
         <div class="rounded-2xl border border-[#c7dec9] bg-[#f1faf3] p-4 sm:p-5">
-          <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div class="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
             <div>
               <h2 class="font-display text-lg font-bold text-[#143f34]">Separate Default Data &amp; Safe Backup</h2>
               <p class="mt-1 text-xs leading-relaxed text-[#355348]">
@@ -3891,32 +3908,34 @@
                 <strong class="text-[#103e32]">${state.hasCustomSiteOverride ? 'Custom Edited Data' : 'Original Default Data'}</strong>.
               </p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" data-action="content-save-backup" ${ad.contentSaving ? 'disabled' : ''} class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#155340] bg-white px-3 text-xs font-semibold text-[#155340] hover:bg-[#e7f4ea] disabled:opacity-60">Save Backup</button>
-              <button type="button" data-action="content-export-json" class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]">Download JSON</button>
-              <label class="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]">
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" data-action="content-save-backup" ${ad.contentSaving ? 'disabled' : ''} class="inline-flex min-h-[36px] whitespace-nowrap items-center gap-1.5 rounded-lg border border-[#155340] bg-white px-3 text-xs font-semibold text-[#155340] hover:bg-[#e7f4ea] disabled:opacity-60">Save Backup</button>
+              <button type="button" data-action="content-export-json" class="inline-flex min-h-[36px] whitespace-nowrap items-center gap-1.5 rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]">Download JSON</button>
+              <label class="inline-flex min-h-[36px] whitespace-nowrap cursor-pointer items-center gap-1.5 rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]">
                 Import JSON
                 <input id="content-import-json-input" type="file" accept="application/json,.json" class="sr-only" />
               </label>
+              ${ad.contentHasBackup ? `
+                <button type="button" data-action="content-restore-backup" ${ad.contentSaving ? 'disabled' : ''} class="inline-flex min-h-[36px] whitespace-nowrap items-center gap-1.5 rounded-lg border border-[#a95512] bg-white px-3 text-xs font-semibold text-[#8c440e] hover:bg-[#fdf5ec] disabled:opacity-60">Restore Backup</button>
+              ` : ''}
+              ${!ad.contentConfirmResetAll ? `
+                <button type="button" data-action="content-confirm-reset-all" ${ad.contentSaving ? 'disabled' : ''} class="inline-flex min-h-[36px] whitespace-nowrap items-center gap-1.5 rounded-lg border border-[#e3c8c2] bg-white px-3 text-xs font-semibold text-[#8f2d14] hover:bg-[#fbece7] disabled:opacity-60">Restore Original Default</button>
+              ` : ''}
             </div>
           </div>
-          <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-[#d6ead9] pt-3">
-            ${ad.contentHasBackup ? `
-              <button type="button" data-action="content-restore-backup" ${ad.contentSaving ? 'disabled' : ''} class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#a95512] bg-white px-3 text-xs font-semibold text-[#8c440e] hover:bg-[#fdf5ec] disabled:opacity-60">Restore Previous Backup</button>
-            ` : ''}
-            ${ad.contentConfirmResetAll ? `
+          ${ad.contentConfirmResetAll ? `
+            <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-[#d6ead9] pt-3">
               <span class="text-xs font-semibold text-[#8f2d14]">Auto-backup current data &amp; restore original defaults?</span>
               <button type="button" data-action="content-do-reset-all" ${ad.contentSaving ? 'disabled' : ''} class="inline-flex min-h-[36px] items-center rounded-lg bg-[#8f2d14] px-3 text-xs font-semibold text-white hover:bg-[#70220e] disabled:opacity-60">Yes, Restore Default</button>
               <button type="button" data-action="content-cancel-reset-all" class="inline-flex min-h-[36px] items-center rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#4f675b]">Cancel</button>
-            ` : `
-              <button type="button" data-action="content-confirm-reset-all" ${ad.contentSaving ? 'disabled' : ''} class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#e3c8c2] bg-white px-3 text-xs font-semibold text-[#8f2d14] hover:bg-[#fbece7] disabled:opacity-60">Restore Original Default (All)</button>
-            `}
-          </div>
+            </div>
+          ` : ''}
           ${ad.contentStatus ? `<p role="status" class="mt-2.5 text-xs font-semibold text-[#155340]">${escapeHtml(ad.contentStatus)}</p>` : ''}
           ${ad.contentError ? `<p role="alert" class="mt-2.5 text-xs font-semibold text-[#8f2d14]">${escapeHtml(ad.contentError)}</p>` : ''}
         </div>
 
-        <form id="admin-content-form" class="space-y-5">
+        <form id="admin-content-form" class="grid grid-cols-1 gap-5 xl:grid-cols-12 xl:items-start">
+          <div class="space-y-5 xl:col-span-7">
           <div class="space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#ece5d5] pb-3">
               <div>
@@ -3987,12 +4006,14 @@
               `).join('')}
             </div>
           </div>
+          </div>
 
+          <div class="space-y-5 xl:col-span-5 xl:sticky xl:top-[76px]">
           <div class="space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5">
             <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#ece5d5] pb-3">
               <div>
                 <h3 class="font-display text-lg font-bold text-[#143f34]">3. Page Sections Order &amp; Visibility</h3>
-                <p class="text-xs text-[#5a7165]">Hide/show sections or move them up and down. Footer stays anchored at the bottom.</p>
+                <p class="text-xs text-[#5a7165]">Hide/show sections or move them up and down.</p>
               </div>
               <button type="button" data-action="content-reset-sections" class="inline-flex min-h-[34px] items-center rounded-lg border border-[#d6ccb4] bg-[#fbf8f0] px-3 text-xs font-semibold text-[#4c6256] hover:bg-[#f2ebda]">Load Default</button>
             </div>
@@ -4001,11 +4022,11 @@
                 const lbl = SECTION_LABELS[sec.id] || { en: sec.id, gu: sec.id };
                 return `
                   <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 ${sec.visible ? 'border-[#d2ddd5] bg-[#fbfdf9]' : 'border-[#e5c2b9] bg-[#fdf5f3] opacity-80'}">
-                    <div class="min-w-0">
-                      <p class="text-sm font-bold text-[#143f34]">${idx + 1}. ${escapeHtml(lbl.en)}</p>
-                      <p class="text-xs text-[#5a7165]">${escapeHtml(lbl.gu)}</p>
+                    <div class="min-w-0 flex-1">
+                      <p class="truncate text-sm font-bold text-[#143f34]">${idx + 1}. ${escapeHtml(lbl.en)}</p>
+                      <p class="truncate text-xs text-[#5a7165]">${escapeHtml(lbl.gu)}</p>
                     </div>
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex shrink-0 items-center gap-1.5">
                       <button type="button" data-action="content-move-sec" data-idx="${idx}" data-dir="-1" ${idx === 0 ? 'disabled' : ''} class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#cfc6b2] bg-white text-xs font-bold text-[#143f34] disabled:opacity-40">↑</button>
                       <button type="button" data-action="content-move-sec" data-idx="${idx}" data-dir="1" ${idx === draft.sections.length - 1 ? 'disabled' : ''} class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#cfc6b2] bg-white text-xs font-bold text-[#143f34] disabled:opacity-40">↓</button>
                       <button type="button" data-action="content-toggle-sec" data-id="${sec.id}" class="inline-flex min-h-[32px] items-center rounded-lg px-2.5 text-xs font-semibold ${sec.visible ? 'bg-[#155340] text-white' : 'bg-[#8f2d14] text-white'}">${sec.visible ? 'Visible' : 'Hidden'}</button>
@@ -4016,11 +4037,12 @@
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-3">
-            <button type="submit" ${ad.contentSaving ? 'disabled' : ''} class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-6 text-sm font-semibold text-white hover:bg-[#103e32] disabled:opacity-60">
+          <div class="flex flex-col gap-2.5 rounded-2xl border border-[#e3d9c3] bg-white px-5 py-4">
+            <button type="submit" ${ad.contentSaving ? 'disabled' : ''} class="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-6 text-sm font-semibold text-white hover:bg-[#103e32] disabled:opacity-60">
               ${ICONS.checkWhite} ${ad.contentSaving ? 'Saving...' : 'Save Website Content'}
             </button>
-            <span class="text-xs text-[#5a7165]">Changes go live immediately across the public site. Original defaults stay untouched.</span>
+            <span class="text-center text-xs text-[#5a7165]">Changes go live immediately across the public site. Original defaults stay untouched.</span>
+          </div>
           </div>
         </form>
       </div>

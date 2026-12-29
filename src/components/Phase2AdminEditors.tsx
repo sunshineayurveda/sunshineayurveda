@@ -83,7 +83,7 @@ export const SafeSnapshotBar: React.FC<SafeSnapshotBarProps> = ({
 
   return (
     <div className="rounded-2xl border border-[#c7dec9] bg-[#f1faf3] p-4 sm:p-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div>
           <h3 className="font-display text-lg font-bold text-[#143f34]">{title}</h3>
           <p className="mt-1 text-xs leading-relaxed text-[#355348]">
@@ -94,23 +94,23 @@ export const SafeSnapshotBar: React.FC<SafeSnapshotBarProps> = ({
             .
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             disabled={saving}
             onClick={onSaveBackup}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#155340] bg-white px-3 text-xs font-semibold text-[#155340] hover:bg-[#e7f4ea] disabled:opacity-60"
+            className="inline-flex min-h-[36px] whitespace-nowrap items-center gap-1.5 rounded-lg border border-[#155340] bg-white px-3 text-xs font-semibold text-[#155340] hover:bg-[#e7f4ea] disabled:opacity-60"
           >
             <History className="h-3.5 w-3.5" aria-hidden="true" /> Save Backup
           </button>
           <button
             type="button"
             onClick={onExportJson}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]"
+            className="inline-flex min-h-[36px] whitespace-nowrap items-center gap-1.5 rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" /> Download JSON
           </button>
-          <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]">
+          <label className="inline-flex min-h-[36px] whitespace-nowrap cursor-pointer items-center gap-1.5 rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]">
             <Upload className="h-3.5 w-3.5" aria-hidden="true" /> Import JSON
             <input
               type="file"
@@ -123,56 +123,54 @@ export const SafeSnapshotBar: React.FC<SafeSnapshotBarProps> = ({
               }}
             />
           </label>
-        </div>
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#d6ead9] pt-3">
-        {hasBackup && (
-          <button
-            type="button"
-            disabled={saving}
-            onClick={onRestoreBackup}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#a95512] bg-white px-3 text-xs font-semibold text-[#8c440e] hover:bg-[#fdf5ec] disabled:opacity-60"
-          >
-            <History className="h-3.5 w-3.5" aria-hidden="true" /> Restore Previous Backup
-          </button>
-        )}
-
-        {confirmReset ? (
-          <>
-            <span className="text-xs font-semibold text-[#8f2d14]">
-              Auto-backup current data &amp; restore original defaults?
-            </span>
+          {hasBackup && (
             <button
               type="button"
               disabled={saving}
-              onClick={() => {
-                setConfirmReset(false);
-                onResetDefaultAll();
-              }}
-              className="inline-flex min-h-[36px] items-center rounded-lg bg-[#8f2d14] px-3 text-xs font-semibold text-white hover:bg-[#70220e] disabled:opacity-60"
+              onClick={onRestoreBackup}
+              className="inline-flex min-h-[36px] whitespace-nowrap items-center gap-1.5 rounded-lg border border-[#a95512] bg-white px-3 text-xs font-semibold text-[#8c440e] hover:bg-[#fdf5ec] disabled:opacity-60"
             >
-              Yes, Restore Default
+              <History className="h-3.5 w-3.5" aria-hidden="true" /> Restore Backup
             </button>
+          )}
+          {!confirmReset && (
             <button
               type="button"
-              onClick={() => setConfirmReset(false)}
-              className="inline-flex min-h-[36px] items-center rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#4f675b]"
+              disabled={saving}
+              onClick={() => setConfirmReset(true)}
+              className="inline-flex min-h-[36px] whitespace-nowrap items-center gap-1.5 rounded-lg border border-[#e3c8c2] bg-white px-3 text-xs font-semibold text-[#8f2d14] hover:bg-[#fbece7] disabled:opacity-60"
             >
-              Cancel
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Restore Original Default
             </button>
-          </>
-        ) : (
+          )}
+        </div>
+      </div>
+
+      {confirmReset && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#d6ead9] pt-3">
+          <span className="text-xs font-semibold text-[#8f2d14]">
+            Auto-backup current data &amp; restore original defaults?
+          </span>
           <button
             type="button"
             disabled={saving}
-            onClick={() => setConfirmReset(true)}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#e3c8c2] bg-white px-3 text-xs font-semibold text-[#8f2d14] hover:bg-[#fbece7] disabled:opacity-60"
+            onClick={() => {
+              setConfirmReset(false);
+              onResetDefaultAll();
+            }}
+            className="inline-flex min-h-[36px] items-center rounded-lg bg-[#8f2d14] px-3 text-xs font-semibold text-white hover:bg-[#70220e] disabled:opacity-60"
           >
-            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" /> Restore Original Default
+            Yes, Restore Default
           </button>
-        )}
-      </div>
+          <button
+            type="button"
+            onClick={() => setConfirmReset(false)}
+            className="inline-flex min-h-[36px] items-center rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#4f675b]"
+          >
+            Cancel
+          </button>
+        </div>
+      )}
 
       {statusMsg && (
         <p role="status" className="mt-2.5 text-xs font-semibold text-[#155340]">

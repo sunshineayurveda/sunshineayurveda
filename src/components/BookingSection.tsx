@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  AlertCircle,
   Calendar,
+  CalendarOff,
   CheckCircle2,
   ExternalLink,
   FileDown,
@@ -35,6 +37,12 @@ import {
   openWhatsAppUrl,
 } from '../utils/clinicHelpers';
 import { submitBookingToFirestore } from '../utils/clinicFirestore';
+import {
+  formatSessionLabel,
+  formatShortDateIN,
+  getBlockedDateInfo,
+  getUpcomingBlockedDates,
+} from '../utils/opdWorkflowHelpers';
 import { FestivalMotif } from './FestivalMotif';
 
 interface BookingSectionProps {
@@ -89,6 +97,9 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const [returnedFromWhatsApp, setReturnedFromWhatsApp] = useState(false);
   const leftForWhatsAppRef = useRef(false);
 
+  const blockedInfo = getBlockedDateInfo(config, date);
+  const upcomingClosures = getUpcomingBlockedDates(config, 14);
+
   const handleDownloadPdf = async (record: AppointmentRecord) => {
     if (pdfDownloading) return;
     setPdfDownloading(true);
@@ -139,6 +150,16 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (submitting) return;
+    if (blockedInfo.isFullDayClosed) {
+      setFormError(
+        lang === 'en'
+          ? 'Clinic OPD is closed on the selected date. Please choose another date.'
+          : lang === 'hi'
+            ? 'चुनी गई तारीख पर क्लिनिक OPD बंद है। कृपया कोई अन्य तारीख चुनें।'
+            : 'પસંદ કરેલ તારીખે ક્લિનિક OPD બંધ છે. કૃપા કરીને બીજી તારીખ પસંદ કરો.'
+      );
+      return;
+    }
     const cleanName = name.trim();
     const cleanPhone = phone.replace(/\D/g, '');
 
@@ -636,11 +657,97 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                     type="date"
                     min={getTodayISO()}
                     value={date}
-                    onChange={(e) => setDate(e.target.value)}
-                    className="mt-1.5 min-h-[44px] w-full rounded-xl border border-[#bdcec3] bg-white px-3 text-[15px] text-[#143f34] tabular-nums focus:border-[#155340] focus:outline-none"
+                    onChange={(e) => {
+                      setDate(e.target.value);
+                      setFormError('');
+                    }}
+                    className={`mt-1.5 min-h-[44px] w-full rounded-xl border bg-white px-3 text-[15px] text-[#143f34] tabular-nums focus:outline-none ${
+                      blockedInfo.isFullDayClosed
+                        ? 'border-[#c45b3e] focus:border-[#8f2d14]'
+                        : blockedInfo.rules.length > 0
+                          ? 'border-[#d49635] focus:border-[#8c440e]'
+                          : 'border-[#bdcec3] focus:border-[#155340]'
+                    }`}
                   />
                 </label>
               </div>
+
+              {blockedInfo.isFullDayClosed && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2.5 rounded-xl border border-[#e5c2b8] bg-[#fbece7] px-3.5 py-3 text-xs leading-relaxed text-[#8f2d14]"
+                >
+                  <CalendarOff className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <div>
+                    <p className="font-bold">
+                      {lang === 'en'
+                        ? `OPD Closed on ${formatShortDateIN(date)}`
+                        : lang === 'hi'
+                          ? `${formatShortDateIN(date)} को OPD बंद है`
+                          : `${formatShortDateIN(date)} ના રોજ OPD બંધ છે`}
+                    </p>
+                    <p className="mt-0.5">
+                      {blockedInfo.primaryReason
+                        ? `${blockedInfo.primaryReason}. `
+                        : ''}
+                      {lang === 'en'
+                        ? 'Please select another date to book your appointment.'
+                        : lang === 'hi'
+                          ? 'कृपया अपॉइंटमेंट बुक करने के लिए दूसरी तारीख चुनें।'
+                          : 'કૃપા કરીને એપોઇન્ટમેન્ટ બુક કરવા માટે બીજી તારીખ પસંદ કરો.'}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {!blockedInfo.isFullDayClosed && blockedInfo.rules.length > 0 && (
+                <div
+                  role="status"
+                  className="flex items-start gap-2.5 rounded-xl border border-[#ead29d] bg-[#fff8e7] px-3.5 py-3 text-xs leading-relaxed text-[#7c450d]"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                  <div>
+                    <p className="font-bold">
+                      {blockedInfo.isMorningClosed && blockedInfo.isEveningClosed
+                        ? lang === 'en'
+                          ? 'Both Morning & Evening OPD closed'
+                          : lang === 'hi'
+                            ? 'सुबह और शाम दोनों OPD बंद'
+                            : 'સવાર અને સાંજ બંને OPD બંધ'
+                        : blockedInfo.isMorningClosed
+                          ? lang === 'en'
+                            ? `Morning OPD closed (${config.morningStart}–${config.morningEnd}) · Evening OPD open`
+                            : lang === 'hi'
+                              ? `सुबह की OPD बंद (${config.morningStart}–${config.morningEnd}) · शाम की OPD खुली`
+                              : `સવારની OPD બંધ (${config.morningStart}–${config.morningEnd}) · સાંજની OPD ચાલુ`
+                          : lang === 'en'
+                            ? `Evening OPD closed (${config.eveningStart}–${config.eveningEnd}) · Morning OPD open`
+                            : lang === 'hi'
+                              ? `शाम की OPD बंद (${config.eveningStart}–${config.eveningEnd}) · सुबह की OPD खुली`
+                              : `સાંજની OPD બંધ (${config.eveningStart}–${config.eveningEnd}) · સવારની OPD ચાલુ`}
+                    </p>
+                    {blockedInfo.primaryReason && (
+                      <p className="mt-0.5">{blockedInfo.primaryReason}</p>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {upcomingClosures.length > 0 && blockedInfo.rules.length === 0 && (
+                <p className="text-[11px] leading-relaxed text-[#6b5324]">
+                  {lang === 'en'
+                    ? 'Upcoming clinic closure: '
+                    : lang === 'hi'
+                      ? 'आगामी क्लिनिक अवकाश: '
+                      : 'આગામી OPD રજા/ફેરફાર: '}
+                  <span className="font-semibold tabular-nums">
+                    {upcomingClosures
+                      .slice(0, 2)
+                      .map((r) => `${formatShortDateIN(r.date)} (${formatSessionLabel(r.session, lang)})`)
+                      .join(' · ')}
+                  </span>
+                </p>
+              )}
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label className="block text-sm font-medium text-[#143f34]">
@@ -708,27 +815,37 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
               <button
                 type="submit"
-                disabled={submitting}
-                className="fest-cta-btn inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#103e32] disabled:opacity-60"
+                disabled={submitting || blockedInfo.isFullDayClosed}
+                className="fest-cta-btn inline-flex min-h-[50px] w-full items-center justify-center gap-2 rounded-xl bg-[#155340] px-6 py-3 text-[15px] font-semibold text-white transition-colors hover:bg-[#103e32] disabled:cursor-not-allowed disabled:opacity-55"
               >
-                {isFestivalActive && (
+                {isFestivalActive && !blockedInfo.isFullDayClosed && (
                   <FestivalMotif
                     themeId={activeThemeId}
                     className="h-4 w-4 shrink-0 text-[#fde68a]"
                   />
                 )}
-                <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
-                {submitting
+                {blockedInfo.isFullDayClosed ? (
+                  <CalendarOff className="h-4 w-4 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Calendar className="h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
+                {blockedInfo.isFullDayClosed
                   ? lang === 'en'
-                    ? 'Booking...'
+                    ? 'OPD Closed — Choose Another Date'
                     : lang === 'hi'
-                      ? 'बुक हो रहा है...'
-                      : 'બુક થઈ રહ્યું છે...'
-                  : lang === 'en'
-                    ? 'Book Appointment & Send on WhatsApp'
-                    : lang === 'hi'
-                      ? 'अपॉइंटमेंट बुक करें और WhatsApp पर भेजें'
-                      : 'એપોઇન્ટમેન્ટ બુક કરો અને WhatsApp પર મોકલો'}
+                      ? 'OPD बंद — दूसरी तारीख चुनें'
+                      : 'OPD બંધ — બીજી તારીખ પસંદ કરો'
+                  : submitting
+                    ? lang === 'en'
+                      ? 'Booking...'
+                      : lang === 'hi'
+                        ? 'बुक हो रहा है...'
+                        : 'બુક થઈ રહ્યું છે...'
+                    : lang === 'en'
+                      ? 'Book Appointment & Send on WhatsApp'
+                      : lang === 'hi'
+                        ? 'अपॉइंटमेंट बुक करें और WhatsApp पर भेजें'
+                        : 'એપોઇન્ટમેન્ટ બુક કરો અને WhatsApp પર મોકલો'}
               </button>
 
               <p className="text-xs leading-relaxed text-[#52685a]">

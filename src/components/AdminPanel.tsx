@@ -11,6 +11,7 @@ import {
   ArrowLeft,
   Calendar,
   CalendarClock,
+  CalendarOff,
   Check,
   CheckCircle2,
   ChevronDown,
@@ -19,6 +20,7 @@ import {
   Eye,
   EyeOff,
   FileDown,
+  FileText,
   HelpCircle,
   History,
   Image as ImageIcon,
@@ -38,12 +40,14 @@ import {
   Plus,
   Printer,
   RefreshCw,
+  Save,
   Search,
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
   Star,
   Stethoscope,
+  StickyNote,
   Trash2,
   Upload,
   Users,
@@ -55,6 +59,7 @@ import { PRIMARY_ADMIN_EMAIL, auth, googleProvider } from '../firebase';
 import type {
   ActivityLogEntry,
   AppointmentRecord,
+  BlockedDateRule,
   ClinicConfig,
   CustomFestivalTheme,
   FaqItem,
@@ -82,6 +87,8 @@ import { AdminActivityLogTab } from './AdminActivityLogTab';
 import { AdminLivePreview } from './AdminLivePreview';
 import { PrintOpdSheet } from './PrintOpdSheet';
 import { FestivalSchedulerTab } from './FestivalSchedulerTab';
+import { OpdHolidaysTab } from './OpdHolidaysTab';
+import { PathyaApathyaModal } from './PathyaApathyaModal';
 import {
   DoctorsAdminEditor,
   FaqsAdminEditor,
@@ -108,8 +115,14 @@ import {
   subscribeAllAppointmentsAdmin,
   subscribeAllReviewsAdmin,
   updateAppointmentAdmin,
+  updateAppointmentStaffNotesAdmin,
   updateReviewAdmin,
 } from '../utils/clinicFirestore';
+import {
+  WHATSAPP_TEMPLATE_LABELS,
+  buildAdminWhatsAppTemplateUrl,
+  type WhatsAppTemplateKey,
+} from '../utils/opdWorkflowHelpers';
 import {
   format12Hour,
   formatDisplayDate,
@@ -185,6 +198,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   type AdminNavId =
     | 'overview'
     | 'bookings'
+    | 'opd-holidays'
     | 'reviews'
     | 'layout'
     | 'doctors'
@@ -224,6 +238,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [busyAptId, setBusyAptId] = useState<string | null>(null);
   const [pdfDownloadingId, setPdfDownloadingId] = useState<string | null>(null);
+  const [dietSlipApt, setDietSlipApt] = useState<AppointmentRecord | null>(null);
+  const [waQuickLang, setWaQuickLang] = useState<Lang>(lang);
+  const [expandedStaffNoteId, setExpandedStaffNoteId] = useState<string | null>(null);
+  const [staffNoteDrafts, setStaffNoteDrafts] = useState<Record<string, string>>({});
+  const [savingStaffNoteId, setSavingStaffNoteId] = useState<string | null>(null);
+  const [staffNoteMsg, setStaffNoteMsg] = useState<Record<string, string>>({});
+  const [holidaysSaving, setHolidaysSaving] = useState(false);
 
   // Settings form state
   const [fee, setFee] = useState(String(config.fee));
@@ -515,6 +536,49 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       await downloadTicketPdf(apt, config, lang);
     } finally {
       setPdfDownloadingId(null);
+    }
+  };
+
+  const handleToggleStaffNote = (apt: AppointmentRecord) => {
+    setExpandedStaffNoteId((prev) => {
+      if (prev === apt.id) return null;
+      setStaffNoteDrafts((drafts) => ({
+        ...drafts,
+        [apt.id]: drafts[apt.id] !== undefined ? drafts[apt.id] : apt.staffNotes || '',
+      }));
+      return apt.id;
+    });
+  };
+
+  const handleSaveStaffNote = async (apt: AppointmentRecord) => {
+    const text = (staffNoteDrafts[apt.id] ?? apt.staffNotes ?? '').trim().slice(0, 500);
+    setSavingStaffNoteId(apt.id);
+    setStaffNoteMsg((prev) => ({ ...prev, [apt.id]: '' }));
+    try {
+      await updateAppointmentStaffNotesAdmin(apt, text);
+      setStaffNoteMsg((prev) => ({ ...prev, [apt.id]: 'Saved privately.' }));
+      window.setTimeout(() => {
+        setStaffNoteMsg((prev) => ({ ...prev, [apt.id]: '' }));
+      }, 2500);
+    } catch (err) {
+      console.error(err);
+      setStaffNoteMsg((prev) => ({ ...prev, [apt.id]: 'Failed to save note.' }));
+    } finally {
+      setSavingStaffNoteId(null);
+    }
+  };
+
+  const handleSaveHolidays = async (nextBlockedDates: BlockedDateRule[]) => {
+    setHolidaysSaving(true);
+    try {
+      const nextConfig: ClinicConfig = {
+        ...config,
+        blockedDates: nextBlockedDates,
+      };
+      await saveClinicConfigAdmin(nextConfig);
+      onConfigSaved(nextConfig);
+    } finally {
+      setHolidaysSaving(false);
     }
   };
 
@@ -872,6 +936,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       items: [
         { id: 'overview', label: 'Dashboard Overview', icon: LayoutDashboard },
         { id: 'bookings', label: 'Patient Bookings', badge: appointments.length, icon: Calendar },
+        {
+          id: 'opd-holidays',
+          label: 'OPD Holidays',
+          badge: config.blockedDates?.length || undefined,
+          icon: CalendarOff,
+        },
         { id: 'reviews', label: 'Patient Reviews', badge: reviews.length, icon: Star },
       ],
     },
@@ -1273,10 +1343,41 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               </div>
             ) : (
               <div className="space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#e3d9c3] bg-[#fbf8f0] px-4 py-2 text-xs text-[#4f675b]">
+                  <span>
+                    Quick WhatsApp Reply language for booking cards:
+                  </span>
+                  <div className="inline-flex overflow-hidden rounded-lg border border-[#c9d4cb] bg-white">
+                    {(
+                      [
+                        { id: 'gu', label: 'ગુજરાતી' },
+                        { id: 'en', label: 'EN' },
+                        { id: 'hi', label: 'हिंदी' },
+                      ] as { id: Lang; label: string }[]
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setWaQuickLang(opt.id)}
+                        className={`px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+                          waQuickLang === opt.id
+                            ? 'bg-[#155340] text-white'
+                            : 'text-[#143f34] hover:bg-[#edf6f0]'
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
                 {filteredAppointments.map((apt) => {
-                  const waReplyText = encodeURIComponent(
-                    `Namaste ${apt.name}, your appointment (${apt.refCode}) at Sunshine Ayurveda Clinic for ${formatDisplayDate(apt.date)} is confirmed.`
-                  );
+                  const isStaffNoteOpen = expandedStaffNoteId === apt.id;
+                  const noteDraft =
+                    staffNoteDrafts[apt.id] !== undefined
+                      ? staffNoteDrafts[apt.id]
+                      : apt.staffNotes || '';
+                  const savedStaffNote = apt.staffNotes?.trim() || '';
                   return (
                     <article
                       key={apt.id}
@@ -1285,7 +1386,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
                         <div className="min-w-0 flex-1 space-y-2">
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-md bg-[#fbf8f0] px-2.5 py-1 text-xs font-bold text-[#a95512] tabular-nums border border-[#e5dac2]">
+                            <span className="rounded-md border border-[#e5dac2] bg-[#fbf8f0] px-2.5 py-1 text-xs font-bold text-[#a95512] tabular-nums">
                               {apt.refCode}
                             </span>
                             <span
@@ -1316,15 +1417,6 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                               <Phone className="h-3.5 w-3.5" aria-hidden="true" />
                               +91 {apt.phone}
                             </a>
-                            <a
-                              href={`https://wa.me/91${apt.phone}?text=${waReplyText}`}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-[#155340] underline underline-offset-4"
-                            >
-                              <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                              WhatsApp Patient
-                            </a>
                           </div>
 
                           <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#4f675b]">
@@ -1336,9 +1428,93 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
                           {apt.notes && (
                             <p className="rounded-lg bg-[#fbf8f0] px-3 py-2 text-xs text-[#355348]">
-                              <strong className="text-[#143f34]">Notes:</strong> {apt.notes}
+                              <strong className="text-[#143f34]">Patient Note:</strong> {apt.notes}
                             </p>
                           )}
+
+                          {/* Quick WhatsApp Templates */}
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1 text-xs">
+                            <span className="inline-flex items-center gap-1 font-semibold text-[#355348]">
+                              <MessageCircle className="h-3.5 w-3.5 text-[#155340]" aria-hidden="true" />
+                              WhatsApp:
+                            </span>
+                            {(['confirm', 'reminder', 'followup', 'timing'] as WhatsAppTemplateKey[]).map((tpl) => (
+                              <a
+                                key={tpl}
+                                href={buildAdminWhatsAppTemplateUrl(apt, config, tpl, waQuickLang)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="rounded-md border border-[#cfe0d4] bg-[#f4faf5] px-2.5 py-1 text-[11px] font-semibold text-[#155340] transition-colors hover:bg-[#155340] hover:text-white"
+                              >
+                                {WHATSAPP_TEMPLATE_LABELS[tpl][waQuickLang]}
+                              </a>
+                            ))}
+                          </div>
+
+                          {/* Private Staff-Only Notes (isolated from patient tickets) */}
+                          <div className="pt-1">
+                            {!isStaffNoteOpen ? (
+                              <div className="flex flex-wrap items-center gap-2 text-xs">
+                                <button
+                                  type="button"
+                                  onClick={() => handleToggleStaffNote(apt)}
+                                  className="inline-flex items-center gap-1.5 font-semibold text-[#6b4d1b] hover:underline"
+                                >
+                                  <StickyNote className="h-3.5 w-3.5" aria-hidden="true" />
+                                  {savedStaffNote ? 'Edit Staff Note' : 'Add Private Staff Note'}
+                                </button>
+                                {savedStaffNote && (
+                                  <span className="max-w-xl truncate rounded bg-[#fdf6e7] px-2 py-0.5 text-[11px] text-[#5c4318]">
+                                    Staff Only: {savedStaffNote}
+                                  </span>
+                                )}
+                              </div>
+                            ) : (
+                              <div className="mt-1 space-y-2 rounded-xl border border-[#e6d5b2] bg-[#fffaf0] p-3">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#7a5010]">
+                                    <Lock className="h-3 w-3" aria-hidden="true" />
+                                    Private Staff Note (Never shown on patient ticket PDF)
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => setExpandedStaffNoteId(null)}
+                                    className="text-[11px] font-semibold text-[#5a7165] hover:underline"
+                                  >
+                                    Close
+                                  </button>
+                                </div>
+                                <textarea
+                                  rows={2}
+                                  maxLength={500}
+                                  value={noteDraft}
+                                  onChange={(e) =>
+                                    setStaffNoteDrafts((prev) => ({
+                                      ...prev,
+                                      [apt.id]: e.target.value,
+                                    }))
+                                  }
+                                  placeholder="Internal remarks (e.g., pending balance, special follow-up preference, medicine batch)..."
+                                  className="w-full rounded-lg border border-[#dfd0ae] bg-white px-3 py-2 text-xs text-[#143f34] focus:border-[#8c440e] focus:outline-none"
+                                />
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <span className="text-[11px] text-[#6d7c73] tabular-nums">
+                                    {noteDraft.length}/500
+                                    {staffNoteMsg[apt.id] ? ` · ${staffNoteMsg[apt.id]}` : ''}
+                                  </span>
+                                  <button
+                                    type="button"
+                                    disabled={savingStaffNoteId === apt.id}
+                                    onClick={() => handleSaveStaffNote(apt)}
+                                    className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg bg-[#8c440e] px-3 py-1 text-[11px] font-semibold text-white hover:bg-[#6e350a] disabled:opacity-60"
+                                  >
+                                    <Save className="h-3 w-3" aria-hidden="true" />
+                                    {savingStaffNoteId === apt.id ? 'Saving...' : 'Save Private Note'}
+                                  </button>
+                                </div>
+                              </div>
+                            )}
+                          </div>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2 lg:shrink-0">
@@ -1356,6 +1532,15 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                             <option value="completed">Completed</option>
                             <option value="cancelled">Cancelled</option>
                           </select>
+
+                          <button
+                            type="button"
+                            onClick={() => setDietSlipApt(apt)}
+                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#155340] bg-[#edf6f0] px-3 text-xs font-semibold text-[#143f34] hover:bg-[#155340] hover:text-white"
+                          >
+                            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                            Diet Slip
+                          </button>
 
                           <button
                             type="button"
@@ -1985,6 +2170,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           />
         )}
 
+        {activeNav === 'opd-holidays' && (
+          <OpdHolidaysTab
+            config={config}
+            saving={holidaysSaving}
+            onSaveHolidays={handleSaveHolidays}
+          />
+        )}
+
         {activeNav === 'compressor' && <MediaCompressorTab />}
 
         {/* ACTIVITY LOG SECTION (ALL VERIFIED ADMINS) */}
@@ -2082,6 +2275,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           config={config}
           initialDate={dateFilterMode === 'custom' ? customDate : today}
           onClose={() => setPrintOpdOpen(false)}
+        />
+      )}
+
+      {/* Printable & WhatsApp Pathya-Apathya Diet Slip Modal */}
+      {dietSlipApt && (
+        <PathyaApathyaModal
+          apt={dietSlipApt}
+          config={config}
+          defaultLang={waQuickLang}
+          onClose={() => setDietSlipApt(null)}
         />
       )}
     </div>

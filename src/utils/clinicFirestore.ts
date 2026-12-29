@@ -55,6 +55,7 @@ import {
 } from '../data/defaultPhase3Data';
 import { sanitizeCustomTheme } from './customThemeHelper';
 import { sanitizeFestivalSchedules } from './festivalScheduler';
+import { sanitizeBlockedDates } from './opdWorkflowHelpers';
 
 export interface AdminEmailEntry {
   email: string;
@@ -162,6 +163,9 @@ export async function fetchPublicClinicConfig(
       festivalSchedules: Array.isArray(data.festivalSchedules)
         ? sanitizeFestivalSchedules(data.festivalSchedules)
         : sanitizeFestivalSchedules(baseConfig.festivalSchedules),
+      blockedDates: Array.isArray(data.blockedDates)
+        ? sanitizeBlockedDates(data.blockedDates)
+        : sanitizeBlockedDates(baseConfig.blockedDates),
       ...(data.customTheme && typeof data.customTheme === 'object'
         ? { customTheme: sanitizeCustomTheme(data.customTheme) }
         : baseConfig.customTheme
@@ -310,6 +314,7 @@ export function subscribeAllAppointmentsAdmin(
           hasReports: Boolean(d.hasReports),
           doshaResult: typeof d.doshaResult === 'string' ? d.doshaResult : undefined,
           notes: String(d.notes || ''),
+          staffNotes: typeof d.staffNotes === 'string' ? d.staffNotes : '',
           createdAt: toMillis(d.createdAt),
           status: (d.status as AppointmentRecord['status']) || 'confirmed',
         });
@@ -363,6 +368,30 @@ export async function updateAppointmentAdmin(
       category: 'bookings',
       targetLabel: `${apt.refCode} · ${apt.name}`,
       summary: `Changed status from ${apt.status} to ${nextStatus}`,
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function updateAppointmentStaffNotesAdmin(
+  apt: AppointmentRecord,
+  staffNotes: string
+): Promise<void> {
+  const path = `appointments/${apt.id}`;
+  const cleanStaffNotes = staffNotes.trim().slice(0, 500);
+  try {
+    await updateDoc(doc(db, 'appointments', apt.id), {
+      staffNotes: cleanStaffNotes,
+      updatedAt: serverTimestamp(),
+    });
+    void logAdminActivity({
+      action: 'booking.staffNotes',
+      category: 'bookings',
+      targetLabel: `${apt.refCode} · ${apt.name}`,
+      summary: cleanStaffNotes
+        ? 'Updated private staff note on booking'
+        : 'Cleared private staff note on booking',
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
@@ -477,6 +506,7 @@ export async function saveClinicConfigAdmin(config: ClinicConfig): Promise<void>
     ? config.festivalTheme
     : 'default';
   const cleanSchedules = sanitizeFestivalSchedules(config.festivalSchedules);
+  const cleanBlockedDates = sanitizeBlockedDates(config.blockedDates);
   const schedulerEnabled = config.festivalSchedulerEnabled ?? true;
   const payload: Record<string, unknown> = {
     fee: Math.max(0, Math.min(50000, Number(config.fee) || 0)),
@@ -488,6 +518,7 @@ export async function saveClinicConfigAdmin(config: ClinicConfig): Promise<void>
     festivalElements: config.festivalElements ?? true,
     festivalSchedulerEnabled: schedulerEnabled,
     festivalSchedules: cleanSchedules,
+    blockedDates: cleanBlockedDates,
     updatedAt: serverTimestamp(),
   };
   if (config.customTheme || festivalTheme === 'custom') {
@@ -498,8 +529,8 @@ export async function saveClinicConfigAdmin(config: ClinicConfig): Promise<void>
     void logAdminActivity({
       action: 'settings.save',
       category: 'settings',
-      targetLabel: 'Fees, Banner & Theme',
-      summary: `Fee ₹${payload.fee} · Banner ${payload.announcementEnabled ? 'ON' : 'OFF'} · Theme: ${festivalTheme} · Scheduler ${schedulerEnabled ? 'ON' : 'OFF'} (${cleanSchedules.length} rules)`,
+      targetLabel: 'Clinic Settings & Holidays',
+      summary: `Fee ₹${payload.fee} · Banner ${payload.announcementEnabled ? 'ON' : 'OFF'} · Theme: ${festivalTheme} · Scheduler ${schedulerEnabled ? 'ON' : 'OFF'} · Holidays: ${cleanBlockedDates.length}`,
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);

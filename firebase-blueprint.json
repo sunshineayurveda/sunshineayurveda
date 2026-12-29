@@ -85,6 +85,11 @@
           "description": "Optional patient notes.",
           "maxLength": 300
         },
+        "staffNotes": {
+          "type": "string",
+          "description": "Optional internal staff-only private notes editable only by verified admins.",
+          "maxLength": 500
+        },
         "status": {
           "type": "string",
           "description": "Booking lifecycle status.",
@@ -179,6 +184,10 @@
         "festivalSchedules": {
           "type": "array",
           "description": "Up to 20 date-range festival theme auto-schedule rules."
+        },
+        "blockedDates": {
+          "type": "array",
+          "description": "Up to 60 OPD holiday or partial session closure rules."
         },
         "updatedAt": {
           "type": "string",

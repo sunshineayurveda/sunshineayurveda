@@ -84,6 +84,7 @@ export interface AppointmentRecord {
   hasReports: boolean;
   doshaResult?: string;
   notes: string;
+  staffNotes?: string;
   createdAt: number;
   whatsappSharedAt?: number;
   status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
@@ -229,6 +230,15 @@ export interface FestivalScheduleRule {
   bannerText: string;
 }
 
+export type BlockedDateSession = 'full' | 'morning' | 'evening';
+
+export interface BlockedDateRule {
+  id: string;
+  date: string; // YYYY-MM-DD
+  session: BlockedDateSession;
+  reason: string;
+}
+
 export interface ClinicConfig {
   clinicName: string;
   fee: number;
@@ -249,6 +259,7 @@ export interface ClinicConfig {
   customTheme?: CustomFestivalTheme;
   festivalSchedulerEnabled?: boolean;
   festivalSchedules?: FestivalScheduleRule[];
+  blockedDates?: BlockedDateRule[];
 }
 
 export type ActivityLogCategory = 'bookings' | 'reviews' | 'content' | 'settings' | 'security';

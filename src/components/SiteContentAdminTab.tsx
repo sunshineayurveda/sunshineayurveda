@@ -18,15 +18,17 @@ import {
   cloneDefaultSiteInfo,
   sanitizeSiteContent,
 } from '../data/defaultSiteContent';
-import type { HeroContent, Lang, SiteContent } from '../types';
+import type { ClinicConfig, HeroContent, Lang, SiteContent } from '../types';
 import {
   fetchSiteContentBackup,
   resetSiteContentToDefaultAdmin,
   saveSiteContentAdmin,
   saveSiteContentBackupAdmin,
 } from '../utils/clinicFirestore';
+import { AdminLivePreview } from './AdminLivePreview';
 
 interface SiteContentAdminTabProps {
+  config: ClinicConfig;
   siteContent: SiteContent;
   hasCustomOverride: boolean;
   onSiteContentSaved: (next: SiteContent, hasCustomOverride: boolean) => void;
@@ -50,6 +52,7 @@ const HERO_FIELDS: {
 ];
 
 export const SiteContentAdminTab: React.FC<SiteContentAdminTabProps> = ({
+  config,
   siteContent,
   hasCustomOverride,
   onSiteContentSaved,
@@ -556,8 +559,20 @@ export const SiteContentAdminTab: React.FC<SiteContentAdminTabProps> = ({
         </section>
         </div>
 
-        {/* 3. Page Sections + Save CTA (Right Column on Wide PC) */}
+        {/* Live Preview + 3. Page Sections + Save CTA (Right Column on Wide PC) */}
         <div className="space-y-5 xl:col-span-5 xl:sticky xl:top-[76px]">
+        <AdminLivePreview
+          siteContent={draft}
+          fee={config.fee}
+          announcementEnabled={config.announcementEnabled}
+          announcement={config.announcement}
+          festivalTheme={config.festivalTheme || 'default'}
+          festivalElements={config.festivalElements ?? true}
+          customTheme={config.customTheme}
+          defaultLang={editLang}
+          mode="content"
+        />
+
         <section className="rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ece5d5] pb-3">
             <div>

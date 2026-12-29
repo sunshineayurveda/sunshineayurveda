@@ -243,6 +243,42 @@
         }
       },
       "required": ["email", "addedBy", "createdAt"]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Append-only audit trail recording verified admin actions across bookings, reviews, content, settings, and security.",
+      "type": "object",
+      "properties": {
+        "actorEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "action": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "category": {
+          "type": "string",
+          "enum": ["bookings", "reviews", "content", "settings", "security"]
+        },
+        "targetLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["actorEmail", "action", "category", "targetLabel", "summary", "createdAt"]
     }
   },
   "firestore": {
@@ -265,6 +301,10 @@
     "/adminEmails/{emailId}": {
       "schema": { "$ref": "#/entities/AdminEmail" },
       "description": "Authorized clinic admin email registry managed exclusively by the bootstrapped owner email."
+    },
+    "/activityLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Append-only audit history of admin actions; readable and creatable strictly by verified clinic admins, immutable after creation."
     }
   }
 }

@@ -237,3 +237,16 @@ export interface ClinicConfig {
   festivalElements?: boolean;
   customTheme?: CustomFestivalTheme;
 }
+
+export type ActivityLogCategory = 'bookings' | 'reviews' | 'content' | 'settings' | 'security';
+
+export interface ActivityLogEntry {
+  id: string;
+  actorEmail: string;
+  action: string;
+  category: ActivityLogCategory;
+  targetLabel: string;
+  summary: string;
+  createdAt: number;
+}
+

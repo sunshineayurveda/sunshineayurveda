@@ -287,6 +287,17 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
+    function isValidActivityLogData(data) {
+      return data.keys().hasAll(['actorEmail', 'action', 'category', 'targetLabel', 'summary', 'createdAt']) &&
+        data.keys().hasOnly(['actorEmail', 'action', 'category', 'targetLabel', 'summary', 'createdAt']) &&
+        data.actorEmail is string && data.actorEmail.size() >= 5 && data.actorEmail.size() <= 120 &&
+        data.action is string && data.action.size() >= 2 && data.action.size() <= 60 &&
+        data.category is string && data.category in ['bookings', 'reviews', 'content', 'settings', 'security'] &&
+        data.targetLabel is string && data.targetLabel.size() >= 1 && data.targetLabel.size() <= 140 &&
+        data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 280 &&
+        data.createdAt is timestamp;
+    }
+
     match /appointments/{appointmentId} {
       allow get: if isValidId(appointmentId) && isAdmin();
       allow list: if isAdmin();
@@ -393,6 +404,18 @@ service cloud.firestore {
         incoming().createdAt == request.time;
       allow update: if false;
       allow delete: if isBootstrappedOwner();
+    }
+
+    match /activityLogs/{logId} {
+      allow get: if isValidId(logId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(logId) &&
+        isAdmin() &&
+        isValidActivityLogData(incoming()) &&
+        incoming().actorEmail == request.auth.token.email &&
+        incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if false;
     }
   }
 }

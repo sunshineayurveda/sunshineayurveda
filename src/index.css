@@ -616,3 +616,60 @@ html[data-festival]:not([data-festival='default']) .dhan-window .bg-\[\#e5cfa0\]
   }
 }
 
+/* =========================================================
+   PRINTABLE DAILY OPD SHEET (@media print)
+   ========================================================= */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #143f34 !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  .print-opd-overlay,
+  .print-opd-overlay .print-opd-paper,
+  .print-opd-overlay .print-opd-paper * {
+    visibility: visible;
+  }
+
+  .print-hidden {
+    display: none !important;
+  }
+
+  .print-opd-overlay {
+    position: absolute !important;
+    inset: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+    display: block !important;
+  }
+
+  .print-opd-scroll {
+    overflow: visible !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    max-width: none !important;
+    border: 0 !important;
+  }
+
+  .print-opd-paper {
+    max-width: none !important;
+    min-height: auto !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}
+
+

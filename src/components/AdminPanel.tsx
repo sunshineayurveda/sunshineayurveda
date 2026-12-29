@@ -14,11 +14,14 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  Download,
   Eye,
   EyeOff,
   FileDown,
   HelpCircle,
+  History,
   Image as ImageIcon,
+  LayoutDashboard,
   LayoutGrid,
   Leaf,
   Lock,
@@ -32,6 +35,7 @@ import {
   PanelLeftOpen,
   Phone,
   Plus,
+  Printer,
   RefreshCw,
   Search,
   ShieldAlert,
@@ -48,6 +52,7 @@ import {
 import { CLINIC_ASSETS, FESTIVAL_THEMES, getFestivalTheme } from '../data/clinicData';
 import { PRIMARY_ADMIN_EMAIL, auth, googleProvider } from '../firebase';
 import type {
+  ActivityLogEntry,
   AppointmentRecord,
   ClinicConfig,
   CustomFestivalTheme,
@@ -71,6 +76,10 @@ import {
 } from '../utils/customThemeHelper';
 import { FestivalMotif } from './FestivalMotif';
 import { SiteContentAdminTab } from './SiteContentAdminTab';
+import { AdminOverviewTab } from './AdminOverviewTab';
+import { AdminActivityLogTab } from './AdminActivityLogTab';
+import { AdminLivePreview } from './AdminLivePreview';
+import { PrintOpdSheet } from './PrintOpdSheet';
 import {
   DoctorsAdminEditor,
   FaqsAdminEditor,
@@ -82,6 +91,7 @@ import {
 } from './Phase3AdminEditors';
 import { MediaCompressorTab } from './MediaCompressorTab';
 import { formatSavingsLabel, getDataUrlByteSize } from '../utils/mediaCompressor';
+import { exportBookingsToCsv } from '../utils/adminExport';
 import {
   type AdminEmailEntry,
   addAdminEmail,
@@ -91,6 +101,7 @@ import {
   deleteReviewAdmin,
   removeAdminEmail,
   saveClinicConfigAdmin,
+  subscribeActivityLogsAdmin,
   subscribeAdminEmails,
   subscribeAllAppointmentsAdmin,
   subscribeAllReviewsAdmin,
@@ -170,6 +181,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
   type AdminGroupId = 'operations' | 'content' | 'appearance' | 'tools' | 'security';
   type AdminNavId =
+    | 'overview'
     | 'bookings'
     | 'reviews'
     | 'layout'
@@ -181,9 +193,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     | 'fees-banner'
     | 'themes'
     | 'compressor'
+    | 'activity-log'
     | 'admins';
 
-  const [activeNav, setActiveNav] = useState<AdminNavId>('bookings');
+  const [activeNav, setActiveNav] = useState<AdminNavId>('overview');
   const [openGroups, setOpenGroups] = useState<Record<AdminGroupId, boolean>>({
     operations: true,
     content: true,
@@ -196,6 +209,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [appointments, setAppointments] = useState<AppointmentRecord[]>([]);
   const [reviews, setReviews] = useState<PatientReview[]>([]);
   const [adminEmails, setAdminEmails] = useState<AdminEmailEntry[]>([]);
+  const [activityLogs, setActivityLogs] = useState<ActivityLogEntry[]>([]);
+  const [printOpdOpen, setPrintOpdOpen] = useState(false);
   const [dataError, setDataError] = useState('');
 
   // Filters for bookings
@@ -275,6 +290,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       setAppointments([]);
       setReviews([]);
       setAdminEmails([]);
+      setActivityLogs([]);
       return;
     }
 
@@ -294,6 +310,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       }
     );
 
+    const unsubLogs = subscribeActivityLogsAdmin(
+      (items) => setActivityLogs(items),
+      (err) => {
+        console.error(err);
+      }
+    );
+
     const unsubAdmins = isOwner
       ? subscribeAdminEmails(
           (items) => setAdminEmails(items),
@@ -306,6 +329,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     return () => {
       unsubApts();
       unsubReviews();
+      unsubLogs();
       unsubAdmins();
     };
   }, [authReady, user, isAdmin, isOwner]);
@@ -424,6 +448,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setAppointments([]);
     setReviews([]);
     setAdminEmails([]);
+    setActivityLogs([]);
   };
 
   const today = getTodayISO();
@@ -840,8 +865,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     {
       id: 'operations',
       title: 'Clinic Operations',
-      subtitle: 'Appointments & feedback',
+      subtitle: 'Overview, bookings & feedback',
       items: [
+        { id: 'overview', label: 'Dashboard Overview', icon: LayoutDashboard },
         { id: 'bookings', label: 'Patient Bookings', badge: appointments.length, icon: Calendar },
         { id: 'reviews', label: 'Patient Reviews', badge: reviews.length, icon: Star },
       ],
@@ -874,16 +900,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       subtitle: 'Optimize images & videos',
       items: [{ id: 'compressor', label: 'Compress Media', icon: Minimize2 }],
     },
-    ...(isOwner
-      ? [
-          {
-            id: 'security' as AdminGroupId,
-            title: 'Access & Security',
-            subtitle: 'Owner controls',
-            items: [{ id: 'admins' as AdminNavId, label: 'Admin Access', badge: adminEmails.length, icon: Users }],
-          },
-        ]
-      : []),
+    {
+      id: 'security',
+      title: 'Access & Security',
+      subtitle: 'Audit history & controls',
+      items: [
+        { id: 'activity-log', label: 'Activity Log', badge: activityLogs.length || undefined, icon: History },
+        ...(isOwner
+          ? [{ id: 'admins' as AdminNavId, label: 'Admin Access', badge: adminEmails.length, icon: Users }]
+          : []),
+      ],
+    },
   ];
 
   const activeGroupObj =
@@ -1115,6 +1142,19 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               </div>
             )}
 
+            {/* DASHBOARD OVERVIEW SECTION */}
+            {activeNav === 'overview' && (
+              <AdminOverviewTab
+                appointments={appointments}
+                reviews={reviews}
+                activityLogs={activityLogs}
+                onNavigate={(groupId, navId) => selectNavItem(groupId, navId)}
+                onOpenPrintOpd={() => setPrintOpdOpen(true)}
+                onQuickComplete={(apt) => handleStatusChange(apt, 'completed')}
+                busyAptId={busyAptId}
+              />
+            )}
+
             {/* BOOKINGS SECTION */}
             {activeNav === 'bookings' && (
               <div className="space-y-4">
@@ -1136,8 +1176,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     <p className="mt-1 font-display text-2xl font-bold text-[#143f34] tabular-nums">{kpiStats.completed}</p>
                   </div>
                 </div>
-            <div className="flex flex-col gap-3 rounded-2xl border border-[#e3d9c3] bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
-              <div className="relative w-full lg:max-w-sm">
+            <div className="flex flex-col gap-3 rounded-2xl border border-[#e3d9c3] bg-white p-4 xl:flex-row xl:items-center xl:justify-between">
+              <div className="relative w-full xl:max-w-sm">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64786c]" />
                 <input
                   type="search"
@@ -1185,6 +1225,30 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <option value="completed">Completed</option>
                   <option value="cancelled">Cancelled</option>
                 </select>
+                <button
+                  type="button"
+                  disabled={filteredAppointments.length === 0}
+                  onClick={() =>
+                    exportBookingsToCsv(
+                      filteredAppointments,
+                      dateFilterMode === 'custom'
+                        ? `bookings-${customDate}`
+                        : `bookings-${dateFilterMode}`
+                    )
+                  }
+                  className="inline-flex min-h-[38px] whitespace-nowrap items-center gap-1.5 rounded-lg border border-[#cfc6b2] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2] disabled:opacity-50"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  Export CSV
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPrintOpdOpen(true)}
+                  className="inline-flex min-h-[38px] whitespace-nowrap items-center gap-1.5 rounded-lg bg-[#155340] px-3 text-xs font-semibold text-white hover:bg-[#103e32]"
+                >
+                  <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+                  Print OPD Sheet
+                </button>
               </div>
             </div>
 
@@ -1491,11 +1555,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           </div>
         )}
 
-        {/* SETTINGS & THEME SECTIONS */}
+        {/* SETTINGS & THEME SECTIONS WITH LIVE PREVIEW */}
         {(activeNav === 'fees-banner' || activeNav === 'themes') && (
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-12 xl:items-start">
           <form
             onSubmit={handleSaveSettings}
-            className="w-full space-y-5 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6"
+            className="w-full space-y-5 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6 xl:col-span-7"
           >
             {activeNav === 'fees-banner' && (
               <div className="space-y-4">
@@ -1508,8 +1573,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 gap-5 xl:grid-cols-[320px_minmax(0,1fr)]">
-                  <div className="space-y-4 rounded-xl border border-[#ebe3cf] bg-[#fbf9f2] p-4">
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#ebe3cf] bg-[#fbf9f2] p-4 sm:grid-cols-[200px_minmax(0,1fr)] sm:items-end">
                     <label className="block text-sm font-medium text-[#143f34]">
                       Consultation Fee (₹)
                       <input
@@ -1522,12 +1587,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       />
                     </label>
 
-                    <label className="flex cursor-pointer items-start gap-2.5 text-sm font-medium text-[#143f34]">
+                    <label className="flex min-h-[42px] cursor-pointer items-center gap-2.5 text-sm font-medium text-[#143f34]">
                       <input
                         type="checkbox"
                         checked={bannerOn}
                         onChange={(e) => setBannerOn(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 accent-[#155340]"
+                        className="h-4 w-4 accent-[#155340]"
                       />
                       <span>Show clinic announcement banner on public website</span>
                     </label>
@@ -1584,7 +1649,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   </div>
                 </div>
 
-              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 2xl:grid-cols-3">
                 {FESTIVAL_THEMES.map((themeOption) => {
                   const selected = festivalTheme === themeOption.id;
                   return (
@@ -1831,11 +1896,27 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               )}
             </div>
           </form>
+
+          <div className="xl:col-span-5 xl:sticky xl:top-[76px]">
+            <AdminLivePreview
+              siteContent={siteContent}
+              fee={Math.max(0, Number(fee) || 0)}
+              announcementEnabled={bannerOn}
+              announcement={{ gu: bannerGu, en: bannerEn, hi: bannerHi }}
+              festivalTheme={festivalTheme}
+              festivalElements={festivalElements}
+              customTheme={customTheme}
+              defaultLang={lang}
+              mode="theme"
+            />
+          </div>
+          </div>
         )}
 
         {/* WEBSITE CONTENT & MEDIA TOOLS SECTIONS */}
         {activeNav === 'layout' && (
           <SiteContentAdminTab
+            config={config}
             siteContent={siteContent}
             hasCustomOverride={hasCustomSiteOverride}
             onSiteContentSaved={onSiteContentSaved}
@@ -1879,6 +1960,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           />
         )}
         {activeNav === 'compressor' && <MediaCompressorTab />}
+
+        {/* ACTIVITY LOG SECTION (ALL VERIFIED ADMINS) */}
+        {activeNav === 'activity-log' && (
+          <AdminActivityLogTab logs={activityLogs} />
+        )}
 
         {/* ADMIN ACCESS SECTION (OWNER ONLY) */}
         {activeNav === 'admins' && isOwner && (
@@ -1962,6 +2048,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           </div>
         </main>
       </div>
+
+      {/* Printable Daily OPD Sheet Modal */}
+      {printOpdOpen && (
+        <PrintOpdSheet
+          appointments={appointments}
+          config={config}
+          initialDate={dateFilterMode === 'custom' ? customDate : today}
+          onClose={() => setPrintOpdOpen(false)}
+        />
+      )}
     </div>
   );
 };

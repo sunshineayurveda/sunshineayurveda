@@ -19,11 +19,14 @@ import {
 import {
   OperationType,
   PRIMARY_ADMIN_EMAIL,
+  auth,
   buildSlotKey,
   db,
   handleFirestoreError,
 } from '../firebase';
 import type {
+  ActivityLogCategory,
+  ActivityLogEntry,
   AppointmentRecord,
   ClinicConfig,
   FaqItem,
@@ -258,6 +261,12 @@ export async function createReviewAdmin(input: {
       verifiedByClinic: true,
       createdAt: serverTimestamp(),
     });
+    void logAdminActivity({
+      action: 'review.create',
+      category: 'reviews',
+      targetLabel: cleanAuthor,
+      summary: `Published ${cleanStars}-star patient review`,
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
   }
@@ -341,6 +350,12 @@ export async function updateAppointmentAdmin(
 
   try {
     await batch.commit();
+    void logAdminActivity({
+      action: 'booking.status',
+      category: 'bookings',
+      targetLabel: `${apt.refCode} · ${apt.name}`,
+      summary: `Changed status from ${apt.status} to ${nextStatus}`,
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
@@ -356,6 +371,12 @@ export async function deleteAppointmentAdmin(apt: AppointmentRecord): Promise<vo
   }
   try {
     await batch.commit();
+    void logAdminActivity({
+      action: 'booking.delete',
+      category: 'bookings',
+      targetLabel: `${apt.refCode} · ${apt.name}`,
+      summary: `Deleted appointment scheduled for ${apt.date}`,
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
@@ -404,6 +425,12 @@ export async function updateReviewAdmin(
   const path = `reviews/${id}`;
   try {
     await updateDoc(doc(db, 'reviews', id), { approved, verifiedByClinic });
+    void logAdminActivity({
+      action: 'review.update',
+      category: 'reviews',
+      targetLabel: `Review ${id.slice(0, 12)}`,
+      summary: `Visibility: ${approved ? 'Published' : 'Hidden'} · Verified: ${verifiedByClinic ? 'Yes' : 'No'}`,
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, path);
   }
@@ -413,6 +440,12 @@ export async function deleteReviewAdmin(id: string): Promise<void> {
   const path = `reviews/${id}`;
   try {
     await deleteDoc(doc(db, 'reviews', id));
+    void logAdminActivity({
+      action: 'review.delete',
+      category: 'reviews',
+      targetLabel: `Review ${id.slice(0, 12)}`,
+      summary: 'Deleted patient review from clinic portal',
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
@@ -450,6 +483,12 @@ export async function saveClinicConfigAdmin(config: ClinicConfig): Promise<void>
   }
   try {
     await setDoc(doc(db, 'clinicConfig', 'main'), payload);
+    void logAdminActivity({
+      action: 'settings.save',
+      category: 'settings',
+      targetLabel: 'Fees, Banner & Theme',
+      summary: `Fee ₹${payload.fee} · Banner ${payload.announcementEnabled ? 'ON' : 'OFF'} · Theme: ${festivalTheme}`,
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
   }
@@ -494,6 +533,12 @@ export async function addAdminEmail(email: string, addedBy: string): Promise<voi
       addedBy: addedBy.trim().toLowerCase(),
       createdAt: serverTimestamp(),
     });
+    void logAdminActivity({
+      action: 'admin.add',
+      category: 'security',
+      targetLabel: normalized,
+      summary: 'Granted staff Admin Panel access',
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, path);
   }
@@ -504,6 +549,12 @@ export async function removeAdminEmail(email: string): Promise<void> {
   const path = `adminEmails/${normalized}`;
   try {
     await deleteDoc(doc(db, 'adminEmails', normalized));
+    void logAdminActivity({
+      action: 'admin.remove',
+      category: 'security',
+      targetLabel: normalized,
+      summary: 'Revoked staff Admin Panel access',
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
@@ -547,6 +598,12 @@ export async function saveSiteContentAdmin(content: SiteContent): Promise<SiteCo
       sections: clean.sections.map((s) => ({ id: s.id, visible: s.visible })),
       updatedAt: serverTimestamp(),
     });
+    void logAdminActivity({
+      action: 'site.save',
+      category: 'content',
+      targetLabel: 'Clinic Info & Layout',
+      summary: `Saved clinic details, hero text, and ${clean.sections.filter((s) => s.visible).length} visible sections`,
+    });
     return clean;
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
@@ -580,6 +637,12 @@ export async function resetSiteContentToDefaultAdmin(
       await saveSiteContentBackupAdmin(currentCustom);
     }
     await deleteDoc(doc(db, 'clinicConfig', 'siteContent'));
+    void logAdminActivity({
+      action: 'site.reset',
+      category: 'content',
+      targetLabel: 'Clinic Info & Layout',
+      summary: 'Restored clinic info and layout to original defaults',
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
     throw error;
@@ -628,6 +691,12 @@ export async function saveTeamContentAdmin(team: TeamContent): Promise<TeamConte
       doctors: cleanSave.doctors,
       updatedAt: serverTimestamp(),
     });
+    void logAdminActivity({
+      action: 'doctors.save',
+      category: 'content',
+      targetLabel: 'Doctors & Founders',
+      summary: `Saved ${cleanSave.doctors.length} doctor profile${cleanSave.doctors.length === 1 ? '' : 's'}`,
+    });
     return sanitizeTeamContent(cleanSave, false);
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
@@ -659,6 +728,12 @@ export async function resetTeamToDefaultAdmin(
       await saveTeamBackupAdmin(currentCustom);
     }
     await deleteDoc(doc(db, 'clinicConfig', 'doctors'));
+    void logAdminActivity({
+      action: 'doctors.reset',
+      category: 'content',
+      targetLabel: 'Doctors & Founders',
+      summary: 'Restored doctors & founders to original defaults',
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
     throw error;
@@ -701,6 +776,12 @@ export async function saveFaqsAdmin(items: FaqItem[]): Promise<FaqItem[]> {
       items: clean,
       updatedAt: serverTimestamp(),
     });
+    void logAdminActivity({
+      action: 'faqs.save',
+      category: 'content',
+      targetLabel: 'FAQs',
+      summary: `Saved ${clean.length} FAQ item${clean.length === 1 ? '' : 's'}`,
+    });
     return clean;
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
@@ -731,6 +812,12 @@ export async function resetFaqsToDefaultAdmin(
       await saveFaqsBackupAdmin(currentCustom);
     }
     await deleteDoc(doc(db, 'clinicConfig', 'faqs'));
+    void logAdminActivity({
+      action: 'faqs.reset',
+      category: 'content',
+      targetLabel: 'FAQs',
+      summary: 'Restored FAQs to original defaults',
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
     throw error;
@@ -806,6 +893,12 @@ export async function saveGallerySettingsAdmin(
       overrides: clean.overrides,
       updatedAt: serverTimestamp(),
     });
+    void logAdminActivity({
+      action: 'gallery.settings',
+      category: 'content',
+      targetLabel: 'Photo Gallery',
+      summary: `Updated gallery order and visibility (${clean.hiddenDefaultIds.length} hidden)`,
+    });
     return clean;
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
@@ -840,6 +933,12 @@ export async function resetGallerySettingsToDefaultAdmin(
       await saveGallerySettingsBackupAdmin(currentCustom);
     }
     await deleteDoc(doc(db, 'clinicConfig', 'gallerySettings'));
+    void logAdminActivity({
+      action: 'gallery.reset',
+      category: 'content',
+      targetLabel: 'Photo Gallery',
+      summary: 'Restored gallery layout to original defaults',
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
     throw error;
@@ -860,6 +959,12 @@ export async function saveGalleryItemAdmin(item: GalleryPhoto): Promise<GalleryP
   const path = `galleryItems/${id}`;
   try {
     await setDoc(doc(db, 'galleryItems', id), payload);
+    void logAdminActivity({
+      action: 'gallery.photo.save',
+      category: 'content',
+      targetLabel: payload.title,
+      summary: 'Saved clinic gallery photo',
+    });
     return { ...item, id, title: payload.title, caption: payload.caption, addedAt: payload.addedAt };
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
@@ -871,6 +976,12 @@ export async function deleteGalleryItemAdmin(id: string): Promise<void> {
   const path = `galleryItems/${id}`;
   try {
     await deleteDoc(doc(db, 'galleryItems', id));
+    void logAdminActivity({
+      action: 'gallery.photo.delete',
+      category: 'content',
+      targetLabel: `Photo ${id.slice(0, 16)}`,
+      summary: 'Deleted custom gallery photo',
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
     throw error;
@@ -918,6 +1029,12 @@ export async function saveTreatmentsAdmin(items: TreatmentGuide[]): Promise<Trea
       items: cleanSave,
       updatedAt: serverTimestamp(),
     });
+    void logAdminActivity({
+      action: 'treatments.save',
+      category: 'content',
+      targetLabel: 'Treatments',
+      summary: `Saved ${cleanSave.length} treatment guide${cleanSave.length === 1 ? '' : 's'}`,
+    });
     return sanitizeTreatments(cleanSave, false);
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
@@ -948,6 +1065,12 @@ export async function resetTreatmentsToDefaultAdmin(
       await saveTreatmentsBackupAdmin(currentCustom);
     }
     await deleteDoc(doc(db, 'clinicConfig', 'treatments'));
+    void logAdminActivity({
+      action: 'treatments.reset',
+      category: 'content',
+      targetLabel: 'Treatments',
+      summary: 'Restored treatments to original defaults',
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
     throw error;
@@ -990,6 +1113,12 @@ export async function saveGuideVideosAdmin(items: GuideVideo[]): Promise<GuideVi
       items: cleanSave,
       updatedAt: serverTimestamp(),
     });
+    void logAdminActivity({
+      action: 'videos.save',
+      category: 'content',
+      targetLabel: 'Guide Videos',
+      summary: `Saved ${cleanSave.length} guide video${cleanSave.length === 1 ? '' : 's'}`,
+    });
     return sanitizeGuideVideos(cleanSave, false);
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
@@ -1020,10 +1149,89 @@ export async function resetGuideVideosToDefaultAdmin(
       await saveGuideVideosBackupAdmin(currentCustom);
     }
     await deleteDoc(doc(db, 'clinicConfig', 'guideVideos'));
+    void logAdminActivity({
+      action: 'videos.reset',
+      category: 'content',
+      targetLabel: 'Guide Videos',
+      summary: 'Restored guide videos to original defaults',
+    });
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
     throw error;
   }
 }
+
+// ============================================================
+// ADMIN ACTIVITY LOG (APPEND-ONLY AUDIT TRAIL)
+// ============================================================
+
+export async function logAdminActivity(input: {
+  action: string;
+  category: ActivityLogCategory;
+  targetLabel: string;
+  summary: string;
+}): Promise<void> {
+  const actorEmail = (auth.currentUser?.email || '').trim().slice(0, 120);
+  if (!actorEmail || !auth.currentUser?.emailVerified) return;
+
+  const logId = `log-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const path = `activityLogs/${logId}`;
+  const cleanAction = input.action.trim().slice(0, 60) || 'admin.update';
+  const cleanTarget = input.targetLabel.trim().slice(0, 140) || 'Clinic Portal';
+  const cleanSummary = input.summary.trim().slice(0, 280) || 'Updated clinic record';
+
+  try {
+    await setDoc(doc(db, 'activityLogs', logId), {
+      actorEmail,
+      action: cleanAction,
+      category: input.category,
+      targetLabel: cleanTarget,
+      summary: cleanSummary,
+      createdAt: serverTimestamp(),
+    });
+  } catch (error) {
+    // Non-fatal: never block a successful primary clinic action if audit logging fails
+    console.warn(`Activity log write failed at ${path}:`, error);
+  }
+}
+
+export function subscribeActivityLogsAdmin(
+  onData: (items: ActivityLogEntry[]) => void,
+  onError: (err: unknown) => void
+): Unsubscribe {
+  const path = 'activityLogs';
+  const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(120));
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const list: ActivityLogEntry[] = [];
+      snapshot.forEach((docSnap) => {
+        const d = docSnap.data();
+        const cat = String(d.category || 'content');
+        const validCat: ActivityLogCategory = ['bookings', 'reviews', 'content', 'settings', 'security'].includes(cat)
+          ? (cat as ActivityLogCategory)
+          : 'content';
+        list.push({
+          id: docSnap.id,
+          actorEmail: String(d.actorEmail || ''),
+          action: String(d.action || ''),
+          category: validCat,
+          targetLabel: String(d.targetLabel || ''),
+          summary: String(d.summary || ''),
+          createdAt: toMillis(d.createdAt),
+        });
+      });
+      onData(list);
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.LIST, path);
+      } catch (wrapped) {
+        onError(wrapped);
+      }
+    }
+  );
+}
+
 
 

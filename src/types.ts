@@ -157,6 +157,7 @@ export interface FestivalThemeMeta {
 export type SectionKey =
   | 'team'
   | 'treatments'
+  | 'bodymap'
   | 'booking'
   | 'nadi'
   | 'wellness'

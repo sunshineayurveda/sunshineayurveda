@@ -1,4 +1,5 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import { BodyMapSection } from './components/BodyMapSection';
 import { BookingSection } from './components/BookingSection';
 import { DhanvantariChatbot } from './components/DhanvantariChatbot';
 import { ErrorBoundary } from './components/ErrorBoundary';
@@ -415,6 +416,15 @@ export default function App() {
                     lang={lang}
                     treatments={treatments}
                     festivalThemeId={effectiveMotifTheme}
+                    onBookTopic={handleBookTopic}
+                  />
+                );
+              case 'bodymap':
+                return (
+                  <BodyMapSection
+                    lang={lang}
+                    festivalThemeId={effectiveMotifTheme}
+                    showFestElements={showFestElements}
                     onBookTopic={handleBookTopic}
                   />
                 );

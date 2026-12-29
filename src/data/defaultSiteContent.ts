@@ -16,6 +16,7 @@ import type {
 export const SECTION_LABELS: Readonly<Record<SectionKey, { en: string; gu: string }>> = Object.freeze({
   team: { en: 'Founders & Doctors Team', gu: 'ફાઉન્ડર અને ડૉક્ટર્સ ટીમ' },
   treatments: { en: 'Treatments & Guide Videos', gu: 'સારવાર અને ગાઇડ વીડિયો' },
+  bodymap: { en: 'Interactive Panchakarma Body Map', gu: 'પંચકર્મ બોડી મેપ (શરીર નકશો)' },
   booking: { en: 'Appointment Booking Form', gu: 'એપોઇન્ટમેન્ટ બુકિંગ ફોર્મ' },
   nadi: { en: 'Nadi Parikshan Section', gu: 'નાડી પરીક્ષણ વિભાગ' },
   wellness: { en: 'Dosha Quiz & BMI Tools', gu: 'પ્રકૃતિ ટેસ્ટ અને BMI ટૂલ' },
@@ -27,6 +28,7 @@ export const SECTION_LABELS: Readonly<Record<SectionKey, { en: string; gu: strin
 export const DEFAULT_SECTION_KEYS: readonly SectionKey[] = Object.freeze([
   'team',
   'treatments',
+  'bodymap',
   'booking',
   'nadi',
   'wellness',
@@ -226,6 +228,13 @@ export function sanitizeSiteContent(raw: unknown): SiteContent {
   }
   for (const key of DEFAULT_SECTION_KEYS) {
     if (!seen.has(key)) {
+      if (key === 'bodymap') {
+        const treatIdx = sections.findIndex((s) => s.id === 'treatments');
+        if (treatIdx >= 0) {
+          sections.splice(treatIdx + 1, 0, { id: key, visible: true });
+          continue;
+        }
+      }
       sections.push({ id: key, visible: true });
     }
   }

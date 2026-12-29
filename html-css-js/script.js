@@ -944,6 +944,8 @@
     addressCopied: false,
 
     activeTreatmentId: null,
+    bodyMapZoneId: 'digestion',
+    bodyMapViewSide: 'front',
 
     wellnessTab: 'dosha',
     doshaStep: 0,
@@ -1459,6 +1461,179 @@
               `).join('')}
             </div>
           ` : ''}
+        </div>
+      </section>
+    `;
+  }
+
+  function renderBodyMap() {
+    const { lang, bodyMapZoneId, bodyMapViewSide } = state;
+    const effConfig = getEffectiveConfig();
+    const motifThemeId = getMotifThemeId(effConfig);
+    const showFestElements = (effConfig.festivalTheme || 'default') !== 'default' && effConfig.festivalElements !== false;
+    const activeZone = BODY_MAP_ZONES.find((z) => z.id === bodyMapZoneId) || BODY_MAP_ZONES[0];
+    const side = bodyMapViewSide === 'back' ? 'back' : 'front';
+    const activePinPoint = activeZone.coords[side];
+    const visiblePins = BODY_MAP_ZONES.map((z) => (z.coords[side] ? { zone: z, pt: z.coords[side] } : null)).filter(Boolean);
+
+    const copy = {
+      eyebrow: { gu: 'શરીરનો પંચકર્મ નકશો', en: 'Interactive Panchakarma Guide', hi: 'इंटरैक्टिव पंचकर्म मानचित्र' },
+      heading: { gu: 'તકલીફ ક્યાં છે? શરીર પર ક્લિક કરીને સારવાર જાણો', en: 'Tap Where It Hurts to See Ayurvedic Care', hi: 'समस्या कहाँ है? शरीर पर क्लिक कर उपचार जानें' },
+      subheading: { gu: 'શરીરના ભાગ અથવા નીચેના બટન પસંદ કરો — તરત યોગ્ય પંચકર્મ ચિકિત્સા, દોષ અને ઘરેલું કાળજી જુઓ.', en: 'Select any body zone on the diagram or quick tabs to explore root-cause Panchakarma therapies and home guidance.', hi: 'शरीर के हिस्से या नीचे दिए बटन चुनें — तुरंत सही पंचकर्म चिकित्सा, दोष और घरेलू देखभाल देखें।' },
+      frontBtn: { gu: 'આગળનો ભાગ', en: 'Front View', hi: 'सामने का भाग' },
+      backBtn: { gu: 'પાછળનો ભાગ', en: 'Back View', hi: 'पीछे का भाग' },
+      quickSelectLabel: { gu: 'ઝડપથી ભાગ પસંદ કરો', en: 'Quick select zone', hi: 'त्वरित भाग चुनें' },
+      doshaPrefix: { gu: 'સંબંધિત દોષ', en: 'Associated Dosha', hi: 'संबंधित दोष' },
+      therapiesTitle: { gu: 'સૂચવેલી પંચકર્મ અને આયુર્વેદિક સારવાર', en: 'Recommended Panchakarma Therapies', hi: 'सुझाई गई पंचकर्म एवं आयुर्वेदिक चिकित्सा' },
+      symptomsTitle: { gu: 'આ તકલીફોમાં ખાસ ઉપયોગી', en: 'Helpful For Symptoms Like', hi: 'इन लक्षणों में विशेष उपयोगी' },
+      homeTipTitle: { gu: 'ઘરેલું કાળજી (વૈદ્યકીય સલાહ)', en: 'Daily Home Care Guidance', hi: 'दैनिक घरेलू देखभाल सलाह' },
+      bookCta: { gu: 'આ સારવાર માટે મુલાકાત બુક કરો', en: 'Book Consultation for This', hi: 'इस उपचार के लिए अपॉइंटमेंट बुक करें' },
+      backViewHint: { gu: 'કમર અને કરોડરજ્જુ માટે પાછળનો ભાગ જુઓ', en: 'Switch to Back View for Spine & Sciatica', hi: 'कमर व रीढ़ के लिए पीछे का भाग देखें' },
+    };
+
+    const interiorSvg = side === 'front'
+      ? `<g stroke="#155340" stroke-opacity="0.22" fill="none" stroke-width="1.3">
+          <line x1="160" y1="98" x2="160" y2="275" stroke-dasharray="3 4" />
+          <path d="M 118 117 Q 138 124 156 118" />
+          <path d="M 202 117 Q 182 124 164 118" />
+          <path d="M 122 162 Q 160 176 198 162" stroke-dasharray="2 3" />
+          <circle cx="160" cy="215" r="2.2" fill="#155340" fill-opacity="0.22" />
+          <path d="M 121 384 Q 132 390 143 384" />
+          <path d="M 177 384 Q 188 390 199 384" />
+        </g>`
+      : `<g stroke="#155340" stroke-opacity="0.26" fill="none" stroke-width="1.3">
+          <line x1="160" y1="92" x2="160" y2="262" stroke-dasharray="4 3" />
+          ${[120, 140, 160, 180, 200, 220, 240].map((vy) => `<line x1="154" y1="${vy}" x2="166" y2="${vy}" />`).join('')}
+          <path d="M 120 128 Q 138 148 134 176" />
+          <path d="M 200 128 Q 182 148 186 176" />
+          <path d="M 134 234 Q 160 246 186 234" stroke-dasharray="2 3" />
+          <path d="M 121 385 L 143 385" />
+          <path d="M 177 385 L 199 385" />
+        </g>`;
+
+    return `
+      <section id="bodymap" class="fest-section-pattern border-t border-[#eadfca] bg-[#fffcf6] px-4 py-9 md:px-8 md:py-11">
+        <div class="mx-auto max-w-[1220px]">
+          <div class="mx-auto max-w-2xl text-center">
+            <div class="flex items-center justify-center gap-2 text-sm font-semibold text-[#a95512]">
+              ${showFestElements ? renderFestivalMotif(motifThemeId, 'h-4 w-4 shrink-0') : ''}
+              <span>${t(copy.eyebrow, lang)}</span>
+            </div>
+            <h2 class="mt-1.5 text-[clamp(1.7rem,3vw,2.45rem)] font-bold leading-tight text-[#143f34]" style="text-wrap:balance;">
+              ${t(copy.heading, lang)}
+            </h2>
+            <p class="mt-2 text-[15px] leading-relaxed text-[#496157]">${t(copy.subheading, lang)}</p>
+          </div>
+
+          <div class="mt-7 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12 lg:gap-8">
+            <div class="fest-card flex flex-col justify-between rounded-2xl border border-[#e3d9c3] bg-[#f7f3e8] p-4 sm:p-6 lg:col-span-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div role="tablist" aria-label="Body perspective toggle" class="inline-flex items-center gap-1 rounded-xl border border-[#ded3ba] bg-white p-1">
+                  <button type="button" data-action="bm-set-view" data-side="front" class="min-h-[38px] whitespace-nowrap shrink-0 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${side === 'front' ? 'bg-[#155340] text-white' : 'text-[#3f594e] hover:text-[#143f34]'}">${t(copy.frontBtn, lang)}</button>
+                  <button type="button" data-action="bm-set-view" data-side="back" class="min-h-[38px] whitespace-nowrap shrink-0 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-colors ${side === 'back' ? 'bg-[#155340] text-white' : 'text-[#3f594e] hover:text-[#143f34]'}">${t(copy.backBtn, lang)}</button>
+                </div>
+                <button type="button" data-action="bm-toggle-view" class="inline-flex min-h-[38px] items-center gap-1.5 whitespace-nowrap shrink-0 text-xs font-semibold text-[#a95512] underline underline-offset-4 hover:text-[#155340]">
+                  ${ICONS.rotate}
+                  <span>${t(side === 'front' ? copy.backBtn : copy.frontBtn, lang)}</span>
+                </button>
+              </div>
+
+              <div class="relative mx-auto my-4 w-full max-w-[290px] select-none">
+                <div class="relative aspect-[320/520] w-full">
+                  <svg viewBox="0 0 320 520" class="h-full w-full overflow-visible" role="img" aria-label="Interactive human body silhouette">
+                    <defs>
+                      <radialGradient id="bodyMapAura" cx="50%" cy="46%" r="52%">
+                        <stop offset="0%" stop-color="#155340" stop-opacity="0.08" />
+                        <stop offset="100%" stop-color="#155340" stop-opacity="0" />
+                      </radialGradient>
+                      <linearGradient id="bodyFillGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#ffffff" />
+                        <stop offset="100%" stop-color="#f0e9d7" />
+                      </linearGradient>
+                    </defs>
+                    <ellipse cx="160" cy="250" rx="135" ry="230" fill="url(#bodyMapAura)" />
+                    <ellipse cx="160" cy="50" rx="25" ry="31" fill="url(#bodyFillGrad)" stroke="#8fa699" stroke-width="1.8" />
+                    <path d="M 146 79 L 145 96 C 145 101, 110 105, 95 117 C 82 128, 72 186, 61 242 C 58 258, 63 272, 72 272 C 80 272, 84 256, 87 240 L 104 156 C 107 175, 110 198, 108 220 C 106 239, 103 259, 108 286 L 114 374 L 116 468 C 116 483, 122 496, 134 496 C 144 496, 148 483, 148 468 L 150 374 L 155 292 C 157 285, 163 285, 165 292 L 170 374 L 172 468 C 172 483, 176 496, 186 496 C 198 496, 204 483, 204 468 L 206 374 L 212 286 C 217 259, 214 239, 212 220 C 210 198, 213 175, 216 156 L 233 240 C 236 256, 240 272, 248 272 C 257 272, 262 258, 259 242 C 248 186, 238 128, 225 117 C 210 105, 175 101, 175 96 L 174 79 Z" fill="url(#bodyFillGrad)" stroke="#8fa699" stroke-width="1.8" stroke-linejoin="round" />
+                    ${interiorSvg}
+                    ${activePinPoint ? `<g pointer-events="none"><circle cx="${(activePinPoint.x / 100) * 320}" cy="${(activePinPoint.y / 100) * 520}" r="22" fill="#a95512" fill-opacity="0.1" stroke="#a95512" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="3 3" /></g>` : ''}
+                  </svg>
+                  ${visiblePins.map(({ zone, pt }) => {
+                    const isAct = zone.id === activeZone.id;
+                    const lbl = escapeHtml(t(zone.shortLabel, lang));
+                    return `
+                      <button type="button" data-action="bm-select-zone" data-zone="${zone.id}" aria-label="${lbl}" aria-pressed="${isAct ? 'true' : 'false'}" style="left:${pt.x}%;top:${pt.y}%;transform:translate(-50%,-50%)" class="group absolute z-10 flex h-11 w-11 items-center justify-center rounded-full focus:outline-none">
+                        <span class="flex items-center justify-center rounded-full border-2 transition-transform duration-150 ${isAct ? 'h-6 w-6 scale-110 border-white bg-[#a95512] shadow-md' : 'h-4 w-4 border-white bg-[#155340] group-hover:scale-125 group-hover:bg-[#a95512]'}">
+                          <span class="rounded-full bg-white ${isAct ? 'h-2 w-2' : 'h-1.5 w-1.5'}"></span>
+                        </span>
+                        <span class="pointer-events-none absolute left-1/2 top-full mt-0.5 -translate-x-1/2 whitespace-nowrap rounded-md px-2 py-0.5 text-[11px] font-semibold shadow-sm transition-opacity duration-150 ${isAct ? 'bg-[#143f34] text-white opacity-100' : 'bg-white/95 text-[#143f34] opacity-0 group-hover:opacity-100'}">${lbl}</span>
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="border-t border-[#e0d6be] pt-3.5">
+                <p class="text-xs font-medium text-[#5a7165]">
+                  ${t(copy.quickSelectLabel, lang)}
+                  ${side === 'front' ? `<span aria-hidden="true"> · </span><span class="text-[#a95512]">${t(copy.backViewHint, lang)}</span>` : ''}
+                </p>
+                <div class="mt-2.5 flex flex-wrap gap-1.5">
+                  ${BODY_MAP_ZONES.map((z) => {
+                    const isAct = z.id === activeZone.id;
+                    return `<button type="button" data-action="bm-select-zone" data-zone="${z.id}" class="min-h-[38px] whitespace-nowrap shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${isAct ? 'border-[#155340] bg-[#155340] text-white' : 'border-[#ddd2b8] bg-white text-[#234b3f] hover:border-[#155340] hover:bg-[#edf5f0]'}">${escapeHtml(t(z.shortLabel, lang))}</button>`;
+                  }).join('')}
+                </div>
+              </div>
+            </div>
+
+            <div class="fest-card flex flex-col justify-between rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-7 lg:col-span-7">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#a95512]">
+                  <span>${escapeHtml(t(activeZone.shortLabel, lang))}</span>
+                  <span aria-hidden="true" class="text-[#b8aa8d]">·</span>
+                  <span class="text-[#155340]">${escapeHtml(t(copy.doshaPrefix, lang))}: ${escapeHtml(t(activeZone.dosha, lang))}</span>
+                  <span aria-hidden="true" class="text-[#b8aa8d]">·</span>
+                  <span class="text-[#5a7165]">${escapeHtml(t(activeZone.defaultView === 'back' ? copy.backBtn : copy.frontBtn, lang))}</span>
+                </div>
+                <h3 class="mt-2 text-2xl font-bold leading-snug text-[#143f34] sm:text-[1.75rem]">${escapeHtml(t(activeZone.title, lang))}</h3>
+                <p class="mt-1.5 text-[15px] leading-relaxed text-[#466055]">${escapeHtml(t(activeZone.subtitle, lang))}</p>
+
+                <div class="mt-6 border-t border-[#ece5d5] pt-5">
+                  <h4 class="text-sm font-bold text-[#143f34]">${escapeHtml(t(copy.therapiesTitle, lang))}</h4>
+                  <div class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    ${activeZone.therapies.map((th, i) => `
+                      <div class="rounded-xl border border-[#e7decb] bg-[#fbf8f0] p-4">
+                        <div class="flex items-baseline justify-between gap-2">
+                          <p class="text-sm font-bold text-[#143f34]"><span class="mr-1.5 font-display text-[#a95512] tabular-nums">0${i + 1}.</span>${escapeHtml(t(th.name, lang))}</p>
+                          <span class="whitespace-nowrap shrink-0 text-xs font-medium text-[#5a7165] tabular-nums">${escapeHtml(t(th.duration, lang))}</span>
+                        </div>
+                        <p class="mt-2 text-[13px] leading-relaxed text-[#455e53]">${escapeHtml(t(th.description, lang))}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="mt-6 border-t border-[#ece5d5] pt-5">
+                  <h4 class="text-sm font-bold text-[#143f34]">${escapeHtml(t(copy.symptomsTitle, lang))}</h4>
+                  <ul class="mt-2.5 space-y-2">
+                    ${activeZone.symptoms.map((sym) => `<li class="flex items-start gap-2.5 text-sm leading-relaxed text-[#355046]">${ICONS.checkMd}<span>${escapeHtml(t(sym, lang))}</span></li>`).join('')}
+                  </ul>
+                </div>
+
+                <div class="mt-5 rounded-xl border border-[#dce6dc] bg-[#f3f8f4] p-4">
+                  <p class="text-xs font-bold text-[#155340]">${escapeHtml(t(copy.homeTipTitle, lang))}</p>
+                  <p class="mt-1 text-sm leading-relaxed text-[#2d4a3f]">${escapeHtml(t(activeZone.homeTip, lang))}</p>
+                </div>
+              </div>
+
+              <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#ece5d5] pt-5">
+                <button type="button" data-action="bm-book-zone" class="fest-cta-btn inline-flex min-h-[46px] items-center justify-center gap-2 whitespace-nowrap shrink-0 rounded-xl bg-[#155340] px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#103e32]">
+                  <span>${escapeHtml(t(copy.bookCta, lang))}</span>
+                  ${ICONS.arrowRight}
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
     `;
@@ -3740,6 +3915,7 @@
     const sectionHtmlMap = {
       team: renderTeam,
       treatments: renderTreatments,
+      bodymap: renderBodyMap,
       booking: renderBooking,
       nadi: renderPulse,
       wellness: renderWellness,
@@ -6257,6 +6433,41 @@
         render();
         scrollToId('book');
         break;
+      case 'bm-set-view':
+        state.bodyMapViewSide = target.getAttribute('data-side') === 'back' ? 'back' : 'front';
+        render();
+        break;
+      case 'bm-toggle-view':
+        if (state.bodyMapViewSide === 'front') {
+          state.bodyMapViewSide = 'back';
+          state.bodyMapZoneId = 'spine';
+        } else {
+          state.bodyMapViewSide = 'front';
+          if (state.bodyMapZoneId === 'spine') state.bodyMapZoneId = 'digestion';
+        }
+        render();
+        break;
+      case 'bm-select-zone': {
+        const zId = target.getAttribute('data-zone');
+        const zone = BODY_MAP_ZONES.find((item) => item.id === zId);
+        if (zone) {
+          state.bodyMapZoneId = zone.id;
+          if (!zone.coords[state.bodyMapViewSide]) {
+            state.bodyMapViewSide = zone.defaultView;
+          }
+          render();
+        }
+        break;
+      }
+      case 'bm-book-zone': {
+        const zone = BODY_MAP_ZONES.find((item) => item.id === state.bodyMapZoneId) || BODY_MAP_ZONES[0];
+        state.form.topic = t(zone.bookingTopic, state.lang);
+        state.activeBookingId = null;
+        persistAll();
+        render();
+        scrollToId('book');
+        break;
+      }
       case 'set-wellness-tab':
         state.wellnessTab = target.getAttribute('data-tab');
         render();

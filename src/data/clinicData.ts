@@ -525,42 +525,236 @@ export const TREATMENTS: TreatmentGuide[] = [
   {
     id: 'other-problems',
     title: {
-      gu: 'અન્ય મુખ્ય સમસ્યાઓ',
-      en: 'Other Main Problems',
-      hi: 'अन्य मुख्य समस्याएं',
+      gu: 'ઉપલબ્ધ સારવાર (અન્ય સમસ્યાઓ)',
+      en: 'All Available Treatments',
+      hi: 'उपलब्ध उपचार (अन्य समस्याएं)',
     },
     shortDesc: {
-      gu: 'માઈગ્રેન તથા ગેસ-આફરો, અપચો, પેટનો દુખાવો અને પેટની અન્ય સમસ્યાઓ માટે આયુર્વેદિક માર્ગદર્શન.',
-      en: 'Ayurvedic care for Migraine and other stomach concerns like bloating, indigestion & abdominal discomfort.',
-      hi: 'माइग्रेन तथा गैस-अफारा, अपच, पेट दर्द और पेट की अन्य समस्याओं के लिए आयुर्वेदिक मार्गदर्शन।',
+      gu: 'નિસંતાનપણું, માઈગ્રેન, ઊંઘની સમસ્યા, થાયરોઈડ, લિવર, કિડની, અસ્થમા, એલર્જી, BP, મુત્રની સમસ્યા સહિત કુલ 18 ઉપલબ્ધ સારવાર જુઓ.',
+      en: 'View all 18 available Ayurvedic treatments including Infertility, Migraine, Sleep, Thyroid, Liver, Kidney, Asthma, Allergy, BP & Urinary care.',
+      hi: 'निःसंतानता, माइग्रेन, नींद, थायराइड, लिवर, किडनी, अस्थमा, एलर्जी, BP एवं मूत्र समस्या सहित कुल 18 उपलब्ध उपचार देखें।',
     },
-    category: 'women',
+    category: 'core',
     isCoreCard: false,
     doshaNote: {
-      gu: 'વાત, પિત્ત અને કફના મૂળ અસંતુલન, પાચન અગ્નિ અને દિનચર્યા સુધારણા આધારિત.',
-      en: 'Focuses on root Vata–Pitta–Kapha balance, digestive fire (Agni), and steady daily routines.',
-      hi: 'वात, पित्त और कफ के मूल संतुलन, पाचन अग्नि एवं दिनचर्या सुधार पर आधारित।',
+      gu: 'આયુર્વેદ અપનાવો, બીમારી હટાવો — પ્રકૃતિ અને મૂળ કારણ આધારિત વ્યક્તિગત આયુર્વેદિક સારવાર.',
+      en: 'Embrace Ayurveda, Restore Wellness — personalized root-cause Ayurvedic care tailored to your Prakriti.',
+      hi: 'आयुर्वेद अपनाएं, बीमारी हटाएं — प्रकृति और मूल कारण आधारित व्यक्तिगत आयुर्वेदिक उपचार।',
     },
     symptoms: [
-      { gu: 'માઈગ્રેન: એક તરફનો માથાનો દુખાવો, પ્રકાશથી તકલીફ અને અનિદ્રા', en: 'Migraine: recurring headache, light sensitivity & poor sleep', hi: 'माइग्रेन: बार-बार सिरदर्द, तेज़ रोशनी से परेशानी एवं अनिद्रा' },
-      { gu: 'પેટની અન્ય સમસ્યાઓ: આફરો, અપચો, ઊલટી, ભૂખ ઓછી લાગવી અને પેટનો દુખાવો', en: 'Other stomach problems: bloating, indigestion, nausea, low appetite & stomach ache', hi: 'पेट की अन्य समस्याएं: अफारा, अपच, मिचली, कम भूख एवं पेट दर्द' },
+      { gu: 'સાંધા-સ્નાયુની સમસ્યા, માઈગ્રેન અને માથાનો દુખાવો, ઊંઘની સમસ્યા', en: 'Joint & muscle problems, migraine & headache, sleep issues', hi: 'जोड़ों व मांसपेशियों की समस्या, माइग्रेन, सिरदर्द एवं नींद की समस्या' },
+      { gu: 'ડાયાબિટીસ, થાયરોઈડ, રક્તચાપ (BP) અને વજન ઘટાડવું / વધારવું', en: 'Diabetes, thyroid, blood pressure (BP) & weight management', hi: 'डायबिटीज़, थायराइड, रक्तचाप (BP) एवं वजन घटाना / बढ़ाना' },
+      { gu: 'સ્ત્રી રોગ અને નિસંતાનપણું', en: "Women's health disorders & infertility", hi: 'स्त्री रोग एवं निःसंतानता' },
+      { gu: 'હરસ, મસા, કબજિયાત તથા એસિડિટી, ગેસ અને અપચો', en: 'Piles, fissure, constipation, acidity, gas & indigestion', hi: 'बवासीर, मस्से, कब्ज तथा एसिडिटी, गैस और अपच' },
+      { gu: 'સ્કીન પ્રોબ્લેમ, હેર પ્રોબ્લેમ અને એલર્જી', en: 'Skin problems, hair problems & allergy', hi: 'स्किन प्रॉब्लम, हेयर प्रॉब्लम एवं एलर्जी' },
+      { gu: 'લિવરની સમસ્યા, કિડનીની સમસ્યા, શ્વાસની તકલીફ (અસ્થમા) અને મુત્રની સમસ્યા', en: 'Liver, kidney, breathing/asthma & urinary problems', hi: 'लिवर, किडनी, श्वास (अस्थमा) एवं मूत्र की समस्या' },
     ],
     careApproach: [
-      { gu: 'માઈગ્રેન અને પેટના રિપોર્ટ મુજબ પૂરક આયુર્વેદિક સારવાર', en: 'Report-guided complementary herbal care for migraine & digestion', hi: 'रिपोर्ट अनुसार माइग्रेन एवं पाचन हेतु सहायक आयुर्वेदिक योजना' },
-      { gu: 'પાચન અગ્નિ, તણાવ અને ઊંઘ સુધારતી દિનચર્યા તથા પ્રાણાયામ પદ્ધતિ', en: 'Digestive-fire restoration, calming routines & guided breathing', hi: 'पाचन अग्नि, तनाव एवं नींद सुधारने हेतु दिनचर्या व प्राणायाम' },
+      { gu: 'નાડી પરીક્ષણ અને પ્રકૃતિ મુજબ મૂળ કારણની તપાસ', en: 'Root-cause assessment via Nadi Parikshan and Prakriti analysis', hi: 'नाड़ी परीक्षण और प्रकृति अनुसार मूल कारण की जांच' },
+      { gu: 'તમારી સમસ્યા અને રિપોર્ટ મુજબ સુરક્ષિત આયુર્વેદિક દવાઓ', en: 'Personalized, report-guided Ayurvedic care plans', hi: 'समस्या और रिपोर्ट अनुसार सुरक्षित आयुर्वेदिक उपचार योजना' },
+      { gu: 'રોજિંદો આહાર (પથ્ય-અપથ્ય) અને દિનચર્યા માર્ગદર્શન', en: 'Practical Pathya–Apathya diet and daily routine guidance', hi: 'व्यावहारिक पथ्य-अपथ्य आहार एवं दिनचर्या मार्गदर्शन' },
     ],
     dietTips: {
       prefer: [
-        { gu: 'ધાણાનું પાણી, વરિયાળી, અજમો, પલાળેલી બદામ, મગ અને ગરમ તાજો ખોરાક', en: 'Coriander water, fennel, ajwain, soaked almonds, moong & warm fresh meals', hi: 'धनिया पानी, सौंफ, अजवाइन, भीगे बादाम, मूंग एवं गरम ताज़ा भोजन' },
+        { gu: 'ગરમ તાજો ઘરનો આહાર, મોસમી ફળ અને હૂંફાળું પાણી', en: 'Fresh warm home-cooked meals, seasonal fruits & warm water', hi: 'गरम ताज़ा घर का भोजन, मौसमी फल एवं गुनगुना पानी' },
       ],
       avoid: [
-        { gu: 'ભારે તળેલો, વાસી-ઠંડો ખોરાક, ભૂખ્યા રહેવું અને રાત્રે મોડે સુધી જાગવું', en: 'Heavy fried or stale cold food, skipping meals & late nights', hi: 'भारी तला, बासी-ठंडा भोजन, भोजन छोड़ना एवं देर रात जागना' },
+        { gu: 'અતિ તીખું-તળેલું, વાસી ખોરાક અને અનિયમિત ઊંઘ', en: 'Excess spicy/fried food, stale leftovers & irregular sleep', hi: 'अधिक तीखा-तला, बासी भोजन एवं अनियमित नींद' },
       ],
     },
     durationNote: {
-      gu: 'સ્થિતિ મુજબ 4 થી 8 અઠવાડિયાના નિયમિત ફોલો-અપમાં સારો સુધારો.',
-      en: 'Follow-up across 4 to 8 weeks helps stabilize symptoms steadily.',
-      hi: 'स्थिति अनुसार 4 से 8 सप्ताह के नियमित फॉलो-अप से बेहतर सुधार मिलता है।',
+      gu: 'સમસ્યાની સ્થિતિ મુજબ ડૉક્ટરની તપાસ પછી યોગ્ય સમયગાળો અને ફોલો-અપ નક્કી થાય છે.',
+      en: 'Follow-up schedule and care duration are tailored after physician consultation.',
+      hi: 'समस्या की स्थिति अनुसार चिकित्सक जांच के बाद उचित अवधि व फॉलो-अप तय होता है।',
+    },
+  },
+];
+
+export interface AvailableTreatmentItem {
+  id: string;
+  icon:
+    | 'bone'
+    | 'droplets'
+    | 'scale'
+    | 'flower2'
+    | 'baby'
+    | 'shieldCheck'
+    | 'sparkles'
+    | 'feather'
+    | 'brain'
+    | 'moon'
+    | 'activity'
+    | 'flaskConical'
+    | 'pill'
+    | 'wind'
+    | 'flame'
+    | 'alertCircle'
+    | 'heartPulse'
+    | 'waves';
+  label: LocalizedText;
+}
+
+export const AVAILABLE_TREATMENTS_LIST: AvailableTreatmentItem[] = [
+  {
+    id: 'joint-muscle',
+    icon: 'bone',
+    label: {
+      gu: 'સાંધા-સ્નાયુની સમસ્યા',
+      en: 'Joint & Muscle Problems',
+      hi: 'जोड़ों व मांसपेशियों की समस्या',
+    },
+  },
+  {
+    id: 'diabetes',
+    icon: 'droplets',
+    label: {
+      gu: 'ડાયાબિટીસ',
+      en: 'Diabetes',
+      hi: 'डायबिटीज़ (मधुमेह)',
+    },
+  },
+  {
+    id: 'weight-balance',
+    icon: 'scale',
+    label: {
+      gu: 'વજન ઘટાડવું / વધારવું',
+      en: 'Weight Loss / Weight Gain',
+      hi: 'वजन घटाना / बढ़ाना',
+    },
+  },
+  {
+    id: 'womens-health',
+    icon: 'flower2',
+    label: {
+      gu: 'સ્ત્રી રોગ',
+      en: "Women's Health",
+      hi: 'स्त्री रोग',
+    },
+  },
+  {
+    id: 'infertility',
+    icon: 'baby',
+    label: {
+      gu: 'નિસંતાનપણું',
+      en: 'Infertility',
+      hi: 'निःसंतानता',
+    },
+  },
+  {
+    id: 'piles-constipation',
+    icon: 'shieldCheck',
+    label: {
+      gu: 'હરસ, મસા, કબજિયાત',
+      en: 'Piles, Fissure & Constipation',
+      hi: 'बवासीर, मस्से, कब्ज',
+    },
+  },
+  {
+    id: 'skin-problem',
+    icon: 'sparkles',
+    label: {
+      gu: 'સ્કીન પ્રોબ્લેમ',
+      en: 'Skin Problems',
+      hi: 'स्किन प्रॉब्लम (त्वचा रोग)',
+    },
+  },
+  {
+    id: 'hair-problem',
+    icon: 'feather',
+    label: {
+      gu: 'હેર પ્રોબ્લેમ',
+      en: 'Hair Problems',
+      hi: 'हेयर प्रॉब्लम (बालों की समस्या)',
+    },
+  },
+  {
+    id: 'migraine-headache',
+    icon: 'brain',
+    label: {
+      gu: 'માઈગ્રેન અને માથાનો દુખાવો',
+      en: 'Migraine & Headache',
+      hi: 'माइग्रेन और सिरदर्द',
+    },
+  },
+  {
+    id: 'sleep-problem',
+    icon: 'moon',
+    label: {
+      gu: 'ઊંઘની સમસ્યા',
+      en: 'Sleep Problems',
+      hi: 'नींद की समस्या',
+    },
+  },
+  {
+    id: 'thyroid',
+    icon: 'activity',
+    label: {
+      gu: 'થાયરોઈડ',
+      en: 'Thyroid',
+      hi: 'थायराइड',
+    },
+  },
+  {
+    id: 'liver-problem',
+    icon: 'flaskConical',
+    label: {
+      gu: 'લિવરની સમસ્યા',
+      en: 'Liver Problems',
+      hi: 'लिवर की समस्या',
+    },
+  },
+  {
+    id: 'kidney-problem',
+    icon: 'pill',
+    label: {
+      gu: 'કિડનીની સમસ્યા',
+      en: 'Kidney Problems',
+      hi: 'किडनी की समस्या',
+    },
+  },
+  {
+    id: 'asthma-breathing',
+    icon: 'wind',
+    label: {
+      gu: 'શ્વાસની તકલીફ (અસ્થમા)',
+      en: 'Breathing Problems (Asthma)',
+      hi: 'श्वास की तकलीफ़ (अस्थमा)',
+    },
+  },
+  {
+    id: 'acidity-gas-indigestion',
+    icon: 'flame',
+    label: {
+      gu: 'એસિડિટી, ગેસ અને અપચો',
+      en: 'Acidity, Gas & Indigestion',
+      hi: 'एसिडिटी, गैस और अपच',
+    },
+  },
+  {
+    id: 'allergy',
+    icon: 'alertCircle',
+    label: {
+      gu: 'એલર્જી',
+      en: 'Allergy',
+      hi: 'एलर्जी',
+    },
+  },
+  {
+    id: 'blood-pressure',
+    icon: 'heartPulse',
+    label: {
+      gu: 'રક્તચાપ (BP)',
+      en: 'Blood Pressure (BP)',
+      hi: 'रक्तचाप (BP)',
+    },
+  },
+  {
+    id: 'urinary-problem',
+    icon: 'waves',
+    label: {
+      gu: 'મુત્રની સમસ્યા',
+      en: 'Urinary Problems',
+      hi: 'मूत्र की समस्या',
     },
   },
 ];

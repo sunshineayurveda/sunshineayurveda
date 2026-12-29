@@ -1,9 +1,60 @@
 import React, { useState } from 'react';
-import { ArrowRight, Check, Leaf, X } from 'lucide-react';
-import { CLINIC_ASSETS, TREATMENTS, UI_STRINGS, pickText } from '../data/clinicData';
+import {
+  Activity,
+  AlertCircle,
+  ArrowRight,
+  Baby,
+  Bone,
+  Brain,
+  Check,
+  Droplets,
+  Feather,
+  Flame,
+  FlaskConical,
+  Flower2,
+  HeartPulse,
+  Leaf,
+  Moon,
+  Pill,
+  Scale,
+  ShieldCheck,
+  Sparkles,
+  Waves,
+  Wind,
+  X,
+} from 'lucide-react';
+import {
+  AVAILABLE_TREATMENTS_LIST,
+  CLINIC_ASSETS,
+  TREATMENTS,
+  UI_STRINGS,
+  pickText,
+  type AvailableTreatmentItem,
+} from '../data/clinicData';
 import type { FestivalThemeId, Lang, TreatmentGuide } from '../types';
 import { useBackButtonModal } from '../utils/useBackButtonModal';
 import { FestivalMotif } from './FestivalMotif';
+
+const AVAILABLE_ICON_MAP: Record<AvailableTreatmentItem['icon'], React.ElementType> = {
+  bone: Bone,
+  droplets: Droplets,
+  scale: Scale,
+  flower2: Flower2,
+  baby: Baby,
+  shieldCheck: ShieldCheck,
+  sparkles: Sparkles,
+  feather: Feather,
+  brain: Brain,
+  moon: Moon,
+  activity: Activity,
+  flaskConical: FlaskConical,
+  pill: Pill,
+  wind: Wind,
+  flame: Flame,
+  alertCircle: AlertCircle,
+  heartPulse: HeartPulse,
+  waves: Waves,
+};
 
 interface TreatmentsSectionProps {
   lang: Lang;
@@ -131,83 +182,152 @@ export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
             </button>
 
             <p className="text-xs font-semibold text-[#8c440e]">
-              {lang === 'en'
-                ? 'Ayurvedic Care Guide'
-                : lang === 'hi'
-                  ? 'आयुर्वेदिक मार्गदर्शन'
-                  : 'આયુર્વેદિક માર્ગદર્શિકા'}
+              {selectedTreatment.id === 'other-problems'
+                ? lang === 'en'
+                  ? 'Sunshine Ayurveda Clinic'
+                  : lang === 'hi'
+                    ? 'सनशाइन आयुर्वेद क्लिनिक'
+                    : 'સનશાઈન આયુર્વેદા ક્લિનિક'
+                : lang === 'en'
+                  ? 'Ayurvedic Care Guide'
+                  : lang === 'hi'
+                    ? 'आयुर्वेदिक मार्गदर्शन'
+                    : 'આયુર્વેદિક માર્ગદર્શિકા'}
             </p>
             <h3
               id="treatment-modal-title"
               className="mt-1 pr-10 text-2xl font-bold text-[#143f34] sm:text-3xl"
             >
-              {pickText(selectedTreatment.title, lang)}
+              {selectedTreatment.id === 'other-problems'
+                ? lang === 'en'
+                  ? 'Available Treatments'
+                  : lang === 'hi'
+                    ? 'उपलब्ध उपचार'
+                    : 'ઉપલબ્ધ સારવાર'
+                : pickText(selectedTreatment.title, lang)}
             </h3>
-            <p className="mt-2 text-[15px] leading-relaxed text-[#3f594e]">
-              {pickText(selectedTreatment.shortDesc, lang)}
-            </p>
-            <p className="mt-3 rounded-xl border border-[#e7deca] bg-[#f8f3e5] p-3.5 text-sm text-[#435b50]">
-              <Leaf className="mr-1.5 inline h-4 w-4 text-[#155340]" aria-hidden="true" />
-              {pickText(selectedTreatment.doshaNote, lang)}
-            </p>
 
-            <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
-              <div>
-                <h4 className="text-sm font-bold text-[#143f34]">
-                  {lang === 'en' ? 'Common Symptoms' : lang === 'hi' ? 'सामान्य लक्षण' : 'સામાન્ય લક્ષણો'}
-                </h4>
-                <ul className="mt-2.5 space-y-2 text-sm text-[#3f594e]">
-                  {selectedTreatment.symptoms.map((sym, i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#a95512]" aria-hidden="true" />
-                      <span>{pickText(sym, lang)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            {selectedTreatment.id === 'other-problems' ? (
+              <>
+                <p className="mt-2 text-[14.5px] leading-relaxed text-[#3f594e]">
+                  {lang === 'en'
+                    ? 'Select any condition below to book a personalized Ayurvedic consultation.'
+                    : lang === 'hi'
+                      ? 'व्यक्तिगत आयुर्वेदिक परामर्श बुक करने के लिए नीचे किसी भी समस्या पर क्लिक करें।'
+                      : 'વ્યક્તિગત આયુર્વેદિક સલાહ માટે નીચે આપેલી કોઈપણ સમસ્યા પસંદ કરો.'}
+                </p>
 
-              <div>
-                <h4 className="text-sm font-bold text-[#143f34]">
-                  {lang === 'en' ? 'Our Consultation Approach' : lang === 'hi' ? 'उपचार एवं परामर्श पद्धति' : 'ક્લિનિકની સારવાર પદ્ધતિ'}
-                </h4>
-                <ul className="mt-2.5 space-y-2 text-sm text-[#3f594e]">
-                  {selectedTreatment.careApproach.map((step, i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#155340]" aria-hidden="true" />
-                      <span>{pickText(step, lang)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+                <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3">
+                  {AVAILABLE_TREATMENTS_LIST.map((cond) => {
+                    const Icon = AVAILABLE_ICON_MAP[cond.icon];
+                    const condLabel = pickText(cond.label, lang);
+                    return (
+                      <button
+                        key={cond.id}
+                        type="button"
+                        onClick={() => {
+                          onBookTopic(condLabel);
+                          setSelectedTreatment(null);
+                        }}
+                        className="group flex min-h-[54px] items-center gap-3 rounded-xl border border-[#e3dac6] bg-white px-3 py-2.5 text-left transition-all hover:border-[#155340] hover:bg-[#f2f7f3]"
+                      >
+                        <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#d6e4da] bg-[#eef5f0] text-[#155340] transition-colors group-hover:bg-[#155340] group-hover:text-white">
+                          <Icon className="h-5 w-5" aria-hidden="true" />
+                        </span>
+                        <span className="flex-1 text-[14.5px] font-semibold leading-snug text-[#143f34] group-hover:text-[#0f3a2e]">
+                          {condLabel}
+                        </span>
+                        <ArrowRight
+                          className="h-4 w-4 shrink-0 text-[#9aa8a0] transition-transform group-hover:translate-x-0.5 group-hover:text-[#155340]"
+                          aria-hidden="true"
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
 
-            <div className="mt-6 grid grid-cols-1 gap-4 border-t border-[#e8dec7] pt-5 sm:grid-cols-2">
-              <div className="rounded-xl bg-[#eef4eb] p-4">
-                <h4 className="text-sm font-bold text-[#103e32]">
-                  {lang === 'en' ? 'Helpful Foods (Pathya)' : lang === 'hi' ? 'क्या खाएं (पथ्य)' : 'શું લેવું (પથ્ય)'}
-                </h4>
-                <ul className="mt-2 space-y-1.5 text-sm text-[#2c4a3e]">
-                  {selectedTreatment.dietTips.prefer.map((item, i) => (
-                    <li key={i}>{pickText(item, lang)}</li>
-                  ))}
-                </ul>
-              </div>
+                <div className="mt-5 rounded-xl border border-[#dce6dc] bg-[#f1f6f1] px-4 py-3 text-center">
+                  <p className="flex items-center justify-center gap-2 text-[15px] font-bold text-[#143f34]">
+                    <Leaf className="h-4 w-4 shrink-0 text-[#155340]" aria-hidden="true" />
+                    <span>
+                      {lang === 'en'
+                        ? 'Embrace Ayurveda, Restore Wellness'
+                        : lang === 'hi'
+                          ? 'आयुर्वेद अपनाएं, बीमारी हटाएं'
+                          : 'આયુર્વેદ અપનાવો, બીમારી હટાવો'}
+                    </span>
+                  </p>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="mt-2 text-[15px] leading-relaxed text-[#3f594e]">
+                  {pickText(selectedTreatment.shortDesc, lang)}
+                </p>
+                <p className="mt-3 rounded-xl border border-[#e7deca] bg-[#f8f3e5] p-3.5 text-sm text-[#435b50]">
+                  <Leaf className="mr-1.5 inline h-4 w-4 text-[#155340]" aria-hidden="true" />
+                  {pickText(selectedTreatment.doshaNote, lang)}
+                </p>
 
-              <div className="rounded-xl bg-[#faf0e6] p-4">
-                <h4 className="text-sm font-bold text-[#8c440e]">
-                  {lang === 'en' ? 'Foods to Limit (Apathya)' : lang === 'hi' ? 'क्या टालें (अपथ्य)' : 'શું ટાળવું (અપથ્ય)'}
-                </h4>
-                <ul className="mt-2 space-y-1.5 text-sm text-[#633c20]">
-                  {selectedTreatment.dietTips.avoid.map((item, i) => (
-                    <li key={i}>{pickText(item, lang)}</li>
-                  ))}
-                </ul>
-              </div>
-            </div>
+                <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2">
+                  <div>
+                    <h4 className="text-sm font-bold text-[#143f34]">
+                      {lang === 'en' ? 'Common Symptoms' : lang === 'hi' ? 'सामान्य लक्षण' : 'સામાન્ય લક્ષણો'}
+                    </h4>
+                    <ul className="mt-2.5 space-y-2 text-sm text-[#3f594e]">
+                      {selectedTreatment.symptoms.map((sym, i) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#a95512]" aria-hidden="true" />
+                          <span>{pickText(sym, lang)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
 
-            <p className="mt-4 text-xs text-[#5d7367]">
-              {pickText(selectedTreatment.durationNote, lang)}
-            </p>
+                  <div>
+                    <h4 className="text-sm font-bold text-[#143f34]">
+                      {lang === 'en' ? 'Our Consultation Approach' : lang === 'hi' ? 'उपचार एवं परामर्श पद्धति' : 'ક્લિનિકની સારવાર પદ્ધતિ'}
+                    </h4>
+                    <ul className="mt-2.5 space-y-2 text-sm text-[#3f594e]">
+                      {selectedTreatment.careApproach.map((step, i) => (
+                        <li key={i} className="flex items-start gap-2">
+                          <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#155340]" aria-hidden="true" />
+                          <span>{pickText(step, lang)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="mt-6 grid grid-cols-1 gap-4 border-t border-[#e8dec7] pt-5 sm:grid-cols-2">
+                  <div className="rounded-xl bg-[#eef4eb] p-4">
+                    <h4 className="text-sm font-bold text-[#103e32]">
+                      {lang === 'en' ? 'Helpful Foods (Pathya)' : lang === 'hi' ? 'क्या खाएं (पथ्य)' : 'શું લેવું (પથ્ય)'}
+                    </h4>
+                    <ul className="mt-2 space-y-1.5 text-sm text-[#2c4a3e]">
+                      {selectedTreatment.dietTips.prefer.map((item, i) => (
+                        <li key={i}>{pickText(item, lang)}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="rounded-xl bg-[#faf0e6] p-4">
+                    <h4 className="text-sm font-bold text-[#8c440e]">
+                      {lang === 'en' ? 'Foods to Limit (Apathya)' : lang === 'hi' ? 'क्या टालें (अपथ्य)' : 'શું ટાળવું (અપથ્ય)'}
+                    </h4>
+                    <ul className="mt-2 space-y-1.5 text-sm text-[#633c20]">
+                      {selectedTreatment.dietTips.avoid.map((item, i) => (
+                        <li key={i}>{pickText(item, lang)}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <p className="mt-4 text-xs text-[#5d7367]">
+                  {pickText(selectedTreatment.durationNote, lang)}
+                </p>
+              </>
+            )}
 
             <div className="mt-6 flex flex-wrap items-center justify-end gap-3 border-t border-[#e8dec7] pt-5">
               <button

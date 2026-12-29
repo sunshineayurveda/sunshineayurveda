@@ -12,23 +12,37 @@ import {
   Calendar,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronRight,
   Eye,
   EyeOff,
   FileDown,
+  HelpCircle,
+  Image as ImageIcon,
+  LayoutGrid,
+  Leaf,
   Lock,
   LogOut,
   Mail,
+  Menu,
   MessageCircle,
+  Minimize2,
+  Palette,
+  PanelLeftClose,
+  PanelLeftOpen,
   Phone,
   Plus,
   RefreshCw,
   Search,
   ShieldAlert,
   ShieldCheck,
+  SlidersHorizontal,
   Star,
+  Stethoscope,
   Trash2,
   Upload,
   Users,
+  Video,
   X,
 } from 'lucide-react';
 import { CLINIC_ASSETS, FESTIVAL_THEMES, getFestivalTheme } from '../data/clinicData';
@@ -154,8 +168,31 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [verifyMsg, setVerifyMsg] = useState('');
   const [verifyBusy, setVerifyBusy] = useState(false);
 
-  const [tab, setTab] = useState<'bookings' | 'reviews' | 'content' | 'settings' | 'admins'>('bookings');
-  const [contentSubTab, setContentSubTab] = useState<'layout' | 'doctors' | 'gallery' | 'faqs' | 'treatments' | 'videos' | 'compressor'>('layout');
+  type AdminGroupId = 'operations' | 'content' | 'appearance' | 'tools' | 'security';
+  type AdminNavId =
+    | 'bookings'
+    | 'reviews'
+    | 'layout'
+    | 'doctors'
+    | 'treatments'
+    | 'videos'
+    | 'gallery'
+    | 'faqs'
+    | 'fees-banner'
+    | 'themes'
+    | 'compressor'
+    | 'admins';
+
+  const [activeNav, setActiveNav] = useState<AdminNavId>('bookings');
+  const [openGroups, setOpenGroups] = useState<Record<AdminGroupId, boolean>>({
+    operations: true,
+    content: true,
+    appearance: true,
+    tools: true,
+    security: true,
+  });
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [appointments, setAppointments] = useState<AppointmentRecord[]>([]);
   const [reviews, setReviews] = useState<PatientReview[]>([]);
   const [adminEmails, setAdminEmails] = useState<AdminEmailEntry[]>([]);
@@ -788,101 +825,317 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     );
   }
 
-  // --- AUTHORIZED ADMIN DASHBOARD ---
+  // --- AUTHORIZED ADMIN DASHBOARD (SIDE TOOLBAR WORKSPACE) ---
+  const navGroups: {
+    id: AdminGroupId;
+    title: string;
+    subtitle: string;
+    items: {
+      id: AdminNavId;
+      label: string;
+      badge?: number;
+      icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' | 'false' }>;
+    }[];
+  }[] = [
+    {
+      id: 'operations',
+      title: 'Clinic Operations',
+      subtitle: 'Appointments & feedback',
+      items: [
+        { id: 'bookings', label: 'Patient Bookings', badge: appointments.length, icon: Calendar },
+        { id: 'reviews', label: 'Patient Reviews', badge: reviews.length, icon: Star },
+      ],
+    },
+    {
+      id: 'content',
+      title: 'Website Content',
+      subtitle: 'Sections, doctors & media',
+      items: [
+        { id: 'layout', label: 'Clinic Info & Layout', icon: LayoutGrid },
+        { id: 'doctors', label: 'Doctors & Founders', badge: teamContent.doctors.length, icon: Stethoscope },
+        { id: 'treatments', label: 'Treatments', badge: treatments.length, icon: Leaf },
+        { id: 'videos', label: 'Guide Videos', badge: guideVideos.length, icon: Video },
+        { id: 'gallery', label: 'Photo Gallery', icon: ImageIcon },
+        { id: 'faqs', label: 'FAQs', badge: faqs.length, icon: HelpCircle },
+      ],
+    },
+    {
+      id: 'appearance',
+      title: 'Settings & Theme',
+      subtitle: 'Fees, banner & festivals',
+      items: [
+        { id: 'fees-banner', label: 'Fees & Banner', icon: SlidersHorizontal },
+        { id: 'themes', label: 'Festival & Custom Theme', icon: Palette },
+      ],
+    },
+    {
+      id: 'tools',
+      title: 'Media Tools',
+      subtitle: 'Optimize images & videos',
+      items: [{ id: 'compressor', label: 'Compress Media', icon: Minimize2 }],
+    },
+    ...(isOwner
+      ? [
+          {
+            id: 'security' as AdminGroupId,
+            title: 'Access & Security',
+            subtitle: 'Owner controls',
+            items: [{ id: 'admins' as AdminNavId, label: 'Admin Access', badge: adminEmails.length, icon: Users }],
+          },
+        ]
+      : []),
+  ];
+
+  const activeGroupObj =
+    navGroups.find((g) => g.items.some((it) => it.id === activeNav)) ?? navGroups[0];
+  const activeItemObj =
+    activeGroupObj?.items.find((it) => it.id === activeNav) ?? activeGroupObj?.items[0];
+
+  const selectNavItem = (groupId: AdminGroupId, navId: AdminNavId) => {
+    setActiveNav(navId);
+    setOpenGroups((prev) => ({ ...prev, [groupId]: true }));
+    setMobileSidebarOpen(false);
+  };
+
+  const toggleGroup = (groupId: AdminGroupId) => {
+    setOpenGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
+  };
+
+  const renderSidebarLinks = (isCollapsedDesktop: boolean) => (
+    <nav aria-label="Admin sections" className="flex-1 space-y-3 overflow-y-auto px-2.5 py-3">
+      {navGroups.map((group) => {
+        const isGroupOpen = openGroups[group.id] !== false;
+        const hasActiveChild = group.items.some((it) => it.id === activeNav);
+
+        return (
+          <div key={group.id} className="space-y-1">
+            {!isCollapsedDesktop ? (
+              <button
+                type="button"
+                onClick={() => toggleGroup(group.id)}
+                aria-expanded={isGroupOpen}
+                className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left transition-colors ${
+                  hasActiveChild
+                    ? 'text-[#103e32]'
+                    : 'text-[#556d61] hover:bg-[#efe9da]/70 hover:text-[#143f34]'
+                }`}
+              >
+                <span className="min-w-0">
+                  <span className="block truncate text-[12px] font-bold tracking-tight">
+                    {group.title}
+                  </span>
+                </span>
+                {isGroupOpen ? (
+                  <ChevronDown className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
+                ) : (
+                  <ChevronRight className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden="true" />
+                )}
+              </button>
+            ) : (
+              <div className="mx-2 my-1 h-px bg-[#e3d9c3]" aria-hidden="true" />
+            )}
+
+            {(isGroupOpen || isCollapsedDesktop) && (
+              <div className={isCollapsedDesktop ? 'space-y-1' : 'space-y-0.5 pl-1.5'}>
+                {group.items.map((item) => {
+                  const IconComp = item.icon;
+                  const isActive = activeNav === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => selectNavItem(group.id, item.id)}
+                      title={isCollapsedDesktop ? item.label : undefined}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`group flex min-h-[38px] w-full items-center ${
+                        isCollapsedDesktop ? 'justify-center px-2' : 'justify-between gap-2 px-2.5'
+                      } rounded-xl py-2 text-left text-[13px] transition-colors ${
+                        isActive
+                          ? 'bg-[#155340] font-semibold text-white shadow-xs'
+                          : 'font-medium text-[#355348] hover:bg-[#efe9da] hover:text-[#103e32]'
+                      }`}
+                    >
+                      <span className="flex min-w-0 items-center gap-2.5">
+                        <IconComp
+                          className={`h-4 w-4 shrink-0 ${
+                            isActive ? 'text-[#ffedc8]' : 'text-[#5a7165] group-hover:text-[#155340]'
+                          }`}
+                          aria-hidden="true"
+                        />
+                        {!isCollapsedDesktop && (
+                          <span className="truncate">{item.label}</span>
+                        )}
+                      </span>
+                      {!isCollapsedDesktop && typeof item.badge === 'number' && (
+                        <span
+                          className={`shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
+                            isActive
+                              ? 'bg-white/20 text-white'
+                              : 'bg-[#ebe3cf] text-[#455e53]'
+                          }`}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </nav>
+  );
+
   return (
-    <div className="min-h-screen bg-[#f6f3ea] text-[#143f34]">
-      {/* Top Admin Header */}
-      <header className="border-b border-[#e2d6bc] bg-[#103e32] px-4 py-3.5 text-white md:px-8">
-        <div className="mx-auto flex max-w-[1220px] flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1">
+    <div className="min-h-screen bg-[#f6f3ea] text-[#143f34] flex flex-col">
+      {/* Top Contextual Admin Header */}
+      <header className="sticky top-0 z-30 border-b border-[#0d3128] bg-[#103e32] px-3.5 py-2.5 text-white md:px-6">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(true)}
+              aria-label="Open admin menu"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white hover:bg-white/20 lg:hidden"
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1">
               <img src={CLINIC_ASSETS.logoLight} alt="Sunshine Ayurveda" className="h-full w-full object-contain" />
             </div>
-            <div>
-              <h1 className="font-display text-lg font-bold leading-tight sm:text-xl">
-                Sunshine Ayurveda · Admin Panel
-              </h1>
-              <p className="text-xs text-[#e5cfa0]">{user.email}</p>
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5 text-xs text-[#e5cfa0]">
+                <span className="hidden truncate sm:inline">{activeGroupObj?.title}</span>
+                <span className="hidden sm:inline" aria-hidden="true">›</span>
+                <span className="truncate font-semibold text-white">{activeItemObj?.label}</span>
+              </div>
+              <p className="truncate text-[11px] text-[#cfe0d5]">
+                Sunshine Ayurveda · {user.email}
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               type="button"
               onClick={onExitAdmin}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
+              className="inline-flex min-h-[38px] whitespace-nowrap shrink-0 items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              Website
+              <span className="hidden sm:inline">Website</span>
             </button>
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#a95512] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#8c440e]"
+              className="inline-flex min-h-[38px] whitespace-nowrap shrink-0 items-center gap-1.5 rounded-lg bg-[#a95512] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#8c440e]"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              Sign Out
+              <span className="hidden sm:inline">Sign Out</span>
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1220px] px-4 py-6 md:px-8">
-        {/* KPI Overview */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-          <div className="rounded-xl border border-[#e3d9c3] bg-white p-4">
-            <p className="text-xs font-medium text-[#5a7165]">Total Bookings</p>
-            <p className="mt-1 font-display text-2xl font-bold text-[#143f34] tabular-nums">{kpiStats.total}</p>
-          </div>
-          <div className="rounded-xl border border-[#b8dac3] bg-[#edf8f0] p-4">
-            <p className="text-xs font-medium text-[#155340]">Today&apos;s Appointments</p>
-            <p className="mt-1 font-display text-2xl font-bold text-[#155340] tabular-nums">{kpiStats.today}</p>
-          </div>
-          <div className="rounded-xl border border-[#e3d9c3] bg-white p-4">
-            <p className="text-xs font-medium text-[#a95512]">Active / Confirmed</p>
-            <p className="mt-1 font-display text-2xl font-bold text-[#a95512] tabular-nums">{kpiStats.confirmed}</p>
-          </div>
-          <div className="rounded-xl border border-[#e3d9c3] bg-white p-4">
-            <p className="text-xs font-medium text-[#5a7165]">Completed Visits</p>
-            <p className="mt-1 font-display text-2xl font-bold text-[#143f34] tabular-nums">{kpiStats.completed}</p>
-          </div>
+      {/* Mobile Slide-Out Sidebar Drawer */}
+      {mobileSidebarOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Admin navigation drawer">
+          <div
+            className="fixed inset-0 bg-black/45 backdrop-blur-[1px]"
+            onClick={() => setMobileSidebarOpen(false)}
+          />
+          <aside className="relative z-10 flex h-full w-[280px] max-w-[85vw] flex-col border-r border-[#dcd0b6] bg-[#faf7ef] shadow-xl">
+            <div className="flex items-center justify-between border-b border-[#e5dac2] px-4 py-3">
+              <div className="flex items-center gap-2">
+                <img src={CLINIC_ASSETS.logoLight} alt="" className="h-7 w-7 object-contain" />
+                <span className="font-display text-sm font-bold text-[#143f34]">Admin Menu</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileSidebarOpen(false)}
+                aria-label="Close admin menu"
+                className="flex h-9 w-9 items-center justify-center rounded-lg text-[#4f675b] hover:bg-[#ebe3cf]"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+            {renderSidebarLinks(false)}
+            <div className="border-t border-[#e5dac2] px-4 py-3 text-[11px] text-[#5a7165]">
+              Signed in: <strong className="text-[#143f34]">{user.email}</strong>
+            </div>
+          </aside>
         </div>
+      )}
 
-        {/* Navigation Tabs */}
-        <div className="mt-5 flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-[#e2d6bc] bg-[#efe9da] p-1">
-          {(
-            [
-              { id: 'bookings', label: `Patient Bookings (${appointments.length})` },
-              { id: 'reviews', label: `Reviews (${reviews.length})` },
-              { id: 'content', label: 'Website Content' },
-              { id: 'settings', label: 'Clinic Settings' },
-              ...(isOwner ? [{ id: 'admins', label: 'Admin Access' }] : []),
-            ] as const
-          ).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => setTab(item.id as typeof tab)}
-              className={`min-h-[40px] rounded-lg px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${
-                tab === item.id
-                  ? 'bg-white text-[#103e32] shadow-xs'
-                  : 'text-[#4c6256] hover:text-[#103e32]'
-              }`}
+      {/* Main Split Workspace: Side Toolbar + Content Canvas */}
+      <div className="flex flex-1 items-stretch">
+        {/* Desktop Persistent Side Toolbar */}
+        <aside
+          className={`hidden shrink-0 flex-col border-r border-[#e2d6bc] bg-[#faf7ef] transition-[width] duration-200 lg:flex ${
+            sidebarCollapsed ? 'w-[72px]' : 'w-[272px]'
+          }`}
+        >
+          <div className="sticky top-[59px] flex max-h-[calc(100vh-59px)] flex-1 flex-col">
+            <div
+              className={`flex items-center ${
+                sidebarCollapsed ? 'justify-center px-2' : 'justify-between px-4'
+              } border-b border-[#eae0ca] py-2.5`}
             >
-              {item.label}
-            </button>
-          ))}
-        </div>
+              {!sidebarCollapsed && (
+                <span className="text-[11px] font-bold tracking-wide text-[#5a7165]">
+                  Navigation
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={() => setSidebarCollapsed((c) => !c)}
+                aria-label={sidebarCollapsed ? 'Expand side toolbar' : 'Collapse side toolbar'}
+                title={sidebarCollapsed ? 'Expand side toolbar' : 'Collapse side toolbar'}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#4f675b] hover:bg-[#ebe3cf] hover:text-[#143f34]"
+              >
+                {sidebarCollapsed ? (
+                  <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
 
-        {dataError && (
-          <div role="alert" className="mt-4 rounded-xl border border-[#e5c2b9] bg-[#fbece7] px-4 py-3 text-sm font-medium text-[#8f2d14]">
-            {dataError}
+            {renderSidebarLinks(sidebarCollapsed)}
           </div>
-        )}
+        </aside>
 
-        {/* BOOKINGS TAB */}
-        {tab === 'bookings' && (
-          <div className="mt-5 space-y-4">
+        {/* Right Main Content Area */}
+        <main className="min-w-0 flex-1 px-4 py-6 md:px-8">
+          <div className="mx-auto max-w-[1040px]">
+            {dataError && (
+              <div role="alert" className="mb-4 rounded-xl border border-[#e5c2b9] bg-[#fbece7] px-4 py-3 text-sm font-medium text-[#8f2d14]">
+                {dataError}
+              </div>
+            )}
+
+            {/* BOOKINGS SECTION */}
+            {activeNav === 'bookings' && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+                  <div className="rounded-xl border border-[#e3d9c3] bg-white p-4">
+                    <p className="text-xs font-medium text-[#5a7165]">Total Bookings</p>
+                    <p className="mt-1 font-display text-2xl font-bold text-[#143f34] tabular-nums">{kpiStats.total}</p>
+                  </div>
+                  <div className="rounded-xl border border-[#b8dac3] bg-[#edf8f0] p-4">
+                    <p className="text-xs font-medium text-[#155340]">Today&apos;s Appointments</p>
+                    <p className="mt-1 font-display text-2xl font-bold text-[#155340] tabular-nums">{kpiStats.today}</p>
+                  </div>
+                  <div className="rounded-xl border border-[#e3d9c3] bg-white p-4">
+                    <p className="text-xs font-medium text-[#a95512]">Active / Confirmed</p>
+                    <p className="mt-1 font-display text-2xl font-bold text-[#a95512] tabular-nums">{kpiStats.confirmed}</p>
+                  </div>
+                  <div className="rounded-xl border border-[#e3d9c3] bg-white p-4">
+                    <p className="text-xs font-medium text-[#5a7165]">Completed Visits</p>
+                    <p className="mt-1 font-display text-2xl font-bold text-[#143f34] tabular-nums">{kpiStats.completed}</p>
+                  </div>
+                </div>
             <div className="flex flex-col gap-3 rounded-2xl border border-[#e3d9c3] bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
               <div className="relative w-full lg:max-w-sm">
                 <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64786c]" />
@@ -1079,9 +1332,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           </div>
         )}
 
-        {/* REVIEWS TAB */}
-        {tab === 'reviews' && (
-          <div className="mt-5 space-y-5">
+        {/* REVIEWS SECTION */}
+        {activeNav === 'reviews' && (
+          <div className="space-y-5">
             <form
               onSubmit={handleAddReview}
               className="max-w-2xl space-y-4 rounded-2xl border border-[#d7cbb1] bg-white p-5 sm:p-6"
@@ -1238,81 +1491,92 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           </div>
         )}
 
-        {/* CLINIC SETTINGS TAB */}
-        {tab === 'settings' && (
+        {/* SETTINGS & THEME SECTIONS */}
+        {(activeNav === 'fees-banner' || activeNav === 'themes') && (
           <form
             onSubmit={handleSaveSettings}
-            className="mt-5 max-w-2xl space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6"
+            className="max-w-3xl space-y-5 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6"
           >
-            <h2 className="font-display text-xl font-bold text-[#143f34]">
-              Live Clinic Configuration
-            </h2>
-            <label className="block text-sm font-medium text-[#143f34]">
-              Consultation Fee (₹)
-              <input
-                type="number"
-                min={0}
-                max={50000}
-                value={fee}
-                onChange={(e) => setFee(e.target.value)}
-                className="mt-1.5 min-h-[42px] w-40 rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm tabular-nums"
-              />
-            </label>
-
-            <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#143f34]">
-              <input
-                type="checkbox"
-                checked={bannerOn}
-                onChange={(e) => setBannerOn(e.target.checked)}
-                className="h-4 w-4 accent-[#155340]"
-              />
-              Show clinic announcement banner on public website
-            </label>
-
-            <label className="block text-sm font-medium text-[#143f34]">
-              Announcement (Gujarati)
-              <input
-                type="text"
-                maxLength={300}
-                value={bannerGu}
-                onChange={(e) => setBannerGu(e.target.value)}
-                className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
-              />
-            </label>
-
-            <label className="block text-sm font-medium text-[#143f34]">
-              Announcement (English)
-              <input
-                type="text"
-                maxLength={300}
-                value={bannerEn}
-                onChange={(e) => setBannerEn(e.target.value)}
-                className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
-              />
-            </label>
-
-            <label className="block text-sm font-medium text-[#143f34]">
-              Announcement (Hindi)
-              <input
-                type="text"
-                maxLength={300}
-                value={bannerHi}
-                onChange={(e) => setBannerHi(e.target.value)}
-                className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
-              />
-            </label>
-
-            <div className="border-t border-[#ece5d5] pt-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            {activeNav === 'fees-banner' && (
+              <div className="space-y-4">
                 <div>
-                  <h3 className="text-sm font-bold text-[#143f34]">
-                    Festival Website Theme (તહેવાર મુજબ વેબસાઇટ થીમ)
-                  </h3>
+                  <h2 className="font-display text-xl font-bold text-[#143f34]">
+                    Consultation Fee &amp; Top Banner
+                  </h2>
                   <p className="mt-0.5 text-xs text-[#5a7165]">
-                    Choose a festival to apply matching colors, greeting banner, and decorative motif across the public website.
+                    Set live OPD consultation fees and manage the multi-language announcement strip at the top of the clinic page.
                   </p>
                 </div>
+
+                <label className="block text-sm font-medium text-[#143f34]">
+                  Consultation Fee (₹)
+                  <input
+                    type="number"
+                    min={0}
+                    max={50000}
+                    value={fee}
+                    onChange={(e) => setFee(e.target.value)}
+                    className="mt-1.5 min-h-[42px] w-40 rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm tabular-nums"
+                  />
+                </label>
+
+                <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#143f34]">
+                  <input
+                    type="checkbox"
+                    checked={bannerOn}
+                    onChange={(e) => setBannerOn(e.target.checked)}
+                    className="h-4 w-4 accent-[#155340]"
+                  />
+                  Show clinic announcement banner on public website
+                </label>
+
+                <label className="block text-sm font-medium text-[#143f34]">
+                  Announcement (Gujarati)
+                  <input
+                    type="text"
+                    maxLength={300}
+                    value={bannerGu}
+                    onChange={(e) => setBannerGu(e.target.value)}
+                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
+                  />
+                </label>
+
+                <label className="block text-sm font-medium text-[#143f34]">
+                  Announcement (English)
+                  <input
+                    type="text"
+                    maxLength={300}
+                    value={bannerEn}
+                    onChange={(e) => setBannerEn(e.target.value)}
+                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
+                  />
+                </label>
+
+                <label className="block text-sm font-medium text-[#143f34]">
+                  Announcement (Hindi)
+                  <input
+                    type="text"
+                    maxLength={300}
+                    value={bannerHi}
+                    onChange={(e) => setBannerHi(e.target.value)}
+                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
+                  />
+                </label>
               </div>
+            )}
+
+            {activeNav === 'themes' && (
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h2 className="font-display text-xl font-bold text-[#143f34]">
+                      Festival &amp; Custom Reference Theme
+                    </h2>
+                    <p className="mt-0.5 text-xs text-[#5a7165]">
+                      Choose a festival preset or upload a reference image/palette to style the public website automatically.
+                    </p>
+                  </div>
+                </div>
 
               <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 {FESTIVAL_THEMES.map((themeOption) => {
@@ -1546,7 +1810,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   <span>{getFestivalTheme(festivalTheme, customTheme).greeting.gu}</span>
                 </div>
               )}
-            </div>
+              </div>
+            )}
 
             <div className="flex flex-wrap items-center gap-4 border-t border-[#ece5d5] pt-4">
               <button
@@ -1562,87 +1827,56 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           </form>
         )}
 
-        {/* WEBSITE CONTENT TAB (PHASE 1, PHASE 2 & PHASE 3) */}
-        {tab === 'content' && (
-          <div className="mt-5 space-y-4">
-            <div className="flex max-w-full items-center gap-1.5 overflow-x-auto rounded-xl border border-[#dcd2bc] bg-white p-1.5">
-              {(
-                [
-                  { id: 'layout', label: 'Clinic & Layout' },
-                  { id: 'doctors', label: `Doctors & Founders (${teamContent.doctors.length})` },
-                  { id: 'gallery', label: 'Photo Gallery' },
-                  { id: 'faqs', label: `FAQs (${faqs.length})` },
-                  { id: 'treatments', label: `Treatments (${treatments.length})` },
-                  { id: 'videos', label: `Guide Videos (${guideVideos.length})` },
-                  { id: 'compressor', label: 'Compress Media' },
-                ] as const
-              ).map((sub) => (
-                <button
-                  key={sub.id}
-                  type="button"
-                  onClick={() => setContentSubTab(sub.id)}
-                  className={`min-h-[38px] rounded-lg px-3.5 text-xs font-semibold whitespace-nowrap shrink-0 transition-colors sm:text-sm ${
-                    contentSubTab === sub.id
-                      ? 'bg-[#155340] text-white'
-                      : 'text-[#4c6256] hover:bg-[#f2ebda] hover:text-[#103e32]'
-                  }`}
-                >
-                  {sub.label}
-                </button>
-              ))}
-            </div>
-
-            {contentSubTab === 'layout' && (
-              <SiteContentAdminTab
-                siteContent={siteContent}
-                hasCustomOverride={hasCustomSiteOverride}
-                onSiteContentSaved={onSiteContentSaved}
-              />
-            )}
-            {contentSubTab === 'doctors' && (
-              <DoctorsAdminEditor
-                teamContent={teamContent}
-                hasCustomOverride={hasCustomTeamOverride}
-                onTeamSaved={onTeamSaved}
-              />
-            )}
-            {contentSubTab === 'gallery' && (
-              <GalleryAdminEditor
-                customItems={customGalleryItems}
-                settings={gallerySettings}
-                hasCustomOverride={hasCustomGalleryOverride}
-                onGalleryUpdated={onGalleryUpdated}
-              />
-            )}
-            {contentSubTab === 'faqs' && (
-              <FaqsAdminEditor
-                faqs={faqs}
-                hasCustomOverride={hasCustomFaqsOverride}
-                onFaqsSaved={onFaqsSaved}
-              />
-            )}
-            {contentSubTab === 'treatments' && (
-              <TreatmentsAdminEditor
-                treatments={treatments}
-                hasCustomOverride={hasCustomTreatmentsOverride}
-                onTreatmentsSaved={onTreatmentsSaved}
-              />
-            )}
-            {contentSubTab === 'videos' && (
-              <GuideVideosAdminEditor
-                guideVideos={guideVideos}
-                treatments={treatments}
-                hasCustomOverride={hasCustomGuideVideosOverride}
-                onGuideVideosSaved={onGuideVideosSaved}
-              />
-            )}
-            {contentSubTab === 'compressor' && <MediaCompressorTab />}
-          </div>
+        {/* WEBSITE CONTENT & MEDIA TOOLS SECTIONS */}
+        {activeNav === 'layout' && (
+          <SiteContentAdminTab
+            siteContent={siteContent}
+            hasCustomOverride={hasCustomSiteOverride}
+            onSiteContentSaved={onSiteContentSaved}
+          />
         )}
+        {activeNav === 'doctors' && (
+          <DoctorsAdminEditor
+            teamContent={teamContent}
+            hasCustomOverride={hasCustomTeamOverride}
+            onTeamSaved={onTeamSaved}
+          />
+        )}
+        {activeNav === 'gallery' && (
+          <GalleryAdminEditor
+            customItems={customGalleryItems}
+            settings={gallerySettings}
+            hasCustomOverride={hasCustomGalleryOverride}
+            onGalleryUpdated={onGalleryUpdated}
+          />
+        )}
+        {activeNav === 'faqs' && (
+          <FaqsAdminEditor
+            faqs={faqs}
+            hasCustomOverride={hasCustomFaqsOverride}
+            onFaqsSaved={onFaqsSaved}
+          />
+        )}
+        {activeNav === 'treatments' && (
+          <TreatmentsAdminEditor
+            treatments={treatments}
+            hasCustomOverride={hasCustomTreatmentsOverride}
+            onTreatmentsSaved={onTreatmentsSaved}
+          />
+        )}
+        {activeNav === 'videos' && (
+          <GuideVideosAdminEditor
+            guideVideos={guideVideos}
+            treatments={treatments}
+            hasCustomOverride={hasCustomGuideVideosOverride}
+            onGuideVideosSaved={onGuideVideosSaved}
+          />
+        )}
+        {activeNav === 'compressor' && <MediaCompressorTab />}
 
-        {/* ADMIN ACCESS TAB (OWNER ONLY) */}
-        {tab === 'admins' && isOwner && (
-          <div className="mt-5 max-w-2xl space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6">
+        {/* ADMIN ACCESS SECTION (OWNER ONLY) */}
+        {activeNav === 'admins' && isOwner && (
+          <div className="max-w-2xl space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6">
             <div className="flex items-center gap-2">
               <Users className="h-5 w-5 text-[#155340]" aria-hidden="true" />
               <h2 className="font-display text-xl font-bold text-[#143f34]">
@@ -1701,7 +1935,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             )}
           </div>
         )}
-      </main>
+          </div>
+        </main>
+      </div>
     </div>
   );
 };

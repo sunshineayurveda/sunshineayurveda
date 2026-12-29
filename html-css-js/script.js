@@ -104,6 +104,21 @@
     download: '<svg class="h-4 w-4 shrink-0 text-[#155340]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>',
     share: '<svg class="mx-1 inline h-4 w-4 text-[#155340]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></svg>',
     wifiOff: '<svg class="h-3.5 w-3.5 shrink-0 text-[#ffedc8]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h.01"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/><path d="M5 12.859a10 10 0 0 1 5.17-2.69"/><path d="M19 12.859a10 10 0 0 0-2.007-1.523"/><path d="M2 8.82a15 15 0 0 1 4.177-2.643"/><path d="M22 8.82a15 15 0 0 0-11.288-3.764"/><path d="m2 2 20 20"/></svg>',
+    navStar: '<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    navLayout: '<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>',
+    navStethoscope: '<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>',
+    navLeaf: '<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>',
+    navVideo: '<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>',
+    navImage: '<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>',
+    navHelp: '<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>',
+    navSliders: '<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>',
+    navPalette: '<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>',
+    navMinimize: '<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/></svg>',
+    navUsers: '<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    panelClose: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>',
+    panelOpen: '<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg>',
+    chevDownSm: '<svg class="h-3.5 w-3.5 shrink-0 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+    chevRightSm: '<svg class="h-3.5 w-3.5 shrink-0 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',
   };
 
   function renderFestivalMotif(themeId, className = 'h-4 w-4') {
@@ -1015,7 +1030,10 @@
       emailSigningIn: false,
       verifyMsg: '',
       verifyBusy: false,
-      tab: 'bookings',
+      activeNav: 'bookings',
+      openGroups: { operations: true, content: true, appearance: true, tools: true, security: true },
+      mobileSidebarOpen: false,
+      sidebarCollapsed: false,
       appointments: [],
       reviews: [],
       adminEmails: [],
@@ -1028,6 +1046,12 @@
       busyAptId: null,
       pdfDownloadingId: null,
       settingsSavedMsg: '',
+      draftFee: null,
+      draftBannerOn: null,
+      draftBannerGu: null,
+      draftBannerEn: null,
+      draftBannerHi: null,
+      draftFestivalElements: null,
       draftFestivalTheme: null,
       draftCustomTheme: null,
       customPaletteInput: '',
@@ -1047,7 +1071,6 @@
       contentError: '',
       contentHasBackup: false,
       contentConfirmResetAll: false,
-      contentSubTab: 'layout',
       // Phase 2: Doctors & Founders
       doctorsDraft: cloneDefaultTeamContent(),
       doctorsEditLang: 'gu',
@@ -2645,321 +2668,459 @@
         .includes(q);
     });
 
-    const tabs = [
-      { id: 'bookings', label: `Patient Bookings (${apts.length})` },
-      { id: 'reviews', label: `Reviews (${ad.reviews.length})` },
-      { id: 'content', label: 'Website Content' },
-      { id: 'settings', label: 'Clinic Settings' },
-      ...(ad.isOwner ? [{ id: 'admins', label: 'Admin Access' }] : []),
+    const docsList = sanitizeTeamContent(state.teamContent, false).doctors;
+    const treatsList = state.treatments || TREATMENTS;
+    const videosList = state.guideVideos || GUIDE_VIDEOS;
+    const faqsList = state.faqs || FAQS;
+
+    const navGroups = [
+      {
+        id: 'operations',
+        title: 'Clinic Operations',
+        items: [
+          { id: 'bookings', label: 'Patient Bookings', badge: apts.length, icon: ICONS.calMd },
+          { id: 'reviews', label: 'Patient Reviews', badge: ad.reviews.length, icon: ICONS.navStar },
+        ],
+      },
+      {
+        id: 'content',
+        title: 'Website Content',
+        items: [
+          { id: 'layout', label: 'Clinic Info & Layout', icon: ICONS.navLayout },
+          { id: 'doctors', label: 'Doctors & Founders', badge: docsList.length, icon: ICONS.navStethoscope },
+          { id: 'treatments', label: 'Treatments', badge: treatsList.length, icon: ICONS.navLeaf },
+          { id: 'videos', label: 'Guide Videos', badge: videosList.length, icon: ICONS.navVideo },
+          { id: 'gallery', label: 'Photo Gallery', icon: ICONS.navImage },
+          { id: 'faqs', label: 'FAQs', badge: faqsList.length, icon: ICONS.navHelp },
+        ],
+      },
+      {
+        id: 'appearance',
+        title: 'Settings & Theme',
+        items: [
+          { id: 'fees-banner', label: 'Fees & Banner', icon: ICONS.navSliders },
+          { id: 'themes', label: 'Festival & Custom Theme', icon: ICONS.navPalette },
+        ],
+      },
+      {
+        id: 'tools',
+        title: 'Media Tools',
+        items: [{ id: 'compressor', label: 'Compress Media', icon: ICONS.navMinimize }],
+      },
+      ...(ad.isOwner
+        ? [
+            {
+              id: 'security',
+              title: 'Access & Security',
+              items: [{ id: 'admins', label: 'Admin Access', badge: ad.adminEmails.length, icon: ICONS.navUsers }],
+            },
+          ]
+        : []),
     ];
 
+    const activeNav = ad.activeNav || 'bookings';
+    const activeGroupObj = navGroups.find((g) => g.items.some((it) => it.id === activeNav)) || navGroups[0];
+    const activeItemObj = (activeGroupObj && activeGroupObj.items.find((it) => it.id === activeNav)) || activeGroupObj.items[0];
+    const openGroups = ad.openGroups || { operations: true, content: true, appearance: true, tools: true, security: true };
+
+    const renderSidebarLinks = (isCollapsedDesktop) => `
+      <nav aria-label="Admin sections" class="flex-1 space-y-3 overflow-y-auto px-2.5 py-3">
+        ${navGroups.map((group) => {
+          const isGroupOpen = openGroups[group.id] !== false;
+          const hasActiveChild = group.items.some((it) => it.id === activeNav);
+          return `
+            <div class="space-y-1">
+              ${!isCollapsedDesktop ? `
+                <button type="button" data-action="admin-toggle-group" data-group="${group.id}" aria-expanded="${isGroupOpen}" class="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-left transition-colors ${hasActiveChild ? 'text-[#103e32]' : 'text-[#556d61] hover:bg-[#efe9da]/70 hover:text-[#143f34]'}">
+                  <span class="min-w-0 truncate text-[12px] font-bold tracking-tight">${escapeHtml(group.title)}</span>
+                  ${isGroupOpen ? ICONS.chevDownSm : ICONS.chevRightSm}
+                </button>
+              ` : '<div class="mx-2 my-1 h-px bg-[#e3d9c3]" aria-hidden="true"></div>'}
+              ${(isGroupOpen || isCollapsedDesktop) ? `
+                <div class="${isCollapsedDesktop ? 'space-y-1' : 'space-y-0.5 pl-1.5'}">
+                  ${group.items.map((item) => {
+                    const isActive = activeNav === item.id;
+                    return `
+                      <button type="button" data-action="admin-nav" data-group="${group.id}" data-nav="${item.id}" ${isCollapsedDesktop ? `title="${escapeHtml(item.label)}"` : ''} ${isActive ? 'aria-current="page"' : ''} class="group flex min-h-[38px] w-full items-center ${isCollapsedDesktop ? 'justify-center px-2' : 'justify-between gap-2 px-2.5'} rounded-xl py-2 text-left text-[13px] transition-colors ${isActive ? 'bg-[#155340] font-semibold text-white shadow-xs' : 'font-medium text-[#355348] hover:bg-[#efe9da] hover:text-[#103e32]'}">
+                        <span class="flex min-w-0 items-center gap-2.5">
+                          <span class="${isActive ? 'text-[#ffedc8]' : 'text-[#5a7165] group-hover:text-[#155340]'}">${item.icon}</span>
+                          ${!isCollapsedDesktop ? `<span class="truncate">${escapeHtml(item.label)}</span>` : ''}
+                        </span>
+                        ${!isCollapsedDesktop && typeof item.badge === 'number' ? `
+                          <span class="shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${isActive ? 'bg-white/20 text-white' : 'bg-[#ebe3cf] text-[#455e53]'}">${item.badge}</span>
+                        ` : ''}
+                      </button>
+                    `;
+                  }).join('')}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+      </nav>
+    `;
+
+    const draftFeeVal = ad.draftFee !== null ? ad.draftFee : config.fee;
+    const draftBannerOnVal = ad.draftBannerOn !== null ? ad.draftBannerOn : config.announcementEnabled;
+    const draftBannerGuVal = ad.draftBannerGu !== null ? ad.draftBannerGu : config.announcement.gu;
+    const draftBannerEnVal = ad.draftBannerEn !== null ? ad.draftBannerEn : config.announcement.en;
+    const draftBannerHiVal = ad.draftBannerHi !== null ? ad.draftBannerHi : config.announcement.hi;
+    const draftFestElemsVal = ad.draftFestivalElements !== null ? ad.draftFestivalElements : (config.festivalElements !== false);
+
     return `
-      <div class="min-h-screen bg-[#f6f3ea] text-[#143f34]">
-        <header class="border-b border-[#e2d6bc] bg-[#103e32] px-4 py-3.5 text-white md:px-8">
-          <div class="mx-auto flex max-w-[1220px] flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white p-1">
+      <div class="flex min-h-screen flex-col bg-[#f6f3ea] text-[#143f34]">
+        <header class="sticky top-0 z-30 border-b border-[#0d3128] bg-[#103e32] px-3.5 py-2.5 text-white md:px-6">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex min-w-0 items-center gap-2.5 sm:gap-3">
+              <button type="button" data-action="admin-open-drawer" aria-label="Open admin menu" class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/20 bg-white/10 text-white hover:bg-white/20 lg:hidden">
+                ${ICONS.menu}
+              </button>
+              <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white p-1">
                 <img src="${CLINIC_ASSETS.logoLight}" alt="Sunshine Ayurveda" class="h-full w-full object-contain" />
               </div>
-              <div>
-                <h1 class="font-display text-lg font-bold leading-tight sm:text-xl">Sunshine Ayurveda · Admin Panel</h1>
-                <p class="text-xs text-[#e5cfa0]">${escapeHtml(ad.user.email || '')}</p>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 text-xs text-[#e5cfa0]">
+                  <span class="hidden truncate sm:inline">${escapeHtml(activeGroupObj.title)}</span>
+                  <span class="hidden sm:inline" aria-hidden="true">›</span>
+                  <span class="truncate font-semibold text-white">${escapeHtml(activeItemObj.label)}</span>
+                </div>
+                <p class="truncate text-[11px] text-[#cfe0d5]">Sunshine Ayurveda · ${escapeHtml(ad.user.email || '')}</p>
               </div>
             </div>
-            <div class="flex items-center gap-2.5">
-              <button type="button" data-action="admin-exit" class="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20">
-                ${ICONS.arrowLeft} Website
+            <div class="flex shrink-0 items-center gap-2">
+              <button type="button" data-action="admin-exit" class="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20">
+                ${ICONS.arrowLeft}
+                <span class="hidden sm:inline">Website</span>
               </button>
-              <button type="button" data-action="admin-signout" class="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#a95512] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#8c440e]">
-                ${ICONS.logOut} Sign Out
+              <button type="button" data-action="admin-signout" class="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#a95512] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#8c440e]">
+                ${ICONS.logOut}
+                <span class="hidden sm:inline">Sign Out</span>
               </button>
             </div>
           </div>
         </header>
 
-        <main class="mx-auto max-w-[1220px] px-4 py-6 md:px-8">
-          <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-            <div class="rounded-xl border border-[#e3d9c3] bg-white p-4">
-              <p class="text-xs font-medium text-[#5a7165]">Total Bookings</p>
-              <p class="mt-1 font-display text-2xl font-bold text-[#143f34] tabular-nums">${totalCount}</p>
-            </div>
-            <div class="rounded-xl border border-[#b8dac3] bg-[#edf8f0] p-4">
-              <p class="text-xs font-medium text-[#155340]">Today's Appointments</p>
-              <p class="mt-1 font-display text-2xl font-bold text-[#155340] tabular-nums">${todayCount}</p>
-            </div>
-            <div class="rounded-xl border border-[#e3d9c3] bg-white p-4">
-              <p class="text-xs font-medium text-[#a95512]">Active / Confirmed</p>
-              <p class="mt-1 font-display text-2xl font-bold text-[#a95512] tabular-nums">${confirmedCount}</p>
-            </div>
-            <div class="rounded-xl border border-[#e3d9c3] bg-white p-4">
-              <p class="text-xs font-medium text-[#5a7165]">Completed Visits</p>
-              <p class="mt-1 font-display text-2xl font-bold text-[#143f34] tabular-nums">${completedCount}</p>
-            </div>
-          </div>
-
-          <div class="mt-5 flex max-w-full items-center gap-1 overflow-x-auto rounded-xl border border-[#e2d6bc] bg-[#efe9da] p-1">
-            ${tabs.map((item) => `
-              <button type="button" data-action="admin-set-tab" data-tab="${item.id}" class="min-h-[40px] rounded-lg px-4 py-1.5 text-sm font-semibold whitespace-nowrap shrink-0 transition-colors ${ad.tab === item.id ? 'bg-white text-[#103e32] shadow-xs' : 'text-[#4c6256] hover:text-[#103e32]'}">
-                ${escapeHtml(item.label)}
-              </button>
-            `).join('')}
-          </div>
-
-          ${ad.dataError ? `<div role="alert" class="mt-4 rounded-xl border border-[#e5c2b9] bg-[#fbece7] px-4 py-3 text-sm font-medium text-[#8f2d14]">${escapeHtml(ad.dataError)}</div>` : ''}
-
-          ${ad.tab === 'bookings' ? `
-            <div class="mt-5 space-y-4">
-              <div class="flex flex-col gap-3 rounded-2xl border border-[#e3d9c3] bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
-                <div class="relative w-full lg:max-w-sm">
-                  ${ICONS.search}
-                  <input id="admin-search" type="search" value="${escapeHtml(ad.searchQuery)}" placeholder="Search ticket ref, patient name, phone..." class="min-h-[42px] w-full rounded-xl border border-[#d2ddd5] bg-[#fbfdf9] pl-10 pr-4 text-sm text-[#143f34] focus:border-[#155340] focus:outline-none" />
+        ${ad.mobileSidebarOpen ? `
+          <div class="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true" aria-label="Admin navigation drawer">
+            <div data-action="admin-close-drawer" class="fixed inset-0 bg-black/45 backdrop-blur-[1px]"></div>
+            <aside class="relative z-10 flex h-full w-[280px] max-w-[85vw] flex-col border-r border-[#dcd0b6] bg-[#faf7ef] shadow-xl">
+              <div class="flex items-center justify-between border-b border-[#e5dac2] px-4 py-3">
+                <div class="flex items-center gap-2">
+                  <img src="${CLINIC_ASSETS.logoLight}" alt="" class="h-7 w-7 object-contain" />
+                  <span class="font-display text-sm font-bold text-[#143f34]">Admin Menu</span>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                  ${['all', 'today', 'upcoming', 'custom'].map((m) => `
-                    <button type="button" data-action="admin-set-date-mode" data-mode="${m}" class="min-h-[38px] rounded-lg border px-3 text-xs font-semibold capitalize transition-colors ${ad.dateFilterMode === m ? 'border-[#155340] bg-[#155340] text-white' : 'border-[#d2ddd5] bg-[#fbfdf9] text-[#355348] hover:border-[#155340]'}">
-                      ${m === 'custom' ? 'Pick Date' : m}
-                    </button>
-                  `).join('')}
-                  ${ad.dateFilterMode === 'custom' ? `<input id="admin-custom-date" type="date" value="${escapeHtml(ad.customDate)}" class="min-h-[38px] rounded-lg border border-[#d2ddd5] bg-white px-2.5 text-xs font-medium text-[#143f34]" />` : ''}
-                  <select id="admin-status-filter" aria-label="Filter by status" class="min-h-[38px] rounded-lg border border-[#d2ddd5] bg-[#fbfdf9] px-3 text-xs font-semibold text-[#143f34]">
-                    ${['all', 'confirmed', 'pending', 'completed', 'cancelled'].map((s) => `<option value="${s}" ${ad.statusFilter === s ? 'selected' : ''}>${s === 'all' ? 'All Statuses' : s.charAt(0).toUpperCase() + s.slice(1)}</option>`).join('')}
-                  </select>
-                </div>
+                <button type="button" data-action="admin-close-drawer" aria-label="Close admin menu" class="flex h-9 w-9 items-center justify-center rounded-lg text-[#4f675b] hover:bg-[#ebe3cf]">
+                  ${ICONS.x}
+                </button>
               </div>
+              ${renderSidebarLinks(false)}
+              <div class="border-t border-[#e5dac2] px-4 py-3 text-[11px] text-[#5a7165]">
+                Signed in: <strong class="text-[#143f34]">${escapeHtml(ad.user.email || '')}</strong>
+              </div>
+            </aside>
+          </div>
+        ` : ''}
 
-              ${filtered.length === 0 ? `
-                <div class="rounded-2xl border border-[#e3d9c3] bg-white p-10 text-center">
-                  ${ICONS.calEmpty}
-                  <p class="mt-3 text-sm font-semibold text-[#143f34]">No bookings match the current filter.</p>
-                  <p class="mt-1 text-xs text-[#5a7165]">New patient bookings submitted on the clinic website appear here automatically.</p>
-                </div>
-              ` : `
-                <div class="space-y-3">
-                  ${filtered.map((apt) => {
-                    const waReplyText = encodeURIComponent(`Namaste ${apt.name}, your appointment (${apt.refCode}) at Sunshine Ayurveda Clinic for ${formatDisplayDate(apt.date)} is confirmed.`);
-                    const statusBadgeClass = apt.status === 'cancelled'
-                      ? 'bg-[#fbece7] text-[#8f2d14]'
-                      : apt.status === 'completed'
-                        ? 'bg-[#edf2f7] text-[#2d4a3f]'
-                        : 'bg-[#edf8f0] text-[#155340]';
-                    return `
-                      <article class="rounded-2xl border border-[#e3d9c3] bg-white p-4 sm:p-5">
-                        <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
-                          <div class="min-w-0 flex-1 space-y-2">
-                            <div class="flex flex-wrap items-center gap-2">
-                              <span class="rounded-md bg-[#fbf8f0] px-2.5 py-1 text-xs font-bold text-[#a95512] tabular-nums border border-[#e5dac2]">${escapeHtml(apt.refCode)}</span>
-                              <span class="rounded-md px-2.5 py-1 text-xs font-semibold capitalize ${statusBadgeClass}">${escapeHtml(apt.status)}</span>
-                              <span class="text-xs font-semibold text-[#155340] tabular-nums">${escapeHtml(formatDisplayDate(apt.date))}</span>
-                              <span class="text-xs text-[#64786c]">(${getModeLabel(apt.mode, 'en')})</span>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
-                              <p class="font-bold text-[#143f34]">${escapeHtml(apt.name)}</p>
-                              <a href="tel:+91${escapeHtml(apt.phone)}" class="inline-flex items-center gap-1 font-semibold text-[#155340] tabular-nums hover:underline">
-                                ${ICONS.phoneSm} +91 ${escapeHtml(apt.phone)}
-                              </a>
-                              <a href="https://wa.me/91${escapeHtml(apt.phone)}?text=${waReplyText}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-[#155340] underline underline-offset-4">
-                                ${ICONS.msgCircle} WhatsApp Patient
-                              </a>
-                            </div>
-                            <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#4f675b]">
-                              ${apt.doctorName ? `<span>Doctor: <strong class="text-[#143f34]">${escapeHtml(apt.doctorName)}</strong></span>` : ''}
-                              ${apt.topic ? `<span>Topic: <strong class="text-[#143f34]">${escapeHtml(apt.topic)}</strong></span>` : ''}
-                              <span>Reports: <strong class="text-[#143f34]">${apt.hasReports ? 'Yes' : 'No'}</strong></span>
-                              ${apt.doshaResult ? `<span>Dosha: <strong class="text-[#143f34]">${escapeHtml(apt.doshaResult)}</strong></span>` : ''}
-                            </div>
-                            ${apt.notes ? `<p class="rounded-lg bg-[#fbf8f0] px-3 py-2 text-xs text-[#355348]"><strong class="text-[#143f34]">Notes:</strong> ${escapeHtml(apt.notes)}</p>` : ''}
-                          </div>
-
-                          <div class="flex flex-wrap items-center gap-2 lg:shrink-0">
-                            <select data-action="admin-apt-status" data-id="${escapeHtml(apt.id)}" ${ad.busyAptId === apt.id ? 'disabled' : ''} aria-label="Update status for ${escapeHtml(apt.refCode)}" class="min-h-[38px] rounded-lg border border-[#c9d4cb] bg-[#fbfdf9] px-3 text-xs font-semibold text-[#143f34]">
-                              ${['pending', 'confirmed', 'completed', 'cancelled'].map((st) => `<option value="${st}" ${apt.status === st ? 'selected' : ''}>${st.charAt(0).toUpperCase() + st.slice(1)}</option>`).join('')}
-                            </select>
-                            <button type="button" data-action="admin-download-pdf" data-id="${escapeHtml(apt.id)}" ${ad.pdfDownloadingId === apt.id ? 'disabled' : ''} class="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#d6ccb4] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]">
-                              ${ICONS.fileDownSm} PDF
-                            </button>
-                            ${ad.confirmDeleteId === apt.id ? `
-                              <div class="flex items-center gap-1.5">
-                                <button type="button" data-action="admin-do-delete" data-id="${escapeHtml(apt.id)}" ${ad.busyAptId === apt.id ? 'disabled' : ''} class="min-h-[38px] rounded-lg bg-[#8f2d14] px-3 text-xs font-semibold text-white hover:bg-[#70220e]">Confirm Delete</button>
-                                <button type="button" data-action="admin-cancel-delete" class="min-h-[38px] rounded-lg border border-[#d2ddd5] px-2.5 text-xs font-semibold text-[#4f675b]">Keep</button>
-                              </div>
-                            ` : `
-                              <button type="button" data-action="admin-confirm-delete" data-id="${escapeHtml(apt.id)}" aria-label="Delete booking" class="inline-flex min-h-[38px] items-center rounded-lg border border-[#e5c2b9] px-2.5 text-xs text-[#8f2d14] hover:bg-[#fbece7]">
-                                ${ICONS.trash}
-                              </button>
-                            `}
-                          </div>
-                        </div>
-                      </article>
-                    `;
-                  }).join('')}
-                </div>
-              `}
+        <div class="flex flex-1 items-stretch">
+          <aside class="hidden shrink-0 flex-col border-r border-[#e2d6bc] bg-[#faf7ef] transition-[width] duration-200 lg:flex ${ad.sidebarCollapsed ? 'w-[72px]' : 'w-[272px]'}">
+            <div class="sticky top-[59px] flex max-h-[calc(100vh-59px)] flex-1 flex-col">
+              <div class="flex items-center ${ad.sidebarCollapsed ? 'justify-center px-2' : 'justify-between px-4'} border-b border-[#eae0ca] py-2.5">
+                ${!ad.sidebarCollapsed ? '<span class="text-[11px] font-bold tracking-wide text-[#5a7165]">Navigation</span>' : ''}
+                <button type="button" data-action="admin-toggle-collapse" aria-label="${ad.sidebarCollapsed ? 'Expand side toolbar' : 'Collapse side toolbar'}" title="${ad.sidebarCollapsed ? 'Expand side toolbar' : 'Collapse side toolbar'}" class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#4f675b] hover:bg-[#ebe3cf] hover:text-[#143f34]">
+                  ${ad.sidebarCollapsed ? ICONS.panelOpen : ICONS.panelClose}
+                </button>
+              </div>
+              ${renderSidebarLinks(ad.sidebarCollapsed)}
             </div>
-          ` : ad.tab === 'reviews' ? `
-            <div class="mt-5 space-y-5">
-              <form id="admin-add-review-form" class="max-w-2xl space-y-4 rounded-2xl border border-[#d7cbb1] bg-white p-5 sm:p-6">
-                <div>
-                  <h2 class="font-display text-xl font-bold text-[#143f34]">Add Patient Review</h2>
-                  <p class="mt-1 text-xs text-[#5a7165]">Published reviews appear immediately on the public clinic website. Only admins can add reviews.</p>
-                </div>
-                <div class="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto]">
-                  <label class="block text-sm font-medium text-[#143f34]">Patient Name
-                    <input id="admin-review-author" name="author" type="text" required maxlength="50" value="${escapeHtml(ad.reviewAuthor)}" placeholder="e.g. Rameshbhai Patel" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm text-[#143f34] focus:border-[#155340] focus:outline-none" />
-                  </label>
-                  <div class="text-sm font-medium text-[#143f34]">
-                    <span>Star Rating</span>
-                    <div role="radiogroup" aria-label="Star rating" class="mt-1.5 flex min-h-[42px] items-center gap-1 rounded-xl border border-[#bdcec3] bg-[#fbfdf9] px-2.5">
-                      ${[1, 2, 3, 4, 5].map((value) => `
-                        <button type="button" data-action="admin-rev-star" data-star="${value}" role="radio" aria-checked="${ad.reviewStars === value}" aria-label="${value} star${value > 1 ? 's' : ''}" class="rounded-md p-1 transition-transform hover:scale-110">
-                          ${value <= ad.reviewStars ? ICONS.starLgFill : ICONS.starLgEmpty}
+          </aside>
+
+          <main class="min-w-0 flex-1 px-4 py-6 md:px-8">
+            <div class="mx-auto max-w-[1040px]">
+              ${ad.dataError ? `<div role="alert" class="mb-4 rounded-xl border border-[#e5c2b9] bg-[#fbece7] px-4 py-3 text-sm font-medium text-[#8f2d14]">${escapeHtml(ad.dataError)}</div>` : ''}
+
+              ${activeNav === 'bookings' ? `
+                <div class="space-y-4">
+                  <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
+                    <div class="rounded-xl border border-[#e3d9c3] bg-white p-4">
+                      <p class="text-xs font-medium text-[#5a7165]">Total Bookings</p>
+                      <p class="mt-1 font-display text-2xl font-bold text-[#143f34] tabular-nums">${totalCount}</p>
+                    </div>
+                    <div class="rounded-xl border border-[#b8dac3] bg-[#edf8f0] p-4">
+                      <p class="text-xs font-medium text-[#155340]">Today's Appointments</p>
+                      <p class="mt-1 font-display text-2xl font-bold text-[#155340] tabular-nums">${todayCount}</p>
+                    </div>
+                    <div class="rounded-xl border border-[#e3d9c3] bg-white p-4">
+                      <p class="text-xs font-medium text-[#a95512]">Active / Confirmed</p>
+                      <p class="mt-1 font-display text-2xl font-bold text-[#a95512] tabular-nums">${confirmedCount}</p>
+                    </div>
+                    <div class="rounded-xl border border-[#e3d9c3] bg-white p-4">
+                      <p class="text-xs font-medium text-[#5a7165]">Completed Visits</p>
+                      <p class="mt-1 font-display text-2xl font-bold text-[#143f34] tabular-nums">${completedCount}</p>
+                    </div>
+                  </div>
+                  <div class="flex flex-col gap-3 rounded-2xl border border-[#e3d9c3] bg-white p-4 lg:flex-row lg:items-center lg:justify-between">
+                    <div class="relative w-full lg:max-w-sm">
+                      ${ICONS.search}
+                      <input id="admin-search" type="search" value="${escapeHtml(ad.searchQuery)}" placeholder="Search ticket ref, patient name, phone..." class="min-h-[42px] w-full rounded-xl border border-[#d2ddd5] bg-[#fbfdf9] pl-10 pr-4 text-sm text-[#143f34] focus:border-[#155340] focus:outline-none" />
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      ${['all', 'today', 'upcoming', 'custom'].map((m) => `
+                        <button type="button" data-action="admin-set-date-mode" data-mode="${m}" class="min-h-[38px] rounded-lg border px-3 text-xs font-semibold capitalize transition-colors ${ad.dateFilterMode === m ? 'border-[#155340] bg-[#155340] text-white' : 'border-[#d2ddd5] bg-[#fbfdf9] text-[#355348] hover:border-[#155340]'}">
+                          ${m === 'custom' ? 'Pick Date' : m}
                         </button>
                       `).join('')}
-                      <span class="ml-1 text-xs font-bold text-[#a95512] tabular-nums">${ad.reviewStars}/5</span>
+                      ${ad.dateFilterMode === 'custom' ? `<input id="admin-custom-date" type="date" value="${escapeHtml(ad.customDate)}" class="min-h-[38px] rounded-lg border border-[#d2ddd5] bg-white px-2.5 text-xs font-medium text-[#143f34]" />` : ''}
+                      <select id="admin-status-filter" aria-label="Filter by status" class="min-h-[38px] rounded-lg border border-[#d2ddd5] bg-[#fbfdf9] px-3 text-xs font-semibold text-[#143f34]">
+                        ${['all', 'confirmed', 'pending', 'completed', 'cancelled'].map((s) => `<option value="${s}" ${ad.statusFilter === s ? 'selected' : ''}>${s === 'all' ? 'All Statuses' : s.charAt(0).toUpperCase() + s.slice(1)}</option>`).join('')}
+                      </select>
                     </div>
                   </div>
-                </div>
-                <label class="block text-sm font-medium text-[#143f34]">Review
-                  <textarea id="admin-review-body" name="body" required rows="3" maxlength="700" placeholder="Write patient feedback here..." class="mt-1.5 w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 py-2.5 text-sm text-[#143f34] focus:border-[#155340] focus:outline-none">${escapeHtml(ad.reviewBody)}</textarea>
-                </label>
-                <div class="flex flex-wrap items-center gap-3">
-                  <button type="submit" ${ad.reviewSaving ? 'disabled' : ''} class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 text-sm font-semibold text-white hover:bg-[#103e32] disabled:opacity-60">
-                    ${ICONS.plus}
-                    <span>${ad.reviewSaving ? 'Publishing...' : 'Publish Review'}</span>
-                  </button>
-                  ${ad.reviewMsg ? `<span role="status" class="text-sm font-medium text-[#155340]">${escapeHtml(ad.reviewMsg)}</span>` : ''}
-                  ${ad.reviewError ? `<span role="alert" class="text-sm font-medium text-[#8f2d14]">${escapeHtml(ad.reviewError)}</span>` : ''}
-                </div>
-              </form>
 
-              <div class="space-y-3">
-                ${ad.reviews.length === 0 ? `
-                  <div class="rounded-2xl border border-[#e3d9c3] bg-white p-8 text-center text-sm text-[#5a7165]">No reviews added yet. Use the form above to publish a patient review.</div>
-                ` : ad.reviews.map((r) => `
-                  <div class="rounded-2xl border border-[#e3d9c3] bg-white p-4 text-sm">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                      <span class="font-bold text-[#143f34]">
-                        ${escapeHtml(r.author)} · ${'★'.repeat(r.stars)}
-                        ${r.verifiedByClinic ? `<span class="ml-2 inline-flex items-center gap-1 rounded bg-[#edf8f0] px-2 py-0.5 text-[11px] font-semibold text-[#155340]">${ICONS.verifiedBadge} Verified</span>` : ''}
-                      </span>
-                      <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" data-action="admin-rev-toggle" data-id="${escapeHtml(r.id)}" class="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#cfc6b2] px-3 text-xs font-semibold hover:bg-[#f4efe2]">
-                          ${r.approved ? `${ICONS.eyeOff} Hide` : `${ICONS.eye} Publish`}
-                        </button>
-                        <button type="button" data-action="admin-rev-verify" data-id="${escapeHtml(r.id)}" class="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#cfc6b2] px-3 text-xs font-semibold hover:bg-[#f4efe2]">
-                          ${r.verifiedByClinic ? 'Unverify' : 'Verify'}
-                        </button>
-                        <button type="button" data-action="admin-rev-del" data-id="${escapeHtml(r.id)}" aria-label="Delete review" class="inline-flex min-h-[34px] items-center rounded-lg border border-[#e5c2b9] px-2.5 text-xs text-[#8f2d14] hover:bg-[#fbece7]">
-                          ${ICONS.trash}
-                        </button>
-                      </div>
+                  ${filtered.length === 0 ? `
+                    <div class="rounded-2xl border border-[#e3d9c3] bg-white p-10 text-center">
+                      ${ICONS.calEmpty}
+                      <p class="mt-3 text-sm font-semibold text-[#143f34]">No bookings match the current filter.</p>
+                      <p class="mt-1 text-xs text-[#5a7165]">New patient bookings submitted on the clinic website appear here automatically.</p>
                     </div>
-                    <p class="mt-2 text-[#435b50]">${escapeHtml(r.body)}</p>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          ` : ad.tab === 'content' ? renderAdminContentTab() : ad.tab === 'settings' ? `
-            <form id="admin-settings-form" class="mt-5 max-w-2xl space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6">
-              <h2 class="font-display text-xl font-bold text-[#143f34]">Live Clinic Configuration</h2>
-              <label class="block text-sm font-medium text-[#143f34]">Consultation Fee (₹)
-                <input name="fee" type="number" min="0" max="50000" value="${escapeHtml(config.fee)}" class="mt-1.5 min-h-[42px] w-40 rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm tabular-nums" />
-              </label>
-              <label class="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#143f34]">
-                <input name="announcementEnabled" type="checkbox" ${config.announcementEnabled ? 'checked' : ''} class="h-4 w-4 accent-[#155340]" />
-                Show clinic announcement banner on public website
-              </label>
-              <label class="block text-sm font-medium text-[#143f34]">Announcement (Gujarati)
-                <input name="bannerGu" type="text" maxlength="300" value="${escapeHtml(config.announcement.gu)}" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
-              </label>
-              <label class="block text-sm font-medium text-[#143f34]">Announcement (English)
-                <input name="bannerEn" type="text" maxlength="300" value="${escapeHtml(config.announcement.en)}" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
-              </label>
-              <label class="block text-sm font-medium text-[#143f34]">Announcement (Hindi)
-                <input name="bannerHi" type="text" maxlength="300" value="${escapeHtml(config.announcement.hi)}" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
-              </label>
-              <div class="border-t border-[#ece5d5] pt-4">
-                <h3 class="text-sm font-bold text-[#143f34]">Festival Website Theme (તહેવાર મુજબ વેબસાઇટ થીમ)</h3>
-                <p class="mt-0.5 text-xs text-[#5a7165]">Choose a festival to apply matching colors, greeting banner, and decorative motif across the public website.</p>
-                <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-                  ${FESTIVAL_THEMES.map((themeOption) => {
-                    const selectedThemeId = ad.draftFestivalTheme || config.festivalTheme || 'default';
-                    const checked = selectedThemeId === themeOption.id;
-                    return `
-                      <label class="relative cursor-pointer">
-                        <input type="radio" name="festivalTheme" value="${themeOption.id}" ${checked ? 'checked' : ''} class="peer sr-only" />
-                        <span class="flex items-center gap-3 rounded-xl border border-[#dfd5be] bg-[#fffdf8] p-3 transition-all hover:border-[#b7c8bc] hover:bg-white peer-checked:border-[#155340] peer-checked:bg-[#eef7f1] peer-checked:ring-2 peer-checked:ring-[#155340]/20">
-                          <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-black/10 text-white shadow-xs" style="background: linear-gradient(135deg, ${themeOption.swatchTop} 55%, ${themeOption.swatchBottom} 100%);">
-                            ${renderFestivalMotif(themeOption.id, 'h-4 w-4')}
-                          </span>
-                          <span class="min-w-0 flex-1">
-                            <span class="block truncate text-xs font-bold text-[#143f34]">${escapeHtml(themeOption.label.en)}</span>
-                            <span class="block truncate text-[11px] text-[#5a7165]">${escapeHtml(themeOption.label.gu)}</span>
-                          </span>
-                        </span>
-                      </label>
-                    `;
-                  }).join('')}
+                  ` : `
+                    <div class="space-y-3">
+                      ${filtered.map((apt) => {
+                        const waReplyText = encodeURIComponent(`Namaste ${apt.name}, your appointment (${apt.refCode}) at Sunshine Ayurveda Clinic for ${formatDisplayDate(apt.date)} is confirmed.`);
+                        const statusBadgeClass = apt.status === 'cancelled'
+                          ? 'bg-[#fbece7] text-[#8f2d14]'
+                          : apt.status === 'completed'
+                            ? 'bg-[#edf2f7] text-[#2d4a3f]'
+                            : 'bg-[#edf8f0] text-[#155340]';
+                        return `
+                          <article class="rounded-2xl border border-[#e3d9c3] bg-white p-4 sm:p-5">
+                            <div class="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
+                              <div class="min-w-0 flex-1 space-y-2">
+                                <div class="flex flex-wrap items-center gap-2">
+                                  <span class="rounded-md bg-[#fbf8f0] px-2.5 py-1 text-xs font-bold text-[#a95512] tabular-nums border border-[#e5dac2]">${escapeHtml(apt.refCode)}</span>
+                                  <span class="rounded-md px-2.5 py-1 text-xs font-semibold capitalize ${statusBadgeClass}">${escapeHtml(apt.status)}</span>
+                                  <span class="text-xs font-semibold text-[#155340] tabular-nums">${escapeHtml(formatDisplayDate(apt.date))}</span>
+                                  <span class="text-xs text-[#64786c]">(${getModeLabel(apt.mode, 'en')})</span>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-x-5 gap-y-1 text-sm">
+                                  <p class="font-bold text-[#143f34]">${escapeHtml(apt.name)}</p>
+                                  <a href="tel:+91${escapeHtml(apt.phone)}" class="inline-flex items-center gap-1 font-semibold text-[#155340] tabular-nums hover:underline">
+                                    ${ICONS.phoneSm} +91 ${escapeHtml(apt.phone)}
+                                  </a>
+                                  <a href="https://wa.me/91${escapeHtml(apt.phone)}?text=${waReplyText}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-semibold text-[#155340] underline underline-offset-4">
+                                    ${ICONS.msgCircle} WhatsApp Patient
+                                  </a>
+                                </div>
+                                <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#4f675b]">
+                                  ${apt.doctorName ? `<span>Doctor: <strong class="text-[#143f34]">${escapeHtml(apt.doctorName)}</strong></span>` : ''}
+                                  ${apt.topic ? `<span>Topic: <strong class="text-[#143f34]">${escapeHtml(apt.topic)}</strong></span>` : ''}
+                                  <span>Reports: <strong class="text-[#143f34]">${apt.hasReports ? 'Yes' : 'No'}</strong></span>
+                                  ${apt.doshaResult ? `<span>Dosha: <strong class="text-[#143f34]">${escapeHtml(apt.doshaResult)}</strong></span>` : ''}
+                                </div>
+                                ${apt.notes ? `<p class="rounded-lg bg-[#fbf8f0] px-3 py-2 text-xs text-[#355348]"><strong class="text-[#143f34]">Notes:</strong> ${escapeHtml(apt.notes)}</p>` : ''}
+                              </div>
+
+                              <div class="flex flex-wrap items-center gap-2 lg:shrink-0">
+                                <select data-action="admin-apt-status" data-id="${escapeHtml(apt.id)}" ${ad.busyAptId === apt.id ? 'disabled' : ''} aria-label="Update status for ${escapeHtml(apt.refCode)}" class="min-h-[38px] rounded-lg border border-[#c9d4cb] bg-[#fbfdf9] px-3 text-xs font-semibold text-[#143f34]">
+                                  ${['pending', 'confirmed', 'completed', 'cancelled'].map((st) => `<option value="${st}" ${apt.status === st ? 'selected' : ''}>${st.charAt(0).toUpperCase() + st.slice(1)}</option>`).join('')}
+                                </select>
+                                <button type="button" data-action="admin-download-pdf" data-id="${escapeHtml(apt.id)}" ${ad.pdfDownloadingId === apt.id ? 'disabled' : ''} class="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#d6ccb4] bg-white px-3 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]">
+                                  ${ICONS.fileDownSm} PDF
+                                </button>
+                                ${ad.confirmDeleteId === apt.id ? `
+                                  <div class="flex items-center gap-1.5">
+                                    <button type="button" data-action="admin-do-delete" data-id="${escapeHtml(apt.id)}" ${ad.busyAptId === apt.id ? 'disabled' : ''} class="min-h-[38px] rounded-lg bg-[#8f2d14] px-3 text-xs font-semibold text-white hover:bg-[#70220e]">Confirm Delete</button>
+                                    <button type="button" data-action="admin-cancel-delete" class="min-h-[38px] rounded-lg border border-[#d2ddd5] px-2.5 text-xs font-semibold text-[#4f675b]">Keep</button>
+                                  </div>
+                                ` : `
+                                  <button type="button" data-action="admin-confirm-delete" data-id="${escapeHtml(apt.id)}" aria-label="Delete booking" class="inline-flex min-h-[38px] items-center rounded-lg border border-[#e5c2b9] px-2.5 text-xs text-[#8f2d14] hover:bg-[#fbece7]">
+                                    ${ICONS.trash}
+                                  </button>
+                                `}
+                              </div>
+                            </div>
+                          </article>
+                        `;
+                      }).join('')}
+                    </div>
+                  `}
                 </div>
-                ${(ad.draftFestivalTheme || config.festivalTheme || 'default') === 'custom'
-                  ? renderCustomThemeBuilder(ad.draftCustomTheme || config.customTheme || DEFAULT_CUSTOM_THEME, 'admin', ad.customPaletteInput, ad.refImgMsg)
-                  : ''}
-                <label class="mt-3 flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#dfd5be] bg-[#fffdf8] px-3.5 py-2.5 text-xs font-semibold text-[#143f34] sm:text-sm">
-                  <input name="festivalElements" type="checkbox" ${config.festivalElements !== false ? 'checked' : ''} class="h-4 w-4 accent-[#155340]" />
-                  Show festive decorative elements (garlands, motifs &amp; floating accents)
-                </label>
-                ${(() => {
-                  const previewId = ad.draftFestivalTheme || config.festivalTheme || 'default';
-                  const previewCt = ad.draftCustomTheme || config.customTheme || DEFAULT_CUSTOM_THEME;
-                  const meta = getFestivalTheme(previewId, previewCt);
-                  if (meta.id === 'default') return '';
-                  return `
-                    <div class="mt-3 flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-medium" style="background-color: ${meta.bannerBg}; color: ${meta.bannerText};">
-                      ${renderFestivalMotif(previewId === 'custom' ? previewCt.motifStyle : previewId, 'h-4 w-4 shrink-0')}
-                      <span>${escapeHtml(meta.greeting.gu)}</span>
+              ` : activeNav === 'reviews' ? `
+                <div class="space-y-5">
+                  <form id="admin-add-review-form" class="max-w-2xl space-y-4 rounded-2xl border border-[#d7cbb1] bg-white p-5 sm:p-6">
+                    <div>
+                      <h2 class="font-display text-xl font-bold text-[#143f34]">Add Patient Review</h2>
+                      <p class="mt-1 text-xs text-[#5a7165]">Published reviews appear immediately on the public clinic website. Only admins can add reviews.</p>
                     </div>
-                  `;
-                })()}
-              </div>
-              <div class="flex flex-wrap items-center gap-4 border-t border-[#ece5d5] pt-4">
-                <button type="submit" class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 text-sm font-semibold text-white hover:bg-[#103e32]">
-                  ${ICONS.checkWhite} Save Changes
-                </button>
-                ${ad.settingsSavedMsg ? `<span class="text-sm font-medium text-[#155340]">${escapeHtml(ad.settingsSavedMsg)}</span>` : ''}
-              </div>
-            </form>
-          ` : ad.isOwner ? `
-            <div class="mt-5 max-w-2xl space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6">
-              <div class="flex items-center gap-2">
-                ${ICONS.users}
-                <h2 class="font-display text-xl font-bold text-[#143f34]">Authorized Admin Accounts</h2>
-              </div>
-              <div class="rounded-xl border border-[#b8dac3] bg-[#edf8f0] p-3.5 text-sm">
-                <p class="font-bold text-[#143f34]">${escapeHtml(primaryAdminEmail)}</p>
-                <p class="text-xs text-[#2c5243]">Primary Clinic Owner (Permanent Access)</p>
-              </div>
-              <form id="admin-add-email-form" class="flex flex-col gap-2.5 sm:flex-row">
-                <input id="admin-new-email-input" name="email" type="email" required maxlength="120" value="${escapeHtml(ad.newAdminEmail)}" placeholder="Add staff Gmail (e.g. doctor@gmail.com)" class="min-h-[42px] flex-1 rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
-                <button type="submit" class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#155340] px-4 text-sm font-semibold text-white hover:bg-[#103e32]">
-                  ${ICONS.plus} Authorize Email
-                </button>
-              </form>
-              ${ad.adminMsg ? `<p class="text-xs font-medium text-[#155340]">${escapeHtml(ad.adminMsg)}</p>` : ''}
-              ${ad.adminEmails.length > 0 ? `
-                <div class="space-y-2 border-t border-[#ece5d5] pt-3">
-                  ${ad.adminEmails.map((entry) => `
-                    <div class="flex items-center justify-between gap-3 rounded-xl border border-[#e3d9c3] bg-[#fbf8f0] px-4 py-2.5 text-sm">
-                      <div>
-                        <p class="font-semibold text-[#143f34]">${escapeHtml(entry.email)}</p>
-                        <p class="text-xs text-[#5a7165]">Added by ${escapeHtml(entry.addedBy)}</p>
+                    <div class="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_auto]">
+                      <label class="block text-sm font-medium text-[#143f34]">Patient Name
+                        <input id="admin-review-author" name="author" type="text" required maxlength="50" value="${escapeHtml(ad.reviewAuthor)}" placeholder="e.g. Rameshbhai Patel" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm text-[#143f34] focus:border-[#155340] focus:outline-none" />
+                      </label>
+                      <div class="text-sm font-medium text-[#143f34]">
+                        <span>Star Rating</span>
+                        <div role="radiogroup" aria-label="Star rating" class="mt-1.5 flex min-h-[42px] items-center gap-1 rounded-xl border border-[#bdcec3] bg-[#fbfdf9] px-2.5">
+                          ${[1, 2, 3, 4, 5].map((value) => `
+                            <button type="button" data-action="admin-rev-star" data-star="${value}" role="radio" aria-checked="${ad.reviewStars === value}" aria-label="${value} star${value > 1 ? 's' : ''}" class="rounded-md p-1 transition-transform hover:scale-110">
+                              ${value <= ad.reviewStars ? ICONS.starLgFill : ICONS.starLgEmpty}
+                            </button>
+                          `).join('')}
+                          <span class="ml-1 text-xs font-bold text-[#a95512] tabular-nums">${ad.reviewStars}/5</span>
+                        </div>
                       </div>
-                      <button type="button" data-action="admin-revoke-email" data-email="${escapeHtml(entry.email)}" class="text-xs font-semibold text-[#8f2d14] hover:underline">Revoke</button>
                     </div>
-                  `).join('')}
+                    <label class="block text-sm font-medium text-[#143f34]">Review
+                      <textarea id="admin-review-body" name="body" required rows="3" maxlength="700" placeholder="Write patient feedback here..." class="mt-1.5 w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 py-2.5 text-sm text-[#143f34] focus:border-[#155340] focus:outline-none">${escapeHtml(ad.reviewBody)}</textarea>
+                    </label>
+                    <div class="flex flex-wrap items-center gap-3">
+                      <button type="submit" ${ad.reviewSaving ? 'disabled' : ''} class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 text-sm font-semibold text-white hover:bg-[#103e32] disabled:opacity-60">
+                        ${ICONS.plus}
+                        <span>${ad.reviewSaving ? 'Publishing...' : 'Publish Review'}</span>
+                      </button>
+                      ${ad.reviewMsg ? `<span role="status" class="text-sm font-medium text-[#155340]">${escapeHtml(ad.reviewMsg)}</span>` : ''}
+                      ${ad.reviewError ? `<span role="alert" class="text-sm font-medium text-[#8f2d14]">${escapeHtml(ad.reviewError)}</span>` : ''}
+                    </div>
+                  </form>
+
+                  <div class="space-y-3">
+                    ${ad.reviews.length === 0 ? `
+                      <div class="rounded-2xl border border-[#e3d9c3] bg-white p-8 text-center text-sm text-[#5a7165]">No reviews added yet. Use the form above to publish a patient review.</div>
+                    ` : ad.reviews.map((r) => `
+                      <div class="rounded-2xl border border-[#e3d9c3] bg-white p-4 text-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <span class="font-bold text-[#143f34]">
+                            ${escapeHtml(r.author)} · ${'★'.repeat(r.stars)}
+                            ${r.verifiedByClinic ? `<span class="ml-2 inline-flex items-center gap-1 rounded bg-[#edf8f0] px-2 py-0.5 text-[11px] font-semibold text-[#155340]">${ICONS.verifiedBadge} Verified</span>` : ''}
+                          </span>
+                          <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" data-action="admin-rev-toggle" data-id="${escapeHtml(r.id)}" class="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#cfc6b2] px-3 text-xs font-semibold hover:bg-[#f4efe2]">
+                              ${r.approved ? `${ICONS.eyeOff} Hide` : `${ICONS.eye} Publish`}
+                            </button>
+                            <button type="button" data-action="admin-rev-verify" data-id="${escapeHtml(r.id)}" class="inline-flex min-h-[34px] items-center gap-1 rounded-lg border border-[#cfc6b2] px-3 text-xs font-semibold hover:bg-[#f4efe2]">
+                              ${r.verifiedByClinic ? 'Unverify' : 'Verify'}
+                            </button>
+                            <button type="button" data-action="admin-rev-del" data-id="${escapeHtml(r.id)}" aria-label="Delete review" class="inline-flex min-h-[34px] items-center rounded-lg border border-[#e5c2b9] px-2.5 text-xs text-[#8f2d14] hover:bg-[#fbece7]">
+                              ${ICONS.trash}
+                            </button>
+                          </div>
+                        </div>
+                        <p class="mt-2 text-[#435b50]">${escapeHtml(r.body)}</p>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ['layout', 'doctors', 'treatments', 'videos', 'gallery', 'faqs', 'compressor'].includes(activeNav) ? renderAdminContentSection(activeNav) : (activeNav === 'fees-banner' || activeNav === 'themes') ? `
+                <form id="admin-settings-form" class="max-w-3xl space-y-5 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6">
+                  ${activeNav === 'fees-banner' ? `
+                    <div class="space-y-4">
+                      <div>
+                        <h2 class="font-display text-xl font-bold text-[#143f34]">Consultation Fee &amp; Top Banner</h2>
+                        <p class="mt-0.5 text-xs text-[#5a7165]">Set live OPD consultation fees and manage the multi-language announcement strip at the top of the clinic page.</p>
+                      </div>
+                      <label class="block text-sm font-medium text-[#143f34]">Consultation Fee (₹)
+                        <input name="fee" type="number" min="0" max="50000" value="${escapeHtml(draftFeeVal)}" class="mt-1.5 min-h-[42px] w-40 rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm tabular-nums" />
+                      </label>
+                      <label class="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#143f34]">
+                        <input name="announcementEnabled" type="checkbox" ${draftBannerOnVal ? 'checked' : ''} class="h-4 w-4 accent-[#155340]" />
+                        Show clinic announcement banner on public website
+                      </label>
+                      <label class="block text-sm font-medium text-[#143f34]">Announcement (Gujarati)
+                        <input name="bannerGu" type="text" maxlength="300" value="${escapeHtml(draftBannerGuVal)}" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
+                      </label>
+                      <label class="block text-sm font-medium text-[#143f34]">Announcement (English)
+                        <input name="bannerEn" type="text" maxlength="300" value="${escapeHtml(draftBannerEnVal)}" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
+                      </label>
+                      <label class="block text-sm font-medium text-[#143f34]">Announcement (Hindi)
+                        <input name="bannerHi" type="text" maxlength="300" value="${escapeHtml(draftBannerHiVal)}" class="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
+                      </label>
+                    </div>
+                  ` : `
+                    <div>
+                      <div>
+                        <h2 class="font-display text-xl font-bold text-[#143f34]">Festival &amp; Custom Reference Theme</h2>
+                        <p class="mt-0.5 text-xs text-[#5a7165]">Choose a festival preset or upload a reference image/palette to style the public website automatically.</p>
+                      </div>
+                      <div class="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                        ${FESTIVAL_THEMES.map((themeOption) => {
+                          const selectedThemeId = ad.draftFestivalTheme || config.festivalTheme || 'default';
+                          const checked = selectedThemeId === themeOption.id;
+                          return `
+                            <label class="relative cursor-pointer">
+                              <input type="radio" name="festivalTheme" value="${themeOption.id}" ${checked ? 'checked' : ''} class="peer sr-only" />
+                              <span class="flex items-center gap-3 rounded-xl border border-[#dfd5be] bg-[#fffdf8] p-3 transition-all hover:border-[#b7c8bc] hover:bg-white peer-checked:border-[#155340] peer-checked:bg-[#eef7f1] peer-checked:ring-2 peer-checked:ring-[#155340]/20">
+                                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-black/10 text-white shadow-xs" style="background: linear-gradient(135deg, ${themeOption.swatchTop} 55%, ${themeOption.swatchBottom} 100%);">
+                                  ${renderFestivalMotif(themeOption.id, 'h-4 w-4')}
+                                </span>
+                                <span class="min-w-0 flex-1">
+                                  <span class="block truncate text-xs font-bold text-[#143f34]">${escapeHtml(themeOption.label.en)}</span>
+                                  <span class="block truncate text-[11px] text-[#5a7165]">${escapeHtml(themeOption.label.gu)}</span>
+                                </span>
+                              </span>
+                            </label>
+                          `;
+                        }).join('')}
+                      </div>
+                      ${(ad.draftFestivalTheme || config.festivalTheme || 'default') === 'custom'
+                        ? renderCustomThemeBuilder(ad.draftCustomTheme || config.customTheme || DEFAULT_CUSTOM_THEME, 'admin', ad.customPaletteInput, ad.refImgMsg)
+                        : ''}
+                      <label class="mt-3 flex cursor-pointer items-center gap-2.5 rounded-xl border border-[#dfd5be] bg-[#fffdf8] px-3.5 py-2.5 text-xs font-semibold text-[#143f34] sm:text-sm">
+                        <input name="festivalElements" type="checkbox" ${draftFestElemsVal ? 'checked' : ''} class="h-4 w-4 accent-[#155340]" />
+                        Show festive decorative elements (garlands, motifs &amp; floating accents)
+                      </label>
+                      ${(() => {
+                        const previewId = ad.draftFestivalTheme || config.festivalTheme || 'default';
+                        const previewCt = ad.draftCustomTheme || config.customTheme || DEFAULT_CUSTOM_THEME;
+                        const meta = getFestivalTheme(previewId, previewCt);
+                        if (meta.id === 'default') return '';
+                        return `
+                          <div class="mt-3 flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-medium" style="background-color: ${meta.bannerBg}; color: ${meta.bannerText};">
+                            ${renderFestivalMotif(previewId === 'custom' ? previewCt.motifStyle : previewId, 'h-4 w-4 shrink-0')}
+                            <span>${escapeHtml(meta.greeting.gu)}</span>
+                          </div>
+                        `;
+                      })()}
+                    </div>
+                  `}
+                  <div class="flex flex-wrap items-center gap-4 border-t border-[#ece5d5] pt-4">
+                    <button type="submit" class="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 text-sm font-semibold text-white hover:bg-[#103e32]">
+                      ${ICONS.checkWhite} Save Changes
+                    </button>
+                    ${ad.settingsSavedMsg ? `<span class="text-sm font-medium text-[#155340]">${escapeHtml(ad.settingsSavedMsg)}</span>` : ''}
+                  </div>
+                </form>
+              ` : activeNav === 'admins' && ad.isOwner ? `
+                <div class="max-w-2xl space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6">
+                  <div class="flex items-center gap-2">
+                    ${ICONS.users}
+                    <h2 class="font-display text-xl font-bold text-[#143f34]">Authorized Admin Accounts</h2>
+                  </div>
+                  <div class="rounded-xl border border-[#b8dac3] bg-[#edf8f0] p-3.5 text-sm">
+                    <p class="font-bold text-[#143f34]">${escapeHtml(primaryAdminEmail)}</p>
+                    <p class="text-xs text-[#2c5243]">Primary Clinic Owner (Permanent Access)</p>
+                  </div>
+                  <form id="admin-add-email-form" class="flex flex-col gap-2.5 sm:flex-row">
+                    <input id="admin-new-email-input" name="email" type="email" required maxlength="120" value="${escapeHtml(ad.newAdminEmail)}" placeholder="Add staff Gmail (e.g. doctor@gmail.com)" class="min-h-[42px] flex-1 rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm" />
+                    <button type="submit" class="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl bg-[#155340] px-4 text-sm font-semibold text-white hover:bg-[#103e32]">
+                      ${ICONS.plus} Authorize Email
+                    </button>
+                  </form>
+                  ${ad.adminMsg ? `<p class="text-xs font-medium text-[#155340]">${escapeHtml(ad.adminMsg)}</p>` : ''}
+                  ${ad.adminEmails.length > 0 ? `
+                    <div class="space-y-2 border-t border-[#ece5d5] pt-3">
+                      ${ad.adminEmails.map((entry) => `
+                        <div class="flex items-center justify-between gap-3 rounded-xl border border-[#e3d9c3] bg-[#fbf8f0] px-4 py-2.5 text-sm">
+                          <div>
+                            <p class="font-semibold text-[#143f34]">${escapeHtml(entry.email)}</p>
+                            <p class="text-xs text-[#5a7165]">Added by ${escapeHtml(entry.addedBy)}</p>
+                          </div>
+                          <button type="button" data-action="admin-revoke-email" data-email="${escapeHtml(entry.email)}" class="text-xs font-semibold text-[#8f2d14] hover:underline">Revoke</button>
+                        </div>
+                      `).join('')}
+                    </div>
+                  ` : ''}
                 </div>
               ` : ''}
             </div>
-          ` : ''}
-        </main>
+          </main>
+        </div>
       </div>
     `;
   }
@@ -3696,31 +3857,14 @@
     `;
   }
 
-  function renderAdminContentTab() {
+  function renderAdminContentSection(subTab) {
     const ad = state.admin;
-    const subTab = ad.contentSubTab || 'layout';
-    const subTabs = [
-      { id: 'layout', label: 'Clinic & Layout' },
-      { id: 'doctors', label: 'Doctors & Founders' },
-      { id: 'gallery', label: 'Photo Gallery' },
-      { id: 'faqs', label: 'FAQs' },
-      { id: 'treatments', label: `Treatments (${(state.treatments || TREATMENTS).length})` },
-      { id: 'videos', label: `Guide Videos (${(state.guideVideos || GUIDE_VIDEOS).length})` },
-      { id: 'compressor', label: 'Compress Media' },
-    ];
-    const subNavHtml = `
-      <div class="mb-5 flex max-w-full flex-nowrap gap-1.5 overflow-x-auto rounded-2xl border border-[#e3d9c3] bg-[#fbf8f0] p-1.5">
-        ${subTabs.map((st) => `
-          <button type="button" data-action="content-set-subtab" data-subtab="${st.id}" class="min-h-[38px] shrink-0 whitespace-nowrap rounded-xl px-3.5 text-xs font-semibold transition-colors sm:text-sm ${subTab === st.id ? 'bg-[#103e32] text-white' : 'text-[#4c6256] hover:bg-white'}">${st.label}</button>
-        `).join('')}
-      </div>
-    `;
-    if (subTab === 'doctors') return `<div class="mt-5 max-w-4xl">${subNavHtml}${renderAdminDoctorsSubTab()}</div>`;
-    if (subTab === 'gallery') return `<div class="mt-5 max-w-4xl">${subNavHtml}${renderAdminGallerySubTab()}</div>`;
-    if (subTab === 'faqs') return `<div class="mt-5 max-w-4xl">${subNavHtml}${renderAdminFaqsSubTab()}</div>`;
-    if (subTab === 'treatments') return `<div class="mt-5 max-w-4xl">${subNavHtml}${renderAdminTreatmentsSubTab()}</div>`;
-    if (subTab === 'videos') return `<div class="mt-5 max-w-4xl">${subNavHtml}${renderAdminGuideVideosSubTab()}</div>`;
-    if (subTab === 'compressor') return `<div class="mt-5 max-w-4xl">${subNavHtml}${renderAdminCompressorSubTab()}</div>`;
+    if (subTab === 'doctors') return `<div class="max-w-4xl">${renderAdminDoctorsSubTab()}</div>`;
+    if (subTab === 'gallery') return `<div class="max-w-4xl">${renderAdminGallerySubTab()}</div>`;
+    if (subTab === 'faqs') return `<div class="max-w-4xl">${renderAdminFaqsSubTab()}</div>`;
+    if (subTab === 'treatments') return `<div class="max-w-4xl">${renderAdminTreatmentsSubTab()}</div>`;
+    if (subTab === 'videos') return `<div class="max-w-4xl">${renderAdminGuideVideosSubTab()}</div>`;
+    if (subTab === 'compressor') return `<div class="max-w-4xl">${renderAdminCompressorSubTab()}</div>`;
 
     const draft = sanitizeSiteContent(ad.contentDraft || state.siteContent);
     const editLang = ad.contentEditLang || 'gu';
@@ -3737,8 +3881,7 @@
       { key: 'feeLine', label: 'Fee Label Text', maxLen: 80 },
     ];
     return `
-      <div class="mt-5 max-w-4xl space-y-5">
-        ${subNavHtml}
+      <div class="max-w-4xl space-y-5">
         <div class="rounded-2xl border border-[#c7dec9] bg-[#f1faf3] p-4 sm:p-5">
           <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
@@ -4726,6 +4869,18 @@
           ...(fd.has('customLabel') ? { useHeroImage: Boolean(fd.get('customUseHeroImage')) } : {}),
         });
       };
+      const feeInp = adminSettingsForm.querySelector('input[name="fee"]');
+      if (feeInp) feeInp.addEventListener('input', (e) => { state.admin.draftFee = Math.max(0, Number(e.target.value) || 0); });
+      const bannerOnInp = adminSettingsForm.querySelector('input[name="announcementEnabled"]');
+      if (bannerOnInp) bannerOnInp.addEventListener('change', (e) => { state.admin.draftBannerOn = Boolean(e.target.checked); });
+      const bannerGuInp = adminSettingsForm.querySelector('input[name="bannerGu"]');
+      if (bannerGuInp) bannerGuInp.addEventListener('input', (e) => { state.admin.draftBannerGu = e.target.value; });
+      const bannerEnInp = adminSettingsForm.querySelector('input[name="bannerEn"]');
+      if (bannerEnInp) bannerEnInp.addEventListener('input', (e) => { state.admin.draftBannerEn = e.target.value; });
+      const bannerHiInp = adminSettingsForm.querySelector('input[name="bannerHi"]');
+      if (bannerHiInp) bannerHiInp.addEventListener('input', (e) => { state.admin.draftBannerHi = e.target.value; });
+      const festElInp = adminSettingsForm.querySelector('input[name="festivalElements"]');
+      if (festElInp) festElInp.addEventListener('change', (e) => { state.admin.draftFestivalElements = Boolean(e.target.checked); });
       adminSettingsForm.querySelectorAll('input[name="festivalTheme"]').forEach((radio) => {
         radio.addEventListener('change', (e) => {
           state.admin.draftFestivalTheme = e.target.value;
@@ -4807,24 +4962,39 @@
         e.preventDefault();
         if (!window.SunshineFirebase) return;
         const fd = new FormData(adminSettingsForm);
-        const chosenTheme = String(fd.get('festivalTheme') || 'default');
+        const adState = state.admin;
+        const chosenTheme = fd.has('festivalTheme')
+          ? String(fd.get('festivalTheme') || 'default')
+          : (adState.draftFestivalTheme || state.config.festivalTheme || 'default');
         const nextCustom = readAdminDraftCustom();
         const nextConfig = {
           ...state.config,
-          fee: Math.max(0, Number(fd.get('fee')) || 0),
-          announcementEnabled: Boolean(fd.get('announcementEnabled')),
+          fee: fd.has('fee')
+            ? Math.max(0, Number(fd.get('fee')) || 0)
+            : (adState.draftFee !== null ? adState.draftFee : state.config.fee),
+          announcementEnabled: fd.has('fee')
+            ? Boolean(fd.get('announcementEnabled'))
+            : (adState.draftBannerOn !== null ? adState.draftBannerOn : state.config.announcementEnabled),
           festivalTheme: isValidFestivalThemeId(chosenTheme) ? chosenTheme : 'default',
-          festivalElements: Boolean(fd.get('festivalElements')),
+          festivalElements: fd.has('festivalTheme')
+            ? Boolean(fd.get('festivalElements'))
+            : (adState.draftFestivalElements !== null ? adState.draftFestivalElements : (state.config.festivalElements !== false)),
           customTheme: nextCustom,
           announcement: {
-            gu: String(fd.get('bannerGu') || '').trim(),
-            en: String(fd.get('bannerEn') || '').trim(),
-            hi: String(fd.get('bannerHi') || '').trim(),
+            gu: fd.has('bannerGu') ? String(fd.get('bannerGu') || '').trim() : (adState.draftBannerGu !== null ? adState.draftBannerGu.trim() : state.config.announcement.gu),
+            en: fd.has('bannerEn') ? String(fd.get('bannerEn') || '').trim() : (adState.draftBannerEn !== null ? adState.draftBannerEn.trim() : state.config.announcement.en),
+            hi: fd.has('bannerHi') ? String(fd.get('bannerHi') || '').trim() : (adState.draftBannerHi !== null ? adState.draftBannerHi.trim() : state.config.announcement.hi),
           },
         };
         try {
           await window.SunshineFirebase.saveClinicConfigAdmin(nextConfig);
           state.config = nextConfig;
+          state.admin.draftFee = null;
+          state.admin.draftBannerOn = null;
+          state.admin.draftBannerGu = null;
+          state.admin.draftBannerEn = null;
+          state.admin.draftBannerHi = null;
+          state.admin.draftFestivalElements = null;
           state.admin.draftFestivalTheme = null;
           state.admin.draftCustomTheme = nextCustom;
           persistAll();
@@ -5252,30 +5422,64 @@
       case 'admin-exit':
         exitAdminRoute();
         break;
-      case 'admin-set-tab':
-        state.admin.tab = target.getAttribute('data-tab');
-        if (state.admin.tab === 'content') {
+      case 'admin-toggle-group': {
+        const gid = target.getAttribute('data-group');
+        if (gid) {
+          state.admin.openGroups = {
+            ...(state.admin.openGroups || {}),
+            [gid]: state.admin.openGroups && state.admin.openGroups[gid] === false,
+          };
+          render();
+        }
+        break;
+      }
+      case 'admin-open-drawer':
+        state.admin.mobileSidebarOpen = true;
+        render();
+        break;
+      case 'admin-close-drawer':
+        state.admin.mobileSidebarOpen = false;
+        render();
+        break;
+      case 'admin-toggle-collapse':
+        state.admin.sidebarCollapsed = !state.admin.sidebarCollapsed;
+        render();
+        break;
+      case 'admin-nav': {
+        const navId = target.getAttribute('data-nav') || 'bookings';
+        const gid = target.getAttribute('data-group');
+        state.admin.activeNav = navId;
+        state.admin.mobileSidebarOpen = false;
+        if (gid) {
+          state.admin.openGroups = { ...(state.admin.openGroups || {}), [gid]: true };
+        }
+        if (navId === 'layout') {
           state.admin.contentDraft = sanitizeSiteContent(state.siteContent);
           state.admin.contentStatus = '';
           state.admin.contentError = '';
           state.admin.contentConfirmResetAll = false;
+        } else if (navId === 'doctors') {
           state.admin.doctorsDraft = sanitizeTeamContent(state.teamContent, false);
           state.admin.doctorsStatus = '';
           state.admin.doctorsError = '';
           state.admin.doctorsConfirmResetAll = false;
+        } else if (navId === 'gallery') {
           state.admin.galleryDraft = sanitizeGallerySettings(state.gallerySettings);
           state.admin.galleryCustomEdits = {};
           state.admin.galleryStatus = '';
           state.admin.galleryError = '';
           state.admin.galleryConfirmResetAll = false;
+        } else if (navId === 'faqs') {
           state.admin.faqsDraft = sanitizeFaqs(state.faqs);
           state.admin.faqsStatus = '';
           state.admin.faqsError = '';
           state.admin.faqsConfirmResetAll = false;
+        } else if (navId === 'treatments') {
           state.admin.treatmentsDraft = sanitizeTreatments(state.treatments, false);
           state.admin.treatmentsStatus = '';
           state.admin.treatmentsError = '';
           state.admin.treatmentsConfirmResetAll = false;
+        } else if (navId === 'videos') {
           state.admin.videosDraft = sanitizeGuideVideos(state.guideVideos, false);
           state.admin.videosStatus = '';
           state.admin.videosError = '';
@@ -5283,10 +5487,7 @@
         }
         render();
         break;
-      case 'content-set-subtab':
-        state.admin.contentSubTab = target.getAttribute('data-subtab') || 'layout';
-        render();
-        break;
+      }
       case 'content-set-lang':
         state.admin.contentEditLang = target.getAttribute('data-lang') || 'gu';
         render();
@@ -6792,27 +6993,27 @@
     state.admin.dataError = '';
     fb.fetchSiteContentBackup().then((bak) => {
       state.admin.contentHasBackup = Boolean(bak);
-      if (isAdminRoute() && state.admin.tab === 'content') render();
+      if (isAdminRoute() && state.admin.activeNav === 'layout') render();
     }).catch(() => {});
     fb.fetchTeamBackup().then((bak) => {
       state.admin.doctorsHasBackup = Boolean(bak);
-      if (isAdminRoute() && state.admin.tab === 'content') render();
+      if (isAdminRoute() && state.admin.activeNav === 'doctors') render();
     }).catch(() => {});
     fb.fetchGallerySettingsBackup().then((bak) => {
       state.admin.galleryHasBackup = Boolean(bak);
-      if (isAdminRoute() && state.admin.tab === 'content') render();
+      if (isAdminRoute() && state.admin.activeNav === 'gallery') render();
     }).catch(() => {});
     fb.fetchFaqsBackup().then((bak) => {
       state.admin.faqsHasBackup = Boolean(bak);
-      if (isAdminRoute() && state.admin.tab === 'content') render();
+      if (isAdminRoute() && state.admin.activeNav === 'faqs') render();
     }).catch(() => {});
     fb.fetchTreatmentsBackup().then((bak) => {
       state.admin.treatmentsHasBackup = Boolean(bak);
-      if (isAdminRoute() && state.admin.tab === 'content') render();
+      if (isAdminRoute() && state.admin.activeNav === 'treatments') render();
     }).catch(() => {});
     fb.fetchGuideVideosBackup().then((bak) => {
       state.admin.videosHasBackup = Boolean(bak);
-      if (isAdminRoute() && state.admin.tab === 'content') render();
+      if (isAdminRoute() && state.admin.activeNav === 'videos') render();
     }).catch(() => {});
     adminAptsUnsub = fb.subscribeAllAppointmentsAdmin(
       (items) => {

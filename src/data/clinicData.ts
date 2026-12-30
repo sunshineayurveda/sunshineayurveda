@@ -77,6 +77,10 @@ export const DEFAULT_CLINIC_CONFIG: ClinicConfig = {
   metaDomainVerification: String(import.meta.env.VITE_META_DOMAIN_VERIFICATION || '')
     .replace(/[^a-zA-Z0-9_-]/g, '')
     .slice(0, 100),
+  onesignalAppId: String(
+    import.meta.env.VITE_ONESIGNAL_APP_ID || '9a40e950-a739-4312-a828-4ef440887bd3'
+  ).trim(),
+  pushPromptEnabled: true,
   announcement: {
     gu: 'રવિવાર અને જાહેર રજાના દિવસે ક્લિનિકમાં આવતા પહેલા ફોન કરીને સમય જાણી લેવો.',
     en: 'Please call before visiting on Sundays or public holidays to confirm OPD timings.',

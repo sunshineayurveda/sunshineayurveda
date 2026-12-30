@@ -24,6 +24,7 @@ export default defineConfig(() => {
           'robots.txt',
           'sitemap.xml',
           'google62040d7452f8855b.html',
+          'OneSignalSDKWorker.js',
         ],
         manifest: {
           id: base,
@@ -59,6 +60,8 @@ export default defineConfig(() => {
         },
         workbox: {
           globPatterns: ['**/*.{js,css,html,ico,png,webp,svg,woff,woff2}'],
+          globIgnores: ['**/OneSignalSDKWorker.js'],
+          navigateFallbackDenylist: [/OneSignalSDKWorker\.js$/],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           skipWaiting: true,
           clientsClaim: true,

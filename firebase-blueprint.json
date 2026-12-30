@@ -201,6 +201,16 @@
           "pattern": "^[a-zA-Z0-9_-]*$",
           "description": "Optional Meta Business domain verification meta tag code."
         },
+        "onesignalAppId": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^(|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$",
+          "description": "Optional OneSignal Web Push App ID (UUID)."
+        },
+        "pushPromptEnabled": {
+          "type": "boolean",
+          "description": "Whether visitors see the push notification subscribe bell on the public website."
+        },
         "updatedAt": {
           "type": "string",
           "format": "date-time"

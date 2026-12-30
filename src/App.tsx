@@ -67,6 +67,7 @@ import {
 } from './utils/customThemeHelper';
 import { resolveActiveFestival } from './utils/festivalScheduler';
 import { initMetaPixel, syncMetaDomainVerificationTag } from './utils/metaPixel';
+import { initOneSignalWebPush } from './utils/notificationsHelper';
 import { cachedFetch, readPublicCacheStale } from './utils/publicCache';
 
 const AdminPanel = lazy(() =>
@@ -104,6 +105,7 @@ export default function App() {
       ...DEFAULT_CLINIC_CONFIG,
       ...cached,
       metaPixelId: cached.metaPixelId || DEFAULT_CLINIC_CONFIG.metaPixelId,
+      onesignalAppId: cached.onesignalAppId || DEFAULT_CLINIC_CONFIG.onesignalAppId,
     };
   });
   const [siteContent, setSiteContent] = useState<SiteContent>(
@@ -220,7 +222,14 @@ export default function App() {
 
     cachedFetch('config', () => fetchPublicClinicConfig(DEFAULT_CLINIC_CONFIG), { ttlMs: ttl }).then(
       (nextConfig) => {
-        if (active) setConfig(nextConfig);
+        if (active) {
+          setConfig({
+            ...nextConfig,
+            metaPixelId: nextConfig.metaPixelId || DEFAULT_CLINIC_CONFIG.metaPixelId,
+            onesignalAppId:
+              nextConfig.onesignalAppId || DEFAULT_CLINIC_CONFIG.onesignalAppId,
+          });
+        }
       }
     );
     cachedFetch('siteContent', fetchPublicSiteContent, { ttlMs: ttl }).then((res) => {
@@ -300,6 +309,12 @@ export default function App() {
       initMetaPixel(config.metaPixelId);
     }
   }, [isAdminRoute, config.metaPixelId, config.metaDomainVerification]);
+
+  useEffect(() => {
+    if (!isAdminRoute && config.onesignalAppId) {
+      initOneSignalWebPush(config.onesignalAppId, config.pushPromptEnabled ?? true);
+    }
+  }, [isAdminRoute, config.onesignalAppId, config.pushPromptEnabled]);
 
   useEffect(() => {
     saveToStorage(STORAGE_KEYS.reviews, reviews);

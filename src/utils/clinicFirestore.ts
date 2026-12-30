@@ -60,6 +60,10 @@ import {
   normalizeMetaDomainVerification,
   normalizeMetaPixelId,
 } from './metaPixel';
+import {
+  isValidOneSignalAppId,
+  normalizeOneSignalAppId,
+} from './notificationsHelper';
 import { sanitizeBlockedDates } from './opdWorkflowHelpers';
 import { invalidatePublicCache } from './publicCache';
 
@@ -180,6 +184,14 @@ export async function fetchPublicClinicConfig(
         typeof data.metaDomainVerification === 'string'
           ? normalizeMetaDomainVerification(data.metaDomainVerification)
           : baseConfig.metaDomainVerification || '',
+      onesignalAppId:
+        typeof data.onesignalAppId === 'string' && isValidOneSignalAppId(data.onesignalAppId)
+          ? normalizeOneSignalAppId(data.onesignalAppId)
+          : baseConfig.onesignalAppId || '',
+      pushPromptEnabled:
+        typeof data.pushPromptEnabled === 'boolean'
+          ? data.pushPromptEnabled
+          : baseConfig.pushPromptEnabled ?? true,
       ...(data.customTheme && typeof data.customTheme === 'object'
         ? { customTheme: sanitizeCustomTheme(data.customTheme) }
         : baseConfig.customTheme
@@ -554,6 +566,9 @@ export async function saveClinicConfigAdmin(config: ClinicConfig): Promise<void>
   const rawPixel = normalizeMetaPixelId(config.metaPixelId);
   const cleanPixelId = isValidMetaPixelId(rawPixel) ? rawPixel : '';
   const cleanDomainVerification = normalizeMetaDomainVerification(config.metaDomainVerification);
+  const rawOneSignal = normalizeOneSignalAppId(config.onesignalAppId);
+  const cleanOneSignalId = isValidOneSignalAppId(rawOneSignal) ? rawOneSignal : '';
+  const pushPromptEnabled = config.pushPromptEnabled ?? true;
   const payload: Record<string, unknown> = {
     fee: Math.max(0, Math.min(50000, Number(config.fee) || 0)),
     announcementEnabled: Boolean(config.announcementEnabled),
@@ -567,6 +582,8 @@ export async function saveClinicConfigAdmin(config: ClinicConfig): Promise<void>
     blockedDates: cleanBlockedDates,
     metaPixelId: cleanPixelId,
     metaDomainVerification: cleanDomainVerification,
+    onesignalAppId: cleanOneSignalId,
+    pushPromptEnabled,
     updatedAt: serverTimestamp(),
   };
   if (config.customTheme || festivalTheme === 'custom') {

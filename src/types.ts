@@ -262,6 +262,8 @@ export interface ClinicConfig {
   blockedDates?: BlockedDateRule[];
   metaPixelId?: string;
   metaDomainVerification?: string;
+  onesignalAppId?: string;
+  pushPromptEnabled?: boolean;
 }
 
 export type ActivityLogCategory = 'bookings' | 'reviews' | 'content' | 'settings' | 'security';

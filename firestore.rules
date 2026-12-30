@@ -129,7 +129,7 @@ service cloud.firestore {
         'fee', 'announcementEnabled', 'announcementGu', 'announcementEn', 'announcementHi',
         'festivalTheme', 'festivalElements', 'customTheme',
         'festivalSchedulerEnabled', 'festivalSchedules', 'blockedDates',
-        'metaPixelId', 'metaDomainVerification', 'updatedAt'
+        'metaPixelId', 'metaDomainVerification', 'onesignalAppId', 'pushPromptEnabled', 'updatedAt'
       ]) &&
       (data.fee is int || data.fee is float) && data.fee >= 0 && data.fee <= 50000 &&
       data.announcementEnabled is bool &&
@@ -206,6 +206,12 @@ service cloud.firestore {
         data.metaDomainVerification.size() <= 100 &&
         data.metaDomainVerification.matches('^[a-zA-Z0-9_\\-]*$')
       )) &&
+      (!('onesignalAppId' in data) || (
+        data.onesignalAppId is string &&
+        data.onesignalAppId.size() <= 64 &&
+        data.onesignalAppId.matches('^(|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$')
+      )) &&
+      (!('pushPromptEnabled' in data) || data.pushPromptEnabled is bool) &&
       data.updatedAt is timestamp;
     }
 

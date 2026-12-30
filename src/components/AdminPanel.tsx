@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import {
   onAuthStateChanged,
   sendEmailVerification,
@@ -9,6 +9,7 @@ import {
 } from 'firebase/auth';
 import {
   ArrowLeft,
+  Bell,
   Calendar,
   CalendarClock,
   CalendarOff,
@@ -55,7 +56,12 @@ import {
   Video,
   X,
 } from 'lucide-react';
-import { CLINIC_ASSETS, FESTIVAL_THEMES, getFestivalTheme } from '../data/clinicData';
+import {
+  CLINIC_ASSETS,
+  DEFAULT_CLINIC_CONFIG,
+  FESTIVAL_THEMES,
+  getFestivalTheme,
+} from '../data/clinicData';
 import { PRIMARY_ADMIN_EMAIL, auth, googleProvider } from '../firebase';
 import type {
   ActivityLogEntry,
@@ -93,6 +99,18 @@ import {
   sendMetaTestPageView,
   subscribeMetaScriptStatus,
 } from '../utils/metaPixel';
+import {
+  type AdminNotificationPrefs,
+  getBrowserNotificationPermission,
+  isValidOneSignalAppId,
+  loadAdminNotifPrefs,
+  normalizeOneSignalAppId,
+  playBookingAlertChime,
+  requestBrowserNotificationPermission,
+  saveAdminNotifPrefs,
+  showAdminBookingNotification,
+  triggerOneSignalSubscribePrompt,
+} from '../utils/notificationsHelper';
 import {
   type AdminEmailEntry,
   addAdminEmail,
@@ -247,6 +265,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     | 'faqs'
     | 'fees-banner'
     | 'meta-ads'
+    | 'notifications'
     | 'themes'
     | 'theme-scheduler'
     | 'compressor'
@@ -304,10 +323,28 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [paletteInput, setPaletteInput] = useState('');
   const [refImgBusy, setRefImgBusy] = useState(false);
   const [refImgMsg, setRefImgMsg] = useState('');
-  const [metaPixelInput, setMetaPixelInput] = useState(config.metaPixelId || '');
+  const [metaPixelInput, setMetaPixelInput] = useState(
+    config.metaPixelId || DEFAULT_CLINIC_CONFIG.metaPixelId || ''
+  );
   const [metaDomainInput, setMetaDomainInput] = useState(config.metaDomainVerification || '');
   const [metaTestMsg, setMetaTestMsg] = useState('');
   const [metaScriptStatus, setMetaScriptStatus] = useState<MetaScriptStatus>('idle');
+  const [onesignalAppIdInput, setOnesignalAppIdInput] = useState(
+    config.onesignalAppId || DEFAULT_CLINIC_CONFIG.onesignalAppId || ''
+  );
+  const [pushPromptEnabled, setPushPromptEnabled] = useState<boolean>(
+    config.pushPromptEnabled ?? true
+  );
+  const [notifPrefs, setNotifPrefs] = useState<AdminNotificationPrefs>(() => loadAdminNotifPrefs());
+  const [browserNotifPerm, setBrowserNotifPerm] = useState<NotificationPermission | 'unsupported'>(() =>
+    getBrowserNotificationPermission()
+  );
+  const [notifTestMsg, setNotifTestMsg] = useState('');
+  const [unreadBookingAlerts, setUnreadBookingAlerts] = useState(0);
+  const [latestBookingAlertText, setLatestBookingAlertText] = useState('');
+  const seenAptIdsRef = useRef<Set<string>>(new Set());
+  const aptInitialSyncDoneRef = useRef(false);
+  const notifPrefsRef = useRef(notifPrefs);
   const [settingsSavedMsg, setSettingsSavedMsg] = useState('');
 
   // Admin access email input
@@ -331,9 +368,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setFestivalTheme(config.festivalTheme || 'default');
     setFestivalElements(config.festivalElements ?? true);
     setCustomTheme(sanitizeCustomTheme(config.customTheme));
-    setMetaPixelInput(config.metaPixelId || '');
+    setMetaPixelInput(config.metaPixelId || DEFAULT_CLINIC_CONFIG.metaPixelId || '');
     setMetaDomainInput(config.metaDomainVerification || '');
+    setOnesignalAppIdInput(config.onesignalAppId || DEFAULT_CLINIC_CONFIG.onesignalAppId || '');
+    setPushPromptEnabled(config.pushPromptEnabled ?? true);
   }, [config]);
+
+  useEffect(() => {
+    notifPrefsRef.current = notifPrefs;
+    saveAdminNotifPrefs(notifPrefs);
+  }, [notifPrefs]);
 
   useEffect(() => {
     return subscribeMetaScriptStatus(setMetaScriptStatus);
@@ -365,12 +409,39 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       setReviews([]);
       setAdminEmails([]);
       setActivityLogs([]);
+      seenAptIdsRef.current.clear();
+      aptInitialSyncDoneRef.current = false;
       return;
     }
 
     setDataError('');
     const unsubApts = subscribeAllAppointmentsAdmin(
-      (items) => setAppointments(items),
+      (items) => {
+        setAppointments(items);
+        if (!aptInitialSyncDoneRef.current) {
+          items.forEach((item) => seenAptIdsRef.current.add(item.id));
+          aptInitialSyncDoneRef.current = true;
+          return;
+        }
+        const brandNew = items.filter((item) => !seenAptIdsRef.current.has(item.id));
+        if (brandNew.length > 0) {
+          brandNew.forEach((item) => seenAptIdsRef.current.add(item.id));
+          const first = brandNew[0];
+          setUnreadBookingAlerts((prev) => prev + brandNew.length);
+          setLatestBookingAlertText(`${first.name} (${first.phone}) · ${first.date}`);
+          if (notifPrefsRef.current.soundEnabled) {
+            playBookingAlertChime();
+          }
+          if (notifPrefsRef.current.desktopEnabled) {
+            void showAdminBookingNotification(
+              brandNew.length > 1
+                ? `${brandNew.length} New Appointments — Sunshine Ayurveda`
+                : `New Appointment: ${first.name}`,
+              `${first.date} · ${first.phone}${first.topic ? ` · ${first.topic}` : ''}`
+            );
+          }
+        }
+      },
       (err) => {
         console.error(err);
         setDataError('Could not load bookings from Firestore.');
@@ -718,6 +789,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       return;
     }
     const cleanDomainVerif = normalizeMetaDomainVerification(metaDomainInput);
+    const rawOneSignal = onesignalAppIdInput.trim();
+    const cleanOneSignal = normalizeOneSignalAppId(rawOneSignal);
+    if (rawOneSignal && !isValidOneSignalAppId(cleanOneSignal)) {
+      setSettingsSavedMsg(
+        'OneSignal App ID must be a valid UUID (e.g. xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx).'
+      );
+      return;
+    }
     const nextConfig: ClinicConfig = {
       ...config,
       fee: numericFee,
@@ -727,6 +806,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       customTheme: sanitizedCustom,
       metaPixelId: cleanPixel,
       metaDomainVerification: cleanDomainVerif,
+      onesignalAppId: cleanOneSignal,
+      pushPromptEnabled,
       announcement: {
         gu: bannerGu.trim(),
         en: bannerEn.trim(),
@@ -738,6 +819,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       onConfigSaved(nextConfig);
       setMetaPixelInput(cleanPixel);
       setMetaDomainInput(cleanDomainVerif);
+      setOnesignalAppIdInput(cleanOneSignal);
       setSettingsSavedMsg('Clinic settings saved to Firebase.');
       window.setTimeout(() => setSettingsSavedMsg(''), 3000);
     } catch (err) {
@@ -1051,6 +1133,17 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           badge: isValidMetaPixelId(config.metaPixelId) ? 'ON' : undefined,
           icon: Megaphone,
         },
+        {
+          id: 'notifications',
+          label: 'Notifications & Push',
+          badge:
+            unreadBookingAlerts > 0
+              ? unreadBookingAlerts
+              : isValidOneSignalAppId(config.onesignalAppId)
+                ? 'ON'
+                : undefined,
+          icon: Bell,
+        },
         { id: 'themes', label: 'Festival & Custom Theme', icon: Palette },
         {
           id: 'theme-scheduler',
@@ -1159,12 +1252,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                           <span className="truncate">{item.label}</span>
                         )}
                       </span>
-                      {!isCollapsedDesktop && typeof item.badge === 'number' && (
+                      {!isCollapsedDesktop && item.badge !== undefined && (
                         <span
                           className={`shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-bold tabular-nums ${
                             isActive
                               ? 'bg-white/20 text-white'
-                              : 'bg-[#ebe3cf] text-[#455e53]'
+                              : item.badge === 'ON'
+                                ? 'bg-[#e3f3e8] text-[#155340]'
+                                : 'bg-[#ebe3cf] text-[#455e53]'
                           }`}
                         >
                           {item.badge}
@@ -1305,6 +1400,42 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             {dataError && (
               <div role="alert" className="mb-4 rounded-xl border border-[#e5c2b9] bg-[#fbece7] px-4 py-3 text-sm font-medium text-[#8f2d14]">
                 {dataError}
+              </div>
+            )}
+
+            {unreadBookingAlerts > 0 && (
+              <div
+                role="status"
+                className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#b8dac3] bg-[#edf8f0] px-4 py-3 text-sm text-[#143f34]"
+              >
+                <div className="flex items-center gap-2.5">
+                  <Bell className="h-4 w-4 shrink-0 text-[#155340]" aria-hidden="true" />
+                  <span>
+                    <strong className="font-bold">
+                      {unreadBookingAlerts} New Booking{unreadBookingAlerts > 1 ? 's' : ''}:
+                    </strong>{' '}
+                    {latestBookingAlertText}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUnreadBookingAlerts(0);
+                      selectNavItem('operations', 'bookings');
+                    }}
+                    className="rounded-lg bg-[#155340] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#103e32]"
+                  >
+                    View Bookings
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setUnreadBookingAlerts(0)}
+                    className="rounded-lg border border-[#bdcec3] bg-white px-2.5 py-1.5 text-xs font-medium text-[#355348] hover:bg-[#f4efe2]"
+                  >
+                    Dismiss
+                  </button>
+                </div>
               </div>
             )}
 
@@ -2240,16 +2371,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-mono tabular-nums"
                   />
                   <span className="mt-1 block text-xs text-[#5a7165]">
-                    Meta Events Manager → Data Sources → Datasets → Settings → copy the numeric Dataset ID and paste it here. Leave blank to disable tracking.
+                    Pre-filled with this website&apos;s active Meta Pixel / Dataset ID (<code>{DEFAULT_CLINIC_CONFIG.metaPixelId}</code>). You can update it anytime and click Save Pixel Settings.
                   </span>
                 </label>
 
                 <label className="block text-sm font-medium text-[#143f34]">
-                  Meta Domain Verification Code (Optional)
+                  Meta Domain Verification Code (Optional — Custom Domains Only)
                   <input
                     type="text"
                     maxLength={100}
-                    placeholder="e.g. abcd1234efgh5678... (or paste full <meta> tag)"
+                    placeholder="Optional — only if Meta Business Manager asks to verify a custom domain"
                     value={metaDomainInput}
                     onChange={(e) => {
                       const raw = e.target.value;
@@ -2262,7 +2393,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                     className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-mono"
                   />
                   <span className="mt-1 block text-xs text-[#5a7165]">
-                    Needed only if verifying a custom domain under Meta Business Settings → Brand Safety → Domains.
+                    Not required for GitHub Pages (<code>sunshineayurveda.github.io</code>). Only needed if you connect your own domain and copy the <code>facebook-domain-verification</code> code from Meta Business Settings → Brand Safety → Domains.
                   </span>
                 </label>
               </div>
@@ -2370,6 +2501,193 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-[#cfc6b2] bg-[#fffdf8] px-4 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]"
               >
                 Open Meta Events Manager ↗
+              </a>
+            </div>
+          </div>
+        )}
+
+        {/* NOTIFICATIONS & ONESIGNAL PUSH SETUP */}
+        {activeNav === 'notifications' && (
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-12 xl:items-start">
+            <form
+              onSubmit={handleSaveSettings}
+              className="w-full space-y-5 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6 xl:col-span-7"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#ece5d5] pb-3">
+                <div>
+                  <h2 className="font-display text-xl font-bold text-[#143f34]">
+                    Push Notifications (OneSignal + Web Push)
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#5a7165]">
+                    <code>OneSignalSDKWorker.js</code> is installed on your site. Connect your OneSignal App ID to let visitors subscribe and receive clinic alerts directly on their phone/browser.
+                  </p>
+                </div>
+                <span className="rounded-full bg-[#e6f4ea] px-2.5 py-1 text-[11px] font-bold text-[#155340]">
+                  Worker Ready
+                </span>
+              </div>
+
+              <div className="space-y-4">
+                <label className="block text-sm font-medium text-[#143f34]">
+                  OneSignal App ID (UUID)
+                  <input
+                    type="text"
+                    placeholder="e.g. 12345678-abcd-ef12-3456-7890abcdef12 (or paste OneSignal script)"
+                    value={onesignalAppIdInput}
+                    onChange={(e) => {
+                      setNotifTestMsg('');
+                      const raw = e.target.value;
+                      const extracted = normalizeOneSignalAppId(raw);
+                      setOnesignalAppIdInput(extracted || raw.trim());
+                    }}
+                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-mono"
+                  />
+                  <span className="mt-1 block text-xs text-[#5a7165]">
+                    OneSignal Dashboard → Settings → Keys &amp; IDs → copy <strong>OneSignal App ID</strong> and paste it here. Leave empty to disable public push opt-in.
+                  </span>
+                </label>
+
+                <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#143f34]">
+                  <input
+                    type="checkbox"
+                    checked={pushPromptEnabled}
+                    onChange={(e) => setPushPromptEnabled(e.target.checked)}
+                    className="h-4 w-4 accent-[#155340]"
+                  />
+                  <span>Show OneSignal Subscribe Bell on public website</span>
+                </label>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 border-t border-[#ece5d5] pt-4">
+                <button
+                  type="submit"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 text-sm font-semibold text-white hover:bg-[#103e32]"
+                >
+                  <Check className="h-4 w-4" /> Save Notification Settings
+                </button>
+                <button
+                  type="button"
+                  disabled={!isValidOneSignalAppId(onesignalAppIdInput)}
+                  onClick={() => {
+                    const ok = triggerOneSignalSubscribePrompt(onesignalAppIdInput);
+                    setNotifTestMsg(
+                      ok
+                        ? 'OneSignal subscription prompt triggered. Accept permission to test subscriber registration.'
+                        : 'Enter a valid OneSignal App ID UUID first.'
+                    );
+                  }}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#155340] bg-[#eef7f1] px-4 text-sm font-semibold text-[#155340] disabled:opacity-45 hover:bg-[#e1f1e6]"
+                >
+                  Test Subscribe Prompt
+                </button>
+                {settingsSavedMsg && (
+                  <span className="text-sm font-medium text-[#155340]">{settingsSavedMsg}</span>
+                )}
+              </div>
+
+              {notifTestMsg && (
+                <div className="rounded-xl border border-[#cde0d4] bg-[#eef7f1] px-4 py-3 text-xs leading-relaxed text-[#143f34]">
+                  {notifTestMsg}
+                </div>
+              )}
+            </form>
+
+            <div className="space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6 xl:col-span-5">
+              <div className="flex items-center justify-between gap-2 border-b border-[#ece5d5] pb-3">
+                <h3 className="font-display text-lg font-bold text-[#143f34]">
+                  Live Admin Booking Alerts
+                </h3>
+                <span
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                    browserNotifPerm === 'granted'
+                      ? 'bg-[#e6f4ea] text-[#155340]'
+                      : browserNotifPerm === 'denied'
+                        ? 'bg-[#fbece7] text-[#8f2d14]'
+                        : 'bg-[#fcf0e6] text-[#8c440e]'
+                  }`}
+                >
+                  {browserNotifPerm === 'granted'
+                    ? 'Browser Allowed'
+                    : browserNotifPerm === 'denied'
+                      ? 'Blocked in Browser'
+                      : browserNotifPerm === 'unsupported'
+                        ? 'Not Supported'
+                        : 'Permission Needed'}
+                </span>
+              </div>
+
+              <div className="space-y-2.5 text-sm text-[#143f34]">
+                <label className="flex cursor-pointer items-center gap-2.5">
+                  <input
+                    type="checkbox"
+                    checked={notifPrefs.desktopEnabled}
+                    onChange={(e) =>
+                      setNotifPrefs((prev) => ({ ...prev, desktopEnabled: e.target.checked }))
+                    }
+                    className="h-4 w-4 accent-[#155340]"
+                  />
+                  <span>Pop-up notification when a patient books</span>
+                </label>
+                <label className="flex cursor-pointer items-center gap-2.5">
+                  <input
+                    type="checkbox"
+                    checked={notifPrefs.soundEnabled}
+                    onChange={(e) =>
+                      setNotifPrefs((prev) => ({ ...prev, soundEnabled: e.target.checked }))
+                    }
+                    className="h-4 w-4 accent-[#155340]"
+                  />
+                  <span>Play chime alert sound for new bookings</span>
+                </label>
+              </div>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  const perm = await requestBrowserNotificationPermission();
+                  setBrowserNotifPerm(perm);
+                  if (notifPrefs.soundEnabled) playBookingAlertChime();
+                  if (perm === 'granted') {
+                    await showAdminBookingNotification(
+                      'Sunshine Ayurveda — Alerts Active',
+                      'You will receive instant alerts here whenever a new appointment is booked.',
+                      'sunshine-booking-test'
+                    );
+                    setNotifTestMsg('Live booking alert test notification sent & chime played.');
+                  } else {
+                    setNotifTestMsg(
+                      'Browser notification permission was not granted. Please allow notifications in your browser address bar lock icon.'
+                    );
+                  }
+                }}
+                className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-[#155340] bg-[#eef7f1] px-4 text-xs font-semibold text-[#155340] hover:bg-[#e1f1e6]"
+              >
+                <Bell className="h-4 w-4" aria-hidden="true" />
+                Enable &amp; Test Admin Alert Sound/Popup
+              </button>
+
+              <div className="rounded-xl border border-[#e6decb] bg-[#fbf9f2] p-3.5 text-xs leading-relaxed text-[#435b50]">
+                <p className="font-bold text-[#143f34]">How to Send Push Messages to Patients:</p>
+                <ol className="mt-1.5 list-decimal space-y-1 pl-4">
+                  <li>
+                    Paste your <strong>OneSignal App ID</strong> on the left and click Save.
+                  </li>
+                  <li>
+                    In OneSignal Website Config, keep Site URL as <code>https://sunshineayurveda.github.io/sunshineayurveda/</code> and Worker path as <code>OneSignalSDKWorker.js</code>.
+                  </li>
+                  <li>
+                    Open OneSignal → <strong>Messages → New Push</strong> anytime to notify all subscribed patients.
+                  </li>
+                </ol>
+              </div>
+
+              <a
+                href="https://dashboard.onesignal.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-[#cfc6b2] bg-[#fffdf8] px-4 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]"
+              >
+                Open OneSignal Dashboard to Send Push ↗
               </a>
             </div>
           </div>

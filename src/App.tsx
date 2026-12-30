@@ -10,6 +10,7 @@ import { GalleryFaqFooter } from './components/GalleryFaqFooter';
 import { HeaderHero } from './components/HeaderHero';
 import { NadiParikshanSection } from './components/NadiParikshanSection';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { PatientVideoReviewsSection } from './components/PatientVideoReviewsSection';
 import { ReviewsShowcaseSection } from './components/ReviewsShowcaseSection';
 import { TeamSection } from './components/TeamSection';
 import { TreatmentsSection } from './components/TreatmentsSection';
@@ -502,14 +503,20 @@ export default function App() {
             switch (key) {
               case 'team':
                 return (
-                  <TeamSection
-                    lang={lang}
-                    founders={teamContent.founders}
-                    doctors={teamContent.doctors}
-                    festivalThemeId={effectiveMotifTheme}
-                    showFestElements={showFestElements}
-                    onSelectDoctorToBook={handleSelectDoctorToBook}
-                  />
+                  <>
+                    <TeamSection
+                      lang={lang}
+                      founders={teamContent.founders}
+                      doctors={teamContent.doctors}
+                      festivalThemeId={effectiveMotifTheme}
+                      showFestElements={showFestElements}
+                      onSelectDoctorToBook={handleSelectDoctorToBook}
+                    />
+                    <PatientVideoReviewsSection
+                      lang={lang}
+                      guideVideos={guideVideos}
+                    />
+                  </>
                 );
               case 'treatments':
                 return (
@@ -572,7 +579,6 @@ export default function App() {
                   <ReviewsShowcaseSection
                     lang={lang}
                     reviews={reviews}
-                    guideVideos={guideVideos}
                   />
                 );
               case 'gallery':

@@ -74,8 +74,17 @@ export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
   const isFestivalActive = festivalThemeId !== 'default';
 
   const activeTreatments = treatments && treatments.length > 0 ? treatments : TREATMENTS;
-  const coreTreatments = activeTreatments.filter((item) => item.isCoreCard);
-  const extendedTreatments = activeTreatments.filter((item) => !item.isCoreCard);
+  const otherProblemsItem =
+    activeTreatments.find((item) => item.id === 'other-problems') ??
+    TREATMENTS.find((item) => item.id === 'other-problems');
+  const coreTreatments = activeTreatments
+    .filter((item) => item.isCoreCard && item.id !== 'acidity' && item.id !== 'other-problems');
+  if (otherProblemsItem) {
+    coreTreatments.push(otherProblemsItem);
+  }
+  const extendedTreatments = activeTreatments.filter(
+    (item) => !item.isCoreCard && item.id !== 'acidity' && item.id !== 'other-problems'
+  );
 
   return (
     <section id="care" className="fest-section-pattern bg-[#fffdf8] px-4 py-9 md:px-8 md:py-11">
@@ -92,6 +101,45 @@ export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
         {/* Primary 8 Core Visual Cards */}
         <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:grid-cols-4">
           {coreTreatments.map((item) => {
+            if (item.id === 'other-problems') {
+              const cardTitle =
+                lang === 'en'
+                  ? 'Other Issues & All Care'
+                  : lang === 'hi'
+                    ? 'अन्य समस्याएं (सभी उपचार)'
+                    : 'અન્ય સમસ્યાઓ (બધી સારવાર)';
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSelectedTreatment(item)}
+                  className="fest-card group flex flex-col items-center rounded-2xl border border-[#d6e2d5] bg-[#f4f8f3] p-3 pb-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-[#155340] hover:bg-white"
+                >
+                  <div className="fest-photo-frame flex aspect-square w-full flex-col items-center justify-center rounded-xl border border-[#d8e3d6] bg-gradient-to-br from-[#eaf3ec] via-[#f7f4ea] to-[#efe7d4] p-3 text-[#143f34]">
+                    <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white text-[#155340] shadow-xs transition-transform duration-200 group-hover:scale-105 sm:h-14 sm:w-14">
+                      <Leaf className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
+                    </span>
+                    <span className="font-display mt-2.5 text-2xl font-bold leading-none text-[#155340] sm:text-3xl">
+                      {AVAILABLE_TREATMENTS_LIST.length}
+                    </span>
+                    <span className="mt-1 text-[11px] font-semibold tracking-wide text-[#496157] sm:text-xs">
+                      {lang === 'en'
+                        ? 'Available Care'
+                        : lang === 'hi'
+                          ? 'उपलब्ध उपचार'
+                          : 'ઉપલબ્ધ સારવાર'}
+                    </span>
+                  </div>
+                  <span className="mt-3 text-[15px] font-semibold leading-snug text-[#143f34] group-hover:text-[#a95512]">
+                    {cardTitle}
+                  </span>
+                  <span className="mt-1 text-xs font-medium text-[#708074]">
+                    {lang === 'en' ? 'View all →' : lang === 'hi' ? 'सभी देखें →' : 'બધી જુઓ →'}
+                  </span>
+                </button>
+              );
+            }
+
             const idx = item.spriteIndex ?? 0;
             const posX = `${(idx % 3) * 50}%`;
             const posY = `${Math.floor(idx / 3) * 100}%`;

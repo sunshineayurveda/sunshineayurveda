@@ -17,30 +17,90 @@ export const SCHEDULABLE_THEME_IDS: Exclude<FestivalThemeId, 'default'>[] = [
 ];
 
 const ISO_DATE_RE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+const ISO_DATETIME_RE = /^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9]$/;
 
-/** Returns today's date in YYYY-MM-DD formatted in Asia/Kolkata (IST). */
-export function getTodayIST(now = new Date()): string {
+export function isValidScheduleDateTime(value: unknown): value is string {
+  return (
+    typeof value === 'string' &&
+    (ISO_DATETIME_RE.test(value) || ISO_DATE_RE.test(value))
+  );
+}
+
+/** Returns current date & time in YYYY-MM-DDTHH:mm formatted in Asia/Kolkata (IST). */
+export function getNowDateTimeIST(now = new Date()): string {
   try {
-    return new Intl.DateTimeFormat('en-CA', {
+    const parts = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Asia/Kolkata',
       year: 'numeric',
       month: '2-digit',
       day: '2-digit',
-    }).format(now);
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).formatToParts(now);
+
+    const getPart = (type: Intl.DateTimeFormatPartTypes) =>
+      parts.find((p) => p.type === type)?.value || '00';
+
+    const year = getPart('year');
+    const month = getPart('month');
+    const day = getPart('day');
+    const rawHour = getPart('hour');
+    const hour = rawHour === '24' ? '00' : rawHour;
+    const minute = getPart('minute');
+    return `${year}-${month}-${day}T${hour}:${minute}`;
   } catch {
     const y = now.getFullYear();
     const m = String(now.getMonth() + 1).padStart(2, '0');
     const d = String(now.getDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+    return `${y}-${m}-${d}T${hh}:${mm}`;
   }
 }
 
-export function diffDaysISO(fromISO: string, toISO: string): number {
-  const [y1, m1, d1] = fromISO.split('-').map(Number);
-  const [y2, m2, d2] = toISO.split('-').map(Number);
-  const t1 = Date.UTC(y1, (m1 || 1) - 1, d1 || 1);
-  const t2 = Date.UTC(y2, (m2 || 1) - 1, d2 || 1);
-  return Math.round((t2 - t1) / 86400000);
+/** Returns today's date in YYYY-MM-DD formatted in Asia/Kolkata (IST). */
+export function getTodayIST(now = new Date()): string {
+  return getNowDateTimeIST(now).slice(0, 10);
+}
+
+/** Normalizes YYYY-MM-DD or YYYY-MM-DDTHH:mm into comparable YYYY-MM-DDTHH:mm. */
+export function normalizeScheduleDateTime(
+  value: string,
+  boundary: 'start' | 'end' = 'start'
+): string {
+  if (ISO_DATETIME_RE.test(value)) return value;
+  if (ISO_DATE_RE.test(value)) {
+    return boundary === 'start' ? `${value}T00:00` : `${value}T23:59`;
+  }
+  return '';
+}
+
+export function parseScheduleDateTimeMs(
+  value: string,
+  boundary: 'start' | 'end' = 'start'
+): number {
+  const norm = normalizeScheduleDateTime(value, boundary);
+  if (!norm) return 0;
+  const [datePart, timePart] = norm.split('T');
+  const [y, m, d] = datePart.split('-').map(Number);
+  const [hh, mm] = timePart.split(':').map(Number);
+  // IST is UTC+05:30; consistent offset works for all duration & comparison math
+  return Date.UTC(y, (m || 1) - 1, d || 1, hh || 0, mm || 0) - 330 * 60 * 1000;
+}
+
+export function formatScheduleDateTime(
+  value: string,
+  boundary: 'start' | 'end' = 'start'
+): string {
+  const norm = normalizeScheduleDateTime(value, boundary);
+  if (!norm) return value;
+  const [datePart, timePart] = norm.split('T');
+  const [y, m, d] = datePart.split('-');
+  const [hRaw, mRaw] = timePart.split(':').map(Number);
+  const period = hRaw >= 12 ? 'PM' : 'AM';
+  const h12 = hRaw % 12 === 0 ? 12 : hRaw % 12;
+  return `${d}/${m}/${y} · ${h12}:${String(mRaw || 0).padStart(2, '0')} ${period}`;
 }
 
 export function sanitizeFestivalScheduleRule(raw: unknown): FestivalScheduleRule | null {
@@ -53,18 +113,14 @@ export function sanitizeFestivalScheduleRule(raw: unknown): FestivalScheduleRule
       : null;
   if (!themeId) return null;
 
-  const startDate =
-    typeof src.startDate === 'string' && ISO_DATE_RE.test(src.startDate)
-      ? src.startDate
-      : '';
-  const endDateRaw =
-    typeof src.endDate === 'string' && ISO_DATE_RE.test(src.endDate)
-      ? src.endDate
-      : startDate;
-  if (!startDate || !endDateRaw) return null;
+  const startRaw = isValidScheduleDateTime(src.startDate) ? src.startDate : '';
+  const endRaw = isValidScheduleDateTime(src.endDate) ? src.endDate : startRaw;
+  if (!startRaw || !endRaw) return null;
 
+  const normStart = normalizeScheduleDateTime(startRaw, 'start');
+  const normEnd = normalizeScheduleDateTime(endRaw, 'end');
   const [safeStart, safeEnd] =
-    endDateRaw < startDate ? [endDateRaw, startDate] : [startDate, endDateRaw];
+    normEnd < normStart ? [endRaw, startRaw] : [startRaw, endRaw];
 
   const idClean =
     (typeof src.id === 'string' ? src.id : `fs-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`)
@@ -98,7 +154,11 @@ export function sanitizeFestivalSchedules(raw: unknown): FestivalScheduleRule[] 
     seen.add(clean.id);
     out.push(clean);
   }
-  return out.sort((a, b) => a.startDate.localeCompare(b.startDate));
+  return out.sort((a, b) =>
+    normalizeScheduleDateTime(a.startDate, 'start').localeCompare(
+      normalizeScheduleDateTime(b.startDate, 'start')
+    )
+  );
 }
 
 export interface ResolvedFestivalState {
@@ -110,15 +170,15 @@ export interface ResolvedFestivalState {
 }
 
 /**
- * Resolves the effective festival theme for a given YYYY-MM-DD date (defaults to today in IST).
- * When overlapping rules match, picks the shortest/most specific date window first.
+ * Resolves the effective festival theme for a given IST date-time (YYYY-MM-DDTHH:mm).
+ * When overlapping rules match, picks the shortest/most specific window first.
  */
 export function resolveActiveFestival(
   config: Pick<
     ClinicConfig,
     'festivalTheme' | 'festivalElements' | 'festivalSchedulerEnabled' | 'festivalSchedules'
   >,
-  dateISO = getTodayIST()
+  nowIST = getNowDateTimeIST()
 ): ResolvedFestivalState {
   const manualTheme: FestivalThemeId = config.festivalTheme || 'default';
   const manualElements = config.festivalElements ?? true;
@@ -133,10 +193,14 @@ export function resolveActiveFestival(
     };
   }
 
+  const compareAt = ISO_DATE_RE.test(nowIST) ? `${nowIST}T12:00` : nowIST;
   const rules = sanitizeFestivalSchedules(config.festivalSchedules);
-  const matching = rules.filter(
-    (r) => r.enabled && r.startDate <= dateISO && dateISO <= r.endDate
-  );
+  const matching = rules.filter((r) => {
+    if (!r.enabled) return false;
+    const startNorm = normalizeScheduleDateTime(r.startDate, 'start');
+    const endNorm = normalizeScheduleDateTime(r.endDate, 'end');
+    return startNorm <= compareAt && compareAt <= endNorm;
+  });
 
   if (matching.length === 0) {
     return {
@@ -149,10 +213,20 @@ export function resolveActiveFestival(
   }
 
   const picked = [...matching].sort((a, b) => {
-    const durA = Math.max(0, diffDaysISO(a.startDate, a.endDate));
-    const durB = Math.max(0, diffDaysISO(b.startDate, b.endDate));
+    const durA = Math.max(
+      0,
+      parseScheduleDateTimeMs(a.endDate, 'end') -
+        parseScheduleDateTimeMs(a.startDate, 'start')
+    );
+    const durB = Math.max(
+      0,
+      parseScheduleDateTimeMs(b.endDate, 'end') -
+        parseScheduleDateTimeMs(b.startDate, 'start')
+    );
     if (durA !== durB) return durA - durB;
-    return b.startDate.localeCompare(a.startDate);
+    return normalizeScheduleDateTime(b.startDate, 'start').localeCompare(
+      normalizeScheduleDateTime(a.startDate, 'start')
+    );
   })[0];
 
   return {
@@ -166,152 +240,45 @@ export function resolveActiveFestival(
 
 export type ScheduleRuleStatus = 'active' | 'upcoming' | 'expired' | 'disabled';
 
+function formatRelativeDuration(totalMins: number): string {
+  if (totalMins <= 1) return '1 min';
+  if (totalMins < 60) return `${totalMins} mins`;
+  const hours = Math.floor(totalMins / 60);
+  const mins = totalMins % 60;
+  if (hours < 24) {
+    return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
+  }
+  const days = Math.ceil(totalMins / (60 * 24));
+  return days === 1 ? '1 day' : `${days} days`;
+}
+
 export function getScheduleStatusInfo(
   rule: FestivalScheduleRule,
-  todayISO = getTodayIST()
+  nowIST = getNowDateTimeIST()
 ): { status: ScheduleRuleStatus; label: string } {
   if (!rule.enabled) {
     return { status: 'disabled', label: 'Paused' };
   }
-  if (todayISO < rule.startDate) {
-    const days = diffDaysISO(todayISO, rule.startDate);
+  const nowMs = parseScheduleDateTimeMs(nowIST, 'start');
+  const startMs = parseScheduleDateTimeMs(rule.startDate, 'start');
+  const endMs = parseScheduleDateTimeMs(rule.endDate, 'end');
+
+  if (nowMs < startMs) {
+    const minsUntil = Math.max(1, Math.round((startMs - nowMs) / 60000));
     return {
       status: 'upcoming',
-      label: days === 1 ? 'Starts tomorrow' : `Starts in ${days} days`,
+      label: `Starts in ${formatRelativeDuration(minsUntil)}`,
     };
   }
-  if (todayISO > rule.endDate) {
+  if (nowMs > endMs) {
     return { status: 'expired', label: 'Completed' };
   }
-  const remaining = diffDaysISO(todayISO, rule.endDate);
+  const minsLeft = Math.max(0, Math.round((endMs - nowMs) / 60000));
   return {
     status: 'active',
-    label: remaining === 0 ? 'Active · ends today' : `Active · ${remaining + 1} days left`,
-  };
-}
-
-export interface FestivalPresetTemplate {
-  key: string;
-  label: string;
-  themeId: Exclude<FestivalThemeId, 'default' | 'custom'>;
-  month: number; // 1-12
-  day: number;
-  endMonth: number;
-  endDay: number;
-  bannerText: string;
-}
-
-export const INDIAN_FESTIVAL_PRESETS: FestivalPresetTemplate[] = [
-  {
-    key: 'uttarayan',
-    label: 'Uttarayan',
-    themeId: 'uttarayan',
-    month: 1,
-    day: 12,
-    endMonth: 1,
-    endDay: 16,
-    bannerText: 'મકરસંક્રાંતિ અને ઉત્તરાયણની હાર્દિક શુભેચ્છાઓ! આરોગ્યમય અને આનંદમય દિવસની કામના.',
-  },
-  {
-    key: 'holi',
-    label: 'Holi & Dhuleti',
-    themeId: 'holi',
-    month: 3,
-    day: 1,
-    endMonth: 3,
-    endDay: 5,
-    bannerText: 'હોળી-ધૂળેટીના રંગબેરંગી પર્વની શુભેચ્છાઓ! પ્રાકૃતિક રંગોથી સુરક્ષિત ઉજવણી કરો.',
-  },
-  {
-    key: 'rakshabandhan',
-    label: 'Rakshabandhan',
-    themeId: 'rakshabandhan',
-    month: 8,
-    day: 18,
-    endMonth: 8,
-    endDay: 22,
-    bannerText: 'રક્ષાબંધનના પવિત્ર પર્વની સૌ પરિવારજનોને હાર્દિક શુભેચ્છાઓ.',
-  },
-  {
-    key: 'janmashtami',
-    label: 'Janmashtami',
-    themeId: 'janmashtami',
-    month: 8,
-    day: 25,
-    endMonth: 8,
-    endDay: 29,
-    bannerText: 'જય શ્રી કૃષ્ણ! જન્માષ્ટમીના પાવન પર્વની આપ સૌને શુભેચ્છાઓ.',
-  },
-  {
-    key: 'navratri',
-    label: 'Navratri',
-    themeId: 'navratri',
-    month: 10,
-    day: 10,
-    endMonth: 10,
-    endDay: 19,
-    bannerText: 'નવરાત્રિની હાર્દિક શુભેચ્છાઓ! ઊર્જા, ભક્તિ અને ઉત્તમ સ્વાસ્થ્ય સાથે પર્વ ઉજવો.',
-  },
-  {
-    key: 'diwali',
-    label: 'Diwali & New Year',
-    themeId: 'diwali',
-    month: 10,
-    day: 29,
-    endMonth: 11,
-    endDay: 5,
-    bannerText: 'દીપાવલી અને નૂતન વર્ષની આપ સૌને સુખ, શાંતિ અને ઉત્તમ આરોગ્યની શુભેચ્છાઓ!',
-  },
-  {
-    key: 'christmas',
-    label: 'Christmas',
-    themeId: 'christmas',
-    month: 12,
-    day: 22,
-    endMonth: 12,
-    endDay: 26,
-    bannerText: 'Merry Christmas! Wishing you warmth, peace, and good health from Sunshine Ayurveda.',
-  },
-  {
-    key: 'new-year',
-    label: 'New Year',
-    themeId: 'new-year',
-    month: 12,
-    day: 30,
-    endMonth: 1,
-    endDay: 3,
-    bannerText: 'નવા વર્ષની હાર્દિક શુભેચ્છાઓ! આવતું વર્ષ સૌ માટે તંદુરસ્તી લાવે.',
-  },
-];
-
-export function buildPresetScheduleRule(
-  preset: FestivalPresetTemplate,
-  todayISO = getTodayIST()
-): FestivalScheduleRule {
-  const year = Number(todayISO.slice(0, 4)) || new Date().getFullYear();
-  const makeDate = (y: number, m: number, d: number) =>
-    `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-
-  let startYear = year;
-  let endYear = preset.endMonth < preset.month ? year + 1 : year;
-  let startDate = makeDate(startYear, preset.month, preset.day);
-  let endDate = makeDate(endYear, preset.endMonth, preset.endDay);
-
-  if (endDate < todayISO) {
-    startYear += 1;
-    endYear += 1;
-    startDate = makeDate(startYear, preset.month, preset.day);
-    endDate = makeDate(endYear, preset.endMonth, preset.endDay);
-  }
-
-  return {
-    id: `fs-${preset.key}-${startYear}-${Math.random().toString(36).slice(2, 5)}`,
-    label: `${preset.label} ${startYear}`,
-    themeId: preset.themeId,
-    startDate,
-    endDate,
-    enabled: true,
-    showElements: true,
-    bannerText: preset.bannerText,
+    label:
+      minsLeft === 0
+        ? 'Active · ends now'
+        : `Active · ${formatRelativeDuration(minsLeft)} left`,
   };
 }

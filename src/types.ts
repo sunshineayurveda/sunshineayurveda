@@ -223,8 +223,8 @@ export interface FestivalScheduleRule {
   id: string;
   label: string;
   themeId: Exclude<FestivalThemeId, 'default'>;
-  startDate: string; // YYYY-MM-DD
-  endDate: string; // YYYY-MM-DD
+  startDate: string; // YYYY-MM-DDTHH:mm (IST) or legacy YYYY-MM-DD
+  endDate: string; // YYYY-MM-DDTHH:mm (IST) or legacy YYYY-MM-DD
   enabled: boolean;
   showElements: boolean;
   bannerText: string;

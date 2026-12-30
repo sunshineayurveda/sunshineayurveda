@@ -183,7 +183,7 @@
         },
         "festivalSchedules": {
           "type": "array",
-          "description": "Up to 20 date-range festival theme auto-schedule rules."
+          "description": "Up to 20 date-and-time (YYYY-MM-DDTHH:mm IST) festival theme auto-schedule rules."
         },
         "blockedDates": {
           "type": "array",

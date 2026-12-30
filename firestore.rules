@@ -167,9 +167,9 @@ service cloud.firestore {
               'rakshabandhan', 'janmashtami', 'navratri', 'diwali', 'custom'
             ] &&
             data.festivalSchedules[0].startDate is string &&
-            data.festivalSchedules[0].startDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+            data.festivalSchedules[0].startDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}(T([01][0-9]|2[0-3]):[0-5][0-9])?$') &&
             data.festivalSchedules[0].endDate is string &&
-            data.festivalSchedules[0].endDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') &&
+            data.festivalSchedules[0].endDate.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}(T([01][0-9]|2[0-3]):[0-5][0-9])?$') &&
             data.festivalSchedules[0].enabled is bool &&
             data.festivalSchedules[0].showElements is bool &&
             data.festivalSchedules[0].bannerText is string &&

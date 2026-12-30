@@ -68,7 +68,7 @@ import {
   DEFAULT_CUSTOM_THEME,
   applyCustomFestivalCssVars,
 } from './utils/customThemeHelper';
-import { resolveActiveFestival } from './utils/festivalScheduler';
+import { getNowDateTimeIST, resolveActiveFestival } from './utils/festivalScheduler';
 import { initMetaPixel, syncMetaDomainVerificationTag } from './utils/metaPixel';
 import {
   initOneSignalWebPush,
@@ -307,9 +307,28 @@ export default function App() {
     saveToStorage(STORAGE_KEYS.lang, lang);
   }, [lang]);
 
+  const [istMinuteKey, setIstMinuteKey] = useState<string>(() => getNowDateTimeIST());
+
+  useEffect(() => {
+    if (
+      config.festivalSchedulerEnabled === false ||
+      !config.festivalSchedules ||
+      config.festivalSchedules.length === 0
+    ) {
+      return;
+    }
+    const checkMinute = () => {
+      const next = getNowDateTimeIST();
+      setIstMinuteKey((prev) => (prev === next ? prev : next));
+    };
+    checkMinute();
+    const timer = window.setInterval(checkMinute, 15000);
+    return () => window.clearInterval(timer);
+  }, [config.festivalSchedulerEnabled, config.festivalSchedules]);
+
   const resolvedFestival = useMemo(
-    () => resolveActiveFestival(config),
-    [config]
+    () => resolveActiveFestival(config, istMinuteKey),
+    [config, istMinuteKey]
   );
 
   useEffect(() => {

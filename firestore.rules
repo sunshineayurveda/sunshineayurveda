@@ -373,6 +373,25 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
+    function isValidNotificationData(data) {
+      return data.keys().hasAll([
+        'title', 'message', 'category', 'actionUrl', 'active', 'pinned', 'createdBy', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'title', 'message', 'category', 'actionUrl', 'active', 'pinned', 'createdBy', 'createdAt', 'updatedAt'
+      ]) &&
+      data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+      data.message is string && data.message.size() >= 1 && data.message.size() <= 400 &&
+      data.category is string && data.category in ['opd', 'health', 'camp', 'festival'] &&
+      data.actionUrl is string && data.actionUrl.size() <= 220 &&
+      data.actionUrl.matches('^(|#[a-zA-Z0-9_\\-]{1,30}|https://[a-zA-Z0-9.\\-]+(/[a-zA-Z0-9._~/?#&=%+\\-]*)?)$') &&
+      data.active is bool &&
+      data.pinned is bool &&
+      data.createdBy is string && data.createdBy.size() >= 5 && data.createdBy.size() <= 120 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
     match /appointments/{appointmentId} {
       allow get: if isValidId(appointmentId) && isAdmin();
       allow list: if isAdmin();
@@ -492,6 +511,27 @@ service cloud.firestore {
         incoming().createdAt == request.time;
       allow update: if false;
       allow delete: if false;
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && (existing().active == true || isAdmin());
+      allow list: if existing().active == true || isAdmin();
+      allow create: if isValidId(notificationId) &&
+        isAdmin() &&
+        isValidNotificationData(incoming()) &&
+        incoming().createdBy == request.auth.token.email &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(notificationId) &&
+        isAdmin() &&
+        isValidNotificationData(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'message', 'category', 'actionUrl', 'active', 'pinned', 'updatedAt'
+        ]) &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(notificationId) && isAdmin();
     }
   }
 }

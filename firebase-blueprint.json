@@ -323,6 +323,62 @@
         }
       },
       "required": ["actorEmail", "action", "category", "targetLabel", "summary", "createdAt"]
+    },
+    "ClinicNotification": {
+      "title": "ClinicNotification",
+      "description": "Clinic notice, OPD alert, health tip, or festival announcement published by clinic admins to the live website via Firebase.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "category": {
+          "type": "string",
+          "enum": ["opd", "health", "camp", "festival"]
+        },
+        "actionUrl": {
+          "type": "string",
+          "maxLength": 220,
+          "pattern": "^(|#[a-zA-Z0-9_-]{1,30}|https://[a-zA-Z0-9.-]+(/[a-zA-Z0-9._~/?#&=%+-]*)?)$"
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "message",
+        "category",
+        "actionUrl",
+        "active",
+        "pinned",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
@@ -349,6 +405,10 @@
     "/activityLogs/{logId}": {
       "schema": { "$ref": "#/entities/ActivityLog" },
       "description": "Append-only audit history of admin actions; readable and creatable strictly by verified clinic admins, immutable after creation."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/ClinicNotification" },
+      "description": "Live clinic announcements and notifications; active notices publicly readable, creation/toggling/deletion strictly restricted to verified clinic admins."
     }
   }
 }

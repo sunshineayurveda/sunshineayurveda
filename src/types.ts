@@ -279,3 +279,17 @@ export interface ActivityLogEntry {
   createdAt: number;
 }
 
+export type NotificationCategory = 'opd' | 'health' | 'camp' | 'festival';
+
+export interface ClinicNotification {
+  id: string;
+  title: string;
+  message: string;
+  category: NotificationCategory;
+  actionUrl: string;
+  active: boolean;
+  pinned: boolean;
+  createdBy: string;
+  createdAt: number;
+  updatedAt: number;
+}

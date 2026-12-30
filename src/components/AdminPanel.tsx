@@ -40,6 +40,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Phone,
+  Pin,
   Plus,
   Printer,
   RefreshCw,
@@ -70,6 +71,7 @@ import type {
   AppointmentRecord,
   BlockedDateRule,
   ClinicConfig,
+  ClinicNotification,
   CustomFestivalTheme,
   FaqItem,
   FestivalMotifId,
@@ -78,6 +80,7 @@ import type {
   GallerySettings,
   GuideVideo,
   Lang,
+  NotificationCategory,
   PatientReview,
   SiteContent,
   TeamContent,
@@ -105,6 +108,7 @@ import {
   type AdminNotificationPrefs,
   CLOUDFLARE_PUSH_WORKER_CODE,
   getBrowserNotificationPermission,
+  isValidNotificationActionUrl,
   isValidOneSignalAppId,
   isValidPushRelayUrl,
   loadAdminNotifPrefs,
@@ -121,8 +125,10 @@ import {
   type AdminEmailEntry,
   addAdminEmail,
   checkIsAuthorizedAdmin,
+  createClinicNotificationAdmin,
   createReviewAdmin,
   deleteAppointmentAdmin,
+  deleteClinicNotificationAdmin,
   deleteReviewAdmin,
   fetchActivityLogsAdmin,
   fetchAllReviewsAdmin,
@@ -131,9 +137,11 @@ import {
   saveClinicConfigAdmin,
   subscribeAdminEmails,
   subscribeAllAppointmentsAdmin,
+  subscribeAllNotificationsAdmin,
   subscribeAllReviewsAdmin,
   updateAppointmentAdmin,
   updateAppointmentStaffNotesAdmin,
+  updateClinicNotificationAdmin,
   updateReviewAdmin,
 } from '../utils/clinicFirestore';
 
@@ -366,6 +374,18 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const seenAptIdsRef = useRef<Set<string>>(new Set());
   const aptInitialSyncDoneRef = useRef(false);
   const notifPrefsRef = useRef(notifPrefs);
+  const [clinicNotifications, setClinicNotifications] = useState<ClinicNotification[]>([]);
+  const [fbNotifTitle, setFbNotifTitle] = useState('');
+  const [fbNotifMessage, setFbNotifMessage] = useState('');
+  const [fbNotifCategory, setFbNotifCategory] = useState<NotificationCategory>('opd');
+  const [fbNotifActionUrl, setFbNotifActionUrl] = useState('#book');
+  const [fbNotifPinned, setFbNotifPinned] = useState(true);
+  const [fbNotifBusy, setFbNotifBusy] = useState(false);
+  const [fbNotifActionId, setFbNotifActionId] = useState<string | null>(null);
+  const [fbNotifResult, setFbNotifResult] = useState<{
+    ok: boolean;
+    text: string;
+  } | null>(null);
   const [settingsSavedMsg, setSettingsSavedMsg] = useState('');
 
   // Admin access email input
@@ -497,6 +517,16 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       (err) => console.error(err)
     );
     return () => unsubReviews();
+  }, [authReady, user, isAdmin, activeNav]);
+
+  // Attach live Firebase clinic notifications listener ONLY while viewing Notifications tab
+  useEffect(() => {
+    if (!authReady || !user || !isAdmin || activeNav !== 'notifications') return;
+    const unsubNotifs = subscribeAllNotificationsAdmin(
+      (items) => setClinicNotifications(items),
+      (err) => console.error(err)
+    );
+    return () => unsubNotifs();
   }, [authReady, user, isAdmin, activeNav]);
 
   // Load Activity Logs on demand (one-time bounded fetch) only when viewing Overview or Activity Log
@@ -857,6 +887,83 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     } catch (err) {
       console.error(err);
       setSettingsSavedMsg('Could not save settings.');
+    }
+  };
+
+  const handlePublishFirebaseNotif = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (fbNotifBusy) return;
+    const title = fbNotifTitle.trim();
+    const message = fbNotifMessage.trim();
+    if (!title || !message) {
+      setFbNotifResult({
+        ok: false,
+        text: 'Please enter both Notification Title and Message.',
+      });
+      return;
+    }
+    if (fbNotifActionUrl.trim() && !isValidNotificationActionUrl(fbNotifActionUrl)) {
+      setFbNotifResult({
+        ok: false,
+        text: 'Action Link must be a section anchor (like #book) or an HTTPS link (https://...).',
+      });
+      return;
+    }
+    setFbNotifBusy(true);
+    setFbNotifResult(null);
+    try {
+      await createClinicNotificationAdmin({
+        title,
+        message,
+        category: fbNotifCategory,
+        actionUrl: fbNotifActionUrl,
+        pinned: fbNotifPinned,
+      });
+      setFbNotifTitle('');
+      setFbNotifMessage('');
+      setFbNotifResult({
+        ok: true,
+        text: 'Published live! Visitors on the clinic website can see this notification immediately.',
+      });
+    } catch (err) {
+      console.error(err);
+      setFbNotifResult({
+        ok: false,
+        text: 'Could not publish notification to Firebase. Please check your connection and try again.',
+      });
+    } finally {
+      setFbNotifBusy(false);
+    }
+  };
+
+  const handleToggleFirebaseNotif = async (
+    notif: ClinicNotification,
+    field: 'active' | 'pinned'
+  ) => {
+    if (fbNotifActionId) return;
+    setFbNotifActionId(notif.id);
+    try {
+      await updateClinicNotificationAdmin(notif, {
+        [field]: !notif[field],
+      });
+    } catch (err) {
+      console.error(err);
+      setFbNotifResult({ ok: false, text: 'Could not update notification.' });
+    } finally {
+      setFbNotifActionId(null);
+    }
+  };
+
+  const handleDeleteFirebaseNotif = async (notif: ClinicNotification) => {
+    if (fbNotifActionId) return;
+    setFbNotifActionId(notif.id);
+    try {
+      await deleteClinicNotificationAdmin(notif);
+    } catch (err) {
+      console.error(err);
+      setFbNotifResult({ ok: false, text: 'Could not delete notification.' });
+    } finally {
+      setFbNotifActionId(null);
     }
   };
 
@@ -1231,13 +1338,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
         },
         {
           id: 'notifications',
-          label: 'Notifications & Push',
-          badge:
-            unreadBookingAlerts > 0
-              ? unreadBookingAlerts
-              : isValidOneSignalAppId(config.onesignalAppId)
-                ? 'ON'
-                : undefined,
+          label: 'Clinic Notifications',
+          badge: unreadBookingAlerts > 0 ? unreadBookingAlerts : 'ON',
           icon: Bell,
         },
         { id: 'themes', label: 'Festival & Custom Theme', icon: Palette },
@@ -2602,33 +2704,25 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
           </div>
         )}
 
-        {/* NOTIFICATIONS & ONESIGNAL PUSH SETUP */}
+        {/* CLINIC NOTIFICATIONS (100% FIREBASE LIVE + LIVE ADMIN ALERTS) */}
         {activeNav === 'notifications' && (
           <div className="space-y-5">
-            {/* DIRECT BROADCAST COMPOSER (CALLS SECURE CLOUDFLARE WORKER RELAY) */}
+            {/* PRIMARY FIREBASE LIVE NOTIFICATION COMPOSER (ZERO EXTERNAL ACCOUNTS) */}
             <form
-              onSubmit={handleSendPushBroadcast}
+              onSubmit={handlePublishFirebaseNotif}
               className="w-full space-y-4 rounded-2xl border border-[#c9decb] bg-white p-5 sm:p-6"
             >
               <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#ece5d5] pb-3">
                 <div>
                   <h2 className="font-display text-xl font-bold text-[#143f34]">
-                    Send Push Notification to All Subscribed Users
+                    Publish Live Clinic Notification (Firebase)
                   </h2>
                   <p className="mt-0.5 text-xs text-[#5a7165]">
-                    Send OPD updates, festival wishes, health camp announcements, or clinic notices directly from this Admin Panel to every visitor&apos;s phone/browser via your Cloudflare Worker Relay.
+                    Send OPD updates, holiday alerts, health tips, or camp notices straight to all website visitors&apos; notification bell &amp; top alert strip—powered 100% by Firebase with zero extra accounts.
                   </p>
                 </div>
-                <span
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                    isValidPushRelayUrl(pushRelayUrlInput || config.pushRelayUrl)
-                      ? 'bg-[#e6f4ea] text-[#155340]'
-                      : 'bg-[#fcf0e6] text-[#8c440e]'
-                  }`}
-                >
-                  {isValidPushRelayUrl(pushRelayUrlInput || config.pushRelayUrl)
-                    ? 'Relay Connected'
-                    : 'Relay Setup Needed Below'}
+                <span className="rounded-full bg-[#e6f4ea] px-2.5 py-1 text-[11px] font-bold text-[#155340]">
+                  Firebase Connected · Ready
                 </span>
               </div>
 
@@ -2637,8 +2731,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    setPushTitle('સનશાઇન આયુર્વેદા — OPD સમય સૂચના');
-                    setPushMessage('આજે ક્લિનિક OPD નિયમિત સમયે ચાલુ છે. એપોઇન્ટમેન્ટ બુક કરવા અહીં ક્લિક કરો.');
+                    setFbNotifCategory('opd');
+                    setFbNotifTitle('સનશાઇન આયુર્વેદા — OPD સમય સૂચના');
+                    setFbNotifMessage('આજે ક્લિનિક OPD નિયમિત સમયે ચાલુ છે. એપોઇન્ટમેન્ટ બુક કરવા નીચે ક્લિક કરો.');
+                    setFbNotifActionUrl('#book');
+                    setFbNotifPinned(true);
                   }}
                   className="rounded-lg border border-[#d6ccb4] bg-[#fbf9f2] px-2.5 py-1 font-medium text-[#143f34] hover:bg-[#efe9da]"
                 >
@@ -2647,8 +2744,11 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    setPushTitle('આયુર્વેદિક સ્વાસ્થ્ય ટીપ — સનશાઇન આયુર્વેદા');
-                    setPushMessage('મોસમી રોગોથી બચવા માટે તમારી પ્રકૃતિ (દોષ) મુજબ સલાહ અને નાડી પરીક્ષણ માટે આજે જ મુલાકાત બુક કરો.');
+                    setFbNotifCategory('health');
+                    setFbNotifTitle('આયુર્વેદિક સ્વાસ્થ્ય ટીપ — સનશાઇન આયુર્વેદા');
+                    setFbNotifMessage('મોસમી રોગોથી બચવા માટે તમારી પ્રકૃતિ (દોષ) મુજબ સલાહ અને નાડી પરીક્ષણ માટે આજે જ મુલાકાત બુક કરો.');
+                    setFbNotifActionUrl('#wellness');
+                    setFbNotifPinned(false);
                   }}
                   className="rounded-lg border border-[#d6ccb4] bg-[#fbf9f2] px-2.5 py-1 font-medium text-[#143f34] hover:bg-[#efe9da]"
                 >
@@ -2657,38 +2757,56 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    setPushTitle('ખાસ આયુર્વેદ કેમ્પ & શુભેચ્છાઓ');
-                    setPushMessage('સનશાઇન આયુર્વેદા તરફથી હાર્દિક શુભેચ્છાઓ! નવી સારવાર અને કન્સલ્ટેશન માટે અમારી વેબસાઇટ જુઓ.');
+                    setFbNotifCategory('camp');
+                    setFbNotifTitle('ખાસ આયુર્વેદ નિદાન કેમ્પ — સનશાઇન આયુર્વેદા');
+                    setFbNotifMessage('આ રવિવારે સવારે ૧૦ થી ૧ વાગ્યા સુધી નાડી પરીક્ષણ અને પ્રકૃતિ તપાસ કેમ્પ રાખેલ છે. વહેલા તે પહેલા ધોરણે નામ નોંધાવો.');
+                    setFbNotifActionUrl('#book');
+                    setFbNotifPinned(true);
                   }}
                   className="rounded-lg border border-[#d6ccb4] bg-[#fbf9f2] px-2.5 py-1 font-medium text-[#143f34] hover:bg-[#efe9da]"
                 >
-                  Festival / Camp
+                  Health Camp
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFbNotifCategory('festival');
+                    setFbNotifTitle('સનશાઇન આયુર્વેદા તરફથી હાર્દિક શુભેચ્છાઓ');
+                    setFbNotifMessage('તહેવાર નિમિત્તે આપ સૌને નિરોગી અને સ્વસ્થ જીવનની શુભકામનાઓ! OPD સમય જોવા માટે ક્લિક કરો.');
+                    setFbNotifActionUrl('#book');
+                    setFbNotifPinned(true);
+                  }}
+                  className="rounded-lg border border-[#d6ccb4] bg-[#fbf9f2] px-2.5 py-1 font-medium text-[#143f34] hover:bg-[#efe9da]"
+                >
+                  Festival Wishes
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <label className="block text-sm font-medium text-[#143f34]">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+                <label className="block text-sm font-medium text-[#143f34] md:col-span-2">
                   Notification Title *
                   <input
                     type="text"
                     maxLength={100}
-                    placeholder="e.g. સનશાઇન આયુર્વેદા — ખાસ સૂચના"
-                    value={pushTitle}
-                    onChange={(e) => setPushTitle(e.target.value)}
+                    placeholder="e.g. સનશાઇન આયુર્વેદા — ખાસ OPD સૂચના"
+                    value={fbNotifTitle}
+                    onChange={(e) => setFbNotifTitle(e.target.value)}
                     className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
                   />
                 </label>
 
                 <label className="block text-sm font-medium text-[#143f34]">
-                  Click Link URL (Optional)
-                  <input
-                    type="url"
-                    maxLength={220}
-                    placeholder="https://sunshineayurveda.github.io/sunshineayurveda/"
-                    value={pushLaunchUrl}
-                    onChange={(e) => setPushLaunchUrl(e.target.value)}
-                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-mono"
-                  />
+                  Category
+                  <select
+                    value={fbNotifCategory}
+                    onChange={(e) => setFbNotifCategory(e.target.value as NotificationCategory)}
+                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
+                  >
+                    <option value="opd">OPD Notice</option>
+                    <option value="health">Health Tip</option>
+                    <option value="camp">Health Camp</option>
+                    <option value="festival">Festival &amp; Wishes</option>
+                  </select>
                 </label>
               </div>
 
@@ -2696,170 +2814,180 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                 Notification Message * (Gujarati, Hindi, or English)
                 <textarea
                   rows={2}
-                  maxLength={300}
-                  placeholder="દર્દીઓના ફોનમાં બતાવવાનો મેસેજ અહીં લખો..."
-                  value={pushMessage}
-                  onChange={(e) => setPushMessage(e.target.value)}
+                  maxLength={400}
+                  placeholder="દર્દીઓ અને મુલાકાતીઓને બતાવવાનો મેસેજ અહીં લખો..."
+                  value={fbNotifMessage}
+                  onChange={(e) => setFbNotifMessage(e.target.value)}
                   className="mt-1.5 w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 py-2.5 text-sm"
                 />
               </label>
 
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:items-end">
+                <label className="block text-sm font-medium text-[#143f34]">
+                  Action Link (Optional — `#book`, `#wellness`, or `https://...`)
+                  <input
+                    type="text"
+                    maxLength={220}
+                    placeholder="#book"
+                    value={fbNotifActionUrl}
+                    onChange={(e) => setFbNotifActionUrl(e.target.value)}
+                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-mono"
+                  />
+                </label>
+
+                <label className="flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-xl border border-[#e3d9c3] bg-[#fbf9f2] px-3.5 text-sm font-medium text-[#143f34]">
+                  <input
+                    type="checkbox"
+                    checked={fbNotifPinned}
+                    onChange={(e) => setFbNotifPinned(e.target.checked)}
+                    className="h-4 w-4 accent-[#155340]"
+                  />
+                  <span>Pin as top notice strip on website</span>
+                </label>
+              </div>
+
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="submit"
-                  disabled={pushSending}
+                  disabled={fbNotifBusy}
                   className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 text-sm font-semibold text-white hover:bg-[#103e32] disabled:opacity-55"
                 >
                   <Send className="h-4 w-4" aria-hidden="true" />
-                  {pushSending ? 'Sending Push...' : 'Send Notification to All Users'}
+                  {fbNotifBusy ? 'Publishing Live...' : 'Publish Notification to Website'}
                 </button>
               </div>
 
-              {pushSendResult && (
+              {fbNotifResult && (
                 <div
-                  role={pushSendResult.ok ? 'status' : 'alert'}
+                  role={fbNotifResult.ok ? 'status' : 'alert'}
                   className={`rounded-xl border px-4 py-3 text-xs leading-relaxed ${
-                    pushSendResult.ok
+                    fbNotifResult.ok
                       ? 'border-[#b8dac3] bg-[#edf8f0] text-[#143f34]'
                       : 'border-[#e5c2b8] bg-[#fbece7] text-[#8f2d14]'
                   }`}
                 >
-                  {pushSendResult.text}
+                  {fbNotifResult.text}
                 </div>
               )}
             </form>
 
+            {/* PUBLISHED NOTIFICATIONS LIST + LIVE ADMIN BOOKING ALERTS */}
             <div className="grid grid-cols-1 gap-5 xl:grid-cols-12 xl:items-start">
-              <form
-                onSubmit={handleSaveSettings}
-                className="w-full space-y-5 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6 xl:col-span-7"
-              >
-                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#ece5d5] pb-3">
+              <div className="w-full space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6 xl:col-span-7">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ece5d5] pb-3">
                   <div>
                     <h3 className="font-display text-lg font-bold text-[#143f34]">
-                      OneSignal &amp; Cloudflare Relay Setup
+                      Published Website Notifications ({clinicNotifications.length})
                     </h3>
                     <p className="mt-0.5 text-xs text-[#5a7165]">
-                      Connect your free Cloudflare Worker URL so you can send pushes safely without exposing your OneSignal REST API Key.
+                      Visitors see all &ldquo;Visible&rdquo; notices inside the header Bell drawer, and &ldquo;Pinned&rdquo; notices at the top of the page.
                     </p>
                   </div>
-                  <span className="rounded-full bg-[#e6f4ea] px-2.5 py-1 text-[11px] font-bold text-[#155340]">
-                    Worker Ready
+                  <span className="text-xs font-semibold text-[#155340] tabular-nums">
+                    {clinicNotifications.filter((n) => n.active).length} Active
                   </span>
                 </div>
 
-                <div className="space-y-4">
-                  <label className="block text-sm font-medium text-[#143f34]">
-                    Cloudflare Push Relay Worker URL (HTTPS)
-                    <input
-                      type="url"
-                      maxLength={220}
-                      placeholder="https://sunshine-push-relay.yourname.workers.dev"
-                      value={pushRelayUrlInput}
-                      onChange={(e) => setPushRelayUrlInput(e.target.value)}
-                      className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-mono"
-                    />
-                    <span className="mt-1 block text-xs text-[#5a7165]">
-                      Paste the free <code>https://...workers.dev</code> URL created in Cloudflare Workers and save below.
-                    </span>
-                  </label>
+                {clinicNotifications.length === 0 ? (
+                  <div className="rounded-xl border border-[#e6decb] bg-[#fbf9f2] p-5 text-center text-xs text-[#5a7165]">
+                    No notifications published yet. Use the form above to send your first update live via Firebase!
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {clinicNotifications.map((item) => {
+                      const busy = fbNotifActionId === item.id;
+                      return (
+                        <div
+                          key={item.id}
+                          className={`rounded-xl border p-4 ${
+                            item.active
+                              ? 'border-[#d6ccb4] bg-[#fffdf8]'
+                              : 'border-[#e8e3d6] bg-[#f7f5ef] opacity-75'
+                          }`}
+                        >
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#5a7165] tabular-nums">
+                                <span className="font-semibold uppercase text-[#8c440e]">
+                                  {item.category}
+                                </span>
+                                <span aria-hidden="true">·</span>
+                                <span>
+                                  {new Date(item.createdAt).toLocaleString('en-IN', {
+                                    day: 'numeric',
+                                    month: 'short',
+                                    hour: 'numeric',
+                                    minute: '2-digit',
+                                  })}
+                                </span>
+                                <span aria-hidden="true">·</span>
+                                <span className={item.active ? 'font-semibold text-[#155340]' : 'text-[#8f2d14]'}>
+                                  {item.active ? 'Visible on Site' : 'Hidden'}
+                                </span>
+                                {item.pinned && (
+                                  <>
+                                    <span aria-hidden="true">·</span>
+                                    <span className="font-semibold text-[#155340]">Pinned</span>
+                                  </>
+                                )}
+                              </div>
+                              <p className="mt-1 text-sm font-bold text-[#143f34]">{item.title}</p>
+                              <p className="mt-0.5 text-xs leading-relaxed text-[#435b50]">
+                                {item.message}
+                              </p>
+                            </div>
+                          </div>
 
-                  <label className="block text-sm font-medium text-[#143f34]">
-                    OneSignal App ID (UUID)
-                    <input
-                      type="text"
-                      placeholder="e.g. 9a40e950-a739-4312-a828-4ef440887bd3"
-                      value={onesignalAppIdInput}
-                      onChange={(e) => {
-                        setNotifTestMsg('');
-                        const raw = e.target.value;
-                        const extracted = normalizeOneSignalAppId(raw);
-                        setOnesignalAppIdInput(extracted || raw.trim());
-                      }}
-                      className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-mono"
-                    />
-                  </label>
+                          <div className="mt-3 flex flex-wrap items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => void handleToggleFirebaseNotif(item, 'active')}
+                              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#d6ccb4] bg-white px-2.5 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2] disabled:opacity-50"
+                            >
+                              {item.active ? (
+                                <>
+                                  <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                                  Hide
+                                </>
+                              ) : (
+                                <>
+                                  <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                                  Show Live
+                                </>
+                              )}
+                            </button>
 
-                  <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#143f34]">
-                    <input
-                      type="checkbox"
-                      checked={pushPromptEnabled}
-                      onChange={(e) => setPushPromptEnabled(e.target.checked)}
-                      className="h-4 w-4 accent-[#155340]"
-                    />
-                    <span>Show OneSignal Subscribe Bell on public website</span>
-                  </label>
-                </div>
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => void handleToggleFirebaseNotif(item, 'pinned')}
+                              className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold disabled:opacity-50 ${
+                                item.pinned
+                                  ? 'border-[#155340] bg-[#eef7f1] text-[#155340]'
+                                  : 'border-[#d6ccb4] bg-white text-[#143f34] hover:bg-[#f4efe2]'
+                              }`}
+                            >
+                              <Pin className="h-3.5 w-3.5" aria-hidden="true" />
+                              {item.pinned ? 'Unpin Top Bar' : 'Pin Top Bar'}
+                            </button>
 
-                <div className="flex flex-wrap items-center gap-3 border-t border-[#ece5d5] pt-4">
-                  <button
-                    type="submit"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 text-sm font-semibold text-white hover:bg-[#103e32]"
-                  >
-                    <Check className="h-4 w-4" /> Save Notification Settings
-                  </button>
-                  <button
-                    type="button"
-                    disabled={!isValidOneSignalAppId(onesignalAppIdInput)}
-                    onClick={() => {
-                      const ok = triggerOneSignalSubscribePrompt(onesignalAppIdInput);
-                      setNotifTestMsg(
-                        ok
-                          ? 'OneSignal subscription prompt triggered. Accept permission to test subscriber registration.'
-                          : 'Enter a valid OneSignal App ID UUID first.'
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => void handleDeleteFirebaseNotif(item)}
+                              className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg border border-[#e5c2b8] bg-[#fbece7] px-2.5 text-xs font-semibold text-[#8f2d14] hover:bg-[#f6ddd5] disabled:opacity-50"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                              Delete
+                            </button>
+                          </div>
+                        </div>
                       );
-                    }}
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#155340] bg-[#eef7f1] px-4 text-sm font-semibold text-[#155340] disabled:opacity-45 hover:bg-[#e1f1e6]"
-                  >
-                    Test Subscribe Prompt
-                  </button>
-                  {settingsSavedMsg && (
-                    <span className="text-sm font-medium text-[#155340]">{settingsSavedMsg}</span>
-                  )}
-                </div>
-
-                {notifTestMsg && (
-                  <div className="rounded-xl border border-[#cde0d4] bg-[#eef7f1] px-4 py-3 text-xs leading-relaxed text-[#143f34]">
-                    {notifTestMsg}
+                    })}
                   </div>
                 )}
-
-                <div className="rounded-xl border border-[#e6decb] bg-[#fbf9f2] p-4 text-xs leading-relaxed text-[#435b50] space-y-2.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <p className="font-bold text-[#143f34]">Free Cloudflare Worker Setup (3 Steps):</p>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        try {
-                          await navigator.clipboard.writeText(CLOUDFLARE_PUSH_WORKER_CODE);
-                          setWorkerCopied(true);
-                          window.setTimeout(() => setWorkerCopied(false), 3000);
-                        } catch {
-                          setWorkerCopied(false);
-                        }
-                      }}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#155340] bg-white px-3 py-1.5 text-xs font-semibold text-[#155340] hover:bg-[#eef7f1]"
-                    >
-                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                      {workerCopied ? 'Worker Code Copied!' : 'Copy Cloudflare Worker Code'}
-                    </button>
-                  </div>
-                  <ol className="list-decimal space-y-1 pl-4">
-                    <li>
-                      Open <strong>dash.cloudflare.com</strong> (free account) → <strong>Workers &amp; Pages → Create Worker</strong>, paste the copied code above, and click <strong>Deploy</strong>.
-                    </li>
-                    <li>
-                      In that Worker → <strong>Settings → Variables and Secrets</strong>, add only 1 Secret (everything else is already pre-configured!):
-                      <span className="mt-1 block font-mono text-[11px] text-[#143f34]">
-                        ONESIGNAL_REST_API_KEY = (paste REST API Key from OneSignal → Keys &amp; IDs)
-                      </span>
-                    </li>
-                    <li>
-                      Paste the Worker&apos;s <code>https://...workers.dev</code> URL into the field above and click <strong>Save Notification Settings</strong>.
-                    </li>
-                  </ol>
-                </div>
-              </form>
+              </div>
 
               <div className="space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6 xl:col-span-5">
                 <div className="flex items-center justify-between gap-2 border-b border-[#ece5d5] pb-3">
@@ -2935,26 +3063,168 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                   Enable &amp; Test Admin Alert Sound/Popup
                 </button>
 
-                <div className="flex flex-col gap-2 pt-1">
-                  <a
-                    href="https://dash.cloudflare.com/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-[#cfc6b2] bg-[#fffdf8] px-4 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]"
-                  >
-                    Open Cloudflare Workers (Free) ↗
-                  </a>
-                  <a
-                    href="https://dashboard.onesignal.com/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-[#cfc6b2] bg-[#fffdf8] px-4 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]"
-                  >
-                    Open OneSignal Dashboard (Keys &amp; IDs) ↗
-                  </a>
-                </div>
+                {notifTestMsg && (
+                  <div className="rounded-xl border border-[#cde0d4] bg-[#eef7f1] px-4 py-3 text-xs leading-relaxed text-[#143f34]">
+                    {notifTestMsg}
+                  </div>
+                )}
               </div>
             </div>
+
+            {/* OPTIONAL ADVANCED EXTERNAL PUSH RELAY (COLLAPSED BY DEFAULT) */}
+            <details className="rounded-2xl border border-[#e3d9c3] bg-white p-5">
+              <summary className="cursor-pointer select-none font-display text-base font-bold text-[#143f34]">
+                Optional Advanced: External Mobile Push (OneSignal + Cloudflare Worker)
+              </summary>
+              <div className="mt-4 space-y-5 border-t border-[#ece5d5] pt-4">
+                <form onSubmit={handleSendPushBroadcast} className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs text-[#5a7165]">
+                      Only needed if you later want background push notifications even when users close the website completely.
+                    </p>
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                        isValidPushRelayUrl(pushRelayUrlInput || config.pushRelayUrl)
+                          ? 'bg-[#e6f4ea] text-[#155340]'
+                          : 'bg-[#fcf0e6] text-[#8c440e]'
+                      }`}
+                    >
+                      {isValidPushRelayUrl(pushRelayUrlInput || config.pushRelayUrl)
+                        ? 'Relay Connected'
+                        : 'Optional Setup'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <label className="block text-sm font-medium text-[#143f34]">
+                      Push Title
+                      <input
+                        type="text"
+                        maxLength={100}
+                        placeholder="Title"
+                        value={pushTitle}
+                        onChange={(e) => setPushTitle(e.target.value)}
+                        className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
+                      />
+                    </label>
+                    <label className="block text-sm font-medium text-[#143f34]">
+                      Click Link URL
+                      <input
+                        type="url"
+                        maxLength={220}
+                        placeholder="https://sunshineayurveda.github.io/sunshineayurveda/"
+                        value={pushLaunchUrl}
+                        onChange={(e) => setPushLaunchUrl(e.target.value)}
+                        className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-mono"
+                      />
+                    </label>
+                  </div>
+                  <label className="block text-sm font-medium text-[#143f34]">
+                    Push Message
+                    <textarea
+                      rows={2}
+                      maxLength={300}
+                      value={pushMessage}
+                      onChange={(e) => setPushMessage(e.target.value)}
+                      className="mt-1.5 w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 py-2.5 text-sm"
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    disabled={pushSending}
+                    className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#155340] bg-[#eef7f1] px-4 text-xs font-semibold text-[#155340] hover:bg-[#e1f1e6] disabled:opacity-55"
+                  >
+                    <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                    {pushSending ? 'Sending Push...' : 'Send via Cloudflare Relay'}
+                  </button>
+                  {pushSendResult && (
+                    <div
+                      role={pushSendResult.ok ? 'status' : 'alert'}
+                      className={`rounded-xl border px-4 py-3 text-xs ${
+                        pushSendResult.ok
+                          ? 'border-[#b8dac3] bg-[#edf8f0] text-[#143f34]'
+                          : 'border-[#e5c2b8] bg-[#fbece7] text-[#8f2d14]'
+                      }`}
+                    >
+                      {pushSendResult.text}
+                    </div>
+                  )}
+                </form>
+
+                <form onSubmit={handleSaveSettings} className="space-y-4 border-t border-[#ece5d5] pt-4">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <label className="block text-sm font-medium text-[#143f34]">
+                      Cloudflare Push Relay Worker URL (HTTPS)
+                      <input
+                        type="url"
+                        maxLength={220}
+                        placeholder="https://sunshine-push-relay.yourname.workers.dev"
+                        value={pushRelayUrlInput}
+                        onChange={(e) => setPushRelayUrlInput(e.target.value)}
+                        className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-mono"
+                      />
+                    </label>
+                    <label className="block text-sm font-medium text-[#143f34]">
+                      OneSignal App ID (UUID)
+                      <input
+                        type="text"
+                        placeholder="e.g. 9a40e950-a739-4312-a828-4ef440887bd3"
+                        value={onesignalAppIdInput}
+                        onChange={(e) => {
+                          const raw = e.target.value;
+                          const extracted = normalizeOneSignalAppId(raw);
+                          setOnesignalAppIdInput(extracted || raw.trim());
+                        }}
+                        className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-mono"
+                      />
+                    </label>
+                  </div>
+                  <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#143f34]">
+                    <input
+                      type="checkbox"
+                      checked={pushPromptEnabled}
+                      onChange={(e) => setPushPromptEnabled(e.target.checked)}
+                      className="h-4 w-4 accent-[#155340]"
+                    />
+                    <span>Show OneSignal Subscribe Bell when Cloudflare Relay is configured</span>
+                  </label>
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="submit"
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#155340] px-4 text-xs font-semibold text-white hover:bg-[#103e32]"
+                    >
+                      <Check className="h-3.5 w-3.5" /> Save Relay Settings
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!isValidOneSignalAppId(onesignalAppIdInput)}
+                      onClick={() => triggerOneSignalSubscribePrompt(onesignalAppIdInput)}
+                      className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#d6ccb4] bg-white px-3.5 text-xs font-semibold text-[#143f34] disabled:opacity-45"
+                    >
+                      Test OneSignal Prompt
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(CLOUDFLARE_PUSH_WORKER_CODE);
+                          setWorkerCopied(true);
+                          window.setTimeout(() => setWorkerCopied(false), 3000);
+                        } catch {
+                          setWorkerCopied(false);
+                        }
+                      }}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#d6ccb4] bg-[#fbf9f2] px-3.5 text-xs font-semibold text-[#143f34]"
+                    >
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      {workerCopied ? 'Worker Code Copied!' : 'Copy Worker Code'}
+                    </button>
+                    {settingsSavedMsg && (
+                      <span className="text-xs font-medium text-[#155340]">{settingsSavedMsg}</span>
+                    )}
+                  </div>
+                </form>
+              </div>
+            </details>
           </div>
         )}
 

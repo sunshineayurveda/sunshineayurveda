@@ -1,6 +1,7 @@
-import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react';
 import { BodyMapSection } from './components/BodyMapSection';
 import { BookingSection } from './components/BookingSection';
+import { ClinicLiveNotifToast } from './components/ClinicNotificationsBell';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import {
   FestivalAmbientLayer,
@@ -38,6 +39,7 @@ import {
 import type {
   AppointmentRecord,
   ClinicConfig,
+  ClinicNotification,
   DoctorProfile,
   FaqItem,
   GalleryPhoto,
@@ -59,6 +61,7 @@ import {
   fetchPublicSiteContent,
   fetchPublicTeamContent,
   fetchPublicTreatments,
+  subscribePublicNotifications,
 } from './utils/clinicFirestore';
 import { getTodayISO, loadFromStorage, saveToStorage } from './utils/clinicHelpers';
 import {
@@ -67,7 +70,14 @@ import {
 } from './utils/customThemeHelper';
 import { resolveActiveFestival } from './utils/festivalScheduler';
 import { initMetaPixel, syncMetaDomainVerificationTag } from './utils/metaPixel';
-import { initOneSignalWebPush } from './utils/notificationsHelper';
+import {
+  initOneSignalWebPush,
+  loadDismissedPinnedNotifId,
+  loadSeenClinicNotifIds,
+  saveDismissedPinnedNotifId,
+  saveSeenClinicNotifIds,
+  showAdminBookingNotification,
+} from './utils/notificationsHelper';
 import { cachedFetch, readPublicCacheStale } from './utils/publicCache';
 
 const AdminPanel = lazy(() =>
@@ -204,6 +214,17 @@ export default function App() {
   const [selectedDoctorId, setSelectedDoctorId] = useState('');
   const [selectedTopic, setSelectedTopic] = useState('');
   const [attachedDosha, setAttachedDosha] = useState('');
+  const [clinicNotifications, setClinicNotifications] = useState<ClinicNotification[]>(
+    () => readPublicCacheStale<ClinicNotification[]>('notifications') ?? []
+  );
+  const [seenNotifIds, setSeenNotifIds] = useState<Set<string>>(() => loadSeenClinicNotifIds());
+  const [notifDrawerOpen, setNotifDrawerOpen] = useState(false);
+  const [dismissedPinnedNotifId, setDismissedPinnedNotifId] = useState<string>(() =>
+    loadDismissedPinnedNotifId()
+  );
+  const [liveArrivedNotif, setLiveArrivedNotif] = useState<ClinicNotification | null>(null);
+  const knownNotifIdsRef = useRef<Set<string>>(new Set());
+  const notifInitialSyncDoneRef = useRef(false);
 
   useEffect(() => {
     const syncRoute = () => setIsAdminRoute(checkIsAdminRoute());
@@ -311,10 +332,34 @@ export default function App() {
   }, [isAdminRoute, config.metaPixelId, config.metaDomainVerification]);
 
   useEffect(() => {
-    if (!isAdminRoute && config.onesignalAppId) {
+    if (!isAdminRoute && config.onesignalAppId && config.pushRelayUrl) {
       initOneSignalWebPush(config.onesignalAppId, config.pushPromptEnabled ?? true);
     }
-  }, [isAdminRoute, config.onesignalAppId, config.pushPromptEnabled]);
+  }, [isAdminRoute, config.onesignalAppId, config.pushPromptEnabled, config.pushRelayUrl]);
+
+  // Real-time Firebase clinic notifications listener for visitors
+  useEffect(() => {
+    if (isAdminRoute) return;
+    knownNotifIdsRef.current.clear();
+    notifInitialSyncDoneRef.current = false;
+
+    const unsub = subscribePublicNotifications((items) => {
+      setClinicNotifications(items);
+      if (!notifInitialSyncDoneRef.current) {
+        items.forEach((n) => knownNotifIdsRef.current.add(n.id));
+        notifInitialSyncDoneRef.current = true;
+        return;
+      }
+      const brandNew = items.filter((n) => !knownNotifIdsRef.current.has(n.id));
+      if (brandNew.length > 0) {
+        brandNew.forEach((n) => knownNotifIdsRef.current.add(n.id));
+        const newest = brandNew[0];
+        setLiveArrivedNotif(newest);
+        void showAdminBookingNotification(newest.title, newest.message, newest.id);
+      }
+    });
+    return unsub;
+  }, [isAdminRoute]);
 
   useEffect(() => {
     saveToStorage(STORAGE_KEYS.reviews, reviews);
@@ -507,6 +552,26 @@ export default function App() {
   const showFestElements =
     activeFestivalTheme !== 'default' && resolvedFestival.festivalElements;
 
+  const activePinnedNotice = useMemo(
+    () =>
+      clinicNotifications.find(
+        (n) => n.active && n.pinned && n.id !== dismissedPinnedNotifId
+      ) ?? null,
+    [clinicNotifications, dismissedPinnedNotifId]
+  );
+
+  const handleMarkAllNotifsSeen = () => {
+    const next = new Set(seenNotifIds);
+    clinicNotifications.forEach((n) => next.add(n.id));
+    setSeenNotifIds(next);
+    saveSeenClinicNotifIds(next);
+  };
+
+  const handleDismissPinnedNotice = (id: string) => {
+    setDismissedPinnedNotifId(id);
+    saveDismissedPinnedNotifId(id);
+  };
+
   return (
     <ErrorBoundary>
       <div className="relative min-h-screen w-full overflow-x-clip bg-[#fffcf6] text-[#143f34]">
@@ -522,6 +587,13 @@ export default function App() {
           onOpenDosha={handleOpenDosha}
           upcomingBooking={upcomingBooking}
           onViewTicket={handleViewTicket}
+          clinicNotifications={clinicNotifications}
+          seenNotifIds={seenNotifIds}
+          notifDrawerOpen={notifDrawerOpen}
+          onNotifDrawerOpenChange={setNotifDrawerOpen}
+          onMarkAllNotifsSeen={handleMarkAllNotifsSeen}
+          pinnedNotice={activePinnedNotice}
+          onDismissPinnedNotice={handleDismissPinnedNotice}
         />
 
         {(() => {
@@ -669,6 +741,19 @@ export default function App() {
             onBookTopic={handleBookTopic}
           />
         </Suspense>
+
+        {liveArrivedNotif && (
+          <ClinicLiveNotifToast
+            lang={lang}
+            notification={liveArrivedNotif}
+            onView={() => {
+              setLiveArrivedNotif(null);
+              setNotifDrawerOpen(true);
+              handleMarkAllNotifsSeen();
+            }}
+            onDismiss={() => setLiveArrivedNotif(null)}
+          />
+        )}
 
         <OfflineIndicator lang={lang} />
       </div>

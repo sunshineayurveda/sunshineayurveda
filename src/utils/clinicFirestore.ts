@@ -29,10 +29,12 @@ import type {
   ActivityLogEntry,
   AppointmentRecord,
   ClinicConfig,
+  ClinicNotification,
   FaqItem,
   GalleryPhoto,
   GallerySettings,
   GuideVideo,
+  NotificationCategory,
   PatientReview,
   SiteContent,
   TeamContent,
@@ -63,11 +65,12 @@ import {
 import {
   isValidOneSignalAppId,
   isValidPushRelayUrl,
+  normalizeNotificationActionUrl,
   normalizeOneSignalAppId,
   normalizePushRelayUrl,
 } from './notificationsHelper';
 import { sanitizeBlockedDates } from './opdWorkflowHelpers';
-import { invalidatePublicCache } from './publicCache';
+import { invalidatePublicCache, writePublicCache } from './publicCache';
 
 export interface AdminEmailEntry {
   email: string;
@@ -1394,5 +1397,173 @@ export function subscribeActivityLogsAdmin(
   );
 }
 
+// ============================================================
+// FIREBASE CLINIC NOTIFICATIONS (LIVE IN-APP NOTICE BOARD)
+// ============================================================
 
+function parseNotificationDoc(id: string, d: Record<string, unknown>): ClinicNotification {
+  const rawCat = String(d.category || 'opd');
+  const category: NotificationCategory = ['opd', 'health', 'camp', 'festival'].includes(rawCat)
+    ? (rawCat as NotificationCategory)
+    : 'opd';
+  return {
+    id,
+    title: String(d.title || '').slice(0, 100),
+    message: String(d.message || '').slice(0, 400),
+    category,
+    actionUrl: normalizeNotificationActionUrl(typeof d.actionUrl === 'string' ? d.actionUrl : ''),
+    active: Boolean(d.active),
+    pinned: Boolean(d.pinned),
+    createdBy: String(d.createdBy || ''),
+    createdAt: toMillis(d.createdAt),
+    updatedAt: toMillis(d.updatedAt),
+  };
+}
 
+export function subscribePublicNotifications(
+  onData: (items: ClinicNotification[]) => void
+): Unsubscribe {
+  const q = query(
+    collection(db, 'notifications'),
+    where('active', '==', true),
+    limit(25)
+  );
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const items: ClinicNotification[] = [];
+      snapshot.forEach((docSnap) => {
+        const parsed = parseNotificationDoc(docSnap.id, docSnap.data());
+        if (parsed.title && parsed.message) {
+          items.push(parsed);
+        }
+      });
+      items.sort((a, b) => {
+        if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
+        return b.createdAt - a.createdAt;
+      });
+      writePublicCache('notifications', items);
+      onData(items);
+    },
+    (error) => {
+      console.warn('Public clinic notifications listener note:', error);
+    }
+  );
+}
+
+export function subscribeAllNotificationsAdmin(
+  onData: (items: ClinicNotification[]) => void,
+  onError: (err: unknown) => void
+): Unsubscribe {
+  const path = 'notifications';
+  const q = query(collection(db, path), orderBy('createdAt', 'desc'), limit(50));
+  return onSnapshot(
+    q,
+    (snapshot) => {
+      const list: ClinicNotification[] = [];
+      snapshot.forEach((docSnap) => {
+        list.push(parseNotificationDoc(docSnap.id, docSnap.data()));
+      });
+      onData(list);
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.LIST, path);
+      } catch (wrapped) {
+        onError(wrapped);
+      }
+    }
+  );
+}
+
+export async function createClinicNotificationAdmin(input: {
+  title: string;
+  message: string;
+  category: NotificationCategory;
+  actionUrl?: string;
+  pinned?: boolean;
+}): Promise<void> {
+  const createdBy = (auth.currentUser?.email || PRIMARY_ADMIN_EMAIL).trim().toLowerCase().slice(0, 120);
+  const notifId = `notif-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const path = `notifications/${notifId}`;
+  const cleanTitle = input.title.trim().slice(0, 100);
+  const cleanMessage = input.message.trim().slice(0, 400);
+  const cleanCategory: NotificationCategory = ['opd', 'health', 'camp', 'festival'].includes(input.category)
+    ? input.category
+    : 'opd';
+  const cleanActionUrl = normalizeNotificationActionUrl(input.actionUrl);
+
+  try {
+    await setDoc(doc(db, 'notifications', notifId), {
+      title: cleanTitle,
+      message: cleanMessage,
+      category: cleanCategory,
+      actionUrl: cleanActionUrl,
+      active: true,
+      pinned: Boolean(input.pinned),
+      createdBy,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+    invalidatePublicCache('notifications');
+    void logAdminActivity({
+      action: 'notif.publish',
+      category: 'settings',
+      targetLabel: cleanTitle,
+      summary: `Published live Firebase notification (${cleanCategory})${input.pinned ? ' · Pinned' : ''}`,
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function updateClinicNotificationAdmin(
+  notif: ClinicNotification,
+  patch: Partial<Pick<ClinicNotification, 'active' | 'pinned' | 'title' | 'message' | 'category' | 'actionUrl'>>
+): Promise<void> {
+  const path = `notifications/${notif.id}`;
+  const payload: Record<string, unknown> = {
+    updatedAt: serverTimestamp(),
+  };
+  if (patch.title !== undefined) payload.title = patch.title.trim().slice(0, 100);
+  if (patch.message !== undefined) payload.message = patch.message.trim().slice(0, 400);
+  if (patch.category !== undefined) {
+    payload.category = ['opd', 'health', 'camp', 'festival'].includes(patch.category)
+      ? patch.category
+      : notif.category;
+  }
+  if (patch.actionUrl !== undefined) {
+    payload.actionUrl = normalizeNotificationActionUrl(patch.actionUrl);
+  }
+  if (patch.active !== undefined) payload.active = Boolean(patch.active);
+  if (patch.pinned !== undefined) payload.pinned = Boolean(patch.pinned);
+
+  try {
+    await updateDoc(doc(db, 'notifications', notif.id), payload);
+    invalidatePublicCache('notifications');
+    void logAdminActivity({
+      action: 'notif.update',
+      category: 'settings',
+      targetLabel: notif.title,
+      summary: `Updated live notice (${patch.active !== undefined ? (patch.active ? 'Visible' : 'Hidden') : patch.pinned !== undefined ? (patch.pinned ? 'Pinned' : 'Unpinned') : 'Edited'})`,
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteClinicNotificationAdmin(notif: ClinicNotification): Promise<void> {
+  const path = `notifications/${notif.id}`;
+  try {
+    await deleteDoc(doc(db, 'notifications', notif.id));
+    invalidatePublicCache('notifications');
+    void logAdminActivity({
+      action: 'notif.delete',
+      category: 'settings',
+      targetLabel: notif.title,
+      summary: 'Removed clinic notification from Firebase',
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}

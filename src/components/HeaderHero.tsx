@@ -11,10 +11,20 @@ import {
   X,
 } from 'lucide-react';
 import { CLINIC_ASSETS, UI_STRINGS, getFestivalTheme, pickText } from '../data/clinicData';
-import type { AppointmentRecord, ClinicConfig, HeroContent, Lang } from '../types';
+import type {
+  AppointmentRecord,
+  ClinicConfig,
+  ClinicNotification,
+  HeroContent,
+  Lang,
+} from '../types';
 import { formatDisplayDate, getClinicLiveStatus } from '../utils/clinicHelpers';
 import { trackMetaContact } from '../utils/metaPixel';
 import { useBackButtonModal } from '../utils/useBackButtonModal';
+import {
+  ClinicNotificationsBell,
+  ClinicPinnedNoticeStrip,
+} from './ClinicNotificationsBell';
 import {
   FestivalHeroBackdrop,
   FestivalOrbFrame,
@@ -32,6 +42,13 @@ interface HeaderHeroProps {
   onOpenDosha: () => void;
   upcomingBooking: AppointmentRecord | null;
   onViewTicket: (id: string) => void;
+  clinicNotifications?: ClinicNotification[];
+  seenNotifIds?: Set<string>;
+  notifDrawerOpen?: boolean;
+  onNotifDrawerOpenChange?: (open: boolean) => void;
+  onMarkAllNotifsSeen?: () => void;
+  pinnedNotice?: ClinicNotification | null;
+  onDismissPinnedNotice?: (id: string) => void;
 }
 
 export const HeaderHero: React.FC<HeaderHeroProps> = ({
@@ -42,6 +59,13 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
   onOpenDosha,
   upcomingBooking,
   onViewTicket,
+  clinicNotifications = [],
+  seenNotifIds,
+  notifDrawerOpen = false,
+  onNotifDrawerOpenChange,
+  onMarkAllNotifsSeen,
+  pinnedNotice,
+  onDismissPinnedNotice,
 }) => {
   const heroText = {
     titleLine1: heroContent?.titleLine1 ?? UI_STRINGS.hero.titleLine1,
@@ -171,6 +195,18 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
         </div>
       )}
 
+      {pinnedNotice && onNotifDrawerOpenChange && onDismissPinnedNotice && (
+        <ClinicPinnedNoticeStrip
+          lang={lang}
+          notification={pinnedNotice}
+          onOpenDrawer={() => {
+            onNotifDrawerOpenChange(true);
+            onMarkAllNotifsSeen?.();
+          }}
+          onDismiss={() => onDismissPinnedNotice(pinnedNotice.id)}
+        />
+      )}
+
       {/* Strictly 3-zone Top Bar Contract */}
       <header
         className="sticky top-0 z-40 border-b bg-white/95 backdrop-blur-md"
@@ -233,8 +269,18 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
             </a>
           </nav>
 
-          {/* Zone 3: Install App (when available) + primary call CTA + mobile drawer button */}
-          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+          {/* Zone 3: Notification Bell + Install App (when available) + primary call CTA + mobile drawer button */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+            {onNotifDrawerOpenChange && onMarkAllNotifsSeen && seenNotifIds && (
+              <ClinicNotificationsBell
+                lang={lang}
+                notifications={clinicNotifications}
+                seenIds={seenNotifIds}
+                isOpen={notifDrawerOpen}
+                onOpenChange={onNotifDrawerOpenChange}
+                onMarkAllSeen={onMarkAllNotifsSeen}
+              />
+            )}
             <PWAInstallButton lang={lang} variant="header" />
             <a
               href={`tel:+91${config.primaryPhone}`}

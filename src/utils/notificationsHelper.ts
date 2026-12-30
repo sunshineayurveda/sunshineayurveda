@@ -464,4 +464,59 @@ export default {
   }
 };`;
 
+const SEEN_CLINIC_NOTIFS_KEY = 'sunshine_seen_clinic_notifs_v1';
+const DISMISSED_PINNED_NOTIF_KEY = 'sunshine_dismissed_pinned_notif_v1';
 
+const ACTION_URL_REGEX =
+  /^(|#[a-zA-Z0-9_-]{1,30}|https:\/\/[a-zA-Z0-9.-]+(\/[a-zA-Z0-9._~/?#&=%+-]*)?)$/;
+
+export function normalizeNotificationActionUrl(raw: string | undefined): string {
+  const clean = (raw || '').trim().slice(0, 220);
+  if (!clean) return '';
+  if (ACTION_URL_REGEX.test(clean)) return clean;
+  return '';
+}
+
+export function isValidNotificationActionUrl(raw: string | undefined): boolean {
+  const clean = (raw || '').trim();
+  if (!clean) return true;
+  return clean.length <= 220 && ACTION_URL_REGEX.test(clean);
+}
+
+export function loadSeenClinicNotifIds(): Set<string> {
+  try {
+    const raw = window.localStorage.getItem(SEEN_CLINIC_NOTIFS_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? new Set(parsed.filter((x): x is string => typeof x === 'string'))
+      : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+export function saveSeenClinicNotifIds(ids: Iterable<string>): void {
+  try {
+    const arr = Array.from(new Set(ids)).slice(0, 80);
+    window.localStorage.setItem(SEEN_CLINIC_NOTIFS_KEY, JSON.stringify(arr));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+export function loadDismissedPinnedNotifId(): string {
+  try {
+    return window.localStorage.getItem(DISMISSED_PINNED_NOTIF_KEY) || '';
+  } catch {
+    return '';
+  }
+}
+
+export function saveDismissedPinnedNotifId(id: string): void {
+  try {
+    window.localStorage.setItem(DISMISSED_PINNED_NOTIF_KEY, id);
+  } catch {
+    // Ignore storage errors
+  }
+}

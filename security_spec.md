@@ -6,6 +6,7 @@
 3. **Verified Admin Only:** Only authenticated users with `request.auth.token.email_verified == true` AND either the bootstrapped owner email (`sunshineayurveda04@gmail.com`) or a matching entry in `/adminEmails/{email}` may read/list/update/delete `/appointments`, moderate hidden `/reviews`, or update `/clinicConfig`.
 4. **Immutable Creation Timestamps:** `createdAt` MUST equal `request.time` on creation and NEVER change during updates (`incoming().createdAt == existing().createdAt`).
 5. **No Shadow Fields:** Every document type validates both `keys().hasAll(...)` and `keys().hasOnly(...)` on create, and `affectedKeys().hasOnly(...)` on update.
+6. **Public Notification Read Scoping:** Public visitors can only `get` or `list` `/notifications/{notificationId}` documents where `active == true`; only verified admins can read hidden notices or create/update/delete any notification, and `actionUrl` strictly rejects `javascript:` or insecure `http:` URLs.
 
 ## 2. "Dirty Dozen" Adversarial Payloads (Must Return `PERMISSION_DENIED`)
 1. Unauthenticated `list` on `/appointments` -> Denied (`isAdmin()` false).
@@ -20,3 +21,5 @@
 10. Public `create` on `/appointments` with 1MB `notes` payload -> Denied (`notes.size() <= 300`).
 11. Unauthenticated `update` on `/clinicConfig/main` changing `fee: 0` -> Denied (`isAdmin()` only).
 12. Non-owner user creating `/adminEmails/attacker@gmail.com` to escalate privileges -> Denied (`isBootstrappedOwner()` only).
+13. Unauthenticated or non-admin `create` or `list` (without `active == true` filter) on `/notifications` -> Denied.
+14. Admin `create` on `/notifications` with `actionUrl: "javascript:alert(1)"` -> Denied (`actionUrl.matches(...)`).

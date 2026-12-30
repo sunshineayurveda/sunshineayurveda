@@ -2849,12 +2849,9 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
                       Open <strong>dash.cloudflare.com</strong> (free account) → <strong>Workers &amp; Pages → Create Worker</strong>, paste the copied code above, and click <strong>Deploy</strong>.
                     </li>
                     <li>
-                      In that Worker → <strong>Settings → Variables and Secrets</strong>, add these 4 variables:
+                      In that Worker → <strong>Settings → Variables and Secrets</strong>, add only 1 Secret (everything else is already pre-configured!):
                       <span className="mt-1 block font-mono text-[11px] text-[#143f34]">
-                        ONESIGNAL_APP_ID = 9a40e950-a739-4312-a828-4ef440887bd3<br />
-                        ONESIGNAL_REST_API_KEY = (from OneSignal → Keys &amp; IDs)<br />
-                        FIREBASE_WEB_API_KEY = (your Firebase web apiKey)<br />
-                        ADMIN_EMAIL = sunshineayurveda04@gmail.com
+                        ONESIGNAL_REST_API_KEY = (paste REST API Key from OneSignal → Keys &amp; IDs)
                       </span>
                     </li>
                     <li>

@@ -349,18 +349,21 @@ export async function sendPushBroadcastViaRelay(params: {
   }
 }
 
-export const CLOUDFLARE_PUSH_WORKER_CODE = `const DEFAULT_PRIMARY_ADMIN = "sunshineayurveda04@gmail.com";
-const FIRESTORE_PROJECT = "proud-core-64flp";
+export const CLOUDFLARE_PUSH_WORKER_CODE = `const ONESIGNAL_APP_ID = "9a40e950-a739-4312-a828-4ef440887bd3";
+const PRIMARY_ADMIN = "sunshineayurveda04@gmail.com";
+const FIREBASE_PROJECT = "proud-core-64flp";
 const FIRESTORE_DB_ID = "ai-studio-sunshineayurveda-bea3d8b5-70e8-4794-b15d-bab88d96f28b";
 const DEFAULT_LAUNCH_URL = "https://sunshineayurveda.github.io/sunshineayurveda/";
+const JWKS_URL = "https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com";
+
+let cachedJwks = null;
+let cachedJwksExp = 0;
 
 function isAllowedOrigin(origin) {
   if (!origin) return false;
   try {
     const u = new URL(origin);
-    if (u.protocol === "https:") {
-      return u.hostname === "sunshineayurveda.github.io" || u.hostname.endsWith(".run.app");
-    }
+    if (u.protocol === "https:") return u.hostname === "sunshineayurveda.github.io" || u.hostname.endsWith(".run.app");
     return u.protocol === "http:" && (u.hostname === "localhost" || u.hostname === "127.0.0.1");
   } catch { return false; }
 }
@@ -381,39 +384,59 @@ function jsonRes(body, status, origin) {
   });
 }
 
-async function verifyFirebaseAdmin(idToken, env) {
-  if (!idToken || !env.FIREBASE_WEB_API_KEY) return { ok: false, error: "Missing config" };
-  const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + encodeURIComponent(env.FIREBASE_WEB_API_KEY), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ idToken })
-  });
-  if (!r.ok) return { ok: false, error: "Invalid session" };
-  const j = await r.json();
-  const user = j?.users?.[0];
-  const email = String(user?.email || "").trim().toLowerCase();
-  if (!email || user?.emailVerified !== true) return { ok: false, error: "Verified email required" };
-  const primary = String(env.ADMIN_EMAIL || DEFAULT_PRIMARY_ADMIN).trim().toLowerCase();
-  if (email === primary) return { ok: true, email };
-  const docRes = await fetch("https://firestore.googleapis.com/v1/projects/" + FIRESTORE_PROJECT + "/databases/" + FIRESTORE_DB_ID + "/documents/adminEmails/" + encodeURIComponent(email), {
-    headers: { Authorization: "Bearer " + idToken }
-  });
+function b64UrlBytes(str) {
+  const pad = "=".repeat((4 - (str.length % 4)) % 4);
+  const bin = atob((str + pad).replace(/-/g, "+").replace(/_/g, "/"));
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function getJwks() {
+  if (cachedJwks && Date.now() < cachedJwksExp) return cachedJwks;
+  const r = await fetch(JWKS_URL);
+  const d = await r.json();
+  cachedJwks = d.keys || [];
+  cachedJwksExp = Date.now() + 3600000;
+  return cachedJwks;
+}
+
+async function verifyAdmin(idToken) {
+  if (!idToken) return { ok: false, error: "Missing token" };
+  const parts = idToken.split(".");
+  if (parts.length !== 3) return { ok: false, error: "Malformed token" };
+  let hdr, pay;
+  try {
+    hdr = JSON.parse(new TextDecoder().decode(b64UrlBytes(parts[0])));
+    pay = JSON.parse(new TextDecoder().decode(b64UrlBytes(parts[1])));
+  } catch { return { ok: false, error: "Invalid encoding" }; }
+  const now = Math.floor(Date.now() / 1000);
+  if (hdr.alg !== "RS256" || !hdr.kid || pay.aud !== FIREBASE_PROJECT || pay.iss !== "https://securetoken.google.com/" + FIREBASE_PROJECT || !pay.sub || pay.exp <= now || pay.iat > now + 300) {
+    return { ok: false, error: "Invalid/expired session" };
+  }
+  const jwk = (await getJwks()).find((k) => k.kid === hdr.kid);
+  if (!jwk) return { ok: false, error: "Unknown key" };
+  const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+  const ok = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64UrlBytes(parts[2]), new TextEncoder().encode(parts[0] + "." + parts[1]));
+  if (!ok) return { ok: false, error: "Invalid signature" };
+  const email = String(pay.email || "").trim().toLowerCase();
+  if (!email || pay.email_verified !== true) return { ok: false, error: "Verified email required" };
+  if (email === PRIMARY_ADMIN) return { ok: true, email };
+  const docRes = await fetch("https://firestore.googleapis.com/v1/projects/" + FIREBASE_PROJECT + "/databases/" + FIRESTORE_DB_ID + "/documents/adminEmails/" + encodeURIComponent(email), { headers: { Authorization: "Bearer " + idToken } });
   return docRes.ok ? { ok: true, email } : { ok: false, error: "Not authorized admin" };
 }
 
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
-    if (request.method === "OPTIONS") {
-      return isAllowedOrigin(origin) ? new Response(null, { status: 204, headers: corsHeadersFor(origin) }) : new Response("Forbidden", { status: 403 });
-    }
+    if (request.method === "OPTIONS") return isAllowedOrigin(origin) ? new Response(null, { status: 204, headers: corsHeadersFor(origin) }) : new Response("Forbidden", { status: 403 });
     if (request.method === "GET") return jsonRes({ ok: true, service: "sunshine-push-relay" }, 200, origin);
     if (request.method !== "POST") return jsonRes({ error: "Method not allowed" }, 405, origin);
     if (origin && !isAllowedOrigin(origin)) return jsonRes({ error: "Origin not allowed" }, 403, origin);
-    if (!env.ONESIGNAL_REST_API_KEY || !env.ONESIGNAL_APP_ID) return jsonRes({ error: "Missing Worker secrets" }, 500, origin);
+    if (!env.ONESIGNAL_REST_API_KEY) return jsonRes({ error: "Add ONESIGNAL_REST_API_KEY secret in Cloudflare Worker" }, 500, origin);
 
     const token = (request.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "").trim();
-    const auth = await verifyFirebaseAdmin(token, env);
+    const auth = await verifyAdmin(token);
     if (!auth.ok) return jsonRes({ error: auth.error }, 401, origin);
 
     const body = await request.json().catch(() => ({}));
@@ -427,7 +450,7 @@ export default {
       method: "POST",
       headers: { "Content-Type": "application/json; charset=utf-8", Authorization: "Key " + env.ONESIGNAL_REST_API_KEY },
       body: JSON.stringify({
-        app_id: env.ONESIGNAL_APP_ID,
+        app_id: env.ONESIGNAL_APP_ID || ONESIGNAL_APP_ID,
         included_segments: ["Total Subscriptions"],
         target_channel: "push",
         headings: { en: title },
@@ -440,4 +463,5 @@ export default {
     return jsonRes({ ok: true, id: osData.id || "", recipients: osData.recipients ?? null }, 200, origin);
   }
 };`;
+
 

@@ -211,6 +211,12 @@
           "type": "boolean",
           "description": "Whether visitors see the push notification subscribe bell on the public website."
         },
+        "pushRelayUrl": {
+          "type": "string",
+          "maxLength": 220,
+          "pattern": "^(|https://[a-zA-Z0-9.-]+(/[a-zA-Z0-9._~/?#&=%+-]*)?)$",
+          "description": "Optional HTTPS endpoint of the clinic's Cloudflare Worker push relay."
+        },
         "updatedAt": {
           "type": "string",
           "format": "date-time"

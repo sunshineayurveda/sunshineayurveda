@@ -264,6 +264,7 @@ export interface ClinicConfig {
   metaDomainVerification?: string;
   onesignalAppId?: string;
   pushPromptEnabled?: boolean;
+  pushRelayUrl?: string;
 }
 
 export type ActivityLogCategory = 'bookings' | 'reviews' | 'content' | 'settings' | 'security';

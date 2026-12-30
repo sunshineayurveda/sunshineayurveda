@@ -62,7 +62,9 @@ import {
 } from './metaPixel';
 import {
   isValidOneSignalAppId,
+  isValidPushRelayUrl,
   normalizeOneSignalAppId,
+  normalizePushRelayUrl,
 } from './notificationsHelper';
 import { sanitizeBlockedDates } from './opdWorkflowHelpers';
 import { invalidatePublicCache } from './publicCache';
@@ -192,6 +194,10 @@ export async function fetchPublicClinicConfig(
         typeof data.pushPromptEnabled === 'boolean'
           ? data.pushPromptEnabled
           : baseConfig.pushPromptEnabled ?? true,
+      pushRelayUrl:
+        typeof data.pushRelayUrl === 'string' && isValidPushRelayUrl(data.pushRelayUrl)
+          ? normalizePushRelayUrl(data.pushRelayUrl)
+          : baseConfig.pushRelayUrl || '',
       ...(data.customTheme && typeof data.customTheme === 'object'
         ? { customTheme: sanitizeCustomTheme(data.customTheme) }
         : baseConfig.customTheme
@@ -569,6 +575,8 @@ export async function saveClinicConfigAdmin(config: ClinicConfig): Promise<void>
   const rawOneSignal = normalizeOneSignalAppId(config.onesignalAppId);
   const cleanOneSignalId = isValidOneSignalAppId(rawOneSignal) ? rawOneSignal : '';
   const pushPromptEnabled = config.pushPromptEnabled ?? true;
+  const rawRelay = normalizePushRelayUrl(config.pushRelayUrl);
+  const cleanRelayUrl = isValidPushRelayUrl(rawRelay) ? rawRelay : '';
   const payload: Record<string, unknown> = {
     fee: Math.max(0, Math.min(50000, Number(config.fee) || 0)),
     announcementEnabled: Boolean(config.announcementEnabled),
@@ -584,6 +592,7 @@ export async function saveClinicConfigAdmin(config: ClinicConfig): Promise<void>
     metaDomainVerification: cleanDomainVerification,
     onesignalAppId: cleanOneSignalId,
     pushPromptEnabled,
+    pushRelayUrl: cleanRelayUrl,
     updatedAt: serverTimestamp(),
   };
   if (config.customTheme || festivalTheme === 'custom') {

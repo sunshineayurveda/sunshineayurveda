@@ -17,6 +17,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  Copy,
   Download,
   Eye,
   EyeOff,
@@ -44,6 +45,7 @@ import {
   RefreshCw,
   Save,
   Search,
+  Send,
   ShieldAlert,
   ShieldCheck,
   SlidersHorizontal,
@@ -101,13 +103,17 @@ import {
 } from '../utils/metaPixel';
 import {
   type AdminNotificationPrefs,
+  CLOUDFLARE_PUSH_WORKER_CODE,
   getBrowserNotificationPermission,
   isValidOneSignalAppId,
+  isValidPushRelayUrl,
   loadAdminNotifPrefs,
   normalizeOneSignalAppId,
+  normalizePushRelayUrl,
   playBookingAlertChime,
   requestBrowserNotificationPermission,
   saveAdminNotifPrefs,
+  sendPushBroadcastViaRelay,
   showAdminBookingNotification,
   triggerOneSignalSubscribePrompt,
 } from '../utils/notificationsHelper';
@@ -120,6 +126,7 @@ import {
   deleteReviewAdmin,
   fetchActivityLogsAdmin,
   fetchAllReviewsAdmin,
+  logAdminActivity,
   removeAdminEmail,
   saveClinicConfigAdmin,
   subscribeAdminEmails,
@@ -335,6 +342,20 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [pushPromptEnabled, setPushPromptEnabled] = useState<boolean>(
     config.pushPromptEnabled ?? true
   );
+  const [pushRelayUrlInput, setPushRelayUrlInput] = useState(
+    config.pushRelayUrl || DEFAULT_CLINIC_CONFIG.pushRelayUrl || ''
+  );
+  const [pushTitle, setPushTitle] = useState('');
+  const [pushMessage, setPushMessage] = useState('');
+  const [pushLaunchUrl, setPushLaunchUrl] = useState(
+    'https://sunshineayurveda.github.io/sunshineayurveda/'
+  );
+  const [pushSending, setPushSending] = useState(false);
+  const [pushSendResult, setPushSendResult] = useState<{
+    ok: boolean;
+    text: string;
+  } | null>(null);
+  const [workerCopied, setWorkerCopied] = useState(false);
   const [notifPrefs, setNotifPrefs] = useState<AdminNotificationPrefs>(() => loadAdminNotifPrefs());
   const [browserNotifPerm, setBrowserNotifPerm] = useState<NotificationPermission | 'unsupported'>(() =>
     getBrowserNotificationPermission()
@@ -372,6 +393,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setMetaDomainInput(config.metaDomainVerification || '');
     setOnesignalAppIdInput(config.onesignalAppId || DEFAULT_CLINIC_CONFIG.onesignalAppId || '');
     setPushPromptEnabled(config.pushPromptEnabled ?? true);
+    setPushRelayUrlInput(config.pushRelayUrl || DEFAULT_CLINIC_CONFIG.pushRelayUrl || '');
   }, [config]);
 
   useEffect(() => {
@@ -797,6 +819,14 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       );
       return;
     }
+    const rawRelay = pushRelayUrlInput.trim();
+    const cleanRelay = normalizePushRelayUrl(rawRelay);
+    if (rawRelay && !isValidPushRelayUrl(cleanRelay)) {
+      setSettingsSavedMsg(
+        'Push Relay URL must be a public HTTPS URL (e.g. https://sunshine-push.workers.dev).'
+      );
+      return;
+    }
     const nextConfig: ClinicConfig = {
       ...config,
       fee: numericFee,
@@ -808,6 +838,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       metaDomainVerification: cleanDomainVerif,
       onesignalAppId: cleanOneSignal,
       pushPromptEnabled,
+      pushRelayUrl: cleanRelay,
       announcement: {
         gu: bannerGu.trim(),
         en: bannerEn.trim(),
@@ -820,11 +851,76 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       setMetaPixelInput(cleanPixel);
       setMetaDomainInput(cleanDomainVerif);
       setOnesignalAppIdInput(cleanOneSignal);
+      setPushRelayUrlInput(cleanRelay);
       setSettingsSavedMsg('Clinic settings saved to Firebase.');
       window.setTimeout(() => setSettingsSavedMsg(''), 3000);
     } catch (err) {
       console.error(err);
       setSettingsSavedMsg('Could not save settings.');
+    }
+  };
+
+  const handleSendPushBroadcast = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pushSending) return;
+    const activeRelay = normalizePushRelayUrl(pushRelayUrlInput || config.pushRelayUrl);
+    if (!isValidPushRelayUrl(activeRelay)) {
+      setPushSendResult({
+        ok: false,
+        text: 'Please deploy the free Cloudflare Worker below, paste its https://...workers.dev URL, and save settings first.',
+      });
+      return;
+    }
+    if (!pushTitle.trim() || !pushMessage.trim()) {
+      setPushSendResult({ ok: false, text: 'Enter both Notification Title and Message.' });
+      return;
+    }
+    if (!user) {
+      setPushSendResult({ ok: false, text: 'Please sign in as clinic admin first.' });
+      return;
+    }
+
+    setPushSending(true);
+    setPushSendResult(null);
+    try {
+      const idToken = await user.getIdToken();
+      const res = await sendPushBroadcastViaRelay({
+        relayUrl: activeRelay,
+        idToken,
+        title: pushTitle,
+        message: pushMessage,
+        url: pushLaunchUrl,
+      });
+      if (!res.ok) {
+        setPushSendResult({
+          ok: false,
+          text: res.error || 'Could not send notification.',
+        });
+        return;
+      }
+      const sentTitle = pushTitle.trim();
+      const sentBody = pushMessage.trim();
+      void logAdminActivity({
+        action: 'push.send',
+        category: 'settings',
+        targetLabel: sentTitle.slice(0, 120),
+        summary: sentBody.slice(0, 260),
+      });
+      setPushTitle('');
+      setPushMessage('');
+      setPushSendResult({
+        ok: true,
+        text: `Push notification sent to all subscribed users${
+          typeof res.recipients === 'number' ? ` (${res.recipients} recipients)` : ''
+        }!`,
+      });
+    } catch {
+      setPushSendResult({
+        ok: false,
+        text: 'Failed to contact Push Relay Worker. Verify the Worker URL and Cloudflare Secrets.',
+      });
+    } finally {
+      setPushSending(false);
     }
   };
 
@@ -2508,187 +2604,359 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
 
         {/* NOTIFICATIONS & ONESIGNAL PUSH SETUP */}
         {activeNav === 'notifications' && (
-          <div className="grid grid-cols-1 gap-5 xl:grid-cols-12 xl:items-start">
+          <div className="space-y-5">
+            {/* DIRECT BROADCAST COMPOSER (CALLS SECURE CLOUDFLARE WORKER RELAY) */}
             <form
-              onSubmit={handleSaveSettings}
-              className="w-full space-y-5 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6 xl:col-span-7"
+              onSubmit={handleSendPushBroadcast}
+              className="w-full space-y-4 rounded-2xl border border-[#c9decb] bg-white p-5 sm:p-6"
             >
               <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#ece5d5] pb-3">
                 <div>
                   <h2 className="font-display text-xl font-bold text-[#143f34]">
-                    Push Notifications (OneSignal + Web Push)
+                    Send Push Notification to All Subscribed Users
                   </h2>
                   <p className="mt-0.5 text-xs text-[#5a7165]">
-                    <code>OneSignalSDKWorker.js</code> is installed on your site. Connect your OneSignal App ID to let visitors subscribe and receive clinic alerts directly on their phone/browser.
+                    Send OPD updates, festival wishes, health camp announcements, or clinic notices directly from this Admin Panel to every visitor&apos;s phone/browser via your Cloudflare Worker Relay.
                   </p>
                 </div>
-                <span className="rounded-full bg-[#e6f4ea] px-2.5 py-1 text-[11px] font-bold text-[#155340]">
-                  Worker Ready
+                <span
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                    isValidPushRelayUrl(pushRelayUrlInput || config.pushRelayUrl)
+                      ? 'bg-[#e6f4ea] text-[#155340]'
+                      : 'bg-[#fcf0e6] text-[#8c440e]'
+                  }`}
+                >
+                  {isValidPushRelayUrl(pushRelayUrlInput || config.pushRelayUrl)
+                    ? 'Relay Connected'
+                    : 'Relay Setup Needed Below'}
                 </span>
               </div>
 
-              <div className="space-y-4">
-                <label className="block text-sm font-medium text-[#143f34]">
-                  OneSignal App ID (UUID)
-                  <input
-                    type="text"
-                    placeholder="e.g. 12345678-abcd-ef12-3456-7890abcdef12 (or paste OneSignal script)"
-                    value={onesignalAppIdInput}
-                    onChange={(e) => {
-                      setNotifTestMsg('');
-                      const raw = e.target.value;
-                      const extracted = normalizeOneSignalAppId(raw);
-                      setOnesignalAppIdInput(extracted || raw.trim());
-                    }}
-                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-mono"
-                  />
-                  <span className="mt-1 block text-xs text-[#5a7165]">
-                    OneSignal Dashboard → Settings → Keys &amp; IDs → copy <strong>OneSignal App ID</strong> and paste it here. Leave empty to disable public push opt-in.
-                  </span>
-                </label>
-
-                <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#143f34]">
-                  <input
-                    type="checkbox"
-                    checked={pushPromptEnabled}
-                    onChange={(e) => setPushPromptEnabled(e.target.checked)}
-                    className="h-4 w-4 accent-[#155340]"
-                  />
-                  <span>Show OneSignal Subscribe Bell on public website</span>
-                </label>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-3 border-t border-[#ece5d5] pt-4">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className="font-semibold text-[#5a7165]">Quick Templates:</span>
                 <button
-                  type="submit"
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 text-sm font-semibold text-white hover:bg-[#103e32]"
+                  type="button"
+                  onClick={() => {
+                    setPushTitle('સનશાઇન આયુર્વેદા — OPD સમય સૂચના');
+                    setPushMessage('આજે ક્લિનિક OPD નિયમિત સમયે ચાલુ છે. એપોઇન્ટમેન્ટ બુક કરવા અહીં ક્લિક કરો.');
+                  }}
+                  className="rounded-lg border border-[#d6ccb4] bg-[#fbf9f2] px-2.5 py-1 font-medium text-[#143f34] hover:bg-[#efe9da]"
                 >
-                  <Check className="h-4 w-4" /> Save Notification Settings
+                  OPD Notice
                 </button>
                 <button
                   type="button"
-                  disabled={!isValidOneSignalAppId(onesignalAppIdInput)}
                   onClick={() => {
-                    const ok = triggerOneSignalSubscribePrompt(onesignalAppIdInput);
-                    setNotifTestMsg(
-                      ok
-                        ? 'OneSignal subscription prompt triggered. Accept permission to test subscriber registration.'
-                        : 'Enter a valid OneSignal App ID UUID first.'
-                    );
+                    setPushTitle('આયુર્વેદિક સ્વાસ્થ્ય ટીપ — સનશાઇન આયુર્વેદા');
+                    setPushMessage('મોસમી રોગોથી બચવા માટે તમારી પ્રકૃતિ (દોષ) મુજબ સલાહ અને નાડી પરીક્ષણ માટે આજે જ મુલાકાત બુક કરો.');
                   }}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#155340] bg-[#eef7f1] px-4 text-sm font-semibold text-[#155340] disabled:opacity-45 hover:bg-[#e1f1e6]"
+                  className="rounded-lg border border-[#d6ccb4] bg-[#fbf9f2] px-2.5 py-1 font-medium text-[#143f34] hover:bg-[#efe9da]"
                 >
-                  Test Subscribe Prompt
+                  Health Tip
                 </button>
-                {settingsSavedMsg && (
-                  <span className="text-sm font-medium text-[#155340]">{settingsSavedMsg}</span>
-                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPushTitle('ખાસ આયુર્વેદ કેમ્પ & શુભેચ્છાઓ');
+                    setPushMessage('સનશાઇન આયુર્વેદા તરફથી હાર્દિક શુભેચ્છાઓ! નવી સારવાર અને કન્સલ્ટેશન માટે અમારી વેબસાઇટ જુઓ.');
+                  }}
+                  className="rounded-lg border border-[#d6ccb4] bg-[#fbf9f2] px-2.5 py-1 font-medium text-[#143f34] hover:bg-[#efe9da]"
+                >
+                  Festival / Camp
+                </button>
               </div>
 
-              {notifTestMsg && (
-                <div className="rounded-xl border border-[#cde0d4] bg-[#eef7f1] px-4 py-3 text-xs leading-relaxed text-[#143f34]">
-                  {notifTestMsg}
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <label className="block text-sm font-medium text-[#143f34]">
+                  Notification Title *
+                  <input
+                    type="text"
+                    maxLength={100}
+                    placeholder="e.g. સનશાઇન આયુર્વેદા — ખાસ સૂચના"
+                    value={pushTitle}
+                    onChange={(e) => setPushTitle(e.target.value)}
+                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm"
+                  />
+                </label>
+
+                <label className="block text-sm font-medium text-[#143f34]">
+                  Click Link URL (Optional)
+                  <input
+                    type="url"
+                    maxLength={220}
+                    placeholder="https://sunshineayurveda.github.io/sunshineayurveda/"
+                    value={pushLaunchUrl}
+                    onChange={(e) => setPushLaunchUrl(e.target.value)}
+                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-mono"
+                  />
+                </label>
+              </div>
+
+              <label className="block text-sm font-medium text-[#143f34]">
+                Notification Message * (Gujarati, Hindi, or English)
+                <textarea
+                  rows={2}
+                  maxLength={300}
+                  placeholder="દર્દીઓના ફોનમાં બતાવવાનો મેસેજ અહીં લખો..."
+                  value={pushMessage}
+                  onChange={(e) => setPushMessage(e.target.value)}
+                  className="mt-1.5 w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 py-2.5 text-sm"
+                />
+              </label>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="submit"
+                  disabled={pushSending}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 text-sm font-semibold text-white hover:bg-[#103e32] disabled:opacity-55"
+                >
+                  <Send className="h-4 w-4" aria-hidden="true" />
+                  {pushSending ? 'Sending Push...' : 'Send Notification to All Users'}
+                </button>
+              </div>
+
+              {pushSendResult && (
+                <div
+                  role={pushSendResult.ok ? 'status' : 'alert'}
+                  className={`rounded-xl border px-4 py-3 text-xs leading-relaxed ${
+                    pushSendResult.ok
+                      ? 'border-[#b8dac3] bg-[#edf8f0] text-[#143f34]'
+                      : 'border-[#e5c2b8] bg-[#fbece7] text-[#8f2d14]'
+                  }`}
+                >
+                  {pushSendResult.text}
                 </div>
               )}
             </form>
 
-            <div className="space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6 xl:col-span-5">
-              <div className="flex items-center justify-between gap-2 border-b border-[#ece5d5] pb-3">
-                <h3 className="font-display text-lg font-bold text-[#143f34]">
-                  Live Admin Booking Alerts
-                </h3>
-                <span
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                    browserNotifPerm === 'granted'
-                      ? 'bg-[#e6f4ea] text-[#155340]'
+            <div className="grid grid-cols-1 gap-5 xl:grid-cols-12 xl:items-start">
+              <form
+                onSubmit={handleSaveSettings}
+                className="w-full space-y-5 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6 xl:col-span-7"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#ece5d5] pb-3">
+                  <div>
+                    <h3 className="font-display text-lg font-bold text-[#143f34]">
+                      OneSignal &amp; Cloudflare Relay Setup
+                    </h3>
+                    <p className="mt-0.5 text-xs text-[#5a7165]">
+                      Connect your free Cloudflare Worker URL so you can send pushes safely without exposing your OneSignal REST API Key.
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-[#e6f4ea] px-2.5 py-1 text-[11px] font-bold text-[#155340]">
+                    Worker Ready
+                  </span>
+                </div>
+
+                <div className="space-y-4">
+                  <label className="block text-sm font-medium text-[#143f34]">
+                    Cloudflare Push Relay Worker URL (HTTPS)
+                    <input
+                      type="url"
+                      maxLength={220}
+                      placeholder="https://sunshine-push-relay.yourname.workers.dev"
+                      value={pushRelayUrlInput}
+                      onChange={(e) => setPushRelayUrlInput(e.target.value)}
+                      className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-mono"
+                    />
+                    <span className="mt-1 block text-xs text-[#5a7165]">
+                      Paste the free <code>https://...workers.dev</code> URL created in Cloudflare Workers and save below.
+                    </span>
+                  </label>
+
+                  <label className="block text-sm font-medium text-[#143f34]">
+                    OneSignal App ID (UUID)
+                    <input
+                      type="text"
+                      placeholder="e.g. 9a40e950-a739-4312-a828-4ef440887bd3"
+                      value={onesignalAppIdInput}
+                      onChange={(e) => {
+                        setNotifTestMsg('');
+                        const raw = e.target.value;
+                        const extracted = normalizeOneSignalAppId(raw);
+                        setOnesignalAppIdInput(extracted || raw.trim());
+                      }}
+                      className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-mono"
+                    />
+                  </label>
+
+                  <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium text-[#143f34]">
+                    <input
+                      type="checkbox"
+                      checked={pushPromptEnabled}
+                      onChange={(e) => setPushPromptEnabled(e.target.checked)}
+                      className="h-4 w-4 accent-[#155340]"
+                    />
+                    <span>Show OneSignal Subscribe Bell on public website</span>
+                  </label>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-3 border-t border-[#ece5d5] pt-4">
+                  <button
+                    type="submit"
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 text-sm font-semibold text-white hover:bg-[#103e32]"
+                  >
+                    <Check className="h-4 w-4" /> Save Notification Settings
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!isValidOneSignalAppId(onesignalAppIdInput)}
+                    onClick={() => {
+                      const ok = triggerOneSignalSubscribePrompt(onesignalAppIdInput);
+                      setNotifTestMsg(
+                        ok
+                          ? 'OneSignal subscription prompt triggered. Accept permission to test subscriber registration.'
+                          : 'Enter a valid OneSignal App ID UUID first.'
+                      );
+                    }}
+                    className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#155340] bg-[#eef7f1] px-4 text-sm font-semibold text-[#155340] disabled:opacity-45 hover:bg-[#e1f1e6]"
+                  >
+                    Test Subscribe Prompt
+                  </button>
+                  {settingsSavedMsg && (
+                    <span className="text-sm font-medium text-[#155340]">{settingsSavedMsg}</span>
+                  )}
+                </div>
+
+                {notifTestMsg && (
+                  <div className="rounded-xl border border-[#cde0d4] bg-[#eef7f1] px-4 py-3 text-xs leading-relaxed text-[#143f34]">
+                    {notifTestMsg}
+                  </div>
+                )}
+
+                <div className="rounded-xl border border-[#e6decb] bg-[#fbf9f2] p-4 text-xs leading-relaxed text-[#435b50] space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-bold text-[#143f34]">Free Cloudflare Worker Setup (3 Steps):</p>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(CLOUDFLARE_PUSH_WORKER_CODE);
+                          setWorkerCopied(true);
+                          window.setTimeout(() => setWorkerCopied(false), 3000);
+                        } catch {
+                          setWorkerCopied(false);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#155340] bg-white px-3 py-1.5 text-xs font-semibold text-[#155340] hover:bg-[#eef7f1]"
+                    >
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      {workerCopied ? 'Worker Code Copied!' : 'Copy Cloudflare Worker Code'}
+                    </button>
+                  </div>
+                  <ol className="list-decimal space-y-1 pl-4">
+                    <li>
+                      Open <strong>dash.cloudflare.com</strong> (free account) → <strong>Workers &amp; Pages → Create Worker</strong>, paste the copied code above, and click <strong>Deploy</strong>.
+                    </li>
+                    <li>
+                      In that Worker → <strong>Settings → Variables and Secrets</strong>, add these 4 variables:
+                      <span className="mt-1 block font-mono text-[11px] text-[#143f34]">
+                        ONESIGNAL_APP_ID = 9a40e950-a739-4312-a828-4ef440887bd3<br />
+                        ONESIGNAL_REST_API_KEY = (from OneSignal → Keys &amp; IDs)<br />
+                        FIREBASE_WEB_API_KEY = (your Firebase web apiKey)<br />
+                        ADMIN_EMAIL = sunshineayurveda04@gmail.com
+                      </span>
+                    </li>
+                    <li>
+                      Paste the Worker&apos;s <code>https://...workers.dev</code> URL into the field above and click <strong>Save Notification Settings</strong>.
+                    </li>
+                  </ol>
+                </div>
+              </form>
+
+              <div className="space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6 xl:col-span-5">
+                <div className="flex items-center justify-between gap-2 border-b border-[#ece5d5] pb-3">
+                  <h3 className="font-display text-lg font-bold text-[#143f34]">
+                    Live Admin Booking Alerts
+                  </h3>
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                      browserNotifPerm === 'granted'
+                        ? 'bg-[#e6f4ea] text-[#155340]'
+                        : browserNotifPerm === 'denied'
+                          ? 'bg-[#fbece7] text-[#8f2d14]'
+                          : 'bg-[#fcf0e6] text-[#8c440e]'
+                    }`}
+                  >
+                    {browserNotifPerm === 'granted'
+                      ? 'Browser Allowed'
                       : browserNotifPerm === 'denied'
-                        ? 'bg-[#fbece7] text-[#8f2d14]'
-                        : 'bg-[#fcf0e6] text-[#8c440e]'
-                  }`}
+                        ? 'Blocked in Browser'
+                        : browserNotifPerm === 'unsupported'
+                          ? 'Not Supported'
+                          : 'Permission Needed'}
+                  </span>
+                </div>
+
+                <div className="space-y-2.5 text-sm text-[#143f34]">
+                  <label className="flex cursor-pointer items-center gap-2.5">
+                    <input
+                      type="checkbox"
+                      checked={notifPrefs.desktopEnabled}
+                      onChange={(e) =>
+                        setNotifPrefs((prev) => ({ ...prev, desktopEnabled: e.target.checked }))
+                      }
+                      className="h-4 w-4 accent-[#155340]"
+                    />
+                    <span>Pop-up notification when a patient books</span>
+                  </label>
+                  <label className="flex cursor-pointer items-center gap-2.5">
+                    <input
+                      type="checkbox"
+                      checked={notifPrefs.soundEnabled}
+                      onChange={(e) =>
+                        setNotifPrefs((prev) => ({ ...prev, soundEnabled: e.target.checked }))
+                      }
+                      className="h-4 w-4 accent-[#155340]"
+                    />
+                    <span>Play chime alert sound for new bookings</span>
+                  </label>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const perm = await requestBrowserNotificationPermission();
+                    setBrowserNotifPerm(perm);
+                    if (notifPrefs.soundEnabled) playBookingAlertChime();
+                    if (perm === 'granted') {
+                      await showAdminBookingNotification(
+                        'Sunshine Ayurveda — Alerts Active',
+                        'You will receive instant alerts here whenever a new appointment is booked.',
+                        'sunshine-booking-test'
+                      );
+                      setNotifTestMsg('Live booking alert test notification sent & chime played.');
+                    } else {
+                      setNotifTestMsg(
+                        'Browser notification permission was not granted. Please allow notifications in your browser address bar lock icon.'
+                      );
+                    }
+                  }}
+                  className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-[#155340] bg-[#eef7f1] px-4 text-xs font-semibold text-[#155340] hover:bg-[#e1f1e6]"
                 >
-                  {browserNotifPerm === 'granted'
-                    ? 'Browser Allowed'
-                    : browserNotifPerm === 'denied'
-                      ? 'Blocked in Browser'
-                      : browserNotifPerm === 'unsupported'
-                        ? 'Not Supported'
-                        : 'Permission Needed'}
-                </span>
+                  <Bell className="h-4 w-4" aria-hidden="true" />
+                  Enable &amp; Test Admin Alert Sound/Popup
+                </button>
+
+                <div className="flex flex-col gap-2 pt-1">
+                  <a
+                    href="https://dash.cloudflare.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-[#cfc6b2] bg-[#fffdf8] px-4 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]"
+                  >
+                    Open Cloudflare Workers (Free) ↗
+                  </a>
+                  <a
+                    href="https://dashboard.onesignal.com/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-[#cfc6b2] bg-[#fffdf8] px-4 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]"
+                  >
+                    Open OneSignal Dashboard (Keys &amp; IDs) ↗
+                  </a>
+                </div>
               </div>
-
-              <div className="space-y-2.5 text-sm text-[#143f34]">
-                <label className="flex cursor-pointer items-center gap-2.5">
-                  <input
-                    type="checkbox"
-                    checked={notifPrefs.desktopEnabled}
-                    onChange={(e) =>
-                      setNotifPrefs((prev) => ({ ...prev, desktopEnabled: e.target.checked }))
-                    }
-                    className="h-4 w-4 accent-[#155340]"
-                  />
-                  <span>Pop-up notification when a patient books</span>
-                </label>
-                <label className="flex cursor-pointer items-center gap-2.5">
-                  <input
-                    type="checkbox"
-                    checked={notifPrefs.soundEnabled}
-                    onChange={(e) =>
-                      setNotifPrefs((prev) => ({ ...prev, soundEnabled: e.target.checked }))
-                    }
-                    className="h-4 w-4 accent-[#155340]"
-                  />
-                  <span>Play chime alert sound for new bookings</span>
-                </label>
-              </div>
-
-              <button
-                type="button"
-                onClick={async () => {
-                  const perm = await requestBrowserNotificationPermission();
-                  setBrowserNotifPerm(perm);
-                  if (notifPrefs.soundEnabled) playBookingAlertChime();
-                  if (perm === 'granted') {
-                    await showAdminBookingNotification(
-                      'Sunshine Ayurveda — Alerts Active',
-                      'You will receive instant alerts here whenever a new appointment is booked.',
-                      'sunshine-booking-test'
-                    );
-                    setNotifTestMsg('Live booking alert test notification sent & chime played.');
-                  } else {
-                    setNotifTestMsg(
-                      'Browser notification permission was not granted. Please allow notifications in your browser address bar lock icon.'
-                    );
-                  }
-                }}
-                className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl border border-[#155340] bg-[#eef7f1] px-4 text-xs font-semibold text-[#155340] hover:bg-[#e1f1e6]"
-              >
-                <Bell className="h-4 w-4" aria-hidden="true" />
-                Enable &amp; Test Admin Alert Sound/Popup
-              </button>
-
-              <div className="rounded-xl border border-[#e6decb] bg-[#fbf9f2] p-3.5 text-xs leading-relaxed text-[#435b50]">
-                <p className="font-bold text-[#143f34]">How to Send Push Messages to Patients:</p>
-                <ol className="mt-1.5 list-decimal space-y-1 pl-4">
-                  <li>
-                    Paste your <strong>OneSignal App ID</strong> on the left and click Save.
-                  </li>
-                  <li>
-                    In OneSignal Website Config, keep Site URL as <code>https://sunshineayurveda.github.io/sunshineayurveda/</code> and Worker path as <code>OneSignalSDKWorker.js</code>.
-                  </li>
-                  <li>
-                    Open OneSignal → <strong>Messages → New Push</strong> anytime to notify all subscribed patients.
-                  </li>
-                </ol>
-              </div>
-
-              <a
-                href="https://dashboard.onesignal.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-[#cfc6b2] bg-[#fffdf8] px-4 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]"
-              >
-                Open OneSignal Dashboard to Send Push ↗
-              </a>
             </div>
           </div>
         )}

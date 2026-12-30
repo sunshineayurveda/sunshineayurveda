@@ -260,6 +260,8 @@ export interface ClinicConfig {
   festivalSchedulerEnabled?: boolean;
   festivalSchedules?: FestivalScheduleRule[];
   blockedDates?: BlockedDateRule[];
+  metaPixelId?: string;
+  metaDomainVerification?: string;
 }
 
 export type ActivityLogCategory = 'bookings' | 'reviews' | 'content' | 'settings' | 'security';

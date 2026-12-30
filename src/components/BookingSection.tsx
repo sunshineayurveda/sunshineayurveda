@@ -37,6 +37,7 @@ import {
   openWhatsAppUrl,
 } from '../utils/clinicHelpers';
 import { submitBookingToFirestore } from '../utils/clinicFirestore';
+import { trackMetaContact, trackMetaScheduleAndLead } from '../utils/metaPixel';
 import {
   formatSessionLabel,
   formatShortDateIN,
@@ -208,6 +209,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
 
     try {
       await submitBookingToFirestore(record);
+      trackMetaScheduleAndLead(record.id, config.fee);
       // Single-click flow: save ticket + open WhatsApp share immediately
       onAddAppointment(record);
       leftForWhatsAppRef.current = true;
@@ -306,12 +308,14 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
             <div className="flex flex-wrap items-center gap-4 border-t border-[#e1e7de] pt-3 text-sm font-semibold tabular-nums">
               <a
                 href={`tel:+91${config.primaryPhone}`}
+                onClick={() => trackMetaContact('phone_call')}
                 className="text-[#155340] underline underline-offset-4"
               >
                 {config.primaryPhone}
               </a>
               <a
                 href={`tel:+91${config.secondaryPhone}`}
+                onClick={() => trackMetaContact('phone_call')}
                 className="text-[#155340] underline underline-offset-4"
               >
                 {config.secondaryPhone}
@@ -472,6 +476,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                   rel="noopener noreferrer"
                   onClick={() => {
                     leftForWhatsAppRef.current = true;
+                    trackMetaContact('booking_whatsapp', `wa_${activeBooking.id}`);
                   }}
                   className="fest-cta-btn inline-flex min-h-[46px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#155340] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#103e32]"
                 >
@@ -941,6 +946,7 @@ export const BookingSection: React.FC<BookingSectionProps> = ({
                       href={buildWhatsAppBookingUrl(apt, lang)}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() => trackMetaContact('booking_whatsapp', `wa_${apt.id}`)}
                       className="text-xs font-semibold text-[#155340] underline underline-offset-4"
                     >
                       WhatsApp ↗

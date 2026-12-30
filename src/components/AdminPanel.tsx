@@ -30,6 +30,7 @@ import {
   Lock,
   LogOut,
   Mail,
+  Megaphone,
   Menu,
   MessageCircle,
   Minimize2,
@@ -84,6 +85,14 @@ import { FestivalMotif } from './FestivalMotif';
 import { AdminLivePreview } from './AdminLivePreview';
 import { formatSavingsLabel, getDataUrlByteSize } from '../utils/mediaCompressor';
 import { exportBookingsToCsv } from '../utils/adminExport';
+import {
+  type MetaScriptStatus,
+  isValidMetaPixelId,
+  normalizeMetaDomainVerification,
+  normalizeMetaPixelId,
+  sendMetaTestPageView,
+  subscribeMetaScriptStatus,
+} from '../utils/metaPixel';
 import {
   type AdminEmailEntry,
   addAdminEmail,
@@ -237,6 +246,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     | 'gallery'
     | 'faqs'
     | 'fees-banner'
+    | 'meta-ads'
     | 'themes'
     | 'theme-scheduler'
     | 'compressor'
@@ -294,6 +304,10 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
   const [paletteInput, setPaletteInput] = useState('');
   const [refImgBusy, setRefImgBusy] = useState(false);
   const [refImgMsg, setRefImgMsg] = useState('');
+  const [metaPixelInput, setMetaPixelInput] = useState(config.metaPixelId || '');
+  const [metaDomainInput, setMetaDomainInput] = useState(config.metaDomainVerification || '');
+  const [metaTestMsg, setMetaTestMsg] = useState('');
+  const [metaScriptStatus, setMetaScriptStatus] = useState<MetaScriptStatus>('idle');
   const [settingsSavedMsg, setSettingsSavedMsg] = useState('');
 
   // Admin access email input
@@ -317,7 +331,13 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     setFestivalTheme(config.festivalTheme || 'default');
     setFestivalElements(config.festivalElements ?? true);
     setCustomTheme(sanitizeCustomTheme(config.customTheme));
+    setMetaPixelInput(config.metaPixelId || '');
+    setMetaDomainInput(config.metaDomainVerification || '');
   }, [config]);
+
+  useEffect(() => {
+    return subscribeMetaScriptStatus(setMetaScriptStatus);
+  }, []);
 
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, async (nextUser) => {
@@ -692,6 +712,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     e.preventDefault();
     const numericFee = Math.max(0, Number(fee) || 0);
     const sanitizedCustom = sanitizeCustomTheme(customTheme);
+    const cleanPixel = normalizeMetaPixelId(metaPixelInput);
+    if (metaPixelInput.trim() && !isValidMetaPixelId(cleanPixel)) {
+      setSettingsSavedMsg('Meta Pixel / Dataset ID must be 10–22 digits (e.g. 1234567890123456).');
+      return;
+    }
+    const cleanDomainVerif = normalizeMetaDomainVerification(metaDomainInput);
     const nextConfig: ClinicConfig = {
       ...config,
       fee: numericFee,
@@ -699,6 +725,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       festivalTheme,
       festivalElements,
       customTheme: sanitizedCustom,
+      metaPixelId: cleanPixel,
+      metaDomainVerification: cleanDomainVerif,
       announcement: {
         gu: bannerGu.trim(),
         en: bannerEn.trim(),
@@ -708,6 +736,8 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     try {
       await saveClinicConfigAdmin(nextConfig);
       onConfigSaved(nextConfig);
+      setMetaPixelInput(cleanPixel);
+      setMetaDomainInput(cleanDomainVerif);
       setSettingsSavedMsg('Clinic settings saved to Firebase.');
       window.setTimeout(() => setSettingsSavedMsg(''), 3000);
     } catch (err) {
@@ -976,7 +1006,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
     items: {
       id: AdminNavId;
       label: string;
-      badge?: number;
+      badge?: number | string;
       icon: React.ComponentType<{ className?: string; 'aria-hidden'?: boolean | 'true' | 'false' }>;
     }[];
   }[] = [
@@ -1015,6 +1045,12 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
       subtitle: 'Fees, banner & festivals',
       items: [
         { id: 'fees-banner', label: 'Fees & Banner', icon: SlidersHorizontal },
+        {
+          id: 'meta-ads',
+          label: 'Meta Pixel & Ads',
+          badge: isValidMetaPixelId(config.metaPixelId) ? 'ON' : undefined,
+          icon: Megaphone,
+        },
         { id: 'themes', label: 'Festival & Custom Theme', icon: Palette },
         {
           id: 'theme-scheduler',
@@ -2165,6 +2201,177 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
               mode="theme"
             />
           </div>
+          </div>
+        )}
+
+        {/* META PIXEL & DATASET SETTINGS */}
+        {activeNav === 'meta-ads' && (
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-12 xl:items-start">
+            <form
+              onSubmit={handleSaveSettings}
+              className="w-full space-y-5 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6 xl:col-span-7"
+            >
+              <div className="border-b border-[#ece5d5] pb-3">
+                <h2 className="font-display text-xl font-bold text-[#143f34]">
+                  Meta Ads — Pixel &amp; Dataset Setup
+                </h2>
+                <p className="mt-0.5 text-xs text-[#5a7165]">
+                  Connect your Meta Events Manager Dataset ID (same as Pixel ID) so Instagram &amp; Facebook ads automatically track PageView, Treatment Views, WhatsApp/Calls, and Appointment Leads.
+                </p>
+              </div>
+
+              <div className="space-y-4">
+                <label className="block text-sm font-medium text-[#143f34]">
+                  Meta Pixel / Dataset ID (10–22 digits)
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    placeholder="e.g. 1234567890123456 (or paste full fbq script — auto-extracted)"
+                    value={metaPixelInput}
+                    onChange={(e) => {
+                      setMetaTestMsg('');
+                      const raw = e.target.value;
+                      if (/fbq\(|id=/i.test(raw)) {
+                        setMetaPixelInput(normalizeMetaPixelId(raw));
+                      } else {
+                        setMetaPixelInput(raw.replace(/\D/g, '').slice(0, 22));
+                      }
+                    }}
+                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-mono tabular-nums"
+                  />
+                  <span className="mt-1 block text-xs text-[#5a7165]">
+                    Meta Events Manager → Data Sources → Datasets → Settings → copy the numeric Dataset ID and paste it here. Leave blank to disable tracking.
+                  </span>
+                </label>
+
+                <label className="block text-sm font-medium text-[#143f34]">
+                  Meta Domain Verification Code (Optional)
+                  <input
+                    type="text"
+                    maxLength={100}
+                    placeholder="e.g. abcd1234efgh5678... (or paste full <meta> tag)"
+                    value={metaDomainInput}
+                    onChange={(e) => {
+                      const raw = e.target.value;
+                      if (/content=/i.test(raw)) {
+                        setMetaDomainInput(normalizeMetaDomainVerification(raw));
+                      } else {
+                        setMetaDomainInput(raw.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 100));
+                      }
+                    }}
+                    className="mt-1.5 min-h-[42px] w-full rounded-xl border border-[#bdcec3] bg-white px-3.5 text-sm font-mono"
+                  />
+                  <span className="mt-1 block text-xs text-[#5a7165]">
+                    Needed only if verifying a custom domain under Meta Business Settings → Brand Safety → Domains.
+                  </span>
+                </label>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 border-t border-[#ece5d5] pt-4">
+                <button
+                  type="submit"
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#155340] px-5 text-sm font-semibold text-white hover:bg-[#103e32]"
+                >
+                  <Check className="h-4 w-4" /> Save Pixel Settings
+                </button>
+                <button
+                  type="button"
+                  disabled={!isValidMetaPixelId(metaPixelInput)}
+                  onClick={() => {
+                    const res = sendMetaTestPageView(metaPixelInput);
+                    const id = normalizeMetaPixelId(metaPixelInput);
+                    if (!res.ok) {
+                      setMetaTestMsg('Enter a valid 10–22 digit Dataset ID first.');
+                      return;
+                    }
+                    if (res.scriptStatus === 'blocked') {
+                      setMetaTestMsg(
+                        `fbevents.js was blocked in this browser (Ad Blocker or Brave/Privacy Shield). Disable ad blockers for your site, then re-test Dataset ${id}.`
+                      );
+                    } else {
+                      setMetaTestMsg(
+                        `Test PageView queued/sent for Dataset ${id}. Verify in Meta Pixel Helper or Events Manager → Test Events on your live website URL.`
+                      );
+                    }
+                  }}
+                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#155340] bg-[#eef7f1] px-4 text-sm font-semibold text-[#155340] disabled:opacity-45 hover:bg-[#e1f1e6]"
+                >
+                  Send Test PageView
+                </button>
+                {settingsSavedMsg && (
+                  <span className="text-sm font-medium text-[#155340]">{settingsSavedMsg}</span>
+                )}
+              </div>
+
+              {metaScriptStatus === 'blocked' && (
+                <div className="rounded-xl border border-[#e5c2b8] bg-[#fbece7] px-4 py-3 text-xs leading-relaxed text-[#8f2d14]">
+                  Browser blocked <code>connect.facebook.net/en_US/fbevents.js</code> (Ad Blocker / Privacy Extension). Disable blocking while verifying in Meta Events Manager.
+                </div>
+              )}
+
+              {metaTestMsg && (
+                <div className="rounded-xl border border-[#cde0d4] bg-[#eef7f1] px-4 py-3 text-xs leading-relaxed text-[#143f34]">
+                  {metaTestMsg}
+                </div>
+              )}
+            </form>
+
+            <div className="space-y-4 rounded-2xl border border-[#e3d9c3] bg-white p-5 sm:p-6 xl:col-span-5">
+              <div className="flex items-center justify-between gap-2 border-b border-[#ece5d5] pb-3">
+                <h3 className="font-display text-lg font-bold text-[#143f34]">
+                  Dataset Events &amp; Checklist
+                </h3>
+                <span
+                  className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                    metaScriptStatus === 'blocked'
+                      ? 'bg-[#fbece7] text-[#8f2d14]'
+                      : isValidMetaPixelId(config.metaPixelId)
+                        ? 'bg-[#e6f4ea] text-[#155340]'
+                        : 'bg-[#fcf0e6] text-[#8c440e]'
+                  }`}
+                >
+                  {metaScriptStatus === 'blocked'
+                    ? 'Ad Blocker Active'
+                    : isValidMetaPixelId(config.metaPixelId)
+                      ? `Active: ${config.metaPixelId}`
+                      : 'Not Configured'}
+                </span>
+              </div>
+
+              <div className="space-y-2.5 text-xs text-[#435b50]">
+                <p className="font-semibold text-[#143f34]">Automatic Standard Events Enabled:</p>
+                <ul className="space-y-1.5">
+                  <li><strong>PageView</strong> — fires once per visit on public site (staff `/admin` excluded)</li>
+                  <li><strong>ViewContent</strong> — fires when a visitor opens any Treatment care guide</li>
+                  <li><strong>Contact</strong> — fires on Call or direct WhatsApp inquiry clicks</li>
+                  <li><strong>Schedule</strong> &amp; <strong>Lead</strong> — fires with clinic fee value (₹{config.fee}) &amp; unique <code>eventID</code> when an appointment is booked</li>
+                </ul>
+              </div>
+
+              <div className="rounded-xl border border-[#e6decb] bg-[#fbf9f2] p-3.5 text-xs leading-relaxed text-[#435b50]">
+                <p className="font-bold text-[#143f34]">Common Meta Ads Issues Solved:</p>
+                <ul className="mt-1.5 list-disc space-y-1 pl-4">
+                  <li>
+                    <strong>Dataset vs Pixel:</strong> Both use the exact same numeric ID in Meta Events Manager.
+                  </li>
+                  <li>
+                    <strong>Health Privacy Safe:</strong> No patient phone, name, or medical diagnosis text is sent in Pixel events, preventing Meta Health data restrictions.
+                  </li>
+                  <li>
+                    <strong>GitHub Domain Allow List:</strong> In Meta Events Manager → Settings → Traffic Permissions, add your live domain (e.g. <code>sunshineayurveda.github.io</code>).
+                  </li>
+                </ul>
+              </div>
+
+              <a
+                href="https://business.facebook.com/events_manager2"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[40px] w-full items-center justify-center gap-2 rounded-xl border border-[#cfc6b2] bg-[#fffdf8] px-4 text-xs font-semibold text-[#143f34] hover:bg-[#f4efe2]"
+              >
+                Open Meta Events Manager ↗
+              </a>
+            </div>
           </div>
         )}
 

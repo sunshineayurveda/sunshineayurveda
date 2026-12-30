@@ -55,6 +55,11 @@ import {
 } from '../data/defaultPhase3Data';
 import { sanitizeCustomTheme } from './customThemeHelper';
 import { sanitizeFestivalSchedules } from './festivalScheduler';
+import {
+  isValidMetaPixelId,
+  normalizeMetaDomainVerification,
+  normalizeMetaPixelId,
+} from './metaPixel';
 import { sanitizeBlockedDates } from './opdWorkflowHelpers';
 import { invalidatePublicCache } from './publicCache';
 
@@ -167,6 +172,14 @@ export async function fetchPublicClinicConfig(
       blockedDates: Array.isArray(data.blockedDates)
         ? sanitizeBlockedDates(data.blockedDates)
         : sanitizeBlockedDates(baseConfig.blockedDates),
+      metaPixelId:
+        typeof data.metaPixelId === 'string' && isValidMetaPixelId(data.metaPixelId)
+          ? normalizeMetaPixelId(data.metaPixelId)
+          : baseConfig.metaPixelId || '',
+      metaDomainVerification:
+        typeof data.metaDomainVerification === 'string'
+          ? normalizeMetaDomainVerification(data.metaDomainVerification)
+          : baseConfig.metaDomainVerification || '',
       ...(data.customTheme && typeof data.customTheme === 'object'
         ? { customTheme: sanitizeCustomTheme(data.customTheme) }
         : baseConfig.customTheme
@@ -538,6 +551,9 @@ export async function saveClinicConfigAdmin(config: ClinicConfig): Promise<void>
   const cleanSchedules = sanitizeFestivalSchedules(config.festivalSchedules);
   const cleanBlockedDates = sanitizeBlockedDates(config.blockedDates);
   const schedulerEnabled = config.festivalSchedulerEnabled ?? true;
+  const rawPixel = normalizeMetaPixelId(config.metaPixelId);
+  const cleanPixelId = isValidMetaPixelId(rawPixel) ? rawPixel : '';
+  const cleanDomainVerification = normalizeMetaDomainVerification(config.metaDomainVerification);
   const payload: Record<string, unknown> = {
     fee: Math.max(0, Math.min(50000, Number(config.fee) || 0)),
     announcementEnabled: Boolean(config.announcementEnabled),
@@ -549,6 +565,8 @@ export async function saveClinicConfigAdmin(config: ClinicConfig): Promise<void>
     festivalSchedulerEnabled: schedulerEnabled,
     festivalSchedules: cleanSchedules,
     blockedDates: cleanBlockedDates,
+    metaPixelId: cleanPixelId,
+    metaDomainVerification: cleanDomainVerification,
     updatedAt: serverTimestamp(),
   };
   if (config.customTheme || festivalTheme === 'custom') {
@@ -561,7 +579,7 @@ export async function saveClinicConfigAdmin(config: ClinicConfig): Promise<void>
       action: 'settings.save',
       category: 'settings',
       targetLabel: 'Clinic Settings & Holidays',
-      summary: `Fee ₹${payload.fee} · Banner ${payload.announcementEnabled ? 'ON' : 'OFF'} · Theme: ${festivalTheme} · Scheduler ${schedulerEnabled ? 'ON' : 'OFF'} · Holidays: ${cleanBlockedDates.length}`,
+      summary: `Fee ₹${payload.fee} · Banner ${payload.announcementEnabled ? 'ON' : 'OFF'} · Theme: ${festivalTheme} · Holidays: ${cleanBlockedDates.length} · Pixel: ${cleanPixelId || 'OFF'}`,
     });
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);

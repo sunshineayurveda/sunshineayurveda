@@ -13,6 +13,7 @@ import {
 import { CLINIC_ASSETS, UI_STRINGS, getFestivalTheme, pickText } from '../data/clinicData';
 import type { AppointmentRecord, ClinicConfig, HeroContent, Lang } from '../types';
 import { formatDisplayDate, getClinicLiveStatus } from '../utils/clinicHelpers';
+import { trackMetaContact } from '../utils/metaPixel';
 import { useBackButtonModal } from '../utils/useBackButtonModal';
 import {
   FestivalHeroBackdrop,
@@ -237,6 +238,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
             <PWAInstallButton lang={lang} variant="header" />
             <a
               href={`tel:+91${config.primaryPhone}`}
+              onClick={() => trackMetaContact('phone_call')}
               aria-label={pickText(UI_STRINGS.nav.call, lang)}
               className="fest-cta-btn inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#155340] px-3 py-2 text-xs font-semibold text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#103e32] sm:min-h-[42px] sm:gap-2 sm:px-4 sm:text-sm"
             >
@@ -485,6 +487,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
                 href={whatsappDirectUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => trackMetaContact('whatsapp_direct')}
                 className="fest-outline-btn inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl border border-[#b7c8bc] bg-white/90 px-4 py-3 text-sm font-semibold text-[#155340] whitespace-nowrap shrink-0 transition-colors hover:border-[#155340] hover:bg-white sm:min-h-[48px] sm:px-5 sm:text-[15px]"
               >
                 <MessageCircle className="h-4 w-4" aria-hidden="true" />

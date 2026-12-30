@@ -66,6 +66,7 @@ import {
   applyCustomFestivalCssVars,
 } from './utils/customThemeHelper';
 import { resolveActiveFestival } from './utils/festivalScheduler';
+import { initMetaPixel, syncMetaDomainVerificationTag } from './utils/metaPixel';
 import { cachedFetch, readPublicCacheStale } from './utils/publicCache';
 
 const AdminPanel = lazy(() =>
@@ -286,6 +287,13 @@ export default function App() {
         : null
     );
   }, [resolvedFestival.themeId, config.customTheme, isAdminRoute]);
+
+  useEffect(() => {
+    syncMetaDomainVerificationTag(config.metaDomainVerification);
+    if (!isAdminRoute && config.metaPixelId) {
+      initMetaPixel(config.metaPixelId);
+    }
+  }, [isAdminRoute, config.metaPixelId, config.metaDomainVerification]);
 
   useEffect(() => {
     saveToStorage(STORAGE_KEYS.reviews, reviews);

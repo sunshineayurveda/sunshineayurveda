@@ -32,6 +32,7 @@ import {
   type AvailableTreatmentItem,
 } from '../data/clinicData';
 import type { FestivalThemeId, Lang, TreatmentGuide } from '../types';
+import { trackMetaViewContent } from '../utils/metaPixel';
 import { useBackButtonModal } from '../utils/useBackButtonModal';
 import { FestivalMotif } from './FestivalMotif';
 
@@ -74,6 +75,10 @@ export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
   const isFestivalActive = festivalThemeId !== 'default';
 
   const activeTreatments = treatments && treatments.length > 0 ? treatments : TREATMENTS;
+  const openTreatmentGuide = (item: TreatmentGuide) => {
+    setSelectedTreatment(item);
+    trackMetaViewContent(item.id, item.category);
+  };
   const otherProblemsItem =
     activeTreatments.find((item) => item.id === 'other-problems') ??
     TREATMENTS.find((item) => item.id === 'other-problems');
@@ -112,7 +117,7 @@ export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setSelectedTreatment(item)}
+                  onClick={() => openTreatmentGuide(item)}
                   className="fest-card group flex flex-col items-center rounded-2xl border border-[#d6e2d5] bg-[#f4f8f3] p-3 pb-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-[#155340] hover:bg-white"
                 >
                   <div className="fest-photo-frame flex aspect-square w-full flex-col items-center justify-center rounded-xl border border-[#d8e3d6] bg-gradient-to-br from-[#eaf3ec] via-[#f7f4ea] to-[#efe7d4] p-3 text-[#143f34]">
@@ -147,7 +152,7 @@ export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setSelectedTreatment(item)}
+                onClick={() => openTreatmentGuide(item)}
                 className="fest-card group flex flex-col items-center rounded-2xl border border-[#ede4d1] bg-white p-3 pb-4 text-center transition-all duration-200 hover:-translate-y-1 hover:border-[#cb8d36]"
               >
                 {item.image ? (
@@ -187,7 +192,7 @@ export const TreatmentsSection: React.FC<TreatmentsSectionProps> = ({
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => setSelectedTreatment(item)}
+                  onClick={() => openTreatmentGuide(item)}
                   className="fest-card group flex h-full flex-col justify-between rounded-2xl border border-[#e6decb] bg-[#f8f5ec] p-4 text-left transition-colors hover:border-[#cb8d36] hover:bg-white"
                 >
                   <div>

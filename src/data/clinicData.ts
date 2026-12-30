@@ -71,6 +71,10 @@ export const DEFAULT_CLINIC_CONFIG: ClinicConfig = {
   announcementEnabled: false,
   festivalTheme: 'default',
   festivalElements: true,
+  metaPixelId: String(import.meta.env.VITE_META_PIXEL_ID || '').replace(/\D/g, '').slice(0, 22),
+  metaDomainVerification: String(import.meta.env.VITE_META_DOMAIN_VERIFICATION || '')
+    .replace(/[^a-zA-Z0-9_-]/g, '')
+    .slice(0, 100),
   announcement: {
     gu: 'રવિવાર અને જાહેર રજાના દિવસે ક્લિનિકમાં આવતા પહેલા ફોન કરીને સમય જાણી લેવો.',
     en: 'Please call before visiting on Sundays or public holidays to confirm OPD timings.',

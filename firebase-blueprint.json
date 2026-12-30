@@ -189,6 +189,18 @@
           "type": "array",
           "description": "Up to 60 OPD holiday or partial session closure rules."
         },
+        "metaPixelId": {
+          "type": "string",
+          "maxLength": 24,
+          "pattern": "^(|[0-9]{10,22})$",
+          "description": "Optional Meta Ads Pixel / Dataset numeric ID."
+        },
+        "metaDomainVerification": {
+          "type": "string",
+          "maxLength": 100,
+          "pattern": "^[a-zA-Z0-9_-]*$",
+          "description": "Optional Meta Business domain verification meta tag code."
+        },
         "updatedAt": {
           "type": "string",
           "format": "date-time"

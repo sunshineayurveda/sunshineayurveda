@@ -128,7 +128,8 @@ service cloud.firestore {
       data.keys().hasOnly([
         'fee', 'announcementEnabled', 'announcementGu', 'announcementEn', 'announcementHi',
         'festivalTheme', 'festivalElements', 'customTheme',
-        'festivalSchedulerEnabled', 'festivalSchedules', 'blockedDates', 'updatedAt'
+        'festivalSchedulerEnabled', 'festivalSchedules', 'blockedDates',
+        'metaPixelId', 'metaDomainVerification', 'updatedAt'
       ]) &&
       (data.fee is int || data.fee is float) && data.fee >= 0 && data.fee <= 50000 &&
       data.announcementEnabled is bool &&
@@ -194,6 +195,16 @@ service cloud.firestore {
             data.blockedDates[0].reason.size() <= 160
           )
         )
+      )) &&
+      (!('metaPixelId' in data) || (
+        data.metaPixelId is string &&
+        data.metaPixelId.size() <= 24 &&
+        data.metaPixelId.matches('^(|[0-9]{10,22})$')
+      )) &&
+      (!('metaDomainVerification' in data) || (
+        data.metaDomainVerification is string &&
+        data.metaDomainVerification.size() <= 100 &&
+        data.metaDomainVerification.matches('^[a-zA-Z0-9_\\-]*$')
       )) &&
       data.updatedAt is timestamp;
     }

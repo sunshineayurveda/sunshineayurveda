@@ -16,6 +16,7 @@ import {
 import { CLINIC_ASSETS, FAQS, UI_STRINGS, getFestivalTheme, pickText } from '../data/clinicData';
 import { useBackButtonModal } from '../utils/useBackButtonModal';
 import type { ClinicConfig, FaqItem, GalleryPhoto, HeroContent, Lang } from '../types';
+import { trackMetaContact } from '../utils/metaPixel';
 import { FestivalMotif } from './FestivalMotif';
 
 interface GalleryFaqFooterProps {
@@ -331,6 +332,7 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
               <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-sm font-semibold tabular-nums">
                 <a
                   href={`tel:+91${config.primaryPhone}`}
+                  onClick={() => trackMetaContact('phone_call')}
                   className="inline-flex items-center gap-1.5 text-[#143f34] underline underline-offset-4 hover:text-[#a95512]"
                 >
                   <Phone className="h-3.5 w-3.5 text-[#155340]" aria-hidden="true" />
@@ -338,6 +340,7 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
                 </a>
                 <a
                   href={`tel:+91${config.secondaryPhone}`}
+                  onClick={() => trackMetaContact('phone_call')}
                   className="inline-flex items-center gap-1.5 text-[#143f34] underline underline-offset-4 hover:text-[#a95512]"
                 >
                   <Phone className="h-3.5 w-3.5 text-[#155340]" aria-hidden="true" />
@@ -413,6 +416,7 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
         <div className="grid grid-cols-3 gap-1.5 sm:gap-2">
           <a
             href={`tel:+91${config.primaryPhone}`}
+            onClick={() => trackMetaContact('phone_call')}
             className="fest-outline-btn inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-lg border border-[#d6ccb4] bg-[#fffcf6] px-1 text-[11px] font-semibold text-[#143f34] sm:gap-1.5 sm:text-xs"
           >
             <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -422,6 +426,7 @@ export const GalleryFaqFooter: React.FC<GalleryFaqFooterProps> = ({
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackMetaContact('whatsapp_direct')}
             className="fest-outline-btn inline-flex min-h-[42px] min-w-0 items-center justify-center gap-1 rounded-lg border border-[#d6ccb4] bg-[#eef5ef] px-1 text-[11px] font-semibold text-[#155340] sm:gap-1.5 sm:text-xs"
           >
             <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

@@ -82,6 +82,7 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
   useBackButtonModal(mobileMenuOpen, () => setMobileMenuOpen(false));
   const [copied, setCopied] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [announcementDismissed, setAnnouncementDismissed] = useState(false);
 
   const liveStatus = useMemo(() => getClinicLiveStatus(config), [config]);
   const festivalTheme = useMemo(
@@ -140,9 +141,21 @@ export const HeaderHero: React.FC<HeaderHeroProps> = ({
         </div>
       )}
 
-      {config.announcementEnabled && (
-        <div className="bg-[#103e32] px-4 py-1.5 text-center text-[13px] font-medium text-[#ffedc8]">
-          {pickText(config.announcement, lang)}
+      {config.announcementEnabled && !announcementDismissed && (
+        <div className="bg-[#103e32] px-3.5 py-1.5 text-[13px] font-medium text-[#ffedc8]">
+          <div className="mx-auto flex max-w-[1220px] items-center justify-between gap-2">
+            <span className="flex-1 text-center leading-snug">
+              {pickText(config.announcement, lang)}
+            </span>
+            <button
+              type="button"
+              onClick={() => setAnnouncementDismissed(true)}
+              aria-label="Close announcement"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#ffedc8]/80 hover:bg-white/10 hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       )}
 

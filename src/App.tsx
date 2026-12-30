@@ -72,9 +72,9 @@ import { resolveActiveFestival } from './utils/festivalScheduler';
 import { initMetaPixel, syncMetaDomainVerificationTag } from './utils/metaPixel';
 import {
   initOneSignalWebPush,
-  loadDismissedPinnedNotifId,
+  loadDismissedPinnedNotifIds,
   loadSeenClinicNotifIds,
-  saveDismissedPinnedNotifId,
+  saveDismissedPinnedNotifIds,
   saveSeenClinicNotifIds,
   showAdminBookingNotification,
 } from './utils/notificationsHelper';
@@ -219,8 +219,8 @@ export default function App() {
   );
   const [seenNotifIds, setSeenNotifIds] = useState<Set<string>>(() => loadSeenClinicNotifIds());
   const [notifDrawerOpen, setNotifDrawerOpen] = useState(false);
-  const [dismissedPinnedNotifId, setDismissedPinnedNotifId] = useState<string>(() =>
-    loadDismissedPinnedNotifId()
+  const [dismissedPinnedNotifIds, setDismissedPinnedNotifIds] = useState<Set<string>>(() =>
+    loadDismissedPinnedNotifIds()
   );
   const [liveArrivedNotif, setLiveArrivedNotif] = useState<ClinicNotification | null>(null);
   const knownNotifIdsRef = useRef<Set<string>>(new Set());
@@ -552,13 +552,11 @@ export default function App() {
   const showFestElements =
     activeFestivalTheme !== 'default' && resolvedFestival.festivalElements;
 
-  const activePinnedNotice = useMemo(
-    () =>
-      clinicNotifications.find(
-        (n) => n.active && n.pinned && n.id !== dismissedPinnedNotifId
-      ) ?? null,
-    [clinicNotifications, dismissedPinnedNotifId]
-  );
+  const activePinnedNotice = useMemo(() => {
+    const latestPinned = clinicNotifications.find((n) => n.active && n.pinned) ?? null;
+    if (!latestPinned || dismissedPinnedNotifIds.has(latestPinned.id)) return null;
+    return latestPinned;
+  }, [clinicNotifications, dismissedPinnedNotifIds]);
 
   const handleMarkAllNotifsSeen = () => {
     const next = new Set(seenNotifIds);
@@ -568,8 +566,13 @@ export default function App() {
   };
 
   const handleDismissPinnedNotice = (id: string) => {
-    setDismissedPinnedNotifId(id);
-    saveDismissedPinnedNotifId(id);
+    const next = new Set(dismissedPinnedNotifIds);
+    next.add(id);
+    clinicNotifications.forEach((n) => {
+      if (n.active && n.pinned) next.add(n.id);
+    });
+    setDismissedPinnedNotifIds(next);
+    saveDismissedPinnedNotifIds(next);
   };
 
   return (

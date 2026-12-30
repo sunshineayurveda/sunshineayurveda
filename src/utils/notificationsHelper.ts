@@ -465,7 +465,7 @@ export default {
 };`;
 
 const SEEN_CLINIC_NOTIFS_KEY = 'sunshine_seen_clinic_notifs_v1';
-const DISMISSED_PINNED_NOTIF_KEY = 'sunshine_dismissed_pinned_notif_v1';
+const DISMISSED_PINNED_NOTIFS_KEY = 'sunshine_dismissed_pinned_notifs_v1';
 
 const ACTION_URL_REGEX =
   /^(|#[a-zA-Z0-9_-]{1,30}|https:\/\/[a-zA-Z0-9.-]+(\/[a-zA-Z0-9._~/?#&=%+-]*)?)$/;
@@ -505,17 +505,23 @@ export function saveSeenClinicNotifIds(ids: Iterable<string>): void {
   }
 }
 
-export function loadDismissedPinnedNotifId(): string {
+export function loadDismissedPinnedNotifIds(): Set<string> {
   try {
-    return window.localStorage.getItem(DISMISSED_PINNED_NOTIF_KEY) || '';
+    const raw = window.localStorage.getItem(DISMISSED_PINNED_NOTIFS_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? new Set(parsed.filter((x): x is string => typeof x === 'string'))
+      : new Set();
   } catch {
-    return '';
+    return new Set();
   }
 }
 
-export function saveDismissedPinnedNotifId(id: string): void {
+export function saveDismissedPinnedNotifIds(ids: Iterable<string>): void {
   try {
-    window.localStorage.setItem(DISMISSED_PINNED_NOTIF_KEY, id);
+    const arr = Array.from(new Set(ids)).slice(0, 80);
+    window.localStorage.setItem(DISMISSED_PINNED_NOTIFS_KEY, JSON.stringify(arr));
   } catch {
     // Ignore storage errors
   }

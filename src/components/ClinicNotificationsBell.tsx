@@ -342,10 +342,10 @@ export const ClinicPinnedNoticeStrip: React.FC<ClinicPinnedNoticeStripProps> = (
           <button
             type="button"
             onClick={onDismiss}
-            aria-label="Dismiss pinned notice"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#6b5333] hover:bg-[#f3e4c7]"
+            aria-label={lang === 'en' ? 'Close notice' : lang === 'hi' ? 'सूचना बंद करें' : 'સૂચના બંધ કરો'}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#dfd1b4] bg-white/85 text-[#6b5333] hover:bg-white hover:text-[#143f34]"
           >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>

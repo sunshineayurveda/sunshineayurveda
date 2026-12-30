@@ -71,7 +71,9 @@ export const DEFAULT_CLINIC_CONFIG: ClinicConfig = {
   announcementEnabled: false,
   festivalTheme: 'default',
   festivalElements: true,
-  metaPixelId: String(import.meta.env.VITE_META_PIXEL_ID || '').replace(/\D/g, '').slice(0, 22),
+  metaPixelId: String(import.meta.env.VITE_META_PIXEL_ID || '1879683183730826')
+    .replace(/\D/g, '')
+    .slice(0, 22),
   metaDomainVerification: String(import.meta.env.VITE_META_DOMAIN_VERIFICATION || '')
     .replace(/[^a-zA-Z0-9_-]/g, '')
     .slice(0, 100),

@@ -23,6 +23,7 @@ declare global {
   interface Window {
     fbq?: FbqFn;
     _fbq?: FbqFn;
+    __META_PIXEL_BOOTED_ID?: string;
   }
 }
 
@@ -99,6 +100,17 @@ export function syncMetaDomainVerificationTag(rawCode: string | undefined): void
   document.head.appendChild(meta);
 }
 
+function attachScriptListeners(script: HTMLScriptElement) {
+  if (script.dataset.metaListenerAttached === '1') return;
+  script.dataset.metaListenerAttached = '1';
+  script.addEventListener('load', () => {
+    notifyScriptStatus('loaded');
+  });
+  script.addEventListener('error', () => {
+    notifyScriptStatus('blocked');
+  });
+}
+
 function ensureFbqBootstrap(): FbqFn | null {
   if (typeof window === 'undefined' || typeof document === 'undefined') return null;
 
@@ -124,27 +136,31 @@ function ensureFbqBootstrap(): FbqFn | null {
     notifyScriptStatus('loaded');
   }
 
-  const existingScript = document.getElementById(META_PIXEL_SCRIPT_ID) as HTMLScriptElement | null;
+  const existingScript = (document.getElementById(META_PIXEL_SCRIPT_ID) ||
+    document.querySelector('script[src*="connect.facebook.net/en_US/fbevents.js"]')) as
+    | HTMLScriptElement
+    | null;
+
   if (!existingScript) {
     notifyScriptStatus('loading');
     const script = document.createElement('script');
     script.id = META_PIXEL_SCRIPT_ID;
     script.async = true;
     script.src = 'https://connect.facebook.net/en_US/fbevents.js';
-    script.onload = () => {
-      notifyScriptStatus(typeof window.fbq?.callMethod === 'function' ? 'loaded' : 'loaded');
-    };
-    script.onerror = () => {
-      notifyScriptStatus('blocked');
-    };
+    attachScriptListeners(script);
     const firstScript = document.getElementsByTagName('script')[0];
     if (firstScript?.parentNode) {
       firstScript.parentNode.insertBefore(script, firstScript);
     } else {
       document.head.appendChild(script);
     }
-  } else if (typeof window.fbq?.callMethod === 'function' && scriptStatus !== 'loaded') {
-    notifyScriptStatus('loaded');
+  } else {
+    attachScriptListeners(existingScript);
+    if (typeof window.fbq?.callMethod === 'function' && scriptStatus !== 'loaded') {
+      notifyScriptStatus('loaded');
+    } else if (scriptStatus === 'idle') {
+      notifyScriptStatus('loading');
+    }
   }
 
   return window.fbq ?? null;
@@ -159,6 +175,15 @@ export function initMetaPixel(rawPixelId: string | undefined): boolean {
 
   const fbq = ensureFbqBootstrap();
   if (!fbq) return false;
+
+  if (
+    typeof window !== 'undefined' &&
+    window.__META_PIXEL_BOOTED_ID &&
+    !initializedPixelId
+  ) {
+    initializedPixelId = window.__META_PIXEL_BOOTED_ID;
+    initialPageViewTrackedFor = window.__META_PIXEL_BOOTED_ID;
+  }
 
   activePixelId = pixelId;
 

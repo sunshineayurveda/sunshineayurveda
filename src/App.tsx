@@ -97,9 +97,15 @@ export default function App() {
   const [lang, setLang] = useState<Lang>(() =>
     loadFromStorage<Lang>(STORAGE_KEYS.lang, 'gu')
   );
-  const [config, setConfig] = useState<ClinicConfig>(
-    () => readPublicCacheStale<ClinicConfig>('config') ?? DEFAULT_CLINIC_CONFIG
-  );
+  const [config, setConfig] = useState<ClinicConfig>(() => {
+    const cached = readPublicCacheStale<ClinicConfig>('config');
+    if (!cached) return DEFAULT_CLINIC_CONFIG;
+    return {
+      ...DEFAULT_CLINIC_CONFIG,
+      ...cached,
+      metaPixelId: cached.metaPixelId || DEFAULT_CLINIC_CONFIG.metaPixelId,
+    };
+  });
   const [siteContent, setSiteContent] = useState<SiteContent>(
     () =>
       readPublicCacheStale<{ content: SiteContent; hasCustomOverride: boolean }>('siteContent')
